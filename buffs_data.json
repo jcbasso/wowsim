@@ -258,10 +258,10 @@
     "name": "Elixir of Fortitude",
     "category": "potion",
     "stats": {
-      "Sta": 12
+      "Sta": 8
     },
     "icon": "inv_potion_43",
-    "desc": "Increases maximum health by 120 (+12 Stamina equivalent) for 1 hr",
+    "desc": "Increases maximum health by 120 (+8 Stamina equivalent at 15 HP/Sta) for 1 hr",
     "level": 25,
     "itemId": 3825
   },

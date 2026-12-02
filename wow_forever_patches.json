@@ -1,8 +1,25 @@
 {
-  "activeVersion": "v1.4.2-Live",
+  "activeVersion": "v1.5.0-Live",
   "serverName": "WoW Forever (Custom Vanilla)",
-  "lastSynced": "2026-11-14",
+  "lastSynced": "2026-12-02",
   "patchHistory": [
+    {
+      "version": "v1.5.0-Live",
+      "releaseDate": "2026-12-01",
+      "title": "Stamina Overhaul (15 HP/Sta > 20), Consumables +25% & Class Hotfixes",
+      "summary": "Major WoW Forever December 1, 2026 hotfixes boosting player health pools, recovery consumables, enemy damage scaling, and fixing key class bugs.",
+      "changes": [
+        "Stamina Scaling Overhaul: Stamina now grants 15 HP per point (up from 10 HP/pt) for every point of Stamina above 20 (~25% more HP while leveling, ~35% more HP at Lvl 60).",
+        "Consumables & Recovery +25%: Health restored by bandages, food, and healing/rejuvenation/discolored potions increased by 25%. Mana restored by drinks increased by 25%.",
+        "Enemy Damage Scaling: Outdoor open-world enemies deal +20% damage; enemies in high-level dungeons (Lvl 50+) deal +10% damage (dungeons below Lvl 50 unchanged).",
+        "Shaman: Fixed Windfury Totem failing to grant its intended Attack Power bonus on the triggering weapon swing.",
+        "Mage: Fixed Frostfire Bolt double-dipping Arcane Blast stacks, Blizzard rolling Clearcasting twice at max rank / rolling at lower ranks, Pyroblast Heating Up stack bug, and Fingers of Frost now rolls once per Blizzard wave.",
+        "Priest: Soulstone now queues properly when dying under Spirit of Redemption; Shadow Focus now applies to Mana Burn.",
+        "Rogue: Fixed Hack and Slash failing to reapply after resurrecting in Battlegrounds; Sap no longer increases weapon skill.",
+        "Druid: Demoralizing Roar now tags targets; Feral Charge (Cat) no longer breaks Prowl on No Path/LoS error.",
+        "Warlock & World Buffs: Fixed Succubus/Incubus pet scaling; Might of Stormwind and Warchief's Blessing now properly cancel on death."
+      ]
+    },
     {
       "version": "v1.4.2-Live",
       "releaseDate": "2026-11-10",

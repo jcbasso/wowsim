@@ -1230,7 +1230,8 @@ def simulate(req: SimRequest):
     total_sta = 32 + int(req.level * 1.4) + gear_stats_tank.get("Sta", 0)
     if toughness_rank > 0:
         total_sta = int(round(total_sta * (1.0 + 0.02 * toughness_rank)))
-    max_hp = 260 + (req.level * 24) + (total_sta * 10)
+    sta_hp = total_sta if total_sta <= 20 else 20 + (total_sta - 20) * 15
+    max_hp = 260 + (req.level * 24) + sta_hp
 
     total_agi = 20 + int(req.level * 0.9) + gear_stats_tank.get("Agi", 0)
     total_str = 28 + int(req.level * 1.2) + gear_stats_tank.get("Str", 0)
@@ -1421,7 +1422,8 @@ def run_single_scenario_sim(scenario: Dict[str, Any], req: ScenarioSuiteRequest)
         total_sta = 32 + int(char_lvl * 1.4) + gear_stats.get("Sta", 0)
         if toughness_rank > 0:
             total_sta = int(round(total_sta * (1.0 + 0.02 * toughness_rank)))
-        max_hp = 260 + (char_lvl * 24) + (total_sta * 10)
+        sta_hp = total_sta if total_sta <= 20 else 20 + (total_sta - 20) * 15
+        max_hp = 260 + (char_lvl * 24) + sta_hp
 
         total_agi = 20 + int(char_lvl * 0.9) + gear_stats.get("Agi", 0)
         total_str = 28 + int(char_lvl * 1.2) + gear_stats.get("Str", 0)
@@ -1441,7 +1443,7 @@ def run_single_scenario_sim(scenario: Dict[str, Any], req: ScenarioSuiteRequest)
         avoid_mult = max(0.20, 1.0 - ((miss_pct + dodge_pct + parry_pct) / 100.0))
         ehp = int(round(max_hp / max(0.12, (1.0 - armor_dr) * avoid_mult)))
 
-        incoming_raw = scenario.get("incomingDps", 68)
+        incoming_raw = scenario.get("incomingDps", 68) * (1.10 if char_lvl >= 50 else 1.0)
         mitigated = incoming_raw * (1.0 - armor_dr) * avoid_mult
         block_mit = (block_pct / 100.0) * (block_val * max(1, target_count * 0.6))
         stoneskin = (5.5 + char_lvl * 0.25) * max(1, target_count * 0.5)
@@ -1487,7 +1489,7 @@ def run_single_scenario_sim(scenario: Dict[str, Any], req: ScenarioSuiteRequest)
 
     # 2. WSG FLAG RUNNER & ESCAPE SCENARIO
     if s_id == "pvp_flag_runner":
-        base_hp = 300 + (char_lvl * 28) + (gear_stats["Sta"] * 10)
+        base_hp = 300 + (char_lvl * 28) + (gear_stats["Sta"] * 15)
         total_armor = gear_stats["Armor"]
         denom = (total_armor + 400 + (85 * char_lvl))
         armor_dr = total_armor / denom if denom > 0 else 0.1
