@@ -8774,7 +8774,7 @@
 
         const [catData, talData, encData, scData, buffData] = await Promise.all([
           fetchAsset('/api/catalog?v=bop_fix_v2', './catalog_full.json'),
-          fetchAsset('/api/talents?v=talents_ranks_v3', './talents_data.json?v=talents_ranks_v3'),
+          fetchAsset('/api/talents?v=talents_ranks_v4', './talents_data.json?v=talents_ranks_v4'),
           fetchAsset('/api/enchants?v=bop_fix_v2', './enchants_data.json'),
           fetchAsset('/api/scenarios', './scenarios_data.json'),
           fetchAsset('/api/buffs', './buffs_data.json')
@@ -14762,9 +14762,18 @@
         talentCritBonus += holySpec * 1.0;
         talentHitBonus += shadowFocus * 1.0;
       } else if (charClass === 'druid') {
+        const naturesMajesty = getTal(t0, 4);
+        const eclipseRank = getTal(t0, 13);
+        const moonkinRank = getTal(t0, 15);
         const ferocity = getTal(t1, 0);
         const thickHide = getTal(t1, 5);
         talentArmorBonusPct += thickHide * 0.03;
+        talentCritBonus += naturesMajesty * 2.0;
+        if (moonkinRank > 0) {
+          talentDmgBonus += 0.10; // WoW Forever Nov 25, 2026: Moonkin Form +10% Arcane & Nature damage
+          talentCritBonus += 3.0; // Moonkin Aura +3% Spell Crit
+        }
+        if (eclipseRank > 0) talentCritBonus += (eclipseRank === 3 ? 6.0 : eclipseRank * 2.0); // Weighted Wrath crit contribution
         if (ferocity > 0) talentDmgBonus += 0.05;
       }
 
@@ -15797,13 +15806,20 @@
               } else if (sid === 20375) { // Seal of Command
                 sealCommandUntil = t + 30.0;
                 recordAction(sInfo.name, 'Holy', sInfo.icon, 0, true, true, false, false);
-              } else if (sid === 20271) { // Judgement
+              } else if (sid === 20271) { // Judgement (WoW Forever Nov 13-14: Judgement of Command counts as melee attack & triggers on-hit effects)
                 let jDmg = (rData.dmg || 65) + holySP * 0.43 + (curAP * 0.20);
                 let isCrit = Math.random() < critChance;
                 if (isCrit) jDmg *= 2.0;
                 iterDamage += jDmg;
                 cdUntil[sid] = t + 10.0;
                 recordAction(sInfo.name, 'Holy', sInfo.icon, jDmg, true, true, isCrit, false);
+                if (t <= sealCommandUntil && Math.random() < 0.35) {
+                  let socProc = (minD + Math.random() * (maxD - minD) + (curAP / 14.0) * wpnSpeed) * 0.70 + (holySP * 0.20);
+                  let socCrit = Math.random() < critChance;
+                  if (socCrit) socProc *= 2.0;
+                  iterDamage += socProc;
+                  recordAction('Seal of Command (JoC Melee Proc)', 'Holy', 'ability_warrior_innerrage', socProc, false, true, socCrit, false);
+                }
               } else if (sid === 20924) { // Consecration
                 let cDmg = (rData.dmg || 64) + holySP * 0.33;
                 iterDamage += cDmg;

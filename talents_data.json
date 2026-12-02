@@ -5,8 +5,8 @@
       "backgroundUrl": "https://wow.zamimg.com/images/wow/talents/backgrounds/tbc/283.jpg",
       "talents": [
         {
-          "fieldName": "improvedWrath",
-          "fancyName": "Improved Wrath",
+          "fieldName": "starlightWrath",
+          "fancyName": "Starlight Wrath",
           "location": {
             "rowIdx": 0,
             "colIdx": 1
@@ -16,11 +16,11 @@
           "maxPoints": 5,
           "icon": "spell_nature_abolishmagic",
           "rankDescriptions": [
-            "Reduces the cast time of your Wrath spell by 0.1 sec and its Mana cost by 10%.",
-            "Reduces the cast time of your Wrath spell by 0.2 sec and its Mana cost by 20%.",
-            "Reduces the cast time of your Wrath spell by 0.3 sec and its Mana cost by 30%.",
-            "Reduces the cast time of your Wrath spell by 0.4 sec and its Mana cost by 40%.",
-            "Reduces the cast time of your Wrath spell by 0.5 sec and its Mana cost by 50%."
+            "Reduces the cast time of your Wrath and Starfire spells by 0.1 sec and reduces Wrath Mana cost by 10%.",
+            "Reduces the cast time of your Wrath and Starfire spells by 0.2 sec and reduces Wrath Mana cost by 20%.",
+            "Reduces the cast time of your Wrath and Starfire spells by 0.3 sec and reduces Wrath Mana cost by 30%.",
+            "Reduces the cast time of your Wrath and Starfire spells by 0.4 sec and reduces Wrath Mana cost by 40%.",
+            "Reduces the cast time of your Wrath and Starfire spells by 0.5 sec and reduces Wrath Mana cost by 50%."
           ],
           "rankSpellIds": [
             16814,
@@ -79,8 +79,8 @@
           ]
         },
         {
-          "fieldName": "improvedMoonfire",
-          "fancyName": "Improved Moonfire",
+          "fieldName": "moonAndStars",
+          "fancyName": "Moon and Stars",
           "location": {
             "rowIdx": 1,
             "colIdx": 1
@@ -90,8 +90,8 @@
           "maxPoints": 2,
           "icon": "spell_nature_starfall",
           "rankDescriptions": [
-            "Increases the damage and critical strike chance of your Moonfire spell by 5%.",
-            "Increases the damage and critical strike chance of your Moonfire spell by 10%."
+            "Increases the damage and critical strike chance of your Moonfire spell by 5% and gives your Starfire spell a 50% chance to avoid interruption caused by damage.",
+            "Increases the damage and critical strike chance of your Moonfire spell by 10% and gives your Starfire spell a 100% chance to avoid interruption caused by damage."
           ],
           "rankSpellIds": [
             16821,
@@ -239,19 +239,13 @@
           },
           "spellId": 16850,
           "definitionId": 134394,
-          "maxPoints": 5,
+          "maxPoints": 2,
           "icon": "spell_arcane_starfire",
           "rankDescriptions": [
-            "Reduces the cast time of Starfire by 0.1 sec and Starfire has a 3% chance to stun its target for 3 sec.",
-            "Reduces the cast time of Starfire by 0.2 sec and Starfire has a 6% chance to stun its target for 3 sec.",
-            "Reduces the cast time of Starfire by 0.3 sec and Starfire has a 9% chance to stun its target for 3 sec.",
-            "Reduces the cast time of Starfire by 0.4 sec and Starfire has a 12% chance to stun its target for 3 sec.",
-            "Reduces the cast time of Starfire by 0.5 sec and Starfire has a 15% chance to stun its target for 3 sec."
+            "Gives your Starfire spell a 7% chance to stun the target for 3 sec.",
+            "Gives your Starfire spell a 15% chance to stun the target for 3 sec."
           ],
           "rankSpellIds": [
-            16850,
-            16850,
-            16850,
             16850,
             16850
           ]
@@ -306,9 +300,9 @@
           "maxPoints": 3,
           "icon": "ability_druid_eclipse",
           "rankDescriptions": [
-            "Your Wrath spell reduces the cast time of your next 2 Starfire spells by 0.17 sec. Stores up to 4 charges. Lasts 15 sec.",
-            "Your Wrath spell reduces the cast time of your next 2 Starfire spells by 0.33 sec. Stores up to 4 charges. Lasts 15 sec.",
-            "Your Wrath spell reduces the cast time of your next 2 Starfire spells by 0.50 sec. Stores up to 4 charges. Lasts 15 sec."
+            "Increases the critical strike chance of your Wrath spell by 7%. Your Wrath spell reduces the cast time of your next 2 Starfire spells by 0.17 sec. Stores up to 4 charges. Lasts 15 sec.",
+            "Increases the critical strike chance of your Wrath spell by 14%. Your Wrath spell reduces the cast time of your next 2 Starfire spells by 0.33 sec. Stores up to 4 charges. Lasts 15 sec.",
+            "Increases the critical strike chance of your Wrath spell by 20%. Your Wrath spell reduces the cast time of your next 2 Starfire spells by 0.50 sec. Stores up to 4 charges. Lasts 15 sec."
           ],
           "rankSpellIds": [
             408248,
@@ -317,8 +311,8 @@
           ]
         },
         {
-          "fieldName": "moonfury",
-          "fancyName": "Moonfury",
+          "fieldName": "dreamstate",
+          "fancyName": "Dreamstate",
           "location": {
             "rowIdx": 5,
             "colIdx": 1
@@ -328,11 +322,11 @@
           "maxPoints": 5,
           "icon": "spell_nature_moonglow",
           "rankDescriptions": [
-            "Increases the damage done by your Arcane and Nature spells by 2%.",
-            "Increases the damage done by your Arcane and Nature spells by 4%.",
-            "Increases the damage done by your Arcane and Nature spells by 6%.",
-            "Increases the damage done by your Arcane and Nature spells by 8%.",
-            "Increases the damage done by your Arcane and Nature spells by 10%."
+            "When you cast Innervate on a target other than yourself, you also receive 20% of its mana regeneration benefit.",
+            "When you cast Innervate on a target other than yourself, you also receive 40% of its mana regeneration benefit.",
+            "When you cast Innervate on a target other than yourself, you also receive 60% of its mana regeneration benefit.",
+            "When you cast Innervate on a target other than yourself, you also receive 80% of its mana regeneration benefit.",
+            "When you cast Innervate on a target other than yourself, you also receive 100% of its mana regeneration benefit."
           ],
           "rankSpellIds": [
             16896,
@@ -354,7 +348,7 @@
           "maxPoints": 1,
           "icon": "spell_nature_forceofnature",
           "rankDescriptions": [
-            "Shapeshift into Moonkin Form, increasing Omen of Clarity's chance to trigger by 100%, Armor contribution from items by 360%, and all party or raid members within 45 yards have their Critical Strike chance increased by 3%. Also protects the caster from Polymorph effects and prevents the use of healing spells.<br /><br />The act of shapeshifting frees the caster of Polymorph and Movement Impairing effects."
+            "Shapeshift into Moonkin Form, increasing your Arcane and Nature damage done by 10%, Omen of Clarity's chance to trigger by 100%, Armor contribution from items by 360%, and all party or raid members within 45 yards have their Critical Strike chance increased by 3%. Also protects the caster from Polymorph effects and prevents the use of healing spells.<br /><br />The act of shapeshifting frees the caster of Polymorph and Movement Impairing effects."
           ],
           "rankSpellIds": [
             24858

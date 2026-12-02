@@ -21,6 +21,31 @@
       ]
     },
     {
+      "version": "v1.4.3",
+      "releaseDate": "2026-11-25",
+      "title": "Balance Druid Rework, Stamina Foods & Class Fixes",
+      "summary": "Mid-to-late November WoW Forever hotfixes reworking Balance Druid talents, fixing Well-Fed Stamina foods, Hunter pet crits, and Paladin/Shaman bugs.",
+      "changes": [
+        "Druid (Balance Rework): Improved Wrath renamed to Starlight Wrath (also reduces Starfire cast time); Improved Moonfire renamed to Moon and Stars (Starfire pushback protection); Improved Starfire shortened to 2 points; Eclipse now permanently grants 7–20% Wrath crit; Moonfury replaced by Dreamstate; Moonkin Form now grants +10% Arcane & Nature damage.",
+        "Druid (General & Feral): Hurricane lands its final hit; Genesis affects Hurricane and Tranquility; Feralheart 4pc Energy regen fixed.",
+        "Hunter: Fixed bug where pets had 0% melee crit chance; streamlined summoned Hawk dismissal and targeting; Volley no longer triggers unintended procs.",
+        "Paladin & Shaman: Fixed Judgements failing to refresh below 20% HP; Oath of Light increased to 60 min; Exorcism can now crit; Flametongue Totem Rank 2 fixed.",
+        "Professions & World: Fixed Well-Fed Stamina food bonuses; World Buffs no longer drop when changing zones; Alterac Valley honor/rep shifted toward objectives."
+      ]
+    },
+    {
+      "version": "v1.4.2b",
+      "releaseDate": "2026-11-14",
+      "title": "Shaman Imbue + Totem Stacking, JoC Melee & Wild Growth Tuning",
+      "summary": "Class combat mechanics updates and dungeon XP/loot adjustments.",
+      "changes": [
+        "Shaman: Weapon imbues and weapon totems stack simultaneously (e.g., Windfury Weapon + Windfury Totem); Windfury Totem triggers from melee abilities.",
+        "Paladin: Judgement of Command now counts as a melee attack and triggers on-hit effects.",
+        "Druid (Restoration): Wild Growth healing coefficient doubled (3.3% → 6.6%) and can no longer be cast while moving.",
+        "Dungeons: XP only stops when a party member is 12+ levels above enemies; quest items drop for the entire party."
+      ]
+    },
+    {
       "version": "v1.4.2-Live",
       "releaseDate": "2026-11-10",
       "title": "Twink Balance, Foods & Item Stat Adjustments",
