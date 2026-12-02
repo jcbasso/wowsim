@@ -6814,32 +6814,41 @@
           c3.push({ spellId: 324, condition: "buff_not_active", enabled: true });
           pool['enh_nova_shock'] = c3;
         } else {
-          // Lvl 32 - 60: Chain Lightning (32) + Stormstrike + Windfury Totem (32) + Strength of Earth + Magma/Searing
+          // Lvl 32 - 60: Windfury Totem (32) + Strength of Earth + Stormstrike + Maelstrom Lightning Bolt + Shocks + Fire Totem
+          pool['enh_maelstrom_wf_earth'] = [
+            { spellId: 8512, condition: "totem_le_1s", enabled: true },
+            { spellId: 8075, condition: "totem_le_1s", enabled: true },
+            { spellId: 17364, condition: "on_cd", enabled: true },
+            { spellId: 403, condition: "maelstrom_5", enabled: true },
+            { spellId: 8052, condition: "dot_not_active", enabled: true },
+            { spellId: 8045, condition: "on_cd", enabled: true },
+            { spellId: 3599, condition: "totem_le_1s", enabled: true },
+            { spellId: 324, condition: "buff_not_active", enabled: true }
+          ];
           pool['enh_ss_cl_earth_synergy'] = [
             { spellId: 8512, condition: "totem_le_1s", enabled: true },
             { spellId: 8075, condition: "totem_le_1s", enabled: true },
             { spellId: 17364, condition: "on_cd", enabled: true },
+            { spellId: 403, condition: "maelstrom_5", enabled: true },
             { spellId: 421, condition: "on_cd", enabled: true },
             { spellId: 8045, condition: "on_cd", enabled: true },
             { spellId: 8190, condition: "totem_le_1s", enabled: true },
             { spellId: 324, condition: "buff_not_active", enabled: true }
           ];
           pool['enh_ss_flame_earth_searing'] = [
+            { spellId: 8512, condition: "totem_le_1s", enabled: true },
+            { spellId: 8075, condition: "totem_le_1s", enabled: true },
             { spellId: 17364, condition: "on_cd", enabled: true },
             { spellId: 8052, condition: "dot_not_active", enabled: true },
             { spellId: 8045, condition: "on_cd", enabled: true },
             { spellId: 3599, condition: "totem_le_1s", enabled: true },
             { spellId: 324, condition: "buff_not_active", enabled: true }
           ];
-          pool['enh_full_spellweaver'] = [
-            { spellId: 17364, condition: "on_cd", enabled: true },
-            { spellId: 421, condition: "on_cd", enabled: true },
-            { spellId: 8052, condition: "dot_not_active", enabled: true },
-            { spellId: 8045, condition: "on_cd", enabled: true },
-            { spellId: 1535, condition: "on_cd", enabled: true }
-          ];
           pool['enh_melee_mana_conserve'] = [
+            { spellId: 8512, condition: "totem_le_1s", enabled: true },
+            { spellId: 8075, condition: "totem_le_1s", enabled: true },
             { spellId: 17364, condition: "on_cd", enabled: true },
+            { spellId: 403, condition: "maelstrom_5", enabled: true },
             { spellId: 8045, condition: "on_cd", enabled: true },
             { spellId: 3599, condition: "totem_le_1s", enabled: true },
             { spellId: 324, condition: "buff_not_active", enabled: true }
@@ -7102,7 +7111,7 @@
         15107: { name: "Windwall Totem", icon: "spell_nature_earthbind", school: "Nature", defaultCondition: "totem_le_1s", conditions: [{ id: "totem_le_1s", label: "Drop on pull & refresh when expiring (≤1s)" }] },
         25908: { name: "Tranquil Air Totem", icon: "spell_nature_brilliance", school: "Nature", defaultCondition: "totem_le_1s", conditions: [{ id: "totem_le_1s", label: "Drop on pull & refresh when expiring (≤1s)" }] },
         324: { name: "Lightning Shield", icon: "spell_nature_lightningshield", school: "Nature", defaultCondition: "buff_not_active", conditions: [{ id: "buff_not_active", label: "Maintain 3 Reactive Orb Charges" }] },
-        403: { name: "Lightning Bolt", icon: "spell_nature_lightning", school: "Nature", defaultCondition: "continuous", conditions: [{ id: "continuous", label: "Continuous Nature Nuke" }, { id: "on_cd", label: "Cast on cooldown" }] },
+        403: { name: "Lightning Bolt", icon: "spell_nature_lightning", school: "Nature", defaultCondition: "continuous", conditions: [{ id: "maelstrom_5", label: "Cast Instant & Free at 5 Maelstrom Stacks" }, { id: "continuous", label: "Continuous Nature Nuke" }, { id: "on_cd", label: "Cast on cooldown" }] },
         913: { name: "Healing Wave", icon: "spell_nature_magicimmunity", school: "Nature (Heal)", defaultCondition: "continuous_heal", conditions: [{ id: "continuous_heal", label: "Continuous Throughput Spam (Max HPS)" }, { id: "self_heal_hp50", label: "Emergency Heal (HP < 50%)" }] }
       },
       warrior: {
@@ -7454,6 +7463,16 @@
     };
 
     const rotationPresets = {
+      enh_lvl32_wf: [
+        { spellId: 8512, condition: "totem_le_1s", enabled: true },
+        { spellId: 8075, condition: "totem_le_1s", enabled: true },
+        { spellId: 17364, condition: "on_cd", enabled: true },
+        { spellId: 403, condition: "maelstrom_5", enabled: true },
+        { spellId: 8052, condition: "dot_not_active", enabled: true },
+        { spellId: 8045, condition: "on_cd", enabled: true },
+        { spellId: 3599, condition: "totem_le_1s", enabled: true },
+        { spellId: 324, condition: "buff_not_active", enabled: true }
+      ],
       twink29_burst: [
         { spellId: 17364, condition: "on_cd", enabled: true },
         { spellId: 8052, condition: "dot_not_active", enabled: true },
@@ -10221,7 +10240,7 @@
           AP: 1.0,
           Crit: 12.0,
           Hit: 10.0,
-          Int: 1.85, // WoW Forever: 1 Int = 1 AP (Mental Dexterity 3/3) + 15 Mana + Spell Crit
+          Int: 1.45, // WoW Forever: 1 Int = 1 AP (Mental Dexterity 3/3) + 0.30 SP (Mental Quickness 2/2) + 15 Mana + Spell Crit
           Sta: 0.4,
           SP: 0.4,
           FireSP: 0.4,
@@ -10531,8 +10550,8 @@
 
       // Faction name heuristics
       const itemLower = (item.name || '').toLowerCase();
-      const isHordeOnly = itemLower.includes('of the horde') || itemLower.includes('legionnaire') || itemLower.includes('advisor\'s ring') || itemLower.includes('defiler\'s');
-      const isAllianceOnly = itemLower.includes('of the alliance') || itemLower.includes('protector\'s band') || itemLower.includes('lorekeeper\'s ring') || itemLower.includes('seal of wrynn') || itemLower.includes('highlander\'s');
+      const isHordeOnly = itemLower.includes('of the horde') || itemLower.includes('legionnaire') || itemLower.includes('advisor\'s ring') || itemLower.includes('defiler\'s') || itemLower.includes('first sergeant') || itemLower.includes('stone guard') || itemLower.includes('blood guard') || itemLower.includes('centurion') || itemLower.includes('warlord');
+      const isAllianceOnly = itemLower.includes('of the alliance') || itemLower.includes('protector\'s band') || itemLower.includes('lorekeeper\'s ring') || itemLower.includes('seal of wrynn') || itemLower.includes('highlander\'s') || itemLower.includes('sergeant major') || itemLower.includes('knight-lieutenant') || itemLower.includes('knight-captain') || itemLower.includes('knight-champion') || itemLower.includes('marshal') || itemLower.includes('lieutenant commander');
 
       if (activeFaction === 'Horde') {
         if (isAllianceOnly) return { score: 0, isOverlevel: true, reqLvl: 99, factionMismatch: true, reason: 'Alliance Only' };
@@ -13223,7 +13242,9 @@
           if (!preserveCurrentWeights) selectWeightProfile('elemental');
         } else {
           if (!preserveCurrentWeights) selectWeightProfile('enhancement');
-          if (talentPoints[1] && talentPoints[1][11] > 0) {
+          if (lvl >= 32 && talentPoints[1] && talentPoints[1][11] > 0) {
+            loadRotationPreset('enh_lvl32_wf');
+          } else if (talentPoints[1] && talentPoints[1][11] > 0) {
             loadRotationPreset('twink29_burst');
           } else {
             loadRotationPreset('burst');
@@ -14438,6 +14459,7 @@
       const ancKnowRank = getTal(t1, 2);
       const mentalDexRank = getTal(t1, 4);
       const elemWpnRank = getTal(t1, 6);
+      const shamFocusRank = getTal(t1, 7);
       const anticipationRank = getTal(t1, 8);
       const toughnessRank = getTal(t1, 9);
       const flurryShamanRank = getTal(t1, 10);
@@ -14624,7 +14646,7 @@
       const impCharRef = (typeof importedCharacter !== 'undefined' && importedCharacter && importedCharacter.armoryStats &&
         importedCharacter.class === charClass && importedCharacter.level === level) ? importedCharacter : null;
       const armoryRef = impCharRef ? impCharRef.armoryStats : null;
-      const intMult = (charClass === 'shaman' && ancKnowRank > 0) ? (1 + 0.01 * ancKnowRank) : (charRace === 'gnome' ? 1.05 : 1.0);
+      const intMult = (charClass === 'shaman' && ancKnowRank > 0) ? (1 + 0.02 * ancKnowRank) : (charRace === 'gnome' ? 1.05 : 1.0);
 
       if (armoryRef) {
         const baseGearSt = { Str: 0, Agi: 0, Sta: 0, Int: 0, Spi: 0 };
@@ -14670,7 +14692,7 @@
       let totalSta = baseSta + gearStats.Sta;
       if (charClass === 'shaman' && toughnessRank > 0) totalSta = Math.round(totalSta * (1 + 0.02 * toughnessRank));
       let totalInt = baseInt + gearStats.Int;
-      if (charClass === 'shaman' && ancKnowRank > 0) totalInt = Math.round(totalInt * (1 + 0.01 * ancKnowRank));
+      if (charClass === 'shaman' && ancKnowRank > 0) totalInt = Math.round(totalInt * (1 + 0.02 * ancKnowRank));
       if (charRace === 'gnome') totalInt = Math.round(totalInt * 1.05); // Gnome Expansive Mind (+5% Int)
       let totalSpi = baseSpi + gearStats.Spi;
       if (charRace === 'human') totalSpi = Math.round(totalSpi * 1.05); // Human Spirit (+5% Spi)
@@ -14699,6 +14721,8 @@
         else if (level < 44) rockbiterBonusAP = 244;
         else if (level < 54) rockbiterBonusAP = 335;
         else rockbiterBonusAP = 446;
+        const rbElemMult = [1.0, 1.07, 1.13, 1.20][Math.min(3, elemWpnRank)] || 1.0;
+        rockbiterBonusAP = Math.round(rockbiterBonusAP * rbElemMult);
       }
       if (charClass === 'shaman') {
         totalAP += rockbiterBonusAP;
@@ -14786,14 +14810,16 @@
       let meleeCritPct = 2.2 + (totalAgi / agiPerCrit) + (charClass === 'shaman' ? thunderingStrikesRank * 1.0 : 0) + talentCritBonus + (gearStats.Crit || 0);
       let meleeHitPct = (gearStats.Hit || 0) + talentHitBonus;
       if (talentArmorBonusPct > 0) totalArmor = Math.round(totalArmor * (1 + talentArmorBonusPct));
-      let spellPower = (gearStats.SP || 0) + (charClass === 'shaman' && mentalQuickRank > 0 ? Math.round(totalAP * (0.15 * mentalQuickRank)) : 0);
+      // WoW Forever: Mental Quickness grants 15%/30% of INTELLECT as Spell Power & Healing
+      let spellPower = (gearStats.SP || 0) + (charClass === 'shaman' && mentalQuickRank > 0 ? Math.round(totalInt * (0.15 * mentalQuickRank)) : 0);
       let fireSP = spellPower + (gearStats.FireSP || 0);
       let natureSP = spellPower + (gearStats.NatureSP || 0);
       let frostSP = spellPower + (gearStats.FrostSP || 0);
       let shadowSP = spellPower + (gearStats.ShadowSP || 0);
       let holySP = spellPower + (gearStats.HolySP || 0);
       let healPower = spellPower + (gearStats.Healing || 0);
-      let spellCritPct = 2.5 + (totalInt / 59.5) + (gearStats.Crit || 0);
+      // WoW Forever: Thundering Strikes grants +1%/rank crit to ALL spells and attacks
+      let spellCritPct = 2.5 + (totalInt / 59.5) + (charClass === 'shaman' ? thunderingStrikesRank * 1.0 : 0) + (gearStats.Crit || 0);
 
       // WoW Forever Dec 1, 2026 Hotfix: first 20 Sta/Int give 1 HP/Mana per point, remaining give 15 HP (up from 10) / 15 Mana
       const staHpBonus = totalSta <= 20 ? totalSta : 20 + (totalSta - 20) * 15;
@@ -14982,6 +15008,15 @@
         let lsOrbName = '';
         let nextLsProcTime = 0;
         let stormstrikeNatureCharges = 0;
+        let flurryCharges = 0;
+        let maelstromStacks = 0;
+        let impSsRegenUntil = -1;
+        const mwProcChance = (charClass === 'shaman' && maelstromRank > 0) ? Math.min(0.95, (wpnSpeed * (5 + maelstromRank)) / 60.0) : 0;
+        const rollShamanMeleeProcs = (didCrit) => {
+          if (charClass !== 'shaman') return;
+          if (didCrit && flurryShamanRank > 0) flurryCharges = 3;
+          if (mwProcChance > 0 && Math.random() < mwProcChance) maelstromStacks = Math.min(5, maelstromStacks + 1);
+        };
         let scorchStacks = 0;
         let sunderStacks = 0;
         let sunderArmorPerStack = 0;
@@ -15033,7 +15068,8 @@
             }
             if (maxMana > 0) {
               let mp5Gain = (gearStats.MP5 || 0) * 0.4;
-              let spiGain = (t - lastManaCastTime >= 5.0) ? (totalSpi * 0.22 + 5) : 0;
+              let fullSpiTick = totalSpi * 0.22 + 5;
+              let spiGain = (t - lastManaCastTime >= 5.0) ? fullSpiTick : ((charClass === 'shaman' && t <= impSsRegenUntil) ? fullSpiTick * 0.50 : 0);
               let manaSpringTick = (charClass === 'shaman' && t <= waterTotemUntil && activeWaterTotem === 'mana_spring_totem') ? activeWaterMp2 : 0;
               curMana = Math.min(maxMana, curMana + mp5Gain + spiGain + manaSpringTick);
             }
@@ -15046,12 +15082,8 @@
               if (Math.random() < 0.35) overpowerAvailableUntil = t + 5.0;
             }
             if (charClass === 'shaman' && lsCharges > 0 && t >= nextLsProcTime) {
-              // Reactive Lightning Shield orb discharge
+              // Reactive Lightning Shield orb discharge (does not consume Stormstrike debuff in WoW Forever)
               let orbDmg = lsOrbDmg * (1.0 + 0.05 * impLsRank);
-              if (stormstrikeNatureCharges > 0) {
-                orbDmg *= 1.20;
-                stormstrikeNatureCharges -= 1;
-              }
               iterDamage += orbDmg;
               lsCharges -= 1;
               nextLsProcTime = t + 3.5;
@@ -15123,6 +15155,10 @@
           let curAP = (charClass === 'hunter' ? rangedAP : totalAP) + (t <= crusaderActiveUntil ? 200 : 0) + dynamicEarthAP;
           if (!isPureCaster && t >= nextSwingTime && t <= duration) {
             let hasteMult = 1.0;
+            if (charClass === 'shaman' && flurryShamanRank > 0 && flurryCharges > 0) {
+              hasteMult *= (1.0 + 0.06 * flurryShamanRank);
+              flurryCharges -= 1;
+            }
             if (charClass === 'rogue' && t <= sliceDiceActiveUntil) hasteMult *= (1.0 + sliceDiceHaste);
             if (charClass === 'rogue' && t <= bladeFlurryActiveUntil) hasteMult *= 1.20;
             if (charClass === 'hunter' && t <= rapidFireActiveUntil) hasteMult *= 1.40;
@@ -15157,6 +15193,7 @@
               } else {
                 iterDamage += mitigatedDmg;
                 recordAction(swingName, 'Physical', swingIcon, mitigatedDmg, true, true, isCrit, false);
+                rollShamanMeleeProcs(isCrit);
                 if (charClass === 'warrior') {
                   rage = Math.min(100, rage + Math.round(Math.min(30, Math.max(6, (mitigatedDmg / Math.max(1, level)) * 7.8))));
                 }
@@ -15188,26 +15225,30 @@
                   let wfTotemCrit = Math.random() < effCritChance;
                   if (wfTotemCrit) wfTotemSwingDmg *= 2.0;
                   iterDamage += wfTotemSwingDmg;
+                  rollShamanMeleeProcs(wfTotemCrit);
                   recordAction(`Windfury Totem (Rank ${activeAirWfRank})`, 'Physical', 'spell_nature_windfury', wfTotemSwingDmg, false, true, wfTotemCrit, false);
                 }
               }
 
-              // Shaman Weapon Imbue procs (Windfury, Flametongue, Frostbrand)
+              // Shaman Weapon Imbue procs (Windfury = 2 extra physical attacks w/ 2.0x crit, Elemental Weapons +13/27/40% WF & +5/10/15% FT/FB)
               if (charClass === 'shaman' && imbue === 'WindfuryWeapon' && level >= 30) {
                 if (Math.random() < 0.20) {
                   let wfBonusAP = level >= 60 ? 445 : (level >= 50 ? 333 : (level >= 40 ? 229 : 106));
-                  let elemWpnMult = 1.0 + (elemWpnRank === 3 ? 0.20 : (elemWpnRank === 2 ? 0.14 : (elemWpnRank === 1 ? 0.07 : 0.0)));
-                  let wfSwingDmg = (minD + Math.random() * (maxD - minD) + ((curAP + wfBonusAP * elemWpnMult) / 14.0) * wpnSpeed) * (1.0 - curArmorDR) * 2.0;
-                  let wfCrit = Math.random() < effCritChance;
-                  if (wfCrit) wfSwingDmg *= 1.5;
-                  iterDamage += wfSwingDmg;
+                  let wfElemMult = [1.0, 1.13, 1.27, 1.40][Math.min(3, elemWpnRank)] || 1.0;
                   const wfRank = level >= 60 ? 4 : (level >= 50 ? 3 : (level >= 40 ? 2 : 1));
-                  recordAction('Windfury Weapon (Rank ' + wfRank + ')', 'Physical', 'spell_nature_cyclone', wfSwingDmg, false, true, wfCrit, false);
+                  for (let wfHit = 0; wfHit < 2; wfHit++) {
+                    let wfSwingDmg = (minD + Math.random() * (maxD - minD) + ((curAP + wfBonusAP * wfElemMult) / 14.0) * wpnSpeed) * (1.0 - curArmorDR) * talentDmgBonus;
+                    let wfCrit = Math.random() < effCritChance;
+                    if (wfCrit) wfSwingDmg *= 2.0;
+                    iterDamage += wfSwingDmg;
+                    rollShamanMeleeProcs(wfCrit);
+                    recordAction('Windfury Weapon (Rank ' + wfRank + ')', 'Physical', 'spell_nature_cyclone', wfSwingDmg, false, true, wfCrit, false);
+                  }
                 }
               } else if (charClass === 'shaman' && imbue === 'FlametongueWeapon' && level >= 10) {
-                let elemWpnMult = 1.0 + (elemWpnRank === 3 ? 0.20 : (elemWpnRank === 2 ? 0.14 : (elemWpnRank === 1 ? 0.07 : 0.0)));
+                let ftElemMult = [1.0, 1.05, 1.10, 1.15][Math.min(3, elemWpnRank)] || 1.0;
                 let ftBase = (12 + level * 1.6) * (wpnSpeed / 2.0) + (fireSP * 0.10 * (wpnSpeed / 2.6));
-                let ftDmg = ftBase * elemWpnMult;
+                let ftDmg = ftBase * ftElemMult;
                 let ftCrit = Math.random() < spellCritChance;
                 if (ftCrit) ftDmg *= 1.5;
                 iterDamage += ftDmg;
@@ -15215,7 +15256,8 @@
                 recordAction('Flametongue Weapon (Rank ' + ftRank + ')', 'Fire', 'spell_fire_flametounge', ftDmg, false, true, ftCrit, false);
               } else if (charClass === 'shaman' && imbue === 'FrostbrandWeapon' && level >= 20) {
                 if (Math.random() < 0.20) {
-                  let fbDmg = (45 + level * 2.2) + frostSP * 0.15;
+                  let fbElemMult = [1.0, 1.05, 1.10, 1.15][Math.min(3, elemWpnRank)] || 1.0;
+                  let fbDmg = ((45 + level * 2.2) + frostSP * 0.15) * fbElemMult;
                   let fbCrit = Math.random() < spellCritChance;
                   if (fbCrit) fbDmg *= 1.5;
                   iterDamage += fbDmg;
@@ -15292,10 +15334,19 @@
               } else if (cond === 'on_proc') {
                 if (sid === 7384 && t > overpowerAvailableUntil) continue;
                 if (sid === 11601 && t > revengeAvailableUntil) continue;
+              } else if (cond === 'maelstrom_5') {
+                if (maelstromStacks < 5) continue;
               }
 
               const rData = sInfo.data || {};
-              const manaCost = Math.round((rData.mana || rData.manaCost || 0) * (1.0 - (charClass === 'shaman' ? tidalFocusRank * 0.01 : 0)));
+              let rawMana = rData.mana || rData.manaCost || 0;
+              if (charClass === 'shaman' && shamFocusRank > 0 && (isShock || sid === 324)) {
+                rawMana = rawMana * 0.55; // Shamanistic Focus: -45% Shock & Lightning Shield mana cost
+              }
+              if (charClass === 'shaman' && sid === 403 && maelstromStacks > 0) {
+                rawMana = rawMana * Math.max(0, 1.0 - 0.20 * maelstromStacks); // Maelstrom Weapon: -20% LB mana per stack
+              }
+              const manaCost = Math.round(rawMana * (1.0 - (charClass === 'shaman' ? tidalFocusRank * 0.01 : 0)));
               const rageCost = rData.rageCost || 0;
               const energyCost = rData.energy || 0;
 
@@ -15317,27 +15368,33 @@
               let gcdAdvance = (charClass === 'rogue' || (charClass === 'druid' && rData.energy)) ? 1.0 : 1.5;
 
               // SHAMAN SPELLS
-              if (sid === 17364) { // Stormstrike
+              if (sid === 17364) { // Stormstrike (WoW Forever: 100% weapon dmg, +20% next LB/CL/ES, 10s CD)
                 const hasRageOfTheStorm = Boolean(mhItem && mhItem.id === 280604); // Rage of the Storm: +10% Stormstrike damage
-                let ssDmg = (wpnMin + Math.random() * (wpnMax - wpnMin) + (curAP / 14.0) * wpnSpeed) * 1.45 * (hasRageOfTheStorm ? 1.10 : 1.0) * (1.0 - curArmorDR);
-                let isCrit = Math.random() < critChance;
+                let ssDmg = (wpnMin + Math.random() * (wpnMax - wpnMin) + (curAP / 14.0) * wpnSpeed) * 1.0 * (hasRageOfTheStorm ? 1.10 : 1.0) * (1.0 - curArmorDR) * talentDmgBonus;
+                let isCrit = Math.random() < effCritChance;
                 if (isCrit) ssDmg *= 2.0;
                 iterDamage += ssDmg;
-                stormstrikeNatureCharges = 2; // +25% Nature dmg to next 2 Nature hits!
-                if (impSsRank > 0) curMana = Math.min(maxMana, curMana + Math.round(maxMana * 0.08 * impSsRank));
-                cdUntil[sid] = t + (impSsRank > 0 ? 10.0 - impSsRank : 10.0);
+                rollShamanMeleeProcs(isCrit);
+                stormstrikeNatureCharges = 1; // +20% Nature dmg to next LB, CL, or Earth Shock!
+                if (impSsRank > 0 && Math.random() < (0.50 * impSsRank)) {
+                  impSsRegenUntil = t + 15.0; // 50% mana regeneration while casting for 15s
+                }
+                cdUntil[sid] = t + 10.0;
                 recordAction(sInfo.name, 'Physical', sInfo.icon, ssDmg, true, true, isCrit, false);
 
-                // Stormstrike weapon hit can independently proc Windfury Weapon Imbue
+                // Stormstrike weapon hit can independently proc Windfury Weapon Imbue (2 extra physical swings, 2.0x crit)
                 if (charClass === 'shaman' && imbue === 'WindfuryWeapon' && level >= 30 && Math.random() < 0.20) {
                   let wfBonusAP = level >= 60 ? 445 : (level >= 50 ? 333 : (level >= 40 ? 229 : 106));
-                  let elemWpnMult = 1.0 + (elemWpnRank === 3 ? 0.20 : (elemWpnRank === 2 ? 0.14 : (elemWpnRank === 1 ? 0.07 : 0.0)));
-                  let wfSwingDmg = (wpnMin + Math.random() * (wpnMax - wpnMin) + ((curAP + wfBonusAP * elemWpnMult) / 14.0) * wpnSpeed) * (1.0 - curArmorDR) * 2.0;
-                  let wfCrit = Math.random() < effCritChance;
-                  if (wfCrit) wfSwingDmg *= 1.5;
-                  iterDamage += wfSwingDmg;
+                  let wfElemMult = [1.0, 1.13, 1.27, 1.40][Math.min(3, elemWpnRank)] || 1.0;
                   const wfRank = level >= 60 ? 4 : (level >= 50 ? 3 : (level >= 40 ? 2 : 1));
-                  recordAction('Windfury Weapon (Rank ' + wfRank + ')', 'Physical', 'spell_nature_cyclone', wfSwingDmg, false, true, wfCrit, false);
+                  for (let wfHit = 0; wfHit < 2; wfHit++) {
+                    let wfSwingDmg = (wpnMin + Math.random() * (wpnMax - wpnMin) + ((curAP + wfBonusAP * wfElemMult) / 14.0) * wpnSpeed) * (1.0 - curArmorDR) * talentDmgBonus;
+                    let wfCrit = Math.random() < effCritChance;
+                    if (wfCrit) wfSwingDmg *= 2.0;
+                    iterDamage += wfSwingDmg;
+                    rollShamanMeleeProcs(wfCrit);
+                    recordAction('Windfury Weapon (Rank ' + wfRank + ')', 'Physical', 'spell_nature_cyclone', wfSwingDmg, false, true, wfCrit, false);
+                  }
                 }
 
                 // Stormstrike weapon hit also triggers Flametongue Totem if active
@@ -15355,19 +15412,18 @@
                   let wfTotemCrit = Math.random() < effCritChance;
                   if (wfTotemCrit) wfTotemSwingDmg *= 2.0;
                   iterDamage += wfTotemSwingDmg;
+                  rollShamanMeleeProcs(wfTotemCrit);
                   recordAction(`Windfury Totem (Rank ${activeAirWfRank})`, 'Physical', 'spell_nature_windfury', wfTotemSwingDmg, false, true, wfTotemCrit, false);
                 }
-              } else if (sid === 421) { // Chain Lightning (Scales with Maelstrom Weapon & Stormstrike debuff!)
+              } else if (sid === 421) { // Chain Lightning
                 let clBase = (rData.minD || 196) + Math.random() * ((rData.maxD || 222) - (rData.minD || 196));
-                let maelstromMult = (maelstromRank > 0) ? (1.0 + 0.05 * maelstromRank) : 1.0;
-                if (maelstromRank > 0) curMana = Math.min(maxMana, curMana + Math.round(manaCost * 0.12 * maelstromRank));
-                let clDmg = (clBase + (natureSP * 0.75)) * maelstromMult;
-                if (stormstrikeNatureCharges > 0) { clDmg *= 1.25; stormstrikeNatureCharges -= 1; }
+                let clDmg = (clBase + (natureSP * 0.714));
+                if (stormstrikeNatureCharges > 0) { clDmg *= 1.20; stormstrikeNatureCharges -= 1; }
                 let isCrit = Math.random() < spellCritChance;
                 if (isCrit) clDmg *= 1.5;
                 iterDamage += clDmg;
                 cdUntil[sid] = t + 6.0;
-                gcdAdvance = 1.5;
+                gcdAdvance = 2.0;
                 recordAction(sInfo.name, 'Nature', sInfo.icon, clDmg, true, true, isCrit, false);
               } else if (sid === 8045) { // Earth Shock
                 let esBase = (rData.minD || 64) + Math.random() * ((rData.maxD || 69) - (rData.minD || 64));
@@ -15486,7 +15542,7 @@
                 lsOrbDmg = (rData.dmg || 29) + (natureSP * 0.26);
                 lsOrbName = sInfo.name;
                 recordAction(sInfo.name, 'Nature', sInfo.icon, 0, true, true, false, false);
-              } else if (sid === 403) { // Lightning Bolt
+              } else if (sid === 403) { // Lightning Bolt (consumes Maelstrom Weapon stacks for -20% cast time & mana per stack)
                 let lbBase = (rData.minD || 15) + Math.random() * ((rData.maxD || 18) - (rData.minD || 15));
                 let lbDmg = lbBase + (natureSP * 0.714);
                 if (stormstrikeNatureCharges > 0) { lbDmg *= 1.20; stormstrikeNatureCharges -= 1; }
@@ -15494,8 +15550,11 @@
                 let isCrit = Math.random() < (spellCritChance + (hasLightningsGrasp ? 0.01 : 0));
                 if (isCrit) lbDmg *= 1.5;
                 iterDamage += lbDmg;
-                gcdAdvance = 2.0;
-                recordAction(sInfo.name, 'Nature', sInfo.icon, lbDmg, true, true, isCrit, false);
+                const mwCastTime = Math.max(1.5, 2.0 * Math.max(0, 1.0 - 0.20 * maelstromStacks));
+                const lbLabel = (maelstromStacks >= 5) ? (sInfo.name + ' (Maelstrom)') : sInfo.name;
+                maelstromStacks = 0;
+                gcdAdvance = mwCastTime;
+                recordAction(lbLabel, 'Nature', sInfo.icon, lbDmg, true, true, isCrit, false);
               } else if (sid === 913 || sid === 547 || sid === 332 || sid === 331) { // Healing Wave
                 gcdAdvance = 2.5;
                 recordAction(sInfo.name, 'Nature', sInfo.icon, 0, true, true, false, false);
@@ -16005,7 +16064,7 @@
       let bossLvl = level + 2;
       let tankArmorDenom = totalArmor + 400 + (85 * bossLvl);
       let armorDrPct = Math.round(Math.min(0.75, Math.max(0.05, totalArmor / tankArmorDenom)) * 1000) / 10;
-      let dodgePct = Math.round((4.2 + (totalAgi / 14.5) + (anticipationRank * 1.0) + (gearStats.Def * 0.04) + (gearStats.Dodge || 0) + (charRace === 'nightelf' ? 1.0 : 0)) * 10) / 10;
+      let dodgePct = Math.round((4.2 + (totalAgi / 14.5) + (anticipationRank * 2.0) + (gearStats.Def * 0.04) + (gearStats.Dodge || 0) + (charRace === 'nightelf' ? 1.0 : 0)) * 10) / 10;
       let parryPct = (spiritWpnRank > 0 || charClass === 'warrior' || charClass === 'paladin' || charClass === 'rogue') ? Math.round((5.0 + gearStats.Def * 0.04) * 10) / 10 : 0.0;
       let blockPct = hasShield ? Math.round((5.0 + gearStats.Def * 0.04 + anticipationRank * 1.0) * 10) / 10 : 0.0;
       blockVal = hasShield ? Math.round(8 + (level * 0.65) + (totalStr / 20) + (gearStats.Block || 0)) : 0;
@@ -16537,11 +16596,18 @@
         const intSub = document.getElementById('attr-int-sub');
         if (intSub) {
           const mentalDexRank = (activeCharacterClass === 'shaman' && talentPoints && talentPoints[1]) ? (talentPoints[1][4] || 0) : 0;
-          if (mentalDexRank > 0 && st.int) {
-            const mdAP = (mentalDexRank === 3) ? st.int : Math.round(st.int * (mentalDexRank * 0.33));
-            intSub.innerHTML = `<span style="color:#60a5fa;">+${st.int * 15} Mana</span> • <span style="color:#fbbf24;font-weight:700;">+${mdAP} AP</span>`;
+          const mentalQuickRankUI = (activeCharacterClass === 'shaman' && talentPoints && talentPoints[1]) ? (talentPoints[1][14] || 0) : 0;
+          if ((mentalDexRank > 0 || mentalQuickRankUI > 0) && st.int) {
+            const mdAP = mentalDexRank > 0 ? ((mentalDexRank === 3) ? st.int : Math.round(st.int * (mentalDexRank * 0.33))) : 0;
+            const mqSP = mentalQuickRankUI > 0 ? Math.round(st.int * (0.15 * mentalQuickRankUI)) : 0;
+            let parts = [`<span style="color:#60a5fa;">+${st.int * 15} Mana</span>`];
+            if (mdAP > 0) parts.push(`<span style="color:#fbbf24;font-weight:700;">+${mdAP} AP</span>`);
+            if (mqSP > 0) parts.push(`<span style="color:#c084fc;font-weight:700;">+${mqSP} SP</span>`);
+            intSub.innerHTML = parts.join(' • ');
             if (intSub.parentElement) {
-              intSub.parentElement.title = `Intellect grants +${st.int * 15} Mana, +${(st.int / 59.5).toFixed(1)}% Spell Crit, and +${mdAP} Attack Power (Mental Dexterity ${mentalDexRank}/3: ${(mentalDexRank === 3 ? 100 : Math.round(mentalDexRank * 33.3))}% Int -> AP)!`;
+              intSub.parentElement.title = `Intellect grants +${st.int * 15} Mana, +${(st.int / 59.5).toFixed(1)}% Spell Crit` +
+                (mdAP > 0 ? `, +${mdAP} AP (Mental Dexterity ${mentalDexRank}/3)` : '') +
+                (mqSP > 0 ? `, and +${mqSP} Spell Power (Mental Quickness ${mentalQuickRankUI}/2: ${mentalQuickRankUI * 15}% Int -> SP)` : '') + '.';
             }
           } else {
             intSub.textContent = st.maxMana > 0 ? `+${(st.int || 0) * 15} Mana` : ('Base ' + (st.baseInt || '--'));
