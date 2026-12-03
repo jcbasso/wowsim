@@ -16,7 +16,7 @@ SlashCmdList["WOWSIMLAB"] = function(msg)
             return
         end
         local snap = snapOrErr
-        print(string.format("|cff00e5ff[WoWSimLab]|r Synced %s (Lvl %d): %d Bag items, %d Bank items, %d Professions, %d Owned total. Type |cffffd100/reload|r to save WoWSimLab.lua for Drag & Drop, or press Ctrl+C!", snap.name or "Character", snap.level or 1, #(snap.bags or {}), #(snap.bank or {}), #(snap.professions or {}), #(snap.ownedItems or {})))
+        print(string.format("|cff00e5ff[WoWSimLab]|r Synced %s (Lvl %d): %d Bag, %d Bank, %d Equip Sets, %d Owned total. Type |cffffd100/reload|r to save WoWSimLab.lua!", snap.name or "Character", snap.level or 1, #(snap.bags or {}), #(snap.bank or {}), #(snap.equipmentSets or {}), #(snap.ownedItems or {})))
         WoWSimLab:ShowExportPopup(snap)
     else
         WoWSimLab:ToggleUI()
@@ -31,7 +31,7 @@ SlashCmdList["SIMSYNC"] = function()
         return
     end
     local snap = snapOrErr
-    print(string.format("|cff00e5ff[WoWSimLab]|r Synced %s (Lvl %d): %d Bag items, %d Bank items, %d Owned items total. Type |cffffd100/reload|r to save WoWSimLab.lua for Drag & Drop, or press Ctrl+C!", snap.name or "Character", snap.level or 1, #(snap.bags or {}), #(snap.bank or {}), #(snap.ownedItems or {})))
+    print(string.format("|cff00e5ff[WoWSimLab]|r Synced %s (Lvl %d): %d Bag, %d Bank, %d Equip Sets, %d Owned total. Type |cffffd100/reload|r to save WoWSimLab.lua!", snap.name or "Character", snap.level or 1, #(snap.bags or {}), #(snap.bank or {}), #(snap.equipmentSets or {}), #(snap.ownedItems or {})))
     WoWSimLab:ShowExportPopup(snap)
 end
 
@@ -442,6 +442,7 @@ eventFrame:RegisterEvent("BANKFRAME_CLOSED")
 eventFrame:RegisterEvent("PLAYERBANKSLOTS_CHANGED")
 eventFrame:RegisterEvent("BAG_UPDATE")
 eventFrame:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
+eventFrame:RegisterEvent("EQUIPMENT_SETS_CHANGED")
 eventFrame:RegisterEvent("SKILL_LINES_CHANGED")
 eventFrame:RegisterEvent("UPDATE_FACTION")
 eventFrame:RegisterEvent("CHARACTER_POINTS_CHANGED")
@@ -498,7 +499,7 @@ eventFrame:SetScript("OnEvent", function(self, event, ...)
     elseif event == "BANKFRAME_CLOSED" then
         ThrottledAutoSync(true)
         WoWSimLab.isBankOpen = false
-    elseif event == "BAG_UPDATE" or event == "PLAYER_EQUIPMENT_CHANGED" or event == "SKILL_LINES_CHANGED" or event == "UPDATE_FACTION" or event == "CHARACTER_POINTS_CHANGED" then
+    elseif event == "BAG_UPDATE" or event == "PLAYER_EQUIPMENT_CHANGED" or event == "EQUIPMENT_SETS_CHANGED" or event == "SKILL_LINES_CHANGED" or event == "UPDATE_FACTION" or event == "CHARACTER_POINTS_CHANGED" then
         ThrottledAutoSync(false)
     elseif event == "UNIT_COMBAT" and isTesting then
         local unit, action, indicator, amount, damageType = ...

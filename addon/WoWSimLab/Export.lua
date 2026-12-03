@@ -223,6 +223,48 @@ function WoWSimLab:ScanPvPRank()
     return rankNumber, rankName
 end
 
+-- Scan Blizzard built-in Equipment Manager sets (C_EquipmentSet API)
+local INV_SLOT_ID_TO_NAME = {
+    [1] = "head", [2] = "neck", [3] = "shoulders",
+    [5] = "chest", [6] = "waist", [7] = "legs",
+    [8] = "feet", [9] = "wrist", [10] = "hands",
+    [11] = "ring1", [12] = "ring2",
+    [13] = "trinket1", [14] = "trinket2",
+    [15] = "back", [16] = "mainhand", [17] = "offhand", [18] = "relic"
+}
+
+function WoWSimLab:ScanEquipmentSets()
+    local sets = {}
+    if not C_EquipmentSet or not C_EquipmentSet.GetEquipmentSetIDs then return sets end
+    local setIds = C_EquipmentSet.GetEquipmentSetIDs()
+    if type(setIds) ~= "table" then return sets end
+    for _, setId in ipairs(setIds) do
+        local name, iconFileID, _, isEquipped, numItems, numEquipped, numInInventory, numLost = C_EquipmentSet.GetEquipmentSetInfo(setId)
+        local itemIds = C_EquipmentSet.GetItemIDs and C_EquipmentSet.GetItemIDs(setId) or {}
+        local slotGear = {}
+        if type(itemIds) == "table" then
+            for invSlot, itemId in pairs(itemIds) do
+                local sName = INV_SLOT_ID_TO_NAME[invSlot]
+                if sName and type(itemId) == "number" and itemId > 0 then
+                    slotGear[sName] = itemId
+                end
+            end
+        end
+        table.insert(sets, {
+            id = setId,
+            name = name or ("Set " .. tostring(setId)),
+            icon = iconFileID,
+            isEquipped = isEquipped and true or false,
+            numItems = numItems or 0,
+            numEquipped = numEquipped or 0,
+            numInInventory = numInInventory or 0,
+            numLost = numLost or 0,
+            gear = slotGear
+        })
+    end
+    return sets
+end
+
 -- Collects full per-talent point strings (e.g. "000000000000000-505030300410000-000000000000000") and tree totals ("0-21-0")
 function WoWSimLab:ScanTalents()
     local treeTotals = {}
@@ -345,6 +387,7 @@ function WoWSimLab:CaptureCharacterSnapshot(testMeta)
     local pvpRank, pvpRankName = safeCall(function() return self:ScanPvPRank() end)
     pvpRank, pvpRankName = pvpRank or 0, pvpRankName or "None"
     local bagItems = safeCall(function() return self:ScanBagsInventory() end) or {}
+    local equipmentSets = safeCall(function() return self:ScanEquipmentSets() end) or {}
 
     -- Keep previously scanned bank cache unless bank is currently open and non-empty
     local cachedBank = prevCharData.bank or {}
@@ -400,7 +443,7 @@ function WoWSimLab:CaptureCharacterSnapshot(testMeta)
     end
 
     local snapshot = {
-        addon_version = "1.2.0",
+        addon_version = "1.3.0",
         session_id = testMeta and testMeta.sessionId or ("simsync_" .. time()),
         timestamp = date("%Y-%m-%d %H:%M:%S"),
         name = charName,
@@ -429,6 +472,7 @@ function WoWSimLab:CaptureCharacterSnapshot(testMeta)
         bank = cachedBank,
         bankLastUpdated = bankLastUpdated,
         ownedItems = ownedList,
+        equipmentSets = equipmentSets,
         talents = talentSummary,
         talentFull = talentFull,
         buffs = buffs,
