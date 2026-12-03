@@ -109,27 +109,48 @@ function WoWSimLab:ScanBagsInventory()
     return bagItems
 end
 
--- Scan player's Bank when Bank frame is open (Main bank -1 + Bank Bags 5..10)
+-- Scan player's Bank when Bank frame is open
+-- Supports BOTH modern WoW Forever Character Bank Tabs (Enum.BagIndex.CharacterBankTab_1..9) AND legacy Classic (-1, 5..10)
 function WoWSimLab:ScanBankInventory()
     local bankItems = {}
-    local bankBags = { -1, 5, 6, 7, 8, 9, 10 }
+    local bankBags = {}
+    local seenBag = {}
+    local function addBagId(id)
+        if id ~= nil and not seenBag[id] then
+            seenBag[id] = true
+            table.insert(bankBags, id)
+        end
+    end
+
+    if Enum and Enum.BagIndex then
+        for tab = 1, 9 do
+            addBagId(Enum.BagIndex["CharacterBankTab_" .. tab])
+        end
+        addBagId(Enum.BagIndex.Bank)
+    end
+    for _, legacyId in ipairs({ -1, 5, 6, 7, 8, 9, 10, 11 }) do
+        addBagId(legacyId)
+    end
+
     for _, bag in ipairs(bankBags) do
         local numSlots = SafeGetBagSlots(bag)
-        for slot = 1, numSlots do
-            local link = SafeGetBagItemLink(bag, slot)
-            if link then
-                local iId, eId, iName = ParseItemLink(link)
-                if iId and iId > 0 then
-                    local count = SafeGetBagItemCount(bag, slot)
-                    table.insert(bankItems, {
-                        id = iId,
-                        enchant = eId,
-                        name = iName,
-                        count = count,
-                        bag = bag,
-                        slot = slot,
-                        location = "bank"
-                    })
+        if numSlots and numSlots > 0 then
+            for slot = 1, numSlots do
+                local link = SafeGetBagItemLink(bag, slot)
+                if link then
+                    local iId, eId, iName = ParseItemLink(link)
+                    if iId and iId > 0 then
+                        local count = SafeGetBagItemCount(bag, slot)
+                        table.insert(bankItems, {
+                            id = iId,
+                            enchant = eId,
+                            name = iName,
+                            count = count,
+                            bag = bag,
+                            slot = slot,
+                            location = "bank"
+                        })
+                    end
                 end
             end
         end
@@ -239,43 +260,52 @@ function WoWSimLab:CaptureCharacterSnapshot(testMeta)
     WoWSimLabDB.characters = WoWSimLabDB.characters or {}
     local prevCharData = WoWSimLabDB.characters[charKey] or {}
 
-    -- Attributes & Health/Mana
-    local str = UnitStat("player", 1) or 0
-    local agi = UnitStat("player", 2) or 0
-    local sta = UnitStat("player", 3) or 0
-    local int = UnitStat("player", 4) or 0
-    local spi = UnitStat("player", 5) or 0
-    local maxHP = UnitHealthMax("player") or 0
-    local maxMana = UnitPowerMax and UnitPowerMax("player", 0) or (UnitManaMax and UnitManaMax("player") or 0)
+    local function safeCall(fn, ...)
+        if type(fn) ~= "function" then return nil end
+        local ok, a, b, c = pcall(fn, ...)
+        if ok then return a, b, c end
+        return nil
+    end
 
-    local baseAP, posAP, negAP = UnitAttackPower("player")
+    -- Attributes & Health/Mana
+    local _, str = safeCall(UnitStat, "player", 1)
+    local _, agi = safeCall(UnitStat, "player", 2)
+    local _, sta = safeCall(UnitStat, "player", 3)
+    local _, int = safeCall(UnitStat, "player", 4)
+    local _, spi = safeCall(UnitStat, "player", 5)
+    str, agi, sta, int, spi = str or 0, agi or 0, sta or 0, int or 0, spi or 0
+    local maxHP = safeCall(UnitHealthMax, "player") or 0
+    local maxMana = safeCall(UnitPowerMax, "player", 0) or safeCall(UnitManaMax, "player") or 0
+
+    local baseAP, posAP, negAP = safeCall(UnitAttackPower, "player")
     local totalAP = (baseAP or 0) + (posAP or 0) + (negAP or 0)
 
-    local rangedBaseAP, rangedPosAP, rangedNegAP = UnitRangedAttackPower("player")
+    local rangedBaseAP, rangedPosAP, rangedNegAP = safeCall(UnitRangedAttackPower, "player")
     local totalRangedAP = (rangedBaseAP or 0) + (rangedPosAP or 0) + (rangedNegAP or 0)
 
-    local meleeCrit = GetCritChance and GetCritChance() or 0.0
-    local rangedCrit = GetRangedCritChance and GetRangedCritChance() or 0.0
-    local spellCrit = GetSpellCritChance and GetSpellCritChance(1) or 0.0
-    local hitMod = GetHitModifier and GetHitModifier() or 0.0
+    local meleeCrit = safeCall(GetCritChance) or 0.0
+    local rangedCrit = safeCall(GetRangedCritChance) or 0.0
+    local spellCrit = safeCall(GetSpellCritChance, 1) or 0.0
+    local hitMod = safeCall(GetHitModifier) or 0.0
 
-    local _, effectiveArmor = UnitArmor("player")
-    local baseDef, bonusDef = UnitDefense("player")
-    local dodge = GetDodgeChance and GetDodgeChance() or 0.0
-    local parry = GetParryChance and GetParryChance() or 0.0
-    local block = GetBlockChance and GetBlockChance() or 0.0
-    local blockVal = GetShieldBlock and GetShieldBlock() or 0
+    local _, effectiveArmor = safeCall(UnitArmor, "player")
+    local baseDef, bonusDef = safeCall(UnitDefense, "player")
+    local dodge = safeCall(GetDodgeChance) or 0.0
+    local parry = safeCall(GetParryChance) or 0.0
+    local block = safeCall(GetBlockChance) or 0.0
+    local blockVal = safeCall(GetShieldBlock) or 0
 
     -- Resistances (Holy=1, Fire=2, Nature=3, Frost=4, Shadow=5, Arcane=6)
-    local fireRes = select(2, UnitResistance("player", 2)) or 0
-    local natureRes = select(2, UnitResistance("player", 3)) or 0
-    local frostRes = select(2, UnitResistance("player", 4)) or 0
-    local shadowRes = select(2, UnitResistance("player", 5)) or 0
-    local arcaneRes = select(2, UnitResistance("player", 6)) or 0
+    local _, fireRes = safeCall(UnitResistance, "player", 2)
+    local _, natureRes = safeCall(UnitResistance, "player", 3)
+    local _, frostRes = safeCall(UnitResistance, "player", 4)
+    local _, shadowRes = safeCall(UnitResistance, "player", 5)
+    local _, arcaneRes = safeCall(UnitResistance, "player", 6)
+    fireRes, natureRes, frostRes, shadowRes, arcaneRes = fireRes or 0, natureRes or 0, frostRes or 0, shadowRes or 0, arcaneRes or 0
 
     -- Weapon bounds
-    local mhLow, mhHigh = UnitDamage("player")
-    local mhSpeed = UnitAttackSpeed("player")
+    local mhLow, mhHigh = safeCall(UnitDamage, "player")
+    local mhSpeed = safeCall(UnitAttackSpeed, "player")
 
     -- Explicit slot constants (supports both ring1/ring2 and finger1/finger2)
     local slots = {
@@ -308,18 +338,20 @@ function WoWSimLab:CaptureCharacterSnapshot(testMeta)
     gear.finger1 = gear.ring1
     gear.finger2 = gear.ring2
 
-    local talentSummary, talentFull = self:ScanTalents()
-    local professions = self:ScanProfessions()
-    local reputations = self:ScanReputations()
-    local pvpRank, pvpRankName = self:ScanPvPRank()
-    local bagItems = self:ScanBagsInventory()
+    local talentSummary, talentFull = safeCall(function() return self:ScanTalents() end)
+    talentSummary, talentFull = talentSummary or "0-0-0", talentFull or ""
+    local professions = safeCall(function() return self:ScanProfessions() end) or {}
+    local reputations = safeCall(function() return self:ScanReputations() end) or {}
+    local pvpRank, pvpRankName = safeCall(function() return self:ScanPvPRank() end)
+    pvpRank, pvpRankName = pvpRank or 0, pvpRankName or "None"
+    local bagItems = safeCall(function() return self:ScanBagsInventory() end) or {}
 
     -- Keep previously scanned bank cache unless bank is currently open and non-empty
     local cachedBank = prevCharData.bank or {}
     local bankLastUpdated = prevCharData.bankLastUpdated or nil
     if self.isBankOpen then
-        local freshBank = self:ScanBankInventory()
-        if #freshBank > 0 or SafeGetBagSlots(-1) > 0 then
+        local freshBank = safeCall(function() return self:ScanBankInventory() end) or {}
+        if #freshBank > 0 then
             cachedBank = freshBank
             bankLastUpdated = date("%Y-%m-%d %H:%M:%S")
         end

@@ -478,11 +478,19 @@ eventFrame:SetScript("OnEvent", function(self, event, ...)
         ThrottledAutoSync(true)
     elseif event == "BANKFRAME_OPENED" then
         WoWSimLab.isBankOpen = true
-        ThrottledAutoSync(true)
-        local charKey = (UnitName("player") or "Character") .. "-" .. (GetRealmName and GetRealmName() or "Forever")
-        local snap = WoWSimLabDB and WoWSimLabDB.characters and WoWSimLabDB.characters[charKey]
-        local bankCount = snap and snap.bank and #snap.bank or 0
-        print(string.format("|cff00e5ff[WoWSimLab]|r Bank cached (%d items)! Type |cffffd100/reload|r or log out to write WoWSimLab.lua for Drag & Drop Sync.", bankCount))
+        local function doBankCacheReport()
+            if not WoWSimLab.isBankOpen then return end
+            ThrottledAutoSync(true)
+            local charKey = (UnitName("player") or "Character") .. "-" .. (GetRealmName and GetRealmName() or "Forever")
+            local snap = WoWSimLabDB and WoWSimLabDB.characters and WoWSimLabDB.characters[charKey]
+            local bankCount = snap and snap.bank and #snap.bank or 0
+            print(string.format("|cff00e5ff[WoWSimLab]|r Bank cached (%d items)! Type |cffffd100/reload|r or log out to write WoWSimLab.lua for Drag & Drop Sync.", bankCount))
+        end
+        if C_Timer and C_Timer.After then
+            C_Timer.After(0.35, doBankCacheReport)
+        else
+            doBankCacheReport()
+        end
     elseif event == "PLAYERBANKSLOTS_CHANGED" then
         if WoWSimLab.isBankOpen then
             ThrottledAutoSync(true)
