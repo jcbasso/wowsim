@@ -448,7 +448,14 @@ eventFrame:RegisterEvent("UPDATE_FACTION")
 eventFrame:RegisterEvent("CHARACTER_POINTS_CHANGED")
 eventFrame:RegisterEvent("PLAYER_LOGOUT")
 eventFrame:RegisterEvent("UNIT_COMBAT")
-eventFrame:RegisterEvent("COMBAT_LOG_EVENT_UNFILTERED")
+-- COMBAT_LOG_EVENT_UNFILTERED is forbidden for addons in Forever (16001+) and Midnight (12.0+);
+-- UNIT_COMBAT handles hit sampling on restricted clients.
+local _, _, _, tocVersion = GetBuildInfo and GetBuildInfo()
+local combatLogRestricted = (tocVersion and (tocVersion >= 120000 or (tocVersion >= 16000 and tocVersion < 20000)))
+    or (C_CombatLog and C_CombatLog.IsCombatLogRestricted and C_CombatLog.IsCombatLogRestricted())
+if not combatLogRestricted and CombatLogGetCurrentEventInfo then
+    eventFrame:RegisterEvent("COMBAT_LOG_EVENT_UNFILTERED")
+end
 
 local function RecordHitSample(amount, hitType)
     if not isTesting then return end
