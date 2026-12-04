@@ -4234,7 +4234,7 @@
 
         <div class="config-pill config-pill-lvl" style="padding: 2px 8px;">
           <label for="cfg-level">Lvl</label>
-          <input type="number" id="cfg-level" value="1" min="1" max="60" onchange="onLevelChanged()" oninput="onLevelChanged()" style="width: 38px;">
+          <input type="number" id="cfg-level" value="1" min="1" max="60" onchange="onLevelChanged()" oninput="scheduleLevelChanged()" style="width: 38px;">
         </div>
       </div>
 
@@ -8125,9 +8125,12 @@
       onAddSpellSelectChanged();
     }
 
-    async function autoOptimizeRotationForCurrentGear(silentMode = false) {
+    async function autoOptimizeRotationForCurrentGear(silentMode = false, expectedGen = null) {
       const btn = document.getElementById('btn-optimize-rot');
       if (btn && !silentMode) btn.innerHTML = '⏳ Testing rotations...';
+
+      const isStale = () => (expectedGen !== null && typeof levelChangeGen !== 'undefined' && expectedGen !== levelChangeGen);
+      if (isStale()) return;
 
       const currentLvl = getCurrentPlayerLevel();
       const roleMode = getActiveCharacterRoleMode();
@@ -8165,7 +8168,12 @@
 
       // Helper to evaluate a rotation in the Monte Carlo engine with CRN
       const evalSteps = async (stepsToTest, imbueOverride) => {
+        if (isStale()) throw new Error('STALE_LEVEL_CHANGE');
         totalSimsRun += 1;
+        if (totalSimsRun % 4 === 0) {
+          await new Promise(r => setTimeout(r, 0));
+          if (isStale()) throw new Error('STALE_LEVEL_CHANGE');
+        }
         const simRes = await simulateCombatInBrowser({
           characterClass: activeCharacterClass,
           spec: currentCharacterSpec,
@@ -8188,8 +8196,10 @@
         return { objScore, dps, tps, simRes };
       };
 
+      try {
       // Phase 1: Simulate all candidate architectures
       for (const [key, steps] of Object.entries(candidateRotations)) {
+        if (isStale()) return;
         if (!steps || steps.length === 0) continue;
         try {
           const res = await evalSteps(steps);
@@ -8202,6 +8212,7 @@
             bestSteps = JSON.parse(JSON.stringify(steps));
           }
         } catch (e) {
+          if (e && e.message === 'STALE_LEVEL_CHANGE') return;
           scores[key] = { dps: 0, score: 0, tps: 0 };
         }
       }
@@ -8298,6 +8309,7 @@
         ];
 
         for (const grp of elementSpellGroups) {
+          if (isStale()) return;
           if (grp.candidates.length <= 1) continue;
           const baseWithoutElem = bestSteps.filter(s => !grp.allIds.includes(Number(s.spellId)));
           const existingIdx = bestSteps.findIndex(s => grp.allIds.includes(Number(s.spellId)));
@@ -8329,6 +8341,11 @@
           }
         }
       }
+      } catch (e) {
+        if (e && e.message === 'STALE_LEVEL_CHANGE') return;
+        throw e;
+      }
+      if (isStale()) return;
 
       // Register dynamic winner and update UI
       const dynKey = 'dynamic_lvl_' + currentLvl;
@@ -9318,7 +9335,9 @@
       }
     }
 
-    async function runOneStopSimulate() {
+    async function runOneStopSimulate(expectedGen = null) {
+      const isStale = () => (expectedGen !== null && typeof levelChangeGen !== 'undefined' && expectedGen !== levelChangeGen);
+      if (isStale()) return;
       const btn = document.getElementById('btn-simulate');
       const btnText = document.getElementById('btn-text');
       const progBar = document.getElementById('btn-sim-progress');
@@ -9342,6 +9361,7 @@
           const metaEl = document.getElementById('sim-meta');
           if (metaEl) metaEl.innerText = `Iterating: ${done}/${total} (${Math.round((done/total)*100)}%)`;
         });
+        if (isStale()) return;
 
         // Step 2: Run 12-scenario suite simulation (50% to 100%)
         updateProgress(50, 'Scenarios');
@@ -9351,6 +9371,7 @@
           const metaEl = document.getElementById('sim-meta');
           if (metaEl) metaEl.innerText = `Benchmarking: ${scenName || ''} (${done}/${total})`;
         });
+        if (isStale()) return;
 
         updateProgress(100, 'Done');
         await new Promise(r => setTimeout(r, 150));
@@ -10171,10 +10192,6 @@
       onLevelChanged();
       validateAndSanitizeEquippedGear();
       autoEquipLevelingBiS();
-      autoEnchantAllSlots();
-      autoOptimizeBiSConsumables();
-      renderGearSlots();
-      onSettingChanged();
       
       const currentLvl = getCurrentPlayerLevel();
       const badge = document.getElementById('res-diff-badge');
@@ -10188,13 +10205,25 @@
 
     function onWeaponStyleChanged() {
       autoEquipLevelingBiS();
-      autoEnchantAllSlots();
-      autoOptimizeBiSConsumables();
-      renderGearSlots();
-      onSettingChanged();
+    }
+
+    let _levelChangeDebounceTimer = null;
+    let levelChangeGen = 0;
+
+    function scheduleLevelChanged() {
+      if (_levelChangeDebounceTimer) clearTimeout(_levelChangeDebounceTimer);
+      _levelChangeDebounceTimer = setTimeout(() => {
+        _levelChangeDebounceTimer = null;
+        onLevelChanged();
+      }, 260);
     }
 
     function onLevelChanged() {
+      if (_levelChangeDebounceTimer) {
+        clearTimeout(_levelChangeDebounceTimer);
+        _levelChangeDebounceTimer = null;
+      }
+      const myGen = ++levelChangeGen;
       const lvl = getCurrentPlayerLevel();
       maxTalentPoints = Math.max(0, lvl - 9);
       const calcMax = document.getElementById('calc-max-points');
@@ -10208,14 +10237,9 @@
       if (typeof syncTotemsFromRotation === 'function') syncTotemsFromRotation();
       if (!isInitializing) {
         if (typeof autoOptimizeTalentsForLevel === 'function') autoOptimizeTalentsForLevel(true);
-        if (typeof autoEquipLevelingBiS === 'function') autoEquipLevelingBiS();
+        if (typeof autoEquipLevelingBiS === 'function') autoEquipLevelingBiS(false, true);
         if (typeof autoEnchantAllSlots === 'function') autoEnchantAllSlots();
         if (typeof autoOptimizeBiSConsumables === 'function') autoOptimizeBiSConsumables();
-        if (typeof autoOptimizeRotationForCurrentGear === 'function') {
-          autoOptimizeRotationForCurrentGear(true).then(() => {
-            if (typeof runOneStopSimulate === 'function') runOneStopSimulate();
-          });
-        }
       } else {
         renderRotationPresetChipsForClass(activeCharacterClass);
         renderRotationUI();
@@ -10226,6 +10250,16 @@
       validateAndSanitizeEquippedGear();
       renderGearSlots();
       onSettingChanged();
+
+      if (!isInitializing && typeof autoOptimizeRotationForCurrentGear === 'function') {
+        setTimeout(() => {
+          if (myGen !== levelChangeGen) return;
+          autoOptimizeRotationForCurrentGear(true, myGen).then(() => {
+            if (myGen !== levelChangeGen) return;
+            if (typeof runOneStopSimulate === 'function') runOneStopSimulate(myGen);
+          });
+        }, 16);
+      }
     }
 
     // --- LEVELING BIS ENGINE & CONFIGURABLE STAT WEIGHTS ---
@@ -10812,7 +10846,7 @@
       }
     }
 
-    function autoEquipLevelingBiS(preserveWeapons = false) {
+    function autoEquipLevelingBiS(preserveWeapons = false, skipRender = false) {
       const currentLvl = getCurrentPlayerLevel();
       if (!catalog) return;
 
@@ -10903,10 +10937,12 @@
         }
       }
 
-      autoEnchantAllSlots();
-      autoOptimizeBiSConsumables();
-      renderGearSlots();
-      onSettingChanged();
+      if (!skipRender) {
+        autoEnchantAllSlots();
+        autoOptimizeBiSConsumables();
+        renderGearSlots();
+        onSettingChanged();
+      }
       
       const badge = document.getElementById('res-diff-badge');
       if (badge) {
@@ -11283,10 +11319,26 @@
       }
     }
 
+    let _gearGridDirty = false;
+    let _upgradeChainCache = {};
+
+    function clearUpgradeChainCache() {
+      _upgradeChainCache = {};
+    }
+
     // --- GEAR RENDERING WITH AUTHENTIC WOW ICONS & TOOLTIPS ---
     function renderGearSlots() {
+      clearUpgradeChainCache();
       if (typeof updateMobileHeaderSummary === 'function') updateMobileHeaderSummary();
       const container = document.getElementById('gear-grid-container');
+      if (activeGearSubView !== 'slots') {
+        _gearGridDirty = true;
+        renderGearPaperdoll();
+        updateRoadmapBadgeAndView();
+        setTimeout(refreshWowhead, 50);
+        return;
+      }
+      _gearGridDirty = false;
       container.innerHTML = '';
 
       for (const [slot, labelText] of Object.entries(slotLabels)) {
@@ -11860,7 +11912,13 @@
       if (roadmapBtn) roadmapBtn.classList.toggle('active', viewMode === 'roadmap');
 
       if (pdContainer) pdContainer.style.display = (viewMode === 'paperdoll') ? 'block' : 'none';
-      if (gridContainer) gridContainer.style.display = (viewMode === 'slots') ? 'grid' : 'none';
+      if (gridContainer) {
+        gridContainer.style.display = (viewMode === 'slots') ? 'grid' : 'none';
+        if (viewMode === 'slots' && _gearGridDirty) {
+          renderGearSlots();
+          return;
+        }
+      }
       if (roadmapContainer) {
         roadmapContainer.style.display = (viewMode === 'roadmap') ? 'block' : 'none';
         if (viewMode === 'roadmap') {
@@ -11894,15 +11952,19 @@
 
       const weaponStyleEl = document.getElementById('cfg-weapon-style');
       const weaponStyle = weaponStyleEl ? weaponStyleEl.value : 'auto';
+      const bopToggleEl = document.getElementById('src-filter-bop');
+      const allowBoP = bopToggleEl ? bopToggleEl.checked : true;
+      const equippedId = currentGear[slot] || 0;
+      const companionSlot = (slot === 'ring2') ? 'ring1' : (slot === 'trinket2') ? 'trinket1' : null;
+      const companionId = companionSlot ? (currentGear[companionSlot] || 0) : 0;
+      const cacheKey = `${slot}|${baseLvl}|${maxTargetLvl}|${equippedId}|${companionId}|${weaponStyle}|${allowBoP}|${activeCharacterClass}|${currentCharacterSpec}|${activeWeightProfile}`;
+      if (_upgradeChainCache[cacheKey]) return _upgradeChainCache[cacheKey];
 
       const mhId = currentGear['mainhand'] || 0;
       const mhItem = mhId > 0 ? getCatalogForSlot('mainhand').find(i => i.id === mhId) : null;
       if (slot === 'offhand' && (weaponStyle === 'twohand' || (weaponStyle === 'auto' && mhItem && mhItem.is2H))) {
-        return [];
+        return (_upgradeChainCache[cacheKey] = []);
       }
-
-      const bopToggleEl = document.getElementById('src-filter-bop');
-      const allowBoP = bopToggleEl ? bopToggleEl.checked : true;
 
       let pool = getCatalogForSlot(slot).filter(it => {
         if (!it || !it.id || UNAVAILABLE_ITEM_IDS.has(it.id)) return false;
@@ -11921,26 +11983,37 @@
       }
 
       // Avoid suggesting the exact same unique item already equipped in companion slot
-      const companionSlot = (slot === 'ring2') ? 'ring1' : (slot === 'trinket2') ? 'trinket1' : null;
-      const companionId = companionSlot ? (currentGear[companionSlot] || 0) : 0;
       const companionItem = companionId > 0 ? getCatalogForSlot(companionSlot).find(i => i.id === companionId) : null;
       if (companionItem && isUniqueItem(companionItem)) {
         const compNorm = (companionItem.name || '').toLowerCase().trim();
         pool = pool.filter(it => it.id !== companionItem.id && (it.name || '').toLowerCase().trim() !== compNorm);
       }
 
-      const equippedId = currentGear[slot] || 0;
       const equippedItem = equippedId > 0 ? getCatalogForSlot(slot).find(i => i.id === equippedId) : null;
       const equippedScore = equippedItem ? calculateItemScore(equippedItem, baseLvl).score : 0;
 
-      // Find best score already available at baseLvl
+      // Find best score already available at baseLvl & bucket overlevel items by candidate unlock level
       let bestBaseScore = equippedScore;
       let bestBaseItem = equippedItem;
+      const bucketsByLvl = {};
+      const crosses40 = (baseLvl < 40 && maxTargetLvl >= 40);
+
       for (const it of pool) {
         const sc = calculateItemScore(it, baseLvl);
-        if (!sc.isOverlevel && !sc.isProfessionIneligible && sc.score > bestBaseScore) {
-          bestBaseScore = sc.score;
-          bestBaseItem = it;
+        if (sc.isProfessionIneligible) continue;
+        if (!sc.isOverlevel) {
+          if (sc.score > bestBaseScore) {
+            bestBaseScore = sc.score;
+            bestBaseItem = it;
+          }
+        } else {
+          const req = it.reqLvl || 0;
+          if (req > baseLvl && req <= maxTargetLvl) {
+            (bucketsByLvl[req] = bucketsByLvl[req] || []).push(it);
+          }
+          if (crosses40 && req <= 40 && it.armorType) {
+            (bucketsByLvl[40] = bucketsByLvl[40] || []).push(it);
+          }
         }
       }
 
@@ -11976,10 +12049,12 @@
       }
 
       for (let lvl = baseLvl + 1; lvl <= maxTargetLvl; lvl++) {
+        const bucket = bucketsByLvl[lvl];
+        if (!bucket) continue;
         let bestUnlockAtLvl = null;
         let bestUnlockScore = runningBestScore;
 
-        for (const it of pool) {
+        for (const it of bucket) {
           const scNow = calculateItemScore(it, lvl);
           if (scNow.isOverlevel || scNow.isProfessionIneligible || scNow.score <= runningBestScore + 0.05) continue;
 
@@ -12019,6 +12094,7 @@
         }
       }
 
+      _upgradeChainCache[cacheKey] = chain;
       return chain;
     }
 
@@ -14953,9 +15029,9 @@
       // Monte Carlo loop
       const batchSize = Math.max(4, Math.ceil(iterations / 35));
       for (let it = 0; it < iterations; it++) {
-        if (!reqBody.fastMode && it > 0 && it % batchSize === 0) {
-          if (onProgress) onProgress(it, iterations);
-          await new Promise(r => setTimeout(r, 32));
+        if (it > 0 && ((!reqBody.fastMode && it % batchSize === 0) || (reqBody.fastMode && it % 100 === 0))) {
+          if (!reqBody.fastMode && onProgress) onProgress(it, iterations);
+          await new Promise(r => setTimeout(r, reqBody.fastMode ? 0 : 12));
         }
         let t = 0;
         const isPureCaster = (charClass === 'mage' || charClass === 'priest' || charClass === 'warlock' || (charClass === 'shaman' && reqBody.spec === 'elemental') || (charClass === 'druid' && reqBody.spec === 'balance'));
