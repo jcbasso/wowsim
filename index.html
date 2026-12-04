@@ -4468,6 +4468,8 @@
                       <label class="source-toggle"><input type="checkbox" id="src-filter-pvp" checked onchange="onSourceFilterChanged()"><span class="toggle-pill pvp">⚔️ PvP / Rep</span></label>
                       <label class="source-toggle"><input type="checkbox" id="src-filter-vendor" checked onchange="onSourceFilterChanged()"><span class="toggle-pill vendor">💰 Vendors</span></label>
                       <label class="source-toggle"><input type="checkbox" id="src-filter-bop" checked onchange="onSourceFilterChanged()"><span class="toggle-pill bop">🔒 BoP Items</span></label>
+                      <label class="source-toggle" title="Restrict armor slots (Head, Shoulders, Chest, Wrist, Hands, Waist, Legs, Feet) to your class's primary armor type (e.g. Mail at 40+, Leather under 40 for Shaman)"><input type="checkbox" id="src-filter-primary-armor" checked onchange="onSourceFilterChanged()"><span class="toggle-pill" style="border-color: rgba(56, 189, 248, 0.5); color: #7dd3fc;">🛡️ Primary Armor Only</span></label>
+                      <label class="source-toggle" title="Include BoE crafted items made by professions you do not have (e.g. Tailoring/Blacksmithing BoEs from AH)"><input type="checkbox" id="src-filter-other-profs" onchange="onSourceFilterChanged()"><span class="toggle-pill" style="border-color: rgba(167, 139, 250, 0.45); color: #c4b5fd;">🌐 Other-Prof Crafted (BoE)</span></label>
                     </div>
                   </div>
                 </div>
@@ -8640,6 +8642,8 @@
           prof1: p1El ? p1El.value : (activeCharacterProfessions.prof1 || 'engineering'),
           prof2: p2El ? p2El.value : (activeCharacterProfessions.prof2 || 'leatherworking'),
           sourceFilters: Array.from(activeSourceFilters),
+          primaryArmorOnly: document.getElementById('src-filter-primary-armor') ? document.getElementById('src-filter-primary-armor').checked : true,
+          allowOtherProfBoE: document.getElementById('src-filter-other-profs') ? document.getElementById('src-filter-other-profs').checked : false,
           gear: currentGear,
           enchants: currentEnchants,
           talents: talentPoints,
@@ -8709,6 +8713,12 @@
             const el = document.getElementById(`src-filter-${s}`);
             if (el) el.checked = activeSourceFilters.has(s);
           });
+        }
+        if (typeof cfg.primaryArmorOnly === 'boolean' && document.getElementById('src-filter-primary-armor')) {
+          document.getElementById('src-filter-primary-armor').checked = cfg.primaryArmorOnly;
+        }
+        if (typeof cfg.allowOtherProfBoE === 'boolean' && document.getElementById('src-filter-other-profs')) {
+          document.getElementById('src-filter-other-profs').checked = cfg.allowOtherProfBoE;
         }
         if (cfg.characterClass && WOW_CLASSES[cfg.characterClass]) {
           activeCharacterClass = cfg.characterClass;
@@ -10545,6 +10555,14 @@
         if (armorHierarchy[item.armorType] > armorHierarchy[maxArmor]) {
           return { score: 0, isOverlevel: true, reqLvl: 99, reason: 'Cannot equip ' + item.armorType + ' (' + cDef.name + ' max is ' + maxArmor + ')' };
         }
+        const primaryArmorOnlyEl = document.getElementById('src-filter-primary-armor');
+        const primaryArmorOnly = primaryArmorOnlyEl ? primaryArmorOnlyEl.checked : true;
+        const armorSlotsSet = new Set(['head', 'shoulders', 'chest', 'wrist', 'hands', 'waist', 'legs', 'feet']);
+        const itemSlotKey = (item.slot || '').toLowerCase();
+        const isArmorSlot = armorSlotsSet.has(itemSlotKey) || (item.slotName && !/back|cloak|shield|off hand|finger|neck|trinket|relic|totem|wand|bow|gun|crossbow/i.test(item.slotName));
+        if (primaryArmorOnly && isArmorSlot && armorHierarchy[item.armorType] < armorHierarchy[maxArmor]) {
+          return { score: 0, isOverlevel: false, isLowerArmorType: true, reqLvl: req, reason: `Lower armor (${item.armorType}; ${cDef.name} uses ${maxArmor})` };
+        }
       }
 
       // Shield proficiency check (Warrior, Paladin, Shaman only)
@@ -10606,22 +10624,21 @@
         }
       }
 
-      // Crafted BoP Profession check: If an item is BoP AND crafted by a specific profession (e.g. Veteran's Chain Helm, Defender's Leather Helm, Enchanting relics)
-      // A player CANNOT obtain or equip it if they do not have that crafting profession!
-      // (BoE crafted items like Fletcher's Gloves or Deviate Scale Belt are tradeable and allowed for all players).
-      if (item.isBoP) {
-        const craftProf = item.craftedProfession || (item.sourceLabel && item.sourceLabel.match(/Crafted\s*\(([^)]+)\)/i)?.[1]?.toLowerCase());
-        if (craftProf && !isCharacterProfession(craftProf)) {
-          const profDisplay = craftProf.charAt(0).toUpperCase() + craftProf.slice(1);
-          return {
-            score: 0,
-            isOverlevel: false,
-            isProfessionIneligible: true,
-            reqLvl: req,
-            reason: 'Requires ' + profDisplay + ' to craft (BoP)',
-            profReason: 'Requires ' + profDisplay + ' to craft (BoP)'
-          };
-        }
+      // Crafted Profession check: By default, only equip/suggest crafted items from the character's selected professions.
+      // BoP crafted items always require the profession; BoE crafted items from other professions require "Other-Prof Crafted (BoE)" to be enabled.
+      const allowOtherProfBoEEl = document.getElementById('src-filter-other-profs');
+      const allowOtherProfBoE = allowOtherProfBoEEl ? allowOtherProfBoEEl.checked : false;
+      const craftProf = item.craftedProfession || (item.sourceLabel && item.sourceLabel.match(/Crafted\s*\(([^)]+)\)/i)?.[1]?.toLowerCase());
+      if (craftProf && (item.isBoP || !allowOtherProfBoE) && !isCharacterProfession(craftProf)) {
+        const profDisplay = craftProf.charAt(0).toUpperCase() + craftProf.slice(1);
+        return {
+          score: 0,
+          isOverlevel: false,
+          isProfessionIneligible: true,
+          reqLvl: req,
+          reason: item.isBoP ? ('Requires ' + profDisplay + ' to craft (BoP)') : ('Crafted by ' + profDisplay + ' (Not your profession)'),
+          profReason: item.isBoP ? ('Requires ' + profDisplay + ' (BoP)') : ('Crafted (' + profDisplay + ')')
+        };
       }
 
       // Class Ranged & Relic Weapon Type Filtering
@@ -11954,10 +11971,14 @@
       const weaponStyle = weaponStyleEl ? weaponStyleEl.value : 'auto';
       const bopToggleEl = document.getElementById('src-filter-bop');
       const allowBoP = bopToggleEl ? bopToggleEl.checked : true;
+      const primaryArmorEl = document.getElementById('src-filter-primary-armor');
+      const primaryArmorOnly = primaryArmorEl ? primaryArmorEl.checked : true;
+      const otherProfEl = document.getElementById('src-filter-other-profs');
+      const allowOtherProfs = otherProfEl ? otherProfEl.checked : false;
       const equippedId = currentGear[slot] || 0;
       const companionSlot = (slot === 'ring2') ? 'ring1' : (slot === 'trinket2') ? 'trinket1' : null;
       const companionId = companionSlot ? (currentGear[companionSlot] || 0) : 0;
-      const cacheKey = `${slot}|${baseLvl}|${maxTargetLvl}|${equippedId}|${companionId}|${weaponStyle}|${allowBoP}|${activeCharacterClass}|${currentCharacterSpec}|${activeWeightProfile}`;
+      const cacheKey = `${slot}|${baseLvl}|${maxTargetLvl}|${equippedId}|${companionId}|${weaponStyle}|${allowBoP}|${primaryArmorOnly}|${allowOtherProfs}|${activeCharacterClass}|${currentCharacterSpec}|${activeWeightProfile}`;
       if (_upgradeChainCache[cacheKey]) return _upgradeChainCache[cacheKey];
 
       const mhId = currentGear['mainhand'] || 0;
