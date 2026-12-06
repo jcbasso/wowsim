@@ -10277,7 +10277,7 @@
       enhancement: {
         name: "Enhancement Melee DPS",
         weights: {
-          dps: 5.5,
+          dps: 9.0,
           speed: 1.8,
           Str: 2.0,
           Agi: 1.8,
@@ -10286,8 +10286,8 @@
           Hit: 10.0,
           Int: 1.45, // WoW Forever: 1 Int = 1 AP (Mental Dexterity 3/3) + 0.30 SP (Mental Quickness 2/2) + 15 Mana + Spell Crit
           Sta: 0.4,
-          SP: 0.4,
-          FireSP: 0.4,
+          SP: 0.35,
+          FireSP: 0.35,
           Armor: 0.05,
           Dodge: 1.5,
           Def: 1.0
@@ -10361,31 +10361,31 @@
       // Scenario-Specific BiS Tuning Profiles
       aoe_cleave: {
         name: "AoE Cleave & Fire Totems",
-        weights: { FireSP: 3.5, SP: 2.8, Int: 2.0, Crit: 10.0, dps: 3.5, Str: 1.2, Sta: 0.8, AP: 0.8, MP5: 1.5 }
+        weights: { dps: 8.0, speed: 1.5, FireSP: 1.0, SP: 0.7, Int: 1.6, Crit: 10.0, Str: 1.6, Agi: 1.4, Sta: 0.8, AP: 0.9, MP5: 1.5 }
       },
       pve_boss_hit: {
         name: "Dungeon Boss Glancing Cap",
-        weights: { Hit: 22.0, Crit: 14.0, dps: 5.0, Str: 1.8, Agi: 1.6, MP5: 2.5, Sta: 0.8, AP: 1.0 }
+        weights: { dps: 9.0, speed: 1.8, Hit: 20.0, Crit: 14.0, Str: 1.8, Agi: 1.6, Int: 1.4, MP5: 2.0, Sta: 0.8, AP: 1.0 }
       },
       pve_raid_sustain: {
         name: "90s Raid Mana Endurance",
-        weights: { MP5: 5.0, Int: 2.2, dps: 4.5, Hit: 15.0, Crit: 10.0, Str: 1.5, Sta: 1.2, SP: 1.0 }
+        weights: { dps: 8.5, speed: 1.6, MP5: 4.5, Int: 1.8, Hit: 14.0, Crit: 10.0, Str: 1.6, Agi: 1.4, Sta: 1.0, SP: 0.45, AP: 1.0 }
       },
       pvp_anti_caster: {
         name: "Anti-Caster Burst & Health",
-        weights: { SP: 2.0, FireSP: 2.0, Crit: 14.0, Sta: 2.5, Int: 1.5, speed: 2.0, dps: 4.0, AP: 1.0 }
+        weights: { dps: 9.0, speed: 2.0, Sta: 2.2, Int: 1.65, Str: 2.0, Agi: 1.8, Crit: 14.0, AP: 1.0, SP: 0.5, FireSP: 0.5 }
       },
       pvp_anti_melee: {
         name: "Anti-Melee Armor & Mitigation",
-        weights: { Armor: 0.15, Sta: 3.0, Dodge: 3.5, Def: 2.5, Str: 2.0, Agi: 2.0, Crit: 10.0, dps: 4.0 }
+        weights: { dps: 8.0, Armor: 0.15, Sta: 2.8, Dodge: 3.5, Def: 2.5, Str: 2.0, Agi: 2.0, Int: 1.4, Crit: 10.0 }
       },
       pvp_flag_runner: {
         name: "WSG Flag Runner Survivability",
-        weights: { Sta: 4.0, Armor: 0.20, Dodge: 3.0, Def: 2.0, Agi: 1.5, speed: 3.0, Str: 1.0 }
+        weights: { Sta: 4.0, Armor: 0.20, Dodge: 3.0, Def: 2.0, Agi: 1.5, speed: 3.0, Str: 1.0, Int: 1.2 }
       },
       pvp_burst: {
         name: "PvP 10s Instant Burst",
-        weights: { Crit: 18.0, AP: 1.5, Str: 2.5, Agi: 2.2, dps: 7.0, speed: 2.5, Sta: 1.0 }
+        weights: { dps: 10.0, speed: 2.5, Crit: 16.0, AP: 1.2, Str: 2.2, Agi: 2.0, Int: 1.65, Sta: 1.4, SP: 0.45 }
       },
       resto_pvp: {
         name: "PvP Focus Fire Emergency Healing",
@@ -10768,7 +10768,7 @@
 
       // WoW Forever Custom Item Passive Effects (e.g. Rage of the Storm +10% Stormstrike, Tidebringer's Claw +2% Healing Wave Crit, Lightning's Grasp +1% LB Crit)
       if (item.id === 280604 && activeCharacterClass === 'shaman' && currentCharacterSpec === 'enhancement') {
-        score += 18; // Equip: Increases the damage dealt by your Stormstrike ability by 10%
+        score += 24; // Equip: Increases the damage dealt by your Stormstrike ability by 10%
       } else if (item.id === 280605 && activeCharacterClass === 'shaman' && (currentCharacterSpec === 'resto' || currentCharacterSpec === 'restoration')) {
         score += 2.0 * (w.Crit || 10.0); // Equip: +2% Healing Wave / Lesser Healing Wave Crit
       } else if (item.id === 280607 && activeCharacterClass === 'shaman' && currentCharacterSpec === 'elemental') {
