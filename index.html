@@ -10537,7 +10537,7 @@
       warlock: [5]              // Wand
     };
 
-    const UNAVAILABLE_ITEM_IDS = new Set([288900, 288926, 288927, 288928, 288929, 288930, 288931]);
+    const UNAVAILABLE_ITEM_IDS = new Set([20522, 288900, 288926, 288927, 288928, 288929, 288930, 288931]);
 
     function calculateItemScore(item, currentLevel) {
       if (!item || item.id === 0) return { score: 0, isOverlevel: false, reqLvl: 0 };
@@ -10773,6 +10773,17 @@
         score += 2.0 * (w.Crit || 10.0); // Equip: +2% Healing Wave / Lesser Healing Wave Crit
       } else if (item.id === 280607 && activeCharacterClass === 'shaman' && currentCharacterSpec === 'elemental') {
         score += 1.0 * (w.Crit || 10.0); // Equip: +1% Lightning Bolt Crit
+      }
+
+      // Relic / Totem / Libram / Idol passive Equip-effect scoring (so Auto-BiS equips class relics instead of scoring 0)
+      if (slotLower.includes('totem') || slotLower.includes('libram') || slotLower.includes('idol') || slotLower.includes('relic')) {
+        const sumLower = (item.summary || '').toLowerCase();
+        score += 5 + ((item.ilvl || 10) * 0.2);
+        const isHealerSpec = (currentCharacterSpec === 'resto' || currentCharacterSpec === 'restoration' || currentCharacterSpec === 'holy');
+        const isTankSpec = (currentCharacterSpec === 'tank' || currentCharacterSpec === 'shaman_tank' || currentCharacterSpec === 'warden' || currentCharacterSpec === 'protection' || currentCharacterSpec === 'feral_tank');
+        if (isHealerSpec && /heal|water shield|meditation|mana/.test(sumLower)) score += 12;
+        else if (isTankSpec && /protection|armor|block|threat|stamina/.test(sumLower)) score += 12;
+        else if (!isHealerSpec && /maelstrom|flame shock|lightning|stormstrike|damage|totem/.test(sumLower)) score += 12;
       }
 
       // Armor
