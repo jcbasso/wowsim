@@ -1355,7 +1355,12 @@ def calculate_gear_stats_from_catalog(gear: Dict[str, int]):
             total_stats["Armor"] += it.get("armor", 0)
             stats = it.get("parsedStats", {})
             for k, v in stats.items():
-                if k in total_stats:
+                if k == "BonusArmor":
+                    total_stats["Armor"] += v
+                elif k == "SpellDmg":
+                    total_stats["FireSP"] += v
+                    total_stats["NatureSP"] += v
+                elif k in total_stats:
                     total_stats[k] += v
     return total_stats
 
