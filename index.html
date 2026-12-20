@@ -11280,6 +11280,7 @@
         'wrist', 'hands', 'waist', 'legs', 'feet', 'ring1', 'ring2',
         'trinket1', 'trinket2', 'relic'
       ];
+      const usedExclusiveQuestIds = new Set();
 
       for (const slot of slotsToEquip) {
         const itemId = currentGear[slot];
@@ -11287,9 +11288,11 @@
         const rawSlot = getCatalogSlotName(slot);
         const item = (catalog[rawSlot] || []).find(i => i.id === itemId);
         const scRes = item ? calculateItemScore(item, currentLvl, { slotContext: slot }) : { score: 0, isOverlevel: true, isUnobtainableForChar: true, reason: 'Item not in catalog or not available to players' };
-        if (!item || UNAVAILABLE_ITEM_IDS.has(itemId) || scRes.isOverlevel || scRes.isUnobtainableForChar || scRes.isProfessionIneligible || scRes.score === 0) {
+        const exQid = item ? getExclusiveQuestIdForChar(item, currentLvl) : null;
+        const isDupQuest = Boolean(exQid && usedExclusiveQuestIds.has(exQid));
+        if (!item || UNAVAILABLE_ITEM_IDS.has(itemId) || scRes.isOverlevel || scRes.isUnobtainableForChar || scRes.isProfessionIneligible || scRes.score === 0 || isDupQuest) {
           const itemName = item ? item.name : `Item #${itemId}`;
-          console.warn(`[TwinkSim] Purging illegal/unavailable gear: '${itemName}' in slot ${slot} (${scRes.profReason || scRes.reason || 'Not allowed'}). Auto-replacing with valid BiS item.`);
+          console.warn(`[TwinkSim] Purging illegal/conflicting gear: '${itemName}' in slot ${slot} (${isDupQuest ? 'Duplicate quest reward choice' : (scRes.profReason || scRes.reason || 'Not allowed')}). Auto-replacing with valid BiS item.`);
           
           const bopToggleEl = document.getElementById('src-filter-bop');
           const allowBoP = bopToggleEl ? bopToggleEl.checked : true;
@@ -11297,17 +11300,21 @@
             if (!allowBoP && it.isBoP) return false;
             const candSc = calculateItemScore(it, currentLvl, { slotContext: slot });
             if (candSc.isOverlevel || candSc.isUnobtainableForChar || candSc.isProfessionIneligible || candSc.isFilteredOutBySource || candSc.score === 0) return false;
-            const itCat = it.sourceCategory || 'world';
-            if (!activeSourceFilters.has(itCat)) return false;
+            const candExQ = getExclusiveQuestIdForChar(it, currentLvl);
+            if (candExQ && usedExclusiveQuestIds.has(candExQ)) return false;
             return true;
-          }).sort((a, b) => calculateItemScore(b, currentLvl).score - calculateItemScore(a, currentLvl).score);
+          }).sort((a, b) => calculateItemScore(b, currentLvl, { slotContext: slot }).score - calculateItemScore(a, currentLvl, { slotContext: slot }).score);
 
           if (candidates.length > 0) {
             currentGear[slot] = candidates[0].id;
+            const newExQ = getExclusiveQuestIdForChar(candidates[0], currentLvl);
+            if (newExQ) usedExclusiveQuestIds.add(newExQ);
           } else {
             currentGear[slot] = 0;
           }
           changed = true;
+        } else if (exQid) {
+          usedExclusiveQuestIds.add(exQid);
         }
       }
 
@@ -11334,7 +11341,6 @@
         if (s.side && s.side !== 3 && s.side !== facSide) return false;
         if (s.reqClass && !(s.reqClass & (1 << (curClassId - 1)))) return false;
         if (s.reqRace && !isRaceAllowedByMask(s.reqRace, activeCharacterRace, activeFaction)) return false;
-        if (!activeSourceFilters.has(s.cat || 'world')) return false;
         if (Math.max(minEquipLvl, s.minLvl || 0) > currentLvl) return false;
         return true;
       });
@@ -11343,6 +11349,29 @@
       if (!firstQ || (firstQ >= 84147 && firstQ <= 84210)) return null;
       if (openNow.every(s => s.questId === firstQ)) return firstQ;
       return null;
+    }
+
+    function findConflictingQuestSlots(item, excludeSlot, currentLvl) {
+      const targetQid = getExclusiveQuestIdForChar(item, currentLvl);
+      if (!targetQid || !catalog) return [];
+      const allSlots = [
+        'mainhand', 'offhand', 'head', 'neck', 'shoulders', 'back', 'chest',
+        'wrist', 'hands', 'waist', 'legs', 'feet', 'ring1', 'ring2',
+        'trinket1', 'trinket2', 'relic'
+      ];
+      const conflicts = [];
+      for (const sl of allSlots) {
+        if (sl === excludeSlot) continue;
+        const eqId = currentGear[sl];
+        if (!eqId || eqId === item.id) continue;
+        const raw = getCatalogSlotName(sl);
+        const eqIt = (catalog[raw] || []).find(x => x.id === eqId);
+        if (!eqIt) continue;
+        if (getExclusiveQuestIdForChar(eqIt, currentLvl) === targetQid) {
+          conflicts.push({ slot: sl, item: eqIt, questId: targetQid });
+        }
+      }
+      return conflicts;
     }
 
     function getFormattedItemDisplay(item, slotContext = null) {
@@ -11492,14 +11521,39 @@
       }
 
       // 2. Equip Remaining 15 Armor, Jewelry, Trinket & Relic Slots
+      // Resolve cross-slot mutually exclusive quest choices by highest opportunity cost (#1 - #2 score)
       const armorAndAccSlots = [
         'head', 'neck', 'shoulders', 'back', 'chest',
         'wrist', 'hands', 'waist', 'legs', 'feet',
         'ring1', 'ring2', 'trinket1', 'trinket2', 'relic'
       ];
-
+      const scoredBySlot = {};
       for (const slot of armorAndAccSlots) {
-        const scored = scoreCandidatesForSlot(slot);
+        scoredBySlot[slot] = scoreCandidatesForSlot(slot);
+      }
+
+      // Compute opportunity cost for slots whose top eligible pick is an exclusive quest reward
+      const slotPriority = armorAndAccSlots.slice().sort((a, b) => {
+        const listA = scoredBySlot[a] || [];
+        const listB = scoredBySlot[b] || [];
+        const topA = listA[0];
+        const topB = listB[0];
+        const qA = topA ? getExclusiveQuestIdForChar(topA.item, currentLvl) : null;
+        const qB = topB ? getExclusiveQuestIdForChar(topB.item, currentLvl) : null;
+        if (qA && !qB) return -1;
+        if (!qA && qB) return 1;
+        if (qA && qB) {
+          const altA = listA.find(c => getExclusiveQuestIdForChar(c.item, currentLvl) !== qA);
+          const altB = listB.find(c => getExclusiveQuestIdForChar(c.item, currentLvl) !== qB);
+          const gainA = topA.score - (altA ? altA.score : 0);
+          const gainB = topB.score - (altB ? altB.score : 0);
+          if (gainB !== gainA) return gainB - gainA;
+        }
+        return armorAndAccSlots.indexOf(a) - armorAndAccSlots.indexOf(b);
+      });
+
+      for (const slot of slotPriority) {
+        const scored = scoredBySlot[slot] || [];
         let chosen = null;
         for (const sc of scored) {
           if (isConflict(sc.item)) continue;
@@ -13315,13 +13369,12 @@
           rankBadgeHtml = `<span class="badge-bis-rank rank-other">#${entry.rank} (${entry.score} pts • ${entry.pct}%)</span>`;
         }
 
-        const itemExQid = getExclusiveQuestIdForChar(item, currentLvl);
-        const compExQid = companionItem ? getExclusiveQuestIdForChar(companionItem, currentLvl) : null;
-        const isSameQuestAsCompanion = Boolean(itemExQid && compExQid && itemExQid === compExQid && (!companionItem || companionItem.id !== item.id));
+        const questConflicts = findConflictingQuestSlots(item, activeSlotPicking, currentLvl);
 
         let uniqueBadgeHtml = '';
-        if (isSameQuestAsCompanion) {
-          uniqueBadgeHtml = `<span style="background: rgba(245,158,11,0.2); border: 1px solid #f59e0b; color: #fbbf24; font-size: 0.68rem; padding: 1px 6px; border-radius: 4px; font-weight: 700; margin-left: 6px;">⚠️ Same Quest Choice as ${slotLabels[companionSlot]}</span>`;
+        if (questConflicts.length > 0) {
+          const cSlotName = slotLabels[questConflicts[0].slot] || questConflicts[0].slot;
+          uniqueBadgeHtml = `<span style="background: rgba(245,158,11,0.2); border: 1px solid #f59e0b; color: #fbbf24; font-size: 0.68rem; padding: 1px 6px; border-radius: 4px; font-weight: 700; margin-left: 6px;">⚠️ Same Quest Choice as ${cSlotName} (Replaces ${cSlotName})</span>`;
         } else if (isEquippedInCompanion && isUniqueItem(item)) {
           uniqueBadgeHtml = `<span style="background: rgba(231,76,60,0.22); border: 1px solid #e74c3c; color: #ff7675; font-size: 0.68rem; padding: 1px 6px; border-radius: 4px; font-weight: 700; margin-left: 6px;">⚠️ Unique: in ${slotLabels[companionSlot]} (Click to Swap)</span>`;
         } else if (isUniqueItem(item)) {
@@ -13384,8 +13437,22 @@
             currentGear[companionSlot] = prevInActive;
           } else {
             currentGear[activeSlotPicking] = item.id;
-            if (isSameQuestAsCompanion && companionSlot) {
-              currentGear[companionSlot] = 0;
+            if (questConflicts.length > 0) {
+              // Enforce single-choice quest exclusivity across ALL 17 slots (e.g. Neck vs Back from same quest)
+              for (const qc of questConflicts) {
+                const rawConfSlot = getCatalogSlotName(qc.slot);
+                const replacement = (catalog[rawConfSlot] || [])
+                  .filter(cand => {
+                    if (!cand || !cand.id || cand.id === qc.item.id || cand.id === item.id) return false;
+                    const cSc = calculateItemScore(cand, currentLvl, { slotContext: qc.slot });
+                    if (cSc.isOverlevel || cSc.isUnobtainableForChar || cSc.isProfessionIneligible || cSc.isFilteredOutBySource || cSc.score <= 0) return false;
+                    if (getExclusiveQuestIdForChar(cand, currentLvl) === qc.questId) return false;
+                    if (findConflictingQuestSlots(cand, qc.slot, currentLvl).length > 0) return false;
+                    return true;
+                  })
+                  .sort((a, b) => calculateItemScore(b, currentLvl, { slotContext: qc.slot }).score - calculateItemScore(a, currentLvl, { slotContext: qc.slot }).score)[0];
+                currentGear[qc.slot] = replacement ? replacement.id : 0;
+              }
             }
           }
           
