@@ -283,12 +283,26 @@ end
 -- =========================================================================
 -- 4. ITEM TOOLTIP 4-SET BREAKDOWN & TRIAGE VERDICT
 -- =========================================================================
-local function OnTooltipSetItem(tooltip)
+local function OnTooltipSetItem(tooltip, tooltipData)
     if not tooltip or not WoWSimLab.Scoring then return end
+    if tooltip.GetName and tooltip:GetName() == "WoWSimLabScanTooltip" then return end
     local cfg = WoWSimLab.Scoring:GetDB()
     if not cfg.showTooltip then return end
 
-    local _, link = tooltip:GetItem()
+    local link = nil
+    if tooltip.GetItem then
+        local ok, _, l = pcall(tooltip.GetItem, tooltip)
+        if ok and l then link = l end
+    end
+    if not link and tooltipData then
+        link = tooltipData.hyperlink
+        if not link and tooltipData.id then
+            local getInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
+            if getInfo then
+                link = select(2, getInfo(tooltipData.id))
+            end
+        end
+    end
     if not link then return end
 
     local eval = WoWSimLab.Scoring:EvaluateItem(link, true)
@@ -357,17 +371,16 @@ function Overlays:Init()
     if self._initialized then return end
     self._initialized = true
 
-    if GameTooltip and GameTooltip.HookScript then
-        GameTooltip:HookScript("OnTooltipSetItem", OnTooltipSetItem)
-    end
-    if ItemRefTooltip and ItemRefTooltip.HookScript then
-        ItemRefTooltip:HookScript("OnTooltipSetItem", OnTooltipSetItem)
-    end
-    if ShoppingTooltip1 and ShoppingTooltip1.HookScript then
-        ShoppingTooltip1:HookScript("OnTooltipSetItem", OnTooltipSetItem)
-    end
-    if ShoppingTooltip2 and ShoppingTooltip2.HookScript then
-        ShoppingTooltip2:HookScript("OnTooltipSetItem", OnTooltipSetItem)
+    if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and Enum and Enum.TooltipDataType and Enum.TooltipDataType.Item then
+        TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, function(tooltip, data)
+            OnTooltipSetItem(tooltip, data)
+        end)
+    else
+        for _, tt in ipairs({ GameTooltip, ItemRefTooltip, ShoppingTooltip1, ShoppingTooltip2 }) do
+            if tt and tt.HasScript and tt:HasScript("OnTooltipSetItem") and tt.HookScript then
+                pcall(tt.HookScript, tt, "OnTooltipSetItem", OnTooltipSetItem)
+            end
+        end
     end
 
     if hooksecurefunc then
