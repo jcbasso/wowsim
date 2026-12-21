@@ -153,6 +153,10 @@ local function ApplyEvaluationToButton(btn, itemLink, isBagOrBank)
     end
 end
 
+function Overlays:ApplyToButton(btn, itemLink, isBagOrBank)
+    ApplyEvaluationToButton(btn, itemLink, isBagOrBank)
+end
+
 -- =========================================================================
 -- 1. BLIZZARD BAGS & BANK OVERLAYS (Zero Baganator required)
 -- =========================================================================
@@ -255,6 +259,28 @@ function Overlays:RefreshLootRolls()
 end
 
 -- =========================================================================
+-- 3B. MERCHANT / VENDOR OVERLAYS
+-- =========================================================================
+function Overlays:RefreshMerchant()
+    if not WoWSimLab.Scoring or not MerchantFrame or not MerchantFrame:IsShown() then return end
+    local cfg = WoWSimLab.Scoring:GetDB()
+    local perPage = MERCHANT_ITEMS_PER_PAGE or 10
+    local page = MerchantFrame.page or 1
+    for i = 1, perPage do
+        local btn = _G["MerchantItem" .. i .. "ItemButton"]
+        if btn and btn:IsShown() then
+            if cfg.showBagIcons and GetMerchantItemLink then
+                local idx = (page - 1) * perPage + i
+                local link = GetMerchantItemLink(idx)
+                ApplyEvaluationToButton(btn, link, false)
+            else
+                ClearOverlay(btn)
+            end
+        end
+    end
+end
+
+-- =========================================================================
 -- 4. ITEM TOOLTIP 4-SET BREAKDOWN & TRIAGE VERDICT
 -- =========================================================================
 local function OnTooltipSetItem(tooltip)
@@ -318,6 +344,7 @@ function Overlays:RequestRefresh()
             Overlays:RefreshBagsAndBank()
             Overlays:RefreshQuestRewards()
             Overlays:RefreshLootRolls()
+            Overlays:RefreshMerchant()
         end)
     else
         refreshQueued = false
@@ -355,6 +382,9 @@ function Overlays:Init()
         end
         if GroupLootFrame_OpenNewFrame then
             hooksecurefunc("GroupLootFrame_OpenNewFrame", function() Overlays:RequestRefresh() end)
+        end
+        if MerchantFrame_UpdateMerchantInfo then
+            hooksecurefunc("MerchantFrame_UpdateMerchantInfo", function() Overlays:RequestRefresh() end)
         end
     end
 

@@ -15,4 +15,5 @@ Export.lua
 Scoring.lua
 Overlays.lua
 Sets.lua
+Dungeons.lua
 WoWSimLab.lua
