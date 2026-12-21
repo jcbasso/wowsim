@@ -1711,6 +1711,51 @@ def simulate_suite(req: ScenarioSuiteRequest):
     return out_data
 
 
+class AddonProfileSyncRequest(BaseModel):
+    character_class: str = "SHAMAN"
+    syncHash: Optional[str] = None
+    sets: List[Dict[str, Any]] = []
+    triageConfig: Optional[Dict[str, Any]] = None
+
+
+@app.get("/api/scoring-config")
+def get_scoring_config():
+    cfg_path = os.path.join(WEB_DIR, "scoring_config.json")
+    if not os.path.exists(cfg_path):
+        raise HTTPException(status_code=404, detail="scoring_config.json not found")
+    with open(cfg_path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+@app.post("/api/addon/sync-profile")
+def sync_addon_profile(req: AddonProfileSyncRequest):
+    import sync_addon
+    payload = {
+        "class": req.character_class.upper(),
+        "syncHash": req.syncHash or "live",
+        "sets": req.sets,
+        "triageConfig": req.triageConfig or {},
+    }
+    lua_body = (
+        "-- Auto-synced from WoW Forever Sim Web UI\n"
+        "WoWSimLab_SyncedProfile = " + sync_addon.to_lua(payload, 0) + "\n"
+    )
+    written = []
+    repo_dst = os.path.join(WEB_DIR, "addon", "WoWSimLab", "SimProfile.lua")
+    with open(repo_dst, "w", encoding="utf-8", newline="\n") as f:
+        f.write(lua_body)
+    written.append(repo_dst)
+
+    live_dir = sync_addon.LIVE_ADDON_DIR
+    if os.path.isdir(live_dir):
+        live_dst = os.path.join(live_dir, "SimProfile.lua")
+        with open(live_dst, "w", encoding="utf-8", newline="\n") as f:
+            f.write(lua_body)
+        written.append(live_dst)
+
+    return {"status": "success", "syncHash": payload["syncHash"], "written": written}
+
+
 @app.get("/")
 def get_index(request: Request):
     return get_asset_response(request, "index")

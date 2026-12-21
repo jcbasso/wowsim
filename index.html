@@ -4488,6 +4488,8 @@
                   <div class="dropdown-item" onclick="autoEquipLevelingBiS(); closeGearActionsMenu();">⚡ Equip BiS Gear Only</div>
                   <div class="dropdown-item" onclick="autoEnchantAllSlots(); closeGearActionsMenu();">✨ Equip BiS Enchants Only</div>
                   <div class="dropdown-divider"></div>
+                  <div class="dropdown-item" onclick="syncFourSetsToAddon(); closeGearActionsMenu();" style="color: #38bdf8; font-weight: 700;">🔄 Sync 4 Sets to In-Game Addon</div>
+                  <div class="dropdown-divider"></div>
                   <div class="dropdown-item" onclick="clearAllEnchants(); closeGearActionsMenu();">🗑️ Clear Enchants</div>
                   <div class="dropdown-item text-danger" onclick="clearAllGear(); closeGearActionsMenu();">✕ Unequip All Gear</div>
                   <div class="dropdown-divider"></div>
@@ -11953,6 +11955,87 @@
         badge.style.display = 'inline-block';
         badge.className = 'dps-diff diff-up';
         badge.innerText = `⚙️ Stat Weights Updated (${activeWeightProfile})`;
+      }
+    }
+
+    function _jsToLuaCompact(val) {
+      if (val === null || val === undefined) return 'nil';
+      if (typeof val === 'boolean') return val ? 'true' : 'false';
+      if (typeof val === 'number') return Number.isFinite(val) ? String(val) : '0';
+      if (typeof val === 'string') return '"' + val.replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"';
+      if (Array.isArray(val)) return '{' + val.map(_jsToLuaCompact).join(',') + '}';
+      if (typeof val === 'object') {
+        const parts = [];
+        for (const [k, v] of Object.entries(val)) {
+          const key = /^[A-Za-z_][A-Za-z0-9_]*$/.test(k) ? k : ('[' + _jsToLuaCompact(k) + ']');
+          parts.push(key + '=' + _jsToLuaCompact(v));
+        }
+        return '{' + parts.join(',') + '}';
+      }
+      return 'nil';
+    }
+
+    async function syncFourSetsToAddon() {
+      try {
+        const isStatic = window.location.hostname.includes('github.io') || window.location.protocol === 'file:';
+        let cfg = null;
+        try {
+          const resp = await fetch(isStatic ? './scoring_config.json' : '/api/scoring-config');
+          if (resp.ok) cfg = await resp.json();
+        } catch (e) {}
+
+        const clsUpper = (activeCharacterClass || 'shaman').toUpperCase();
+        const baseSets = (cfg && cfg.defaultFourSets && cfg.defaultFourSets[clsUpper])
+          ? JSON.parse(JSON.stringify(cfg.defaultFourSets[clsUpper]))
+          : [{ id: 'set1', name: 'Sim: Active', short: 'Main', specKey: currentCharacterSpec || 'enhancement', weaponSetup: 'auto' }];
+
+        // Inject user-customized weights into the active spec's set if customized
+        if (typeof userCustomizedStatWeights !== 'undefined' && userCustomizedStatWeights && currentStatWeights) {
+          const targetIdx = baseSets.findIndex(s => (s.specKey || '').toLowerCase() === (currentCharacterSpec || '').toLowerCase());
+          const idx = targetIdx >= 0 ? targetIdx : 0;
+          baseSets[idx].customWeights = JSON.parse(JSON.stringify(currentStatWeights));
+        }
+
+        const primaryArmorOnly = document.getElementById('src-filter-primary-armor') ? document.getElementById('src-filter-primary-armor').checked : true;
+        const allowOtherProfBoE = document.getElementById('src-filter-other-profs') ? document.getElementById('src-filter-other-profs').checked : false;
+        const syncHash = (cfg && cfg.syncHash) ? cfg.syncHash : 'live';
+
+        const payload = {
+          character_class: clsUpper,
+          syncHash: syncHash,
+          sets: baseSets,
+          triageConfig: { primaryArmorOnly, allowOtherProfBoE }
+        };
+
+        if (!isStatic) {
+          const res = await fetch('/api/addon/sync-profile', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (res.ok) {
+            const data = await res.json();
+            alert(`✅ Synced 4 Sets (${clsUpper}, Hash: ${data.syncHash}) directly into WoWSimLab!\n\nType /reload in WoW, then open your Bank and click "Sync 4 WoW Sets" (or /simsets sync).`);
+            return;
+          }
+        }
+
+        // Static / GitHub Pages fallback: copy /simimport command to clipboard
+        const luaCmd = '/simimport ' + _jsToLuaCompact({
+          class: clsUpper,
+          syncHash: syncHash,
+          sets: baseSets,
+          triageConfig: payload.triageConfig
+        });
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(luaCmd);
+          alert(`📋 Copied /simimport command (Hash: ${syncHash}) to clipboard!\n\nPaste it into WoW chat to sync your 4 sets & weights directly into WoWSimLab.`);
+        } else {
+          prompt('Copy and paste this into WoW chat:', luaCmd);
+        }
+      } catch (err) {
+        console.error('syncFourSetsToAddon failed:', err);
+        alert('Could not sync 4 sets to addon: ' + err.message);
       }
     }
 

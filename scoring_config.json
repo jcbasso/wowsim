@@ -1,0 +1,606 @@
+{
+  "version": "1.0.0",
+  "upgradeThresholdPct": 0.5,
+  "lookaheadLevels": 5,
+  "triageDefaults": {
+    "primaryArmorOnly": true,
+    "allowOtherProfBoE": false,
+    "ahMinGoldCopper": 5000,
+    "ahVendorMultiplier": 2.0,
+    "deVendorMultiplier": 1.15,
+    "preferDEOverVendor": true,
+    "autoSyncAtBank": false,
+    "skipUnboundBoEOnEquip": true
+  },
+  "classArmorRules": {
+    "WARRIOR": {
+      "under40": "Mail",
+      "over40": "Plate",
+      "canShield": true
+    },
+    "PALADIN": {
+      "under40": "Mail",
+      "over40": "Plate",
+      "canShield": true
+    },
+    "SHAMAN": {
+      "under40": "Leather",
+      "over40": "Mail",
+      "canShield": true
+    },
+    "HUNTER": {
+      "under40": "Leather",
+      "over40": "Mail",
+      "canShield": false
+    },
+    "ROGUE": {
+      "under40": "Leather",
+      "over40": "Leather",
+      "canShield": false
+    },
+    "DRUID": {
+      "under40": "Leather",
+      "over40": "Leather",
+      "canShield": false
+    },
+    "PRIEST": {
+      "under40": "Cloth",
+      "over40": "Cloth",
+      "canShield": false
+    },
+    "MAGE": {
+      "under40": "Cloth",
+      "over40": "Cloth",
+      "canShield": false
+    },
+    "WARLOCK": {
+      "under40": "Cloth",
+      "over40": "Cloth",
+      "canShield": false
+    }
+  },
+  "defaultFourSets": {
+    "SHAMAN": [
+      {
+        "id": "set1",
+        "name": "Sim: Enh DPS",
+        "short": "Enh",
+        "specKey": "enhancement",
+        "weaponSetup": "auto",
+        "icon": "Interface\\Icons\\Spell_Nature_LightningShield",
+        "color": [
+          0.15,
+          0.85,
+          1.0
+        ]
+      },
+      {
+        "id": "set2",
+        "name": "Sim: Tank",
+        "short": "Tank",
+        "specKey": "SHAMAN_TANK_CUSTOM",
+        "weaponSetup": "shield",
+        "icon": "Interface\\Icons\\Spell_Nature_StoneClawTotem",
+        "color": [
+          0.95,
+          0.65,
+          0.15
+        ]
+      },
+      {
+        "id": "set3",
+        "name": "Sim: Elem",
+        "short": "Elem",
+        "specKey": "elemental",
+        "weaponSetup": "auto",
+        "icon": "Interface\\Icons\\Spell_Nature_Lightning",
+        "color": [
+          0.65,
+          0.45,
+          1.0
+        ]
+      },
+      {
+        "id": "set4",
+        "name": "Sim: Resto",
+        "short": "Heal",
+        "specKey": "restoration",
+        "weaponSetup": "auto",
+        "icon": "Interface\\Icons\\Spell_Nature_MagicImmunity",
+        "color": [
+          0.2,
+          0.95,
+          0.45
+        ]
+      }
+    ],
+    "WARLOCK": [
+      {
+        "id": "set1",
+        "name": "Sim: Affli",
+        "short": "Affli",
+        "specKey": "affliction",
+        "weaponSetup": "auto",
+        "icon": "Interface\\Icons\\Spell_Shadow_DeathCoil",
+        "color": [
+          0.68,
+          0.45,
+          1.0
+        ]
+      },
+      {
+        "id": "set2",
+        "name": "Sim: Demo",
+        "short": "Demo",
+        "specKey": "demonology",
+        "weaponSetup": "auto",
+        "icon": "Interface\\Icons\\Spell_Shadow_ShadowWard",
+        "color": [
+          0.95,
+          0.55,
+          0.2
+        ]
+      },
+      {
+        "id": "set3",
+        "name": "Sim: Destro",
+        "short": "Destro",
+        "specKey": "destruction",
+        "weaponSetup": "auto",
+        "icon": "Interface\\Icons\\Spell_Shadow_RainOfFire",
+        "color": [
+          1.0,
+          0.35,
+          0.25
+        ]
+      },
+      {
+        "id": "set4",
+        "name": "Sim: PvP",
+        "short": "PvP",
+        "specKey": "affliction",
+        "weaponSetup": "auto",
+        "icon": "Interface\\Icons\\Spell_Shadow_SoulGem",
+        "color": [
+          0.25,
+          0.9,
+          0.7
+        ],
+        "weightOverrides": {
+          "Sta": 2.2,
+          "SP": 1.2,
+          "ShadowSP": 1.2,
+          "Int": 0.9
+        }
+      }
+    ],
+    "WARRIOR": [
+      {
+        "id": "set1",
+        "name": "Sim: Arms",
+        "short": "Arms",
+        "specKey": "arms",
+        "weaponSetup": "twohand",
+        "icon": "Interface\\Icons\\Ability_Warrior_SavageBlow",
+        "color": [
+          0.85,
+          0.65,
+          0.45
+        ]
+      },
+      {
+        "id": "set2",
+        "name": "Sim: Fury",
+        "short": "Fury",
+        "specKey": "fury",
+        "weaponSetup": "dualwield",
+        "icon": "Interface\\Icons\\Ability_Warrior_InnerRage",
+        "color": [
+          1.0,
+          0.35,
+          0.3
+        ]
+      },
+      {
+        "id": "set3",
+        "name": "Sim: Prot",
+        "short": "Prot",
+        "specKey": "protection",
+        "weaponSetup": "shield",
+        "icon": "Interface\\Icons\\Ability_Warrior_DefensiveStance",
+        "color": [
+          0.3,
+          0.75,
+          1.0
+        ]
+      },
+      {
+        "id": "set4",
+        "name": "Sim: PvP",
+        "short": "PvP",
+        "specKey": "arms",
+        "weaponSetup": "twohand",
+        "icon": "Interface\\Icons\\Ability_Warrior_Charge",
+        "color": [
+          0.95,
+          0.8,
+          0.2
+        ],
+        "weightOverrides": {
+          "Sta": 2.4,
+          "Str": 2.2,
+          "Crit": 15.0,
+          "dps": 14.0
+        }
+      }
+    ],
+    "PALADIN": [
+      {
+        "id": "set1",
+        "name": "Sim: Ret",
+        "short": "Ret",
+        "specKey": "retribution",
+        "weaponSetup": "twohand",
+        "icon": "Interface\\Icons\\Spell_Holy_AuraOfLight",
+        "color": [
+          0.96,
+          0.55,
+          0.73
+        ]
+      },
+      {
+        "id": "set2",
+        "name": "Sim: Prot",
+        "short": "Prot",
+        "specKey": "protection",
+        "weaponSetup": "shield",
+        "icon": "Interface\\Icons\\Spell_Holy_DevotionAura",
+        "color": [
+          0.3,
+          0.75,
+          1.0
+        ]
+      },
+      {
+        "id": "set3",
+        "name": "Sim: Holy",
+        "short": "Holy",
+        "specKey": "holy",
+        "weaponSetup": "auto",
+        "icon": "Interface\\Icons\\Spell_Holy_HolyBolt",
+        "color": [
+          1.0,
+          0.9,
+          0.3
+        ]
+      },
+      {
+        "id": "set4",
+        "name": "Sim: AoE",
+        "short": "AoE",
+        "specKey": "protection",
+        "weaponSetup": "shield",
+        "icon": "Interface\\Icons\\Spell_Holy_InnerFire",
+        "color": [
+          0.95,
+          0.65,
+          0.2
+        ]
+      }
+    ],
+    "HUNTER": [
+      {
+        "id": "set1",
+        "name": "Sim: BM",
+        "short": "BM",
+        "specKey": "beastmastery",
+        "weaponSetup": "auto",
+        "icon": "Interface\\Icons\\Ability_Hunter_BeastTaming",
+        "color": [
+          0.67,
+          0.83,
+          0.45
+        ]
+      },
+      {
+        "id": "set2",
+        "name": "Sim: MM",
+        "short": "MM",
+        "specKey": "marksmanship",
+        "weaponSetup": "auto",
+        "icon": "Interface\\Icons\\Ability_Marksmanship",
+        "color": [
+          0.3,
+          0.85,
+          0.9
+        ]
+      },
+      {
+        "id": "set3",
+        "name": "Sim: Surv",
+        "short": "Surv",
+        "specKey": "survival",
+        "weaponSetup": "auto",
+        "icon": "Interface\\Icons\\Ability_Hunter_SwiftStrike",
+        "color": [
+          0.95,
+          0.7,
+          0.25
+        ]
+      },
+      {
+        "id": "set4",
+        "name": "Sim: Melee",
+        "short": "Melee",
+        "specKey": "survivalmelee",
+        "weaponSetup": "auto",
+        "icon": "Interface\\Icons\\Ability_Hunter_RaptorStrike",
+        "color": [
+          1.0,
+          0.4,
+          0.4
+        ]
+      }
+    ],
+    "ROGUE": [
+      {
+        "id": "set1",
+        "name": "Sim: Combat",
+        "short": "Cmbt",
+        "specKey": "combat",
+        "weaponSetup": "dualwield",
+        "icon": "Interface\\Icons\\Ability_BackStab",
+        "color": [
+          1.0,
+          0.96,
+          0.41
+        ]
+      },
+      {
+        "id": "set2",
+        "name": "Sim: Assas",
+        "short": "Assas",
+        "specKey": "assassination",
+        "weaponSetup": "dualwield",
+        "icon": "Interface\\Icons\\Ability_Rogue_Eviscerate",
+        "color": [
+          0.4,
+          0.9,
+          0.45
+        ]
+      },
+      {
+        "id": "set3",
+        "name": "Sim: Sub",
+        "short": "Sub",
+        "specKey": "subtlety",
+        "weaponSetup": "dualwield",
+        "icon": "Interface\\Icons\\Ability_Stealth",
+        "color": [
+          0.7,
+          0.55,
+          1.0
+        ]
+      },
+      {
+        "id": "set4",
+        "name": "Sim: PvP",
+        "short": "PvP",
+        "specKey": "subtlety",
+        "weaponSetup": "dualwield",
+        "icon": "Interface\\Icons\\Ability_CheapShot",
+        "color": [
+          1.0,
+          0.45,
+          0.3
+        ],
+        "weightOverrides": {
+          "Sta": 2.2,
+          "Agi": 2.5,
+          "Crit": 15.0
+        }
+      }
+    ],
+    "PRIEST": [
+      {
+        "id": "set1",
+        "name": "Sim: Shadow",
+        "short": "Shad",
+        "specKey": "shadow",
+        "weaponSetup": "auto",
+        "icon": "Interface\\Icons\\Spell_Shadow_Shadowform",
+        "color": [
+          0.7,
+          0.45,
+          1.0
+        ]
+      },
+      {
+        "id": "set2",
+        "name": "Sim: Holy",
+        "short": "Holy",
+        "specKey": "holy",
+        "weaponSetup": "auto",
+        "icon": "Interface\\Icons\\Spell_Holy_HolyBolt",
+        "color": [
+          1.0,
+          0.95,
+          0.6
+        ]
+      },
+      {
+        "id": "set3",
+        "name": "Sim: Disc",
+        "short": "Disc",
+        "specKey": "discipline",
+        "weaponSetup": "auto",
+        "icon": "Interface\\Icons\\Spell_Holy_PowerWordShield",
+        "color": [
+          0.45,
+          0.85,
+          1.0
+        ]
+      },
+      {
+        "id": "set4",
+        "name": "Sim: PvP",
+        "short": "PvP",
+        "specKey": "discipline",
+        "weaponSetup": "auto",
+        "icon": "Interface\\Icons\\Spell_Shadow_PsychicScream",
+        "color": [
+          0.95,
+          0.5,
+          0.6
+        ],
+        "weightOverrides": {
+          "Sta": 2.2,
+          "SP": 1.1,
+          "Healing": 1.0,
+          "Int": 1.0
+        }
+      }
+    ],
+    "MAGE": [
+      {
+        "id": "set1",
+        "name": "Sim: Frost",
+        "short": "Frost",
+        "specKey": "frost",
+        "weaponSetup": "auto",
+        "icon": "Interface\\Icons\\Spell_Frost_FrostBolt02",
+        "color": [
+          0.25,
+          0.78,
+          1.0
+        ]
+      },
+      {
+        "id": "set2",
+        "name": "Sim: Fire",
+        "short": "Fire",
+        "specKey": "fire",
+        "weaponSetup": "auto",
+        "icon": "Interface\\Icons\\Spell_Fire_FireBolt02",
+        "color": [
+          1.0,
+          0.45,
+          0.2
+        ]
+      },
+      {
+        "id": "set3",
+        "name": "Sim: Arcane",
+        "short": "Arc",
+        "specKey": "arcane",
+        "weaponSetup": "auto",
+        "icon": "Interface\\Icons\\Spell_Holy_MagicalSentry",
+        "color": [
+          0.75,
+          0.55,
+          1.0
+        ]
+      },
+      {
+        "id": "set4",
+        "name": "Sim: AoE",
+        "short": "AoE",
+        "specKey": "frost",
+        "weaponSetup": "auto",
+        "icon": "Interface\\Icons\\Spell_Frost_IceStorm",
+        "color": [
+          0.3,
+          0.95,
+          0.7
+        ],
+        "weightOverrides": {
+          "Int": 2.0,
+          "Sta": 1.6,
+          "SP": 1.0,
+          "FrostSP": 1.0
+        }
+      }
+    ],
+    "DRUID": [
+      {
+        "id": "set1",
+        "name": "Sim: Feral",
+        "short": "Cat",
+        "specKey": "feral",
+        "weaponSetup": "auto",
+        "icon": "Interface\\Icons\\Ability_Druid_CatForm",
+        "color": [
+          1.0,
+          0.5,
+          0.04
+        ]
+      },
+      {
+        "id": "set2",
+        "name": "Sim: Bear",
+        "short": "Bear",
+        "specKey": "bear",
+        "weaponSetup": "auto",
+        "icon": "Interface\\Icons\\Ability_Racial_BearForm",
+        "color": [
+          0.75,
+          0.55,
+          0.3
+        ]
+      },
+      {
+        "id": "set3",
+        "name": "Sim: Boom",
+        "short": "Boom",
+        "specKey": "balance",
+        "weaponSetup": "auto",
+        "icon": "Interface\\Icons\\Spell_Nature_ForceOfNature",
+        "color": [
+          0.6,
+          0.5,
+          1.0
+        ]
+      },
+      {
+        "id": "set4",
+        "name": "Sim: Resto",
+        "short": "Heal",
+        "specKey": "restoration",
+        "weaponSetup": "auto",
+        "icon": "Interface\\Icons\\Spell_Nature_HealingTouch",
+        "color": [
+          0.2,
+          0.95,
+          0.45
+        ]
+      }
+    ]
+  },
+  "shamanTankCustomWeights": {
+    "Sta": 6.5,
+    "Armor": 0.26,
+    "BonusArmor": 0.26,
+    "Def": 4.5,
+    "Dodge": 24.0,
+    "Parry": 24.0,
+    "Block": 11.0,
+    "BlockValue": 4.5,
+    "Agi": 3.2,
+    "Str": 2.3,
+    "Hit": 28.0,
+    "Exp": 40.0,
+    "Crit": 18.0,
+    "dps": 7.5,
+    "speed": -0.5,
+    "speedRef": 2.2,
+    "AP": 1.0,
+    "SP": 1.8,
+    "SpellDmg": 1.8,
+    "NatureSP": 1.8,
+    "FireSP": 1.2,
+    "Int": 1.8,
+    "MP5": 3.2,
+    "Haste": 10.0
+  },
+  "syncHash": "0edbe99dd3"
+}
