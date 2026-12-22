@@ -4148,71 +4148,998 @@
     accent-color: #22d3ee;
     cursor: pointer;
   }
+
+  /* =====================================================================
+     WOWSIMS FOREVER INSPIRED WORKSPACE (SHELL + GEAR SET + SETTINGS)
+     ===================================================================== */
+  body.ws-mode {
+    margin: 0;
+    padding: 0;
+    background: #0a0d14;
+    color: #e2e8f0;
+    overflow-x: hidden;
+  }
+
+  .ws-shell {
+    display: grid;
+    grid-template-columns: 266px minmax(0, 1fr);
+    grid-template-areas: "sidebar main";
+    min-block-size: 100dvh;
+    inline-size: 100%;
+    background: #0b0f17;
+  }
+
+  /* --- LEFT PERSISTENT CHARACTER & SIM SIDEBAR --- */
+  .ws-sidebar {
+    grid-area: sidebar;
+    position: sticky;
+    inset-block-start: 0;
+    block-size: 100dvh;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+    overscroll-behavior: contain;
+    background: linear-gradient(180deg, #0d121d 0%, #090d15 100%);
+    border-inline-end: 1px solid rgba(148, 163, 184, 0.14);
+    padding: 12px 12px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 40;
+  }
+
+  .ws-brand-head {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding-block-end: 8px;
+    border-block-end: 1px solid rgba(148, 163, 184, 0.12);
+  }
+  .ws-brand-emblem {
+    inline-size: 38px;
+    block-size: 38px;
+    border-radius: 6px;
+    border: 1px solid rgba(59, 130, 246, 0.55);
+    overflow: hidden;
+    flex-shrink: 0;
+    background: #0f172a;
+  }
+  .ws-brand-emblem img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+  .ws-brand-meta {
+    min-inline-size: 0;
+    flex: 1;
+  }
+  .ws-brand-eyebrow {
+    font-size: 0.64rem;
+    color: #94a3b8;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    letter-spacing: 0.3px;
+  }
+  .ws-brand-title {
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: #60a5fa;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ws-brand-sub {
+    font-size: 0.66rem;
+    color: #fbbf24;
+    font-weight: 600;
+  }
+
+  /* Compact Identity Grid in Sidebar */
+  .ws-id-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+  .ws-id-field {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-inline-size: 0;
+  }
+  .ws-id-field label {
+    font-size: 0.6rem;
+    font-weight: 700;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .ws-id-field select,
+  .ws-id-field input {
+    background: #121826;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    color: #f1f5f9;
+    border-radius: 4px;
+    padding: 4px 6px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+  .ws-id-field select:focus,
+  .ws-id-field input:focus {
+    outline: 1px solid #3b82f6;
+    border-color: #3b82f6;
+  }
+  .ws-spec-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .ws-spec-strip .spec-tab-pill {
+    flex: 1 1 46%;
+    padding: 4px 6px;
+    font-size: 0.67rem;
+    justify-content: flex-start;
+    border-radius: 4px;
+  }
+  .ws-spec-strip .spec-role-tag {
+    margin-inline-start: auto;
+    font-size: 0.56rem;
+  }
+
+  /* Sidebar Mode Segmented Control (Single | Upgrades) */
+  .ws-mode-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: #111827;
+    border: 1px solid rgba(59, 130, 246, 0.35);
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  .ws-mode-btn {
+    background: transparent;
+    border: none;
+    color: #94a3b8;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 6px 4px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  .ws-mode-btn.active {
+    background: #2563eb;
+    color: #ffffff;
+  }
+  .ws-mode-btn:hover:not(.active) {
+    color: #e2e8f0;
+    background: rgba(59, 130, 246, 0.12);
+  }
+
+  /* Sidebar Simulate CTA */
+  .ws-sim-btn {
+    inline-size: 100%;
+    background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+    border: 1px solid #3b82f6;
+    color: #ffffff;
+    font-size: 0.84rem;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    padding: 9px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(37, 99, 235, 0.35);
+    transition: filter 0.15s, transform 0.1s;
+  }
+  .ws-sim-btn:hover { filter: brightness(1.1); }
+  .ws-sim-btn:active { transform: translateY(1px); }
+
+  .ws-quick-icon-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+  }
+  .ws-quick-icon-btn {
+    background: #131b2b;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    color: #cbd5e1;
+    border-radius: 4px;
+    padding: 6px 4px;
+    font-size: 0.78rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+  }
+  .ws-quick-icon-btn:hover {
+    border-color: #60a5fa;
+    background: rgba(59, 130, 246, 0.14);
+    color: #ffffff;
+  }
+  .ws-quick-icon-btn.gold {
+    border-color: rgba(245, 158, 11, 0.45);
+    color: #fbbf24;
+  }
+
+  /* Sidebar Last Run Telemetry Box */
+  .ws-lastrun-box {
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    border-radius: 6px;
+    padding: 9px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .ws-lastrun-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.65rem;
+    color: #94a3b8;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .ws-dps-line {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .ws-dps-num {
+    font-size: 1.48rem;
+    font-weight: 900;
+    color: #f8fafc;
+    letter-spacing: -0.4px;
+    line-height: 1.05;
+  }
+  .ws-ref-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding-block-start: 4px;
+    border-block-start: 1px solid rgba(148, 163, 184, 0.1);
+  }
+  .ws-ref-btn {
+    background: transparent;
+    border: 1px solid rgba(96, 165, 250, 0.45);
+    color: #93c5fd;
+    font-size: 0.67rem;
+    font-weight: 700;
+    padding: 3px 7px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .ws-ref-btn:hover { background: rgba(59, 130, 246, 0.18); color: #fff; }
+  .ws-results-link {
+    background: transparent;
+    border: none;
+    color: #60a5fa;
+    font-size: 0.69rem;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 2px 4px;
+  }
+  .ws-results-link:hover { text-decoration: underline; }
+
+  /* Sidebar Native <details> Live Stats Accordion (Modern Web Guidance) */
+  .ws-stats-accordion {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    border-block-start: 1px solid rgba(148, 163, 184, 0.14);
+    padding-block-start: 6px;
+  }
+  .ws-stats-accordion details {
+    border-block-end: 1px solid rgba(148, 163, 184, 0.08);
+    padding-block: 3px;
+  }
+  .ws-stats-accordion summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.45ch;
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: #cbd5e1;
+    cursor: pointer;
+    padding: 4px 2px;
+    user-select: none;
+  }
+  .ws-stats-accordion summary::-webkit-details-marker { display: none; }
+  .ws-stats-accordion summary::before {
+    content: "▾";
+    display: inline-block;
+    inline-size: 1em;
+    text-align: center;
+    color: #64748b;
+    rotate: -90deg;
+    flex-shrink: 0;
+  }
+  .ws-stats-accordion details[open] > summary::before {
+    rotate: 0deg;
+    color: #60a5fa;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .ws-stats-accordion summary::before {
+      transition: rotate 0.18s ease;
+    }
+    .ws-stats-accordion details::details-content {
+      interpolate-size: allow-keywords;
+      overflow: clip;
+      contain: layout;
+      transition: block-size 0.2s ease, content-visibility 0.2s ease allow-discrete;
+    }
+    .ws-stats-accordion details:not([open])::details-content {
+      block-size: 0;
+    }
+  }
+  .ws-stat-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 3px 4px 6px 14px;
+    font-size: 0.72rem;
+  }
+  .ws-stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    color: #94a3b8;
+  }
+  .ws-stat-row strong {
+    color: #f1f5f9;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* --- MAIN WORKSPACE AREA --- */
+  .ws-main {
+    grid-area: main;
+    min-inline-size: 0;
+    display: flex;
+    flex-direction: column;
+    background: radial-gradient(circle at 42% 28%, rgba(30, 58, 138, 0.14) 0%, rgba(11, 15, 23, 0.98) 62%);
+  }
+
+  /* Top Navigation Bar (WoWSims exact style) */
+  .ws-topnav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 0 18px;
+    background: #0d121d;
+    border-block-end: 1px solid rgba(148, 163, 184, 0.16);
+    min-block-size: 46px;
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 35;
+    flex-wrap: wrap;
+  }
+  .ws-topnav-tabs {
+    display: flex;
+    align-items: stretch;
+    gap: 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .ws-topnav-tabs::-webkit-scrollbar { display: none; }
+  .ws-nav-tab {
+    background: transparent;
+    border: none;
+    border-block-end: 2px solid transparent;
+    color: #94a3b8;
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 12px 14px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    transition: color 0.15s, border-color 0.15s, background 0.15s;
+  }
+  .ws-nav-tab:hover {
+    color: #f8fafc;
+    background: rgba(255, 255, 255, 0.03);
+  }
+  .ws-nav-tab.active {
+    color: #ffffff;
+    border-block-end-color: #3b82f6;
+  }
+  .ws-topnav-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-inline-start: auto;
+    padding-block: 6px;
+  }
+  .ws-nav-action {
+    background: rgba(30, 41, 59, 0.7);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    color: #cbd5e1;
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 5px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .ws-nav-action:hover {
+    border-color: #60a5fa;
+    color: #ffffff;
+    background: rgba(59, 130, 246, 0.16);
+  }
+
+  .ws-content-body {
+    padding: 16px 20px 28px;
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  /* --- WOWSIMS GEAR ("SET") TAB LAYOUT --- */
+  .ws-gear-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 268px;
+    gap: 18px;
+    align-items: start;
+  }
+  .ws-gear-canvas {
+    min-inline-size: 0;
+  }
+  .ws-gear-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-block-end: 12px;
+    padding-block-end: 10px;
+    border-block-end: 1px solid rgba(148, 163, 184, 0.12);
+  }
+  .ws-equip-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 24px;
+    align-items: start;
+  }
+  .ws-equip-col {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-inline-size: 0;
+  }
+  .ws-equip-divider {
+    block-size: 1px;
+    background: linear-gradient(90deg, rgba(148, 163, 184, 0.22), transparent);
+    margin-block: 6px;
+  }
+  .ws-slot-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    background: rgba(15, 23, 42, 0.45);
+    border: 1px solid rgba(148, 163, 184, 0.1);
+    cursor: pointer;
+    min-inline-size: 0;
+    transition: background 0.14s, border-color 0.14s;
+  }
+  .ws-slot-row:hover {
+    background: rgba(30, 41, 59, 0.68);
+    border-color: rgba(96, 165, 250, 0.45);
+  }
+  .ws-slot-row.align-right {
+    flex-direction: row-reverse;
+    text-align: right;
+  }
+  .ws-slot-icon-box {
+    position: relative;
+    inline-size: 46px;
+    block-size: 46px;
+    border-radius: 5px;
+    border: 2px solid #475569;
+    background-size: cover;
+    background-position: center;
+    flex-shrink: 0;
+    background-color: #0b0e14;
+  }
+  .ws-slot-icon-box.uncommon { border-color: #1eff00; }
+  .ws-slot-icon-box.rare { border-color: #0070dd; }
+  .ws-slot-icon-box.epic { border-color: #a335ee; }
+  .ws-slot-icon-box.legendary { border-color: #ff8000; }
+  .ws-slot-ilvl-tag {
+    position: absolute;
+    inset-block-start: -1px;
+    inset-inline-start: -1px;
+    background: rgba(8, 12, 20, 0.86);
+    color: #e2e8f0;
+    font-size: 0.58rem;
+    font-weight: 800;
+    padding: 1px 4px;
+    border-end-end-radius: 4px;
+    line-height: 1.1;
+  }
+  .ws-slot-info {
+    min-inline-size: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .ws-slot-top-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-inline-size: 0;
+  }
+  .ws-slot-row.align-right .ws-slot-top-line {
+    flex-direction: row-reverse;
+  }
+  .ws-slot-name {
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ws-slot-name:hover { text-decoration: underline; }
+  .ws-slot-label-tiny {
+    font-size: 0.58rem;
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    flex-shrink: 0;
+  }
+  .ws-slot-enchant-line {
+    font-size: 0.7rem;
+    color: #4ade80;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+  }
+  .ws-slot-enchant-line.empty {
+    color: #64748b;
+    font-weight: 500;
+  }
+  .ws-slot-enchant-line:hover {
+    text-decoration: underline;
+    color: #86efac;
+  }
+  .ws-slot-meta-chips {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-block-start: 1px;
+  }
+  .ws-slot-row.align-right .ws-slot-meta-chips {
+    justify-content: flex-end;
+  }
+  .ws-slot-up-pill {
+    font-size: 0.62rem;
+    font-weight: 700;
+    color: #34d399;
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    padding: 0 5px;
+    border-radius: 3px;
+    white-space: nowrap;
+  }
+  .ws-slot-wh-mini {
+    font-size: 0.62rem;
+    color: #94a3b8;
+    text-decoration: none;
+    padding: 0 3px;
+    opacity: 0.75;
+  }
+  .ws-slot-wh-mini:hover { opacity: 1; color: #fbbf24; }
+
+  /* --- RIGHT RAIL (GEAR SETS & AUTO-BIS / SAVED SETTINGS) --- */
+  .ws-right-rail {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-inline-size: 0;
+  }
+  .ws-rail-card {
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.15);
+    border-radius: 7px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .ws-rail-title {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: #f1f5f9;
+    padding-block-end: 6px;
+    border-block-end: 1px solid rgba(148, 163, 184, 0.14);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .ws-pill-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .ws-set-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    background: #131c2e;
+    border: 1px solid rgba(96, 165, 250, 0.45);
+    color: #e2e8f0;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .ws-set-pill:hover {
+    background: rgba(37, 99, 235, 0.25);
+    border-color: #60a5fa;
+    color: #fff;
+  }
+  .ws-set-pill.active {
+    background: #2563eb;
+    border-color: #60a5fa;
+    color: #fff;
+  }
+  .ws-set-pill-del {
+    font-size: 0.68rem;
+    color: #94a3b8;
+    margin-inline-start: 2px;
+    padding: 0 2px;
+  }
+  .ws-set-pill-del:hover { color: #f87171; }
+  .ws-save-form {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .ws-save-input {
+    background: #0d1320;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    color: #f8fafc;
+    border-radius: 4px;
+    padding: 6px 8px;
+    font-size: 0.75rem;
+    inline-size: 100%;
+  }
+  .ws-save-btn {
+    background: #2563eb;
+    border: 1px solid #3b82f6;
+    color: #fff;
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 6px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .ws-save-btn:hover { background: #1d4ed8; }
+
+  /* Compact Source Toggles inside Gear Right Rail */
+  .ws-source-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .ws-source-pills .source-toggle .toggle-pill {
+    font-size: 0.66rem;
+    padding: 3px 7px;
+  }
+
+  /* --- WOWSIMS SETTINGS TAB (3-COLUMN + RIGHT RAIL) --- */
+  .ws-settings-layout {
+    display: grid;
+    grid-template-columns: minmax(210px, 0.95fr) minmax(240px, 1.15fr) minmax(250px, 1.15fr) 244px;
+    gap: 18px;
+    align-items: start;
+  }
+  .ws-settings-col {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-inline-size: 0;
+  }
+  .ws-sec-block {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .ws-sec-heading {
+    font-size: 0.86rem;
+    font-weight: 800;
+    color: #f8fafc;
+    padding-block-end: 5px;
+    border-block-end: 1px solid rgba(148, 163, 184, 0.16);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .ws-sub-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #94a3b8;
+    margin-block-end: 3px;
+  }
+  .ws-form-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .ws-form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-inline-size: 0;
+  }
+  .ws-form-field label {
+    font-size: 0.68rem;
+    color: #cbd5e1;
+    font-weight: 600;
+  }
+  .ws-form-field select,
+  .ws-form-field input {
+    background: #121826;
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    color: #f8fafc;
+    border-radius: 4px;
+    padding: 6px 8px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    inline-size: 100%;
+  }
+
+  /* WoWSims Icon-Grid for Consumables */
+  .ws-icon-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .ws-consume-tile {
+    position: relative;
+    inline-size: 42px;
+    block-size: 42px;
+    border-radius: 5px;
+    border: 2px solid rgba(148, 163, 184, 0.24);
+    background-size: cover;
+    background-position: center;
+    cursor: pointer;
+    filter: grayscale(65%) brightness(0.62);
+    transition: filter 0.15s, border-color 0.15s, transform 0.1s, box-shadow 0.15s;
+  }
+  .ws-consume-tile:hover {
+    filter: grayscale(10%) brightness(0.95);
+    border-color: #93c5fd;
+    transform: translateY(-1px);
+  }
+  .ws-consume-tile.active {
+    filter: none;
+    border-color: #fbbf24;
+    box-shadow: 0 0 10px rgba(251, 191, 36, 0.42);
+  }
+  .ws-consume-tile.overlevel {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+  .ws-consume-tile-badge {
+    position: absolute;
+    inset-block-start: -4px;
+    inset-inline-end: -4px;
+    background: #f59e0b;
+    color: #000;
+    font-size: 0.52rem;
+    font-weight: 900;
+    padding: 0 3px;
+    border-radius: 3px;
+    line-height: 1.3;
+  }
+  .ws-consume-tile-lvl {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-start: 0;
+    inset-inline-end: 0;
+    background: rgba(0, 0, 0, 0.78);
+    color: #f87171;
+    font-size: 0.52rem;
+    font-weight: 800;
+    text-align: center;
+    line-height: 1.2;
+  }
+  .ws-consume-tile-wh {
+    position: absolute;
+    inset-block-end: -3px;
+    inset-inline-end: -3px;
+    background: #0f172a;
+    border: 1px solid rgba(251, 191, 36, 0.6);
+    color: #fbbf24;
+    font-size: 0.5rem;
+    font-weight: 800;
+    padding: 0 2px;
+    border-radius: 3px;
+    text-decoration: none;
+    opacity: 0;
+    transition: opacity 0.12s;
+  }
+  .ws-consume-tile:hover .ws-consume-tile-wh { opacity: 1; }
+
+  /* WoWSims Raid/Campfire Buff Grid (Icon + Short Label) */
+  .ws-buff-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .ws-buff-tile {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 6px;
+    border-radius: 5px;
+    background: rgba(15, 23, 42, 0.45);
+    border: 1px solid rgba(148, 163, 184, 0.12);
+    cursor: pointer;
+    min-inline-size: 0;
+    transition: background 0.14s, border-color 0.14s;
+  }
+  .ws-buff-tile:hover {
+    background: rgba(30, 41, 59, 0.7);
+    border-color: rgba(96, 165, 250, 0.45);
+  }
+  .ws-buff-tile.active {
+    background: rgba(37, 99, 235, 0.18);
+    border-color: rgba(96, 165, 250, 0.65);
+  }
+  .ws-buff-tile.campfire.active {
+    background: rgba(249, 115, 22, 0.16);
+    border-color: rgba(251, 146, 60, 0.7);
+  }
+  .ws-buff-tile-ico {
+    inline-size: 30px;
+    block-size: 30px;
+    border-radius: 4px;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    background-size: cover;
+    background-position: center;
+    flex-shrink: 0;
+    filter: grayscale(65%) brightness(0.65);
+  }
+  .ws-buff-tile.active .ws-buff-tile-ico {
+    filter: none;
+    border-color: #fbbf24;
+  }
+  .ws-buff-tile-txt {
+    min-inline-size: 0;
+    flex: 1;
+  }
+  .ws-buff-tile-name {
+    font-size: 0.71rem;
+    font-weight: 700;
+    color: #cbd5e1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ws-buff-tile.active .ws-buff-tile-name {
+    color: #ffffff;
+  }
+  .ws-buff-tile-stat {
+    font-size: 0.62rem;
+    color: #4ade80;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Responsive Breakpoints for WoWSims Workspace */
+  @media (max-width: 1280px) {
+    .ws-settings-layout {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 1080px) {
+    .ws-gear-layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 900px) {
+    .ws-shell {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        "sidebar"
+        "main";
+    }
+    .ws-sidebar {
+      position: relative;
+      block-size: auto;
+      border-inline-end: none;
+      border-block-end: 1px solid rgba(148, 163, 184, 0.16);
+      padding: 10px 12px;
+    }
+    .ws-equip-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .ws-slot-row.align-right {
+      flex-direction: row;
+      text-align: left;
+    }
+    .ws-slot-row.align-right .ws-slot-top-line {
+      flex-direction: row;
+    }
+    .ws-slot-row.align-right .ws-slot-meta-chips {
+      justify-content: flex-start;
+    }
+    .ws-settings-layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .ws-content-body {
+      padding: 12px 10px 24px;
+    }
+  }
 </style>
 
 </head>
-<body>
+<body class="ws-mode">
+  <div class="ws-shell">
 
-  <!-- UNIFIED STUDIO TOP COMMAND BAR -->
-  <header class="studio-topbar">
-    <!-- ROW 1: BRAND ON LEFT, SIMULATE BUTTON ON RIGHT -->
-    <div class="topbar-row-header">
-      <div class="brand">
-        <div class="shaman-icon" id="brand-class-emblem" title="Active Class Emblem">
-          <img id="brand-class-icon-img" src="https://wow.zamimg.com/images/wow/icons/large/classicon_shaman.jpg" alt="Class Emblem" style="width: 100%; height: 100%; object-fit: cover; border-radius: 4px; display: block;" onerror="this.onerror=null; this.src='https://wow.zamimg.com/images/wow/icons/large/spell_nature_bloodlust.jpg';" />
+    <!-- PERSISTENT LEFT CHARACTER & SIMULATION SIDEBAR (WOWSIMS STYLE) -->
+    <aside class="ws-sidebar" aria-label="Character & Simulation Controls">
+      <!-- Brand + Active Spec Identity -->
+      <div class="ws-brand-head">
+        <div class="ws-brand-emblem" id="brand-class-emblem" title="Active Class Emblem">
+          <img id="brand-class-icon-img" src="https://wow.zamimg.com/images/wow/icons/large/classicon_shaman.jpg" alt="Class Emblem" onerror="this.onerror=null; this.src='https://wow.zamimg.com/images/wow/icons/large/spell_nature_bloodlust.jpg';" />
         </div>
-        <div class="brand-title">
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <h1 style="font-size: 1.02rem;">WoW Forever • WoW Sim</h1>
-            <div class="patch-version-pill" onclick="openPatchNotesModal()" title="Click to view WoW Forever Patch Notes & Server Version">
-              <span style="color: #4ade80; font-size: 0.65rem;">●</span>
-              <span id="patch-pill-text">v1.5.0-Live</span>
-            </div>
+        <div class="ws-brand-meta">
+          <div class="ws-brand-eyebrow">
+            <span>WoW Forever</span>
+            <span class="patch-version-pill" onclick="openPatchNotesModal()" style="padding:1px 5px;font-size:0.58rem;cursor:pointer;" title="Click to view WoW Forever Patch Notes">
+              <span style="color:#4ade80;">●</span> <span id="patch-pill-text">v1.5.0-Live</span>
+            </span>
           </div>
-          <p style="font-size: 0.7rem;">Level <span class="cur-lvl-label">1</span> Theorycrafting &amp; Simulation Engine</p>
+          <div class="ws-brand-title" id="ws-sidebar-spec-title">Enhancement Shaman</div>
+          <div class="ws-brand-sub">Level <span class="cur-lvl-label">1</span> • Auto-BiS &amp; Sim</div>
         </div>
       </div>
 
-      <!-- TOP RIGHT ACTION BUTTONS: SIMLAB VALIDATOR + MASTER SIMULATE -->
-      <div class="topbar-header-actions" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-        <button id="btn-open-armory" type="button" class="btn-simlab-open" style="border-color: rgba(59, 130, 246, 0.55); color: #93c5fd;" onclick="openArmoryImportModal()" title="Sync your WoW Forever character via Drag &amp; Drop (WoWSimLab.lua), /simsync In-Game Addon JSON, or Armory Console Extractor (Equipped + Bags + Bank + Professions + Reputations + PvP Rank)">
-          <span>🔄</span>
-          <span class="btn-label-full">Sync Account &amp; Armory</span>
-          <span class="btn-label-short">Sync</span>
-        </button>
-        <button id="btn-open-simlab" type="button" class="btn-simlab-open" onclick="openSimLabDialog()" title="Import WoWSimLab In-Game Export & Combat Log to validate simulator math">
-          <span>🧪</span>
-          <span class="btn-label-full">SimLab Validator</span>
-          <span class="btn-label-short">Lab</span>
-        </button>
-        <button id="btn-simulate" class="btn-sim" onclick="runOneStopSimulate()" style="position: relative; overflow: hidden;" title="Run Single-Target Simulation and 12-Scenario Benchmark Suite">
-          <span id="btn-text">▶ SIMULATE</span>
-          <div id="btn-sim-progress" style="position: absolute; bottom: 0; left: 0; height: 3px; background: #ffffff; width: 0%; display: none; transition: width 0.06s ease; box-shadow: 0 0 8px #ffffff;"></div>
-        </button>
-      </div>
-    </div>
-
-    <!-- MOBILE HEADER COLLAPSE TOGGLE (Hidden on Desktop >= 641px) -->
-    <button type="button" id="btn-mobile-hdr-toggle" class="mobile-hdr-toggle" onclick="toggleMobileHeaderControls()">
-      <span id="mobile-hdr-summary">⚡ Lvl 1 Shaman • Enhancement • Auto-BiS</span>
-      <span id="mobile-hdr-chevron" style="color: #fbbf24; font-weight: 800;">⚙️ Edit ▾</span>
-    </button>
-
-    <!-- ROW 2: CHARACTER IDENTITY CONTROLS (FACTION, CLASS, SPEC, LEVEL) -->
-    <div class="character-identity-bar">
-      <div class="char-id-row">
-        <div class="class-selector-pill" style="border-color: rgba(239, 68, 68, 0.45);" title="Select your character's faction side to filter dungeon drops, quest rewards, and vendor items">
-          <span class="class-pill-label">Side:</span>
-          <select id="cfg-active-faction" class="class-dropdown-select" onchange="onFactionChanged(this.value)" style="font-weight: 700;">
+      <!-- Compact Character Identity Controls (Level, Side, Class, Race) -->
+      <div class="ws-id-grid">
+        <div class="ws-id-field">
+          <label for="cfg-level">Level (1–60)</label>
+          <input type="number" id="cfg-level" value="1" min="1" max="60" onchange="onLevelChanged()" oninput="scheduleLevelChanged()">
+        </div>
+        <div class="ws-id-field">
+          <label for="cfg-active-faction">Faction</label>
+          <select id="cfg-active-faction" onchange="onFactionChanged(this.value)">
             <option value="Horde" selected>🔴 Horde</option>
             <option value="Alliance">🔵 Alliance</option>
           </select>
         </div>
-
-        <div class="class-selector-pill" style="display: flex; align-items: center; gap: 6px;">
-          <img id="class-select-icon-img" src="https://wow.zamimg.com/images/wow/icons/medium/classicon_shaman.jpg" alt="Class" style="width: 18px; height: 18px; border-radius: 3px; border: 1px solid rgba(245, 158, 11, 0.5); object-fit: cover; flex-shrink: 0;" onerror="this.onerror=null; this.src='https://wow.zamimg.com/images/wow/icons/medium/spell_nature_bloodlust.jpg';" />
-          <span class="class-pill-label">Class:</span>
-          <select id="cfg-active-class" class="class-dropdown-select" onchange="onClassSelected(this.value)">
+        <div class="ws-id-field">
+          <label for="cfg-active-class">Class</label>
+          <select id="cfg-active-class" onchange="onClassSelected(this.value)">
             <option value="shaman" selected>⚡ Shaman</option>
             <option value="warrior">⚔️ Warrior</option>
             <option value="rogue">🗡️ Rogue</option>
@@ -4224,49 +5151,46 @@
             <option value="paladin">🛡️ Paladin</option>
           </select>
         </div>
-
-        <div class="class-selector-pill" id="pill-active-race" title="Select your character's race for base attributes and racials">
-          <span class="class-pill-label">Race:</span>
-          <select id="cfg-active-race" class="class-dropdown-select" onchange="onRaceSelected(this.value)">
-            <!-- Populated dynamically based on class & faction -->
-          </select>
-        </div>
-
-        <div class="config-pill config-pill-lvl" style="padding: 2px 8px;">
-          <label for="cfg-level">Lvl</label>
-          <input type="number" id="cfg-level" value="1" min="1" max="60" onchange="onLevelChanged()" oninput="scheduleLevelChanged()" style="width: 38px;">
+        <div class="ws-id-field" id="pill-active-race">
+          <label for="cfg-active-race">Race</label>
+          <select id="cfg-active-race" onchange="onRaceSelected(this.value)"></select>
         </div>
       </div>
 
-      <div class="spec-pills-group" id="class-specs-list">
-        <button id="spec-btn-enhancement" class="spec-tab-pill active spec-enh" onclick="switchSpecRole('enhancement')" title="Enhancement Shaman — Melee DPS">
+      <!-- Active Spec Selector Pills -->
+      <div class="ws-spec-strip" id="class-specs-list">
+        <button id="spec-btn-enhancement" class="spec-tab-pill active spec-enh" onclick="switchSpecRole('enhancement')">
           <span class="spec-wow-icon" style="background-image: url('https://wow.zamimg.com/images/wow/icons/medium/spell_nature_lightningshield.jpg');"></span>
           <span>Enhancement</span>
           <span class="spec-role-tag">DPS</span>
         </button>
-        <button id="spec-btn-tank" class="spec-tab-pill spec-prot" onclick="switchSpecRole('tank')" title="Warden Shaman Tank — Armor Mitigation, EHP & Rockbiter/Earth Shock Threat">
+        <button id="spec-btn-tank" class="spec-tab-pill spec-prot" onclick="switchSpecRole('tank')">
           <span class="spec-wow-icon" style="background-image: url('https://wow.zamimg.com/images/wow/icons/medium/spell_nature_stoneclawtotem.jpg');"></span>
           <span>Warden</span>
           <span class="spec-role-tag">TANK</span>
         </button>
-        <button id="spec-btn-resto" class="spec-tab-pill spec-res" onclick="switchSpecRole('resto')" title="Restoration Shaman — Healing Throughput & Mana Efficiency">
+        <button id="spec-btn-resto" class="spec-tab-pill spec-res" onclick="switchSpecRole('resto')">
           <span class="spec-wow-icon" style="background-image: url('https://wow.zamimg.com/images/wow/icons/medium/spell_nature_magicimmunity.jpg');"></span>
           <span>Restoration</span>
           <span class="spec-role-tag">HEAL</span>
         </button>
-        <button id="spec-btn-elemental" class="spec-tab-pill spec-ele" onclick="switchSpecRole('elemental')" title="Elemental Shaman — Nature/Fire Spell Burst">
+        <button id="spec-btn-elemental" class="spec-tab-pill spec-ele" onclick="switchSpecRole('elemental')">
           <span class="spec-wow-icon" style="background-image: url('https://wow.zamimg.com/images/wow/icons/medium/spell_nature_lightning.jpg');"></span>
           <span>Elemental</span>
           <span class="spec-role-tag">CAST</span>
         </button>
       </div>
-    </div>
 
-    <!-- ROW 3: MASTER ACTIONS (BIS TARGET & CONFIG POPOVER) -->
-    <div class="master-actions-bar">
-      <div class="unified-bis-group" title="Choose an optimization target and auto-equip the mathematically best Gear, Enchants, Talents, Imbue, and Food/Consumables">
-        <span style="font-size: 0.68rem; font-weight: 800; color: #f59e0b; text-transform: uppercase;">BiS:</span>
-        <select id="cfg-bis-target" class="unified-bis-select" onchange="runUnifiedAutoBiS()">
+      <!-- WoWSims Mode Switcher: Single Sim vs Upgrade Roadmap -->
+      <div class="ws-mode-switch" role="group" aria-label="Workspace mode">
+        <button type="button" id="ws-mode-single" class="ws-mode-btn active" onclick="wsSetSidebarMode('single')">Single</button>
+        <button type="button" id="ws-mode-upgrades" class="ws-mode-btn" onclick="wsSetSidebarMode('upgrades')">Upgrades</button>
+      </div>
+
+      <!-- Encounter / BiS Target + Primary Simulate Button -->
+      <div class="ws-id-field">
+        <label for="cfg-bis-target">Encounter / BiS Target</label>
+        <select id="cfg-bis-target" onchange="runUnifiedAutoBiS()">
           <option value="all" selected>⭐ All-Around Active Spec BiS</option>
           <option value="pve_dungeon_tank">🛡️ Tank: Dungeon Boss (Main Tank)</option>
           <option value="pve_aoe_tank_pack">🛡️ Tank: AoE 4-Mob Pack Tanking</option>
@@ -4276,300 +5200,335 @@
           <option value="pve_raid_boss">🐉 PvE: 90s Raid / World Boss</option>
           <option value="pvp_melee_brawler">⚔️ PvP: 1v1 vs Warrior / Rogue</option>
           <option value="pvp_caster_duel">🔮 PvP: 1v1 vs Mage / Warlock</option>
-          <option value="pvp_flag_runner">🚩 WSG: Flag Runner & Survival</option>
+          <option value="pvp_flag_runner">🚩 WSG: Flag Runner &amp; Survival</option>
           <option value="pvp_burst_skirmish">💥 WSG: 10s Midfield Burst</option>
           <option value="pve_dungeon_healing">💧 Heal: Sustained Dungeon (MP5)</option>
           <option value="pvp_arena_healing">💚 Heal: PvP Focus Fire Triage</option>
         </select>
-        <button class="btn-bis-master" onclick="runUnifiedAutoBiS()">
-          <span>✨</span> Auto-Build BiS
-        </button>
       </div>
 
-      <!-- COMPACT SIM CONFIG POPOVER -->
-      <details class="popover-details" style="flex-shrink: 0;">
-        <summary class="config-pill" style="cursor: pointer; padding: 5px 10px; white-space: nowrap;" title="Configure combat duration and Monte Carlo iterations">
-          <span>⚙️</span>
-          <span id="sim-cfg-summary-lbl" style="font-size: 0.74rem; font-weight: 700; color: #cbd5e1; white-space: nowrap;">30s • 200</span>
-          <span style="font-size: 0.65rem; color: #94a3b8;">▾</span>
-        </summary>
-        <div class="popover-card">
-          <div style="font-size: 0.74rem; font-weight: 800; color: var(--gold-bright); text-transform: uppercase; margin-bottom: 10px;">
-            Simulation Engine Parameters
-          </div>
-          <div style="display: flex; flex-direction: column; gap: 10px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
-              <label for="cfg-duration" style="font-size: 0.76rem; color: #cbd5e1;">Fight Duration:</label>
-              <select id="cfg-duration" class="filter-select" onchange="onFightDurationChanged();">
-                <option value="15">15s (Short Skirmish)</option>
-                <option value="30" selected>30s (Standard Combat)</option>
-                <option value="45">45s (Mid Encounter)</option>
-                <option value="60">60s (Extended Fight)</option>
-                <option value="90">90s (Raid / Boss Fight)</option>
-                <option value="120">120s (Long Encounter)</option>
-                <option value="300">300s (5-Minute Test)</option>
-              </select>
-            </div>
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
-              <label for="cfg-iterations" style="font-size: 0.76rem; color: #cbd5e1;">Iterations:</label>
-              <select id="cfg-iterations" class="filter-select" onchange="updateSimCfgSummaryLabel(); onSettingChanged();">
-                <option value="100">100 (Fast)</option>
-                <option value="200" selected>200 (Balanced)</option>
-                <option value="500">500 (High Precision)</option>
-              </select>
-            </div>
-          </div>
+      <button id="btn-simulate" class="ws-sim-btn" onclick="runOneStopSimulate()" title="Run Single-Target Simulation and 12-Scenario Benchmark Suite">
+        <span id="btn-text">▶ Simulate</span>
+        <div id="btn-sim-progress" style="position: absolute; bottom: 0; left: 0; height: 3px; background: #ffffff; width: 0%; display: none; transition: width 0.06s ease; box-shadow: 0 0 8px #ffffff;"></div>
+      </button>
+
+      <!-- 4-Icon Quick Action Bar (Auto-BiS, Stat Weights, Enchants, Sync) -->
+      <div class="ws-quick-icon-row">
+        <button type="button" class="ws-quick-icon-btn gold" onclick="runUnifiedAutoBiS()" title="Auto-Build BiS Gear, Enchants, Talents &amp; Consumables for current Level">✨ BiS</button>
+        <button type="button" class="ws-quick-icon-btn" onclick="openWeightsModal()" title="Inspect &amp; Customize Stat Weights">⚖️</button>
+        <button type="button" class="ws-quick-icon-btn" onclick="autoEnchantAllSlots(); onSettingChanged();" title="Auto-Equip Best Enchants">🪄</button>
+        <button type="button" class="ws-quick-icon-btn" onclick="openArmoryImportModal()" title="Sync Account, Bags, Bank &amp; Armory">🔄</button>
+      </div>
+
+      <!-- Last Run Telemetry & Reference Comparison -->
+      <div class="ws-lastrun-box">
+        <div class="ws-lastrun-head">
+          <span id="telemetry-primary-label">Last Run</span>
+          <span id="sim-cfg-summary-lbl" style="color:#60a5fa;">30s • 200</span>
         </div>
-      </details>
-    </div>
-  </header>
-
-  <!-- IMPORTED ARMORY CHARACTER, INVENTORY & MULTI-BUILD BAR -->
-  <div id="imported-char-banner" style="display: none; background: linear-gradient(90deg, rgba(30, 58, 138, 0.28), rgba(15, 23, 42, 0.92)); border-bottom: 1px solid rgba(59, 130, 246, 0.4); padding: 8px 18px; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 0.76rem;">
-    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-      <span style="font-size: 1rem;">👤</span>
-      <div>
-        <strong id="imp-char-name" style="color: #93c5fd; font-size: 0.84rem;">Character</strong>
-        <span id="imp-char-meta" style="color: #cbd5e1; margin-left: 6px;"></span>
-        <span id="imp-char-inv-badge" onclick="openArmoryImportModal('inventory')" style="display: none; cursor: pointer; margin-left: 8px; padding: 2px 7px; border-radius: 4px; background: rgba(16,185,129,0.18); border: 1px solid rgba(16,185,129,0.45); color: #34d399; font-weight: 700; font-size: 0.7rem;" title="Click to inspect your synced Bags &amp; Bank inventory">🎒 0 Bags • 🏦 0 Bank</span>
-        <a id="imp-char-armory-link" href="#" target="_blank" rel="noopener noreferrer" style="display: none; color: #60a5fa; font-size: 0.7rem; margin-left: 8px; text-decoration: underline;">↗ Armory</a>
-      </div>
-      <span id="imp-char-dps-delta" style="display: none; padding: 2px 8px; border-radius: 12px; font-weight: 700; font-size: 0.72rem; background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.45); color: #34d399;"></span>
-    </div>
-
-    <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-      <!-- Multi-Build Locker Controls -->
-      <div style="display: flex; align-items: center; gap: 4px; background: rgba(15, 23, 42, 0.75); border: 1px solid #334155; border-radius: 5px; padding: 2px 6px; margin-right: 4px;">
-        <span style="font-size: 0.67rem; color: #fbbf24; font-weight: 800; text-transform: uppercase;">🗂️ Build:</span>
-        <select id="char-saved-builds-select" onchange="loadCharacterBuildById(this.value)" style="background: #0b0e14; border: 1px solid #334155; color: #f8fafc; border-radius: 4px; padding: 2px 6px; font-size: 0.71rem; font-weight: 600; max-width: 190px;">
-          <option value="">-- Current Setup --</option>
-        </select>
-        <button type="button" onclick="promptSaveCurrentCharacterBuild()" style="cursor: pointer; padding: 2px 7px; border-radius: 4px; font-size: 0.7rem; font-weight: 700; border: 1px solid rgba(16,185,129,0.5); background: rgba(16,185,129,0.18); color: #34d399;" title="Save current Spec, Gear, Enchants, Talents, Rotation &amp; Consumables as a named build for this character">💾 Save Build</button>
-        <button type="button" onclick="openArmoryImportModal('builds')" style="cursor: pointer; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; font-weight: 700; border: 1px solid #475569; background: #1e293b; color: #cbd5e1;" title="Manage all saved builds for this character">🗂️</button>
-      </div>
-
-      <span style="font-size: 0.68rem; color: #94a3b8; font-weight: 700; text-transform: uppercase;">Limits:</span>
-      <button type="button" id="btn-toggle-owned-only" onclick="toggleCharacterConstraint('ownedOnly')" style="display: none; cursor: pointer; padding: 3px 8px; border-radius: 4px; font-size: 0.71rem; font-weight: 700; border: 1px solid rgba(16,185,129,0.5); background: rgba(16,185,129,0.2); color: #34d399;" title="Toggle BiS &amp; Item Picker between ONLY items you own in Equipped + Bags + Bank vs All Catalog Items">🎒 Owned Gear Only</button>
-      <button type="button" id="btn-toggle-strict-prof" onclick="toggleCharacterConstraint('strictProf')" style="cursor: pointer; padding: 3px 8px; border-radius: 4px; font-size: 0.71rem; font-weight: 700; border: 1px solid rgba(59,130,246,0.5); background: rgba(59,130,246,0.2); color: #93c5fd;" title="Click to toggle strict Profession Skill limit vs preview future crafts">🔒 Prof Skills</button>
-      <button type="button" id="btn-toggle-strict-rep" onclick="toggleCharacterConstraint('strictRep')" style="cursor: pointer; padding: 3px 8px; border-radius: 4px; font-size: 0.71rem; font-weight: 700; border: 1px solid rgba(59,130,246,0.5); background: rgba(59,130,246,0.2); color: #93c5fd;" title="Click to toggle strict Reputation limit vs preview future rep rewards">🔒 Reputations</button>
-      <button type="button" id="btn-toggle-strict-pvp" onclick="toggleCharacterConstraint('strictPvp')" style="cursor: pointer; padding: 3px 8px; border-radius: 4px; font-size: 0.71rem; font-weight: 700; border: 1px solid rgba(59,130,246,0.5); background: rgba(59,130,246,0.2); color: #93c5fd;" title="Click to toggle strict PvP Rank limit vs preview future PvP rank gear">🔒 PvP Rank</button>
-      <button type="button" id="btn-quick-resync-file" onclick="resyncFromLinkedSavedVarsFile()" style="display: none; cursor: pointer; padding: 3px 8px; border-radius: 4px; font-size: 0.71rem; font-weight: 700; border: 1px solid rgba(34,211,238,0.55); background: rgba(34,211,238,0.16); color: #67e8f9;" title="1-Click Re-Sync from your linked WoWSimLab.lua SavedVariables file">🔄 Re-Sync File</button>
-      <button type="button" onclick="openArmoryImportModal('limits')" style="cursor: pointer; padding: 3px 8px; border-radius: 4px; font-size: 0.71rem; font-weight: 700; border: 1px solid #475569; background: #1e293b; color: #e2e8f0;" title="Edit Profession Skills, Reputations &amp; PvP Rank">⚙️ Limits</button>
-      <button type="button" onclick="revertToArmoryGear()" style="cursor: pointer; padding: 3px 8px; border-radius: 4px; font-size: 0.71rem; font-weight: 700; border: 1px solid rgba(245,158,11,0.5); background: rgba(245,158,11,0.15); color: #fbbf24;" title="Restore your imported starting gear, enchants, and talents">↺ Revert</button>
-      <button type="button" onclick="clearImportedCharacter()" style="cursor: pointer; padding: 3px 7px; border-radius: 4px; font-size: 0.71rem; font-weight: 700; border: 1px solid rgba(239,68,68,0.45); background: rgba(239,68,68,0.12); color: #fca5a5;" title="Exit Character Mode and return to unrestricted sandbox">✕</button>
-    </div>
-  </div>
-
-  <!-- MAIN TWO-COLUMN STUDIO WORKSPACE -->
-  <div class="app-layout">
-
-    <!-- LEFT COLUMN: TABBED CHARACTER SHEET (GEAR, TALENTS, ROTATION, CONSUMABLES) -->
-    <div class="workbench-area">
-
-      <!-- TOP CHARACTER SHEET TABS (NO VERTICAL SCROLLING REQUIRED) -->
-      <div class="char-sheet-tabs">
-        <button id="btn-build-gear" class="char-sheet-tab active" onclick="toggleBuildSubPanel('gear')">
-          <span>🛡️</span> Equipment <span class="tab-pill-badge">17</span>
-        </button>
-        <button id="btn-build-talents" class="char-sheet-tab" onclick="toggleBuildSubPanel('talents')">
-          <span>🌳</span> Talents <span class="tab-pill-badge" id="spec-points-spent">10/10</span>
-        </button>
-        <button id="btn-build-rotation" class="char-sheet-tab" onclick="toggleBuildSubPanel('rotation')">
-          <span>⚡</span> Rotation & Healing
-        </button>
-        <button id="btn-build-buffs" class="char-sheet-tab" onclick="toggleBuildSubPanel('buffs')">
-          <span>🍲</span> Consumables <span class="tab-pill-badge" id="drawer-active-consumes-badge">0</span>
-          <span id="header-buffs-summary" style="display: none;">0 Active</span>
-        </button>
-      </div>
-
-      <!-- CHARACTER TAB 1: EQUIPMENT & GEAR -->
-      <div id="view-gear" class="workbench-view">
-        <div class="panel">
-          <div class="panel-header" style="flex-wrap: wrap; gap: 10px; align-items: center; padding-bottom: 10px; margin-bottom: 12px;">
-            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-              <div class="toolbar-group">
-                <span class="toolbar-group-label">Weapon:</span>
-                <select id="cfg-weapon-style" class="toolbar-select" onchange="onWeaponStyleChanged()">
-                  <option value="auto" selected>⚡ Best DPS (Auto)</option>
-                  <option value="twohand">2-Handed (Staff / 2H Mace)</option>
-                  <option value="onehand_shield">1H + Shield / Off-Hand</option>
-                  <option value="dual_wield">Dual Wield (1H + 1H)</option>
-                </select>
-              </div>
-
-              <div class="toolbar-group">
-                <span class="toolbar-group-label">Professions:</span>
-                <select id="cfg-prof1" class="filter-select" onchange="onProfessionChanged()" title="Primary Profession 1">
-                  <option value="none">None</option>
-                  <option value="engineering" selected>🛠️ Engineering</option>
-                  <option value="leatherworking">🧵 Leatherworking</option>
-                  <option value="tailoring">🧶 Tailoring</option>
-                  <option value="blacksmithing">🔨 Blacksmithing</option>
-                  <option value="alchemy">🧪 Alchemy</option>
-                  <option value="enchanting">✨ Enchanting</option>
-                  <option value="mining">⛏️ Mining</option>
-                  <option value="herbalism">🌿 Herbalism</option>
-                  <option value="skinning">🔪 Skinning</option>
-                </select>
-                <select id="cfg-prof2" class="filter-select" onchange="onProfessionChanged()" title="Primary Profession 2">
-                  <option value="none">None</option>
-                  <option value="engineering">🛠️ Engineering</option>
-                  <option value="leatherworking" selected>🧵 Leatherworking</option>
-                  <option value="tailoring">🧶 Tailoring</option>
-                  <option value="blacksmithing">🔨 Blacksmithing</option>
-                  <option value="alchemy">🧪 Alchemy</option>
-                  <option value="enchanting">✨ Enchanting</option>
-                  <option value="mining">⛏️ Mining</option>
-                  <option value="herbalism">🌿 Herbalism</option>
-                  <option value="skinning">🔪 Skinning</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="gear-toolbar-controls" style="margin-left: auto;">
-              <div class="gear-subview-switcher" title="Switch between WoW Character Sheet (PoC), Detailed List, and Upgrade Roadmap">
-                <button type="button" class="gear-subview-btn active" id="btn-gear-subview-paperdoll" onclick="switchGearSubView('paperdoll')">
-                  <span>🎭</span> Character Sheet
-                </button>
-                <button type="button" class="gear-subview-btn" id="btn-gear-subview-slots" onclick="switchGearSubView('slots')">
-                  <span>📋</span> List View
-                </button>
-                <button type="button" class="gear-subview-btn" id="btn-gear-subview-roadmap" onclick="switchGearSubView('roadmap')">
-                  <span>📈</span> Upgrade Roadmap
-                  <span class="tab-pill-badge" id="roadmap-unlock-count-badge" style="background: rgba(16, 185, 129, 0.22); color: #6ee7b7;">0</span>
-                </button>
-              </div>
-
-              <!-- COLLAPSIBLE GEAR SOURCES POPOVER -->
-              <details class="popover-details">
-                <summary class="btn btn-secondary btn-sm" title="Filter allowed item sources (Dungeons, Quests, Crafted, BoE, PvP)">
-                  <span>🎯 Gear Sources</span>
-                  <span style="font-size: 0.65rem; color: var(--gold-bright);">▾</span>
-                </summary>
-                <div class="popover-card sources-card">
-                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                    <span class="filter-group-title">Quick Source Presets:</span>
-                    <div style="display: flex; gap: 4px; flex-wrap: wrap;">
-                      <button class="btn btn-secondary btn-xs" onclick="setSourcePreset('all')">All Sources</button>
-                      <button class="btn btn-secondary btn-xs" onclick="setSourcePreset('dungeon_quest')">🏰 Dungeons + 📜 Quests</button>
-                      <button class="btn btn-secondary btn-xs" onclick="setSourcePreset('quest_only')">📜 Quests Only</button>
-                      <button class="btn btn-secondary btn-xs" onclick="setSourcePreset('dungeon_only')">🏰 Dungeons Only</button>
-                      <button class="btn btn-secondary btn-xs" onclick="setSourcePreset('boe_only')">🌍 BoE Only (AH)</button>
-                    </div>
-                  </div>
-                  <div style="border-top: 1px solid #283040; padding-top: 8px;">
-                    <div class="filter-group-title" style="margin-bottom: 6px;">Include Items From:</div>
-                    <div class="source-checkbox-group">
-                      <label class="source-toggle"><input type="checkbox" id="src-filter-dungeon" checked onchange="onSourceFilterChanged()"><span class="toggle-pill dungeon">🏰 Dungeons</span></label>
-                      <label class="source-toggle" title="Include Level 60 Raid drops, raid quests, and raid-reagent crafts"><input type="checkbox" id="src-filter-raid" onchange="onSourceFilterChanged()"><span class="toggle-pill" style="border-color: rgba(244, 114, 182, 0.5); color: #f472b6;">👑 Raids</span></label>
-                      <label class="source-toggle"><input type="checkbox" id="src-filter-quest" checked onchange="onSourceFilterChanged()"><span class="toggle-pill quest">📜 Quests</span></label>
-                      <label class="source-toggle"><input type="checkbox" id="src-filter-crafted" checked onchange="onSourceFilterChanged()"><span class="toggle-pill crafted">🔨 Crafted</span></label>
-                      <label class="source-toggle"><input type="checkbox" id="src-filter-world" checked onchange="onSourceFilterChanged()"><span class="toggle-pill world">🌍 World (BoE)</span></label>
-                      <label class="source-toggle"><input type="checkbox" id="src-filter-pvp" checked onchange="onSourceFilterChanged()"><span class="toggle-pill pvp">⚔️ PvP / Rep</span></label>
-                      <label class="source-toggle"><input type="checkbox" id="src-filter-vendor" checked onchange="onSourceFilterChanged()"><span class="toggle-pill vendor">💰 Vendors</span></label>
-                      <label class="source-toggle"><input type="checkbox" id="src-filter-bop" checked onchange="onSourceFilterChanged()"><span class="toggle-pill bop">🔒 BoP Items</span></label>
-                      <label class="source-toggle" title="Restrict armor slots (Head, Shoulders, Chest, Wrist, Hands, Waist, Legs, Feet) to your class's primary armor type (e.g. Mail at 40+, Leather under 40 for Shaman)"><input type="checkbox" id="src-filter-primary-armor" checked onchange="onSourceFilterChanged()"><span class="toggle-pill" style="border-color: rgba(56, 189, 248, 0.5); color: #7dd3fc;">🛡️ Primary Armor Only</span></label>
-                      <label class="source-toggle" title="Include BoE crafted items made by professions you do not have (e.g. Tailoring/Blacksmithing BoEs from AH)"><input type="checkbox" id="src-filter-other-profs" onchange="onSourceFilterChanged()"><span class="toggle-pill" style="border-color: rgba(167, 139, 250, 0.45); color: #c4b5fd;">🌐 Other-Prof Crafted (BoE)</span></label>
-                    </div>
-                  </div>
-                </div>
-              </details>
-
-              <button class="btn btn-secondary btn-sm" onclick="openWeightsModal()" title="Customize Pawn stat weights and formulas">
-                <span>⚖️</span> Stat Weights
-              </button>
-
-              <div class="dropdown-wrapper">
-                <button class="btn btn-secondary btn-sm" onclick="toggleGearActionsMenu(event)" title="Additional equipment actions">
-                  <span>Actions ▾</span>
-                </button>
-                <div class="dropdown-menu" id="gear-actions-menu">
-                  <div class="dropdown-item" onclick="autoEquipLevelingBiS(); closeGearActionsMenu();">⚡ Equip BiS Gear Only</div>
-                  <div class="dropdown-item" onclick="autoEnchantAllSlots(); closeGearActionsMenu();">✨ Equip BiS Enchants Only</div>
-                  <div class="dropdown-divider"></div>
-                  <div class="dropdown-item" onclick="syncFourSetsToAddon(); closeGearActionsMenu();" style="color: #38bdf8; font-weight: 700;">🔄 Sync 4 Sets to In-Game Addon</div>
-                  <div class="dropdown-divider"></div>
-                  <div class="dropdown-item" onclick="clearAllEnchants(); closeGearActionsMenu();">🗑️ Clear Enchants</div>
-                  <div class="dropdown-item text-danger" onclick="clearAllGear(); closeGearActionsMenu();">✕ Unequip All Gear</div>
-                  <div class="dropdown-divider"></div>
-                  <div class="dropdown-item" onclick="resetUserSettingsToDefaults(); closeGearActionsMenu();" style="color: #ffd100;">↺ Reset Configs to Default</div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div id="gear-paperdoll-container">
-            <!-- Rendered WoW Character Screen Paperdoll (PoC) -->
-          </div>
-
-          <div class="gear-grid" id="gear-grid-container" style="display: none;">
-            <!-- Rendered 17 slot cards dynamically with authentic Wowhead links and icons -->
-          </div>
-
-          <!-- NEXT-LEVEL BIS UPGRADE ROADMAP CONTAINER -->
-          <div id="gear-roadmap-container" style="display: none;">
-            <div class="roadmap-controls-bar">
-              <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-                <div>
-                  <div style="font-size: 0.85rem; font-weight: 800; color: var(--gold-bright); display: flex; align-items: center; gap: 6px;">
-                    <span>📈</span> Next-Level BiS Upgrade Planner
-                  </div>
-                  <div style="font-size: 0.72rem; color: var(--text-muted);" id="roadmap-subtitle-text">
-                    Scanning upcoming levels for new Best-in-Slot gear unlocks based on your active Spec, Stat Weights &amp; Source Filters.
-                  </div>
-                </div>
-              </div>
-
-              <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                <div class="toolbar-group">
-                  <span class="toolbar-group-label">Lookahead:</span>
-                  <select id="roadmap-horizon-select" class="toolbar-select" onchange="renderGearSlots(); renderUpgradeRoadmap();">
-                    <option value="5">+5 Levels</option>
-                    <option value="10" selected>+10 Levels (Next Bracket)</option>
-                    <option value="20">+20 Levels</option>
-                    <option value="60">All the way to Lvl 60</option>
-                  </select>
-                </div>
-
-                <div class="toolbar-group">
-                  <span class="toolbar-group-label">Slot:</span>
-                  <select id="roadmap-slot-filter" class="toolbar-select" onchange="renderUpgradeRoadmap()">
-                    <option value="all" selected>All Equipment Slots</option>
-                    <option value="mainhand">Main Hand</option>
-                    <option value="offhand">Off Hand / Shield</option>
-                    <option value="head">Head</option>
-                    <option value="neck">Neck</option>
-                    <option value="shoulders">Shoulders</option>
-                    <option value="back">Back</option>
-                    <option value="chest">Chest</option>
-                    <option value="wrist">Wrist</option>
-                    <option value="hands">Hands</option>
-                    <option value="waist">Waist</option>
-                    <option value="legs">Legs</option>
-                    <option value="feet">Feet</option>
-                    <option value="ring1">Finger 1 &amp; 2</option>
-                    <option value="trinket1">Trinket 1 &amp; 2</option>
-                    <option value="relic">Relic / Totem</option>
-                  </select>
-                </div>
-
-                <div class="gear-subview-switcher">
-                  <button type="button" class="gear-subview-btn active" id="btn-roadmap-mode-level" onclick="setRoadmapGroupMode('level')">
-                    📅 By Level
-                  </button>
-                  <button type="button" class="gear-subview-btn" id="btn-roadmap-mode-slot" onclick="setRoadmapGroupMode('slot')">
-                    🛡️ By Slot Chain
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <div class="roadmap-summary-banner" id="roadmap-summary-banner"></div>
-            <div id="roadmap-list-body"></div>
-          </div>
+        <div class="ws-dps-line">
+          <span class="ws-dps-num" id="res-dps">--.-</span>
+          <span id="res-unit-pill" style="font-size: 0.72rem; font-weight: 800; background: rgba(245, 158, 11, 0.16); border: 1px solid #f59e0b; color: #fbbf24; padding: 1px 6px; border-radius: 4px;">DPS</span>
+          <span id="res-diff-badge" style="display: none; font-size: 0.64rem; padding: 1px 5px;" class="dps-diff"></span>
+        </div>
+        <div id="ws-ref-delta-line" style="display:none; font-size:0.68rem; font-weight:700;"></div>
+        <div class="telemetry-sub-row" id="telemetry-primary-subrow" style="font-size:0.66rem;">
+          <span>Min: <strong id="res-min" style="color:#cbd5e1;">--.-</strong></span>
+          <span>Max: <strong id="res-max" style="color:#cbd5e1;">--.-</strong></span>
+          <span>±<strong id="res-stdev" style="color:#cbd5e1;">--.-</strong></span>
+        </div>
+        <div id="telemetry-tank-mini-bar" style="display:none;"></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;font-size:0.68rem;color:#94a3b8;">
+          <span>Grade: <strong id="suite-composite-score" style="color:#f8fafc;">--</strong>/100 <span class="grade-pill gp-none" id="suite-composite-grade" style="font-size:0.62rem;padding:0 5px;">--</span></span>
+          <span id="sim-meta" style="display:none;">Ready</span>
+        </div>
+        <div class="ws-ref-row">
+          <button type="button" id="btn-set-reference" class="ws-ref-btn" onclick="wsToggleReferenceSnapshot()" title="Pin current DPS as a baseline to compare gear or buff changes">📌 Set as reference</button>
+          <button type="button" class="ws-results-link" onclick="toggleBuildSubPanel('results')">Results →</button>
         </div>
       </div>
+
+      <!-- Persistent Live Stats Accordion (Native <details> per Modern Web Guidance) -->
+      <section class="ws-stats-accordion" aria-label="Live Character Stats">
+        <details open>
+          <summary>Stats</summary>
+          <div class="ws-stat-rows">
+            <div class="ws-stat-row"><span>Health</span><strong id="ws-sb-hp" style="color:#4ade80;">--</strong></div>
+            <div class="ws-stat-row"><span>Mana</span><strong id="ws-sb-mana" style="color:#60a5fa;">--</strong></div>
+          </div>
+        </details>
+        <details open>
+          <summary>Attributes</summary>
+          <div class="ws-stat-rows">
+            <div class="ws-stat-row"><span>Strength</span><strong id="ws-sb-str">--</strong></div>
+            <div class="ws-stat-row"><span>Agility</span><strong id="ws-sb-agi">--</strong></div>
+            <div class="ws-stat-row"><span>Stamina</span><strong id="ws-sb-sta">--</strong></div>
+            <div class="ws-stat-row"><span>Intellect</span><strong id="ws-sb-int">--</strong></div>
+            <div class="ws-stat-row"><span>Spirit</span><strong id="ws-sb-spi">--</strong></div>
+          </div>
+        </details>
+        <details open>
+          <summary>Physical</summary>
+          <div class="ws-stat-rows">
+            <div class="ws-stat-row"><span>Attack Power</span><strong id="ws-sb-ap" style="color:#fbbf24;">--</strong></div>
+            <div class="ws-stat-row"><span>Melee Crit</span><strong id="ws-sb-crit">--%</strong></div>
+            <div class="ws-stat-row"><span>Melee Hit</span><strong id="ws-sb-hit">+--%</strong></div>
+            <div class="ws-stat-row"><span>Weapon DPS</span><strong id="ws-sb-wdps">--</strong></div>
+            <div class="ws-stat-row"><span>Armor</span><strong id="ws-sb-armor" style="color:#38bdf8;">--</strong></div>
+          </div>
+        </details>
+        <details open>
+          <summary>Spell</summary>
+          <div class="ws-stat-rows">
+            <div class="ws-stat-row"><span>Spell Power</span><strong id="ws-sb-sp" style="color:#c084fc;">+--</strong></div>
+            <div class="ws-stat-row"><span>Healing Power</span><strong id="ws-sb-heal" style="color:#34d399;">+--</strong></div>
+            <div class="ws-stat-row"><span>Spell Crit</span><strong id="ws-sb-spcrit">--%</strong></div>
+            <div class="ws-stat-row"><span>Spell Hit</span><strong id="ws-sb-sphit">+--%</strong></div>
+            <div class="ws-stat-row"><span>MP5</span><strong id="ws-sb-mp5">--</strong></div>
+          </div>
+        </details>
+        <details>
+          <summary>Defense</summary>
+          <div class="ws-stat-rows">
+            <div class="ws-stat-row"><span>Armor DR</span><strong id="ws-sb-dr">--%</strong></div>
+            <div class="ws-stat-row"><span>Dodge / Parry</span><strong id="ws-sb-dp">--% / --%</strong></div>
+            <div class="ws-stat-row"><span>Block</span><strong id="ws-sb-block">--</strong></div>
+          </div>
+        </details>
+      </section>
+      <img id="class-select-icon-img" src="https://wow.zamimg.com/images/wow/icons/medium/classicon_shaman.jpg" alt="" style="display:none;" />
+      <span id="mobile-hdr-summary" style="display:none;"></span>
+    </aside>
+
+    <!-- MAIN WORKSPACE COLUMN -->
+    <main class="ws-main">
+      <!-- WOWSIMS TOP NAVIGATION BAR -->
+      <nav class="ws-topnav" aria-label="Simulator sections">
+        <div class="ws-topnav-tabs">
+          <button id="btn-build-gear" class="ws-nav-tab active" onclick="toggleBuildSubPanel('gear')">
+            <span>Gear</span>
+          </button>
+          <button id="btn-build-buffs" class="ws-nav-tab" onclick="toggleBuildSubPanel('buffs')">
+            <span>Settings</span>
+            <span class="tab-pill-badge" id="drawer-active-consumes-badge">0</span>
+            <span id="header-buffs-summary" style="display: none;">0 Active</span>
+          </button>
+          <button id="btn-build-talents" class="ws-nav-tab" onclick="toggleBuildSubPanel('talents')">
+            <span>Talents</span>
+            <span class="tab-pill-badge" id="spec-points-spent">10/10</span>
+          </button>
+          <button id="btn-build-rotation" class="ws-nav-tab" onclick="toggleBuildSubPanel('rotation')">
+            <span>Rotation</span>
+          </button>
+          <button id="btn-build-results" class="ws-nav-tab" onclick="toggleBuildSubPanel('results')">
+            <span>Results</span>
+          </button>
+        </div>
+
+        <div class="ws-topnav-actions">
+          <button id="btn-open-armory" type="button" class="ws-nav-action" style="border-color:rgba(59,130,246,0.5);color:#93c5fd;" onclick="openArmoryImportModal()" title="Sync your WoW Forever character via Drag &amp; Drop, /simsync, or Armory">
+            <span>📥</span> Import / Sync
+          </button>
+          <button id="btn-open-simlab" type="button" class="ws-nav-action" onclick="openSimLabDialog()" title="Open SimLab Combat Log Validator">
+            <span>🧪</span> SimLab
+          </button>
+          <button type="button" class="ws-nav-action" onclick="syncFourSetsToAddon()" title="Export 4 Spec BiS Sets to your in-game addon">
+            <span>📤</span> Export
+          </button>
+        </div>
+      </nav>
+
+      <!-- IMPORTED ARMORY CHARACTER, INVENTORY & MULTI-BUILD BAR -->
+      <div id="imported-char-banner" style="display: none; background: linear-gradient(90deg, rgba(30, 58, 138, 0.28), rgba(15, 23, 42, 0.92)); border-bottom: 1px solid rgba(59, 130, 246, 0.4); padding: 8px 18px; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 0.76rem;">
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <span style="font-size: 1rem;">👤</span>
+          <div>
+            <strong id="imp-char-name" style="color: #93c5fd; font-size: 0.84rem;">Character</strong>
+            <span id="imp-char-meta" style="color: #cbd5e1; margin-left: 6px;"></span>
+            <span id="imp-char-inv-badge" onclick="openArmoryImportModal('inventory')" style="display: none; cursor: pointer; margin-left: 8px; padding: 2px 7px; border-radius: 4px; background: rgba(16,185,129,0.18); border: 1px solid rgba(16,185,129,0.45); color: #34d399; font-weight: 700; font-size: 0.7rem;" title="Click to inspect your synced Bags &amp; Bank inventory">🎒 0 Bags • 🏦 0 Bank</span>
+            <a id="imp-char-armory-link" href="#" target="_blank" rel="noopener noreferrer" style="display: none; color: #60a5fa; font-size: 0.7rem; margin-left: 8px; text-decoration: underline;">↗ Armory</a>
+          </div>
+          <span id="imp-char-dps-delta" style="display: none; padding: 2px 8px; border-radius: 12px; font-weight: 700; font-size: 0.72rem; background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.45); color: #34d399;"></span>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+          <div style="display: flex; align-items: center; gap: 4px; background: rgba(15, 23, 42, 0.75); border: 1px solid #334155; border-radius: 5px; padding: 2px 6px; margin-right: 4px;">
+            <span style="font-size: 0.67rem; color: #fbbf24; font-weight: 800; text-transform: uppercase;">🗂️ Build:</span>
+            <select id="char-saved-builds-select" onchange="loadCharacterBuildById(this.value)" style="background: #0b0e14; border: 1px solid #334155; color: #f8fafc; border-radius: 4px; padding: 2px 6px; font-size: 0.71rem; font-weight: 600; max-width: 190px;">
+              <option value="">-- Current Setup --</option>
+            </select>
+            <button type="button" onclick="promptSaveCurrentCharacterBuild()" style="cursor: pointer; padding: 2px 7px; border-radius: 4px; font-size: 0.7rem; font-weight: 700; border: 1px solid rgba(16,185,129,0.5); background: rgba(16,185,129,0.18); color: #34d399;">💾 Save</button>
+            <button type="button" onclick="openArmoryImportModal('builds')" style="cursor: pointer; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; font-weight: 700; border: 1px solid #475569; background: #1e293b; color: #cbd5e1;">🗂️</button>
+          </div>
+          <button type="button" id="btn-toggle-owned-only" onclick="toggleCharacterConstraint('ownedOnly')" style="display: none; cursor: pointer; padding: 3px 8px; border-radius: 4px; font-size: 0.71rem; font-weight: 700; border: 1px solid rgba(16,185,129,0.5); background: rgba(16,185,129,0.2); color: #34d399;">🎒 Owned Gear Only</button>
+          <button type="button" id="btn-toggle-strict-prof" onclick="toggleCharacterConstraint('strictProf')" style="cursor: pointer; padding: 3px 8px; border-radius: 4px; font-size: 0.71rem; font-weight: 700; border: 1px solid rgba(59,130,246,0.5); background: rgba(59,130,246,0.2); color: #93c5fd;">🔒 Prof Skills</button>
+          <button type="button" id="btn-toggle-strict-rep" onclick="toggleCharacterConstraint('strictRep')" style="cursor: pointer; padding: 3px 8px; border-radius: 4px; font-size: 0.71rem; font-weight: 700; border: 1px solid rgba(59,130,246,0.5); background: rgba(59,130,246,0.2); color: #93c5fd;">🔒 Reputations</button>
+          <button type="button" id="btn-toggle-strict-pvp" onclick="toggleCharacterConstraint('strictPvp')" style="cursor: pointer; padding: 3px 8px; border-radius: 4px; font-size: 0.71rem; font-weight: 700; border: 1px solid rgba(59,130,246,0.5); background: rgba(59,130,246,0.2); color: #93c5fd;">🔒 PvP Rank</button>
+          <button type="button" id="btn-quick-resync-file" onclick="resyncFromLinkedSavedVarsFile()" style="display: none; cursor: pointer; padding: 3px 8px; border-radius: 4px; font-size: 0.71rem; font-weight: 700; border: 1px solid rgba(34,211,238,0.55); background: rgba(34,211,238,0.16); color: #67e8f9;">🔄 Re-Sync</button>
+          <button type="button" onclick="openArmoryImportModal('limits')" style="cursor: pointer; padding: 3px 8px; border-radius: 4px; font-size: 0.71rem; font-weight: 700; border: 1px solid #475569; background: #1e293b; color: #e2e8f0;">⚙️ Limits</button>
+          <button type="button" onclick="revertToArmoryGear()" style="cursor: pointer; padding: 3px 8px; border-radius: 4px; font-size: 0.71rem; font-weight: 700; border: 1px solid rgba(245,158,11,0.5); background: rgba(245,158,11,0.15); color: #fbbf24;">↺ Revert</button>
+          <button type="button" onclick="clearImportedCharacter()" style="cursor: pointer; padding: 3px 7px; border-radius: 4px; font-size: 0.71rem; font-weight: 700; border: 1px solid rgba(239,68,68,0.45); background: rgba(239,68,68,0.12); color: #fca5a5;">✕</button>
+        </div>
+      </div>
+
+      <div class="ws-content-body">
+
+        <!-- TAB 1: WOWSIMS GEAR ("SET") WINDOW -->
+        <div id="view-gear" class="workbench-view">
+          <div class="ws-gear-layout">
+            <!-- LEFT/CENTER: 2-COLUMN WOWSIMS EQUIPMENT CANVAS (+ LIST / ROADMAP MODES) -->
+            <div class="ws-gear-canvas">
+              <div class="ws-gear-toolbar">
+                <div class="gear-subview-switcher" title="Switch between WoWSims Gear Set, Detailed List, and Next-Level Upgrade Roadmap">
+                  <button type="button" class="gear-subview-btn active" id="btn-gear-subview-paperdoll" onclick="switchGearSubView('paperdoll')">
+                    <span>🛡️</span> Gear Set
+                  </button>
+                  <button type="button" class="gear-subview-btn" id="btn-gear-subview-slots" onclick="switchGearSubView('slots')">
+                    <span>📋</span> List View
+                  </button>
+                  <button type="button" class="gear-subview-btn" id="btn-gear-subview-roadmap" onclick="switchGearSubView('roadmap')">
+                    <span>📈</span> Upgrade Roadmap
+                    <span class="tab-pill-badge" id="roadmap-unlock-count-badge" style="background: rgba(16, 185, 129, 0.22); color: #6ee7b7;">0</span>
+                  </button>
+                </div>
+
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <span id="ws-gear-kpi-ilvl" class="wow-pd-kpi-pill gold">Avg iLvl --</span>
+                  <span id="ws-gear-kpi-enc" class="wow-pd-kpi-pill">Enchants --/--</span>
+                  <div class="dropdown-wrapper">
+                    <button class="btn btn-secondary btn-sm" onclick="toggleGearActionsMenu(event)">Actions ▾</button>
+                    <div class="dropdown-menu" id="gear-actions-menu">
+                      <div class="dropdown-item" onclick="autoEquipLevelingBiS(); closeGearActionsMenu();">⚡ Equip BiS Gear Only</div>
+                      <div class="dropdown-item" onclick="autoEnchantAllSlots(); closeGearActionsMenu();">✨ Equip BiS Enchants Only</div>
+                      <div class="dropdown-divider"></div>
+                      <div class="dropdown-item" onclick="clearAllEnchants(); closeGearActionsMenu();">🗑️ Clear Enchants</div>
+                      <div class="dropdown-item text-danger" onclick="clearAllGear(); closeGearActionsMenu();">✕ Unequip All Gear</div>
+                      <div class="dropdown-divider"></div>
+                      <div class="dropdown-item" onclick="resetUserSettingsToDefaults(); closeGearActionsMenu();" style="color: #ffd100;">↺ Reset Configs to Default</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div id="gear-paperdoll-container">
+                <!-- Rendered WoWSims 2-column Equipment Canvas -->
+              </div>
+
+              <div class="gear-grid" id="gear-grid-container" style="display: none;"></div>
+
+              <!-- NEXT-LEVEL BIS UPGRADE ROADMAP CONTAINER -->
+              <div id="gear-roadmap-container" style="display: none;">
+                <div class="roadmap-controls-bar">
+                  <div>
+                    <div style="font-size: 0.85rem; font-weight: 800; color: var(--gold-bright); display: flex; align-items: center; gap: 6px;">
+                      <span>📈</span> Next-Level BiS Upgrade Planner
+                    </div>
+                    <div style="font-size: 0.72rem; color: var(--text-muted);" id="roadmap-subtitle-text">
+                      Scanning upcoming levels for new Best-in-Slot gear unlocks based on your active Spec, Stat Weights &amp; Source Filters.
+                    </div>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                    <div class="toolbar-group">
+                      <span class="toolbar-group-label">Lookahead:</span>
+                      <select id="roadmap-horizon-select" class="toolbar-select" onchange="renderGearSlots(); renderUpgradeRoadmap();">
+                        <option value="5">+5 Levels</option>
+                        <option value="10" selected>+10 Levels (Next Bracket)</option>
+                        <option value="20">+20 Levels</option>
+                        <option value="60">All the way to Lvl 60</option>
+                      </select>
+                    </div>
+                    <div class="toolbar-group">
+                      <span class="toolbar-group-label">Slot:</span>
+                      <select id="roadmap-slot-filter" class="toolbar-select" onchange="renderUpgradeRoadmap()">
+                        <option value="all" selected>All Equipment Slots</option>
+                        <option value="mainhand">Main Hand</option>
+                        <option value="offhand">Off Hand / Shield</option>
+                        <option value="head">Head</option>
+                        <option value="neck">Neck</option>
+                        <option value="shoulders">Shoulders</option>
+                        <option value="back">Back</option>
+                        <option value="chest">Chest</option>
+                        <option value="wrist">Wrist</option>
+                        <option value="hands">Hands</option>
+                        <option value="waist">Waist</option>
+                        <option value="legs">Legs</option>
+                        <option value="feet">Feet</option>
+                        <option value="ring1">Finger 1 &amp; 2</option>
+                        <option value="trinket1">Trinket 1 &amp; 2</option>
+                        <option value="relic">Relic / Totem</option>
+                      </select>
+                    </div>
+                    <div class="gear-subview-switcher">
+                      <button type="button" class="gear-subview-btn active" id="btn-roadmap-mode-level" onclick="setRoadmapGroupMode('level')">📅 By Level</button>
+                      <button type="button" class="gear-subview-btn" id="btn-roadmap-mode-slot" onclick="setRoadmapGroupMode('slot')">🛡️ By Slot Chain</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="roadmap-summary-banner" id="roadmap-summary-banner"></div>
+                <div id="roadmap-list-body"></div>
+              </div>
+            </div>
+
+            <!-- RIGHT RAIL: LEVELING AUTO-BIS SOURCES & WOWSIMS SAVED GEAR SETS -->
+            <aside class="ws-right-rail" aria-label="Gear Sets &amp; Auto-BiS">
+              <!-- Preset Configurations & Auto-BiS -->
+              <div class="ws-rail-card">
+                <div class="ws-rail-title">
+                  <span>✨ Auto-BiS &amp; Weapon</span>
+                  <button type="button" class="ws-ref-btn" style="border-color:rgba(245,158,11,0.5);color:#fbbf24;" onclick="runUnifiedAutoBiS()">Auto-Build</button>
+                </div>
+                <div class="ws-form-field">
+                  <label for="cfg-weapon-style">Weapon Setup</label>
+                  <select id="cfg-weapon-style" onchange="onWeaponStyleChanged()">
+                    <option value="auto" selected>⚡ Best DPS (Auto)</option>
+                    <option value="twohand">2-Handed (Staff / 2H Mace / Axe)</option>
+                    <option value="onehand_shield">1H + Shield / Off-Hand</option>
+                    <option value="dual_wield">Dual Wield (1H + 1H)</option>
+                  </select>
+                </div>
+                <div class="ws-pill-list">
+                  <button type="button" class="btn btn-secondary btn-xs" onclick="setSourcePreset('all')">All</button>
+                  <button type="button" class="btn btn-secondary btn-xs" onclick="setSourcePreset('dungeon_quest')">🏰+📜 Dung/Quest</button>
+                  <button type="button" class="btn btn-secondary btn-xs" onclick="setSourcePreset('quest_only')">📜 Quests</button>
+                  <button type="button" class="btn btn-secondary btn-xs" onclick="setSourcePreset('boe_only')">🌍 BoE</button>
+                </div>
+                <div class="ws-source-pills">
+                  <label class="source-toggle"><input type="checkbox" id="src-filter-dungeon" checked onchange="onSourceFilterChanged()"><span class="toggle-pill dungeon">🏰 Dungeons</span></label>
+                  <label class="source-toggle"><input type="checkbox" id="src-filter-raid" onchange="onSourceFilterChanged()"><span class="toggle-pill" style="border-color:rgba(244,114,182,0.5);color:#f472b6;">👑 Raids</span></label>
+                  <label class="source-toggle"><input type="checkbox" id="src-filter-quest" checked onchange="onSourceFilterChanged()"><span class="toggle-pill quest">📜 Quests</span></label>
+                  <label class="source-toggle"><input type="checkbox" id="src-filter-crafted" checked onchange="onSourceFilterChanged()"><span class="toggle-pill crafted">🔨 Crafted</span></label>
+                  <label class="source-toggle"><input type="checkbox" id="src-filter-world" checked onchange="onSourceFilterChanged()"><span class="toggle-pill world">🌍 World BoE</span></label>
+                  <label class="source-toggle"><input type="checkbox" id="src-filter-pvp" checked onchange="onSourceFilterChanged()"><span class="toggle-pill pvp">⚔️ PvP/Rep</span></label>
+                  <label class="source-toggle"><input type="checkbox" id="src-filter-vendor" checked onchange="onSourceFilterChanged()"><span class="toggle-pill vendor">💰 Vendor</span></label>
+                  <label class="source-toggle"><input type="checkbox" id="src-filter-bop" checked onchange="onSourceFilterChanged()"><span class="toggle-pill bop">🔒 BoP</span></label>
+                  <label class="source-toggle"><input type="checkbox" id="src-filter-primary-armor" checked onchange="onSourceFilterChanged()"><span class="toggle-pill" style="border-color:rgba(56,189,248,0.5);color:#7dd3fc;">🛡️ Primary Armor</span></label>
+                  <label class="source-toggle"><input type="checkbox" id="src-filter-other-profs" onchange="onSourceFilterChanged()"><span class="toggle-pill" style="border-color:rgba(167,139,250,0.45);color:#c4b5fd;">🌐 Other-Prof BoE</span></label>
+                </div>
+              </div>
+
+              <!-- WoWSims Gear Sets Locker -->
+              <div class="ws-rail-card">
+                <div class="ws-rail-title">
+                  <span>Gear Sets</span>
+                  <span style="font-size:0.64rem;color:#64748b;font-weight:600;">Click to load</span>
+                </div>
+                <div class="ws-pill-list" id="ws-gear-sets-list">
+                  <!-- Populated dynamically: Level BiS Presets + User Saved Gear Sets -->
+                </div>
+                <div class="ws-save-form">
+                  <label for="ws-gear-set-name" style="font-size:0.66rem;color:#94a3b8;font-weight:600;">Gear Set Name</label>
+                  <input type="text" id="ws-gear-set-name" class="ws-save-input" placeholder="e.g. Lvl 48 Current / Tank Set">
+                  <button type="button" class="ws-save-btn" onclick="wsSaveCurrentGearSet()">Save Gear Set</button>
+                </div>
+              </div>
+
+              <!-- Equipped Source Breakdown Summary -->
+              <div class="ws-rail-card" id="ws-equipped-sources-summary">
+                <!-- Populated dynamically by renderGearPaperdoll -->
+              </div>
+            </aside>
+          </div>
+        </div>
 
       <!-- CHARACTER TAB 2: TALENTS CALCULATOR -->
       <div id="view-talents" class="build-subpanel" style="display: none;">
@@ -4761,167 +5720,180 @@
         </div>
       </div>
 
-      <!-- CHARACTER TAB 4: CONSUMABLES & BUFFS -->
-      <div id="view-buffs" class="build-subpanel" style="display: none;">
-        <div class="panel">
-          <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 12px; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
-            <div>
-              <h2 style="font-size: 1.05rem; margin-bottom: 2px; display: flex; align-items: center; gap: 8px;">
-                <span>🍲</span> Consumables, Food & World Buffs
-              </h2>
-              <div style="font-size: 0.74rem; color: var(--text-muted);">
-                Select Food (Well Fed), Elixirs, Scrolls, and Party Buffs.
-              </div>
-            </div>
+        <!-- TAB 2: WOWSIMS SETTINGS (ENCOUNTER, PLAYER, CONSUMABLES, RAID/CAMPFIRE BUFFS & SAVED SETTINGS) -->
+        <div id="view-buffs" class="build-subpanel" style="display: none;">
+          <div class="ws-settings-layout">
 
-            <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
-              <span style="font-size: 0.72rem; color: #a0aec0; font-weight: 700; text-transform: uppercase;">Loadouts:</span>
-              <button class="btn btn-secondary btn-sm" onclick="autoOptimizeBiSConsumables(); onSettingChanged();" style="border-color: var(--gold-bright); color: var(--gold-bright);">
-                ✨ Spec BiS Consumes
-              </button>
-              <button class="btn btn-secondary btn-sm" onclick="applyBuffPreset('unbuffed')">
-                🚫 Unbuffed
-              </button>
-              <button class="btn btn-secondary btn-sm" onclick="applyBuffPreset('melee_twink')">
-                ⚔️ Melee DPS
-              </button>
-              <button class="btn btn-secondary btn-sm" onclick="applyBuffPreset('tank_warden')" style="border-color: rgba(56, 189, 248, 0.5); color: #38bdf8;">
-                🛡️ Warden Tank
-              </button>
-              <button class="btn btn-secondary btn-sm" onclick="applyBuffPreset('caster_resto')">
-                💚 Healer / Caster
-              </button>
-              <button class="btn btn-secondary btn-sm" onclick="applyBuffPreset('flag_runner')">
-                🚩 WSG Flag Runner
-              </button>
-              <button class="btn btn-secondary btn-sm" onclick="applyBuffPreset('campfire')" style="border-color: rgba(249, 115, 22, 0.5); color: #fb923c;">
-                🏕️ Campfire Buffed
-              </button>
-              <button class="btn btn-secondary btn-sm" onclick="applyBuffPreset('full_raid')">
-                ⭐ Full Raid Buffed
-              </button>
-            </div>
-          </div>
-
-          <div id="buffs-active-summary-card" style="background: linear-gradient(135deg, rgba(217, 119, 6, 0.12), rgba(0,0,0,0.4)); border: 1px solid var(--gold-dark); border-radius: 8px; padding: 10px 14px; margin-bottom: 16px;">
-            <div style="font-size: 0.7rem; font-weight: 700; color: var(--gold-bright); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px;">
-              Active Consumable Bonus Stats
-            </div>
-            <div id="buffs-summary-chips" style="display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.8rem; font-weight: 600; color: #fef3c7;">
-              <span style="color: #94a3b8; font-size: 0.76rem;">No consumables active (Unbuffed baseline).</span>
-            </div>
-          </div>
-
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px;">
-            <div class="buff-category-box">
-              <div class="buff-cat-header">
-                <span style="font-size: 1.1rem;">🍖</span>
-                <div>
-                  <div style="font-weight: 700; color: var(--gold-bright); font-size: 0.85rem;">Food & Drink (Well Fed)</div>
-                  <div style="font-size: 0.7rem; color: #a0aec0;">1 Active Food Buff at a time</div>
+            <!-- COLUMN 1: ENCOUNTER & PLAYER -->
+            <div class="ws-settings-col">
+              <div class="ws-sec-block">
+                <div class="ws-sec-heading"><span>Encounter</span></div>
+                <div class="ws-form-row-2">
+                  <div class="ws-form-field">
+                    <label for="cfg-duration">Duration</label>
+                    <select id="cfg-duration" onchange="onFightDurationChanged();">
+                      <option value="15">15s (Skirmish)</option>
+                      <option value="30" selected>30s (Standard)</option>
+                      <option value="45">45s (Mid Fight)</option>
+                      <option value="60">60s (Extended)</option>
+                      <option value="90">90s (Boss)</option>
+                      <option value="120">120s (Long)</option>
+                      <option value="300">300s (5-Min)</option>
+                    </select>
+                  </div>
+                  <div class="ws-form-field">
+                    <label for="cfg-iterations">Iterations</label>
+                    <select id="cfg-iterations" onchange="updateSimCfgSummaryLabel(); onSettingChanged();">
+                      <option value="100">100 (Fast)</option>
+                      <option value="200" selected>200 (Balanced)</option>
+                      <option value="500">500 (Precise)</option>
+                    </select>
+                  </div>
                 </div>
               </div>
-              <div id="buffs-list-food" class="buffs-list-items"></div>
-            </div>
 
-            <div class="buff-category-box">
-              <div class="buff-cat-header">
-                <span style="font-size: 1.1rem;">🧪</span>
-                <div>
-                  <div style="font-weight: 700; color: var(--gold-bright); font-size: 0.85rem;">Elixirs & Potions</div>
-                  <div style="font-size: 0.7rem; color: #a0aec0;">Giant Growth, Agility, Defense & Regen</div>
+              <div class="ws-sec-block">
+                <div class="ws-sec-heading"><span>Player</span></div>
+                <div class="ws-form-row-2">
+                  <div class="ws-form-field">
+                    <label for="cfg-prof1">Profession 1</label>
+                    <select id="cfg-prof1" onchange="onProfessionChanged()">
+                      <option value="none">None</option>
+                      <option value="engineering" selected>🛠️ Engineering</option>
+                      <option value="leatherworking">🧵 Leatherworking</option>
+                      <option value="tailoring">🧶 Tailoring</option>
+                      <option value="blacksmithing">🔨 Blacksmithing</option>
+                      <option value="alchemy">🧪 Alchemy</option>
+                      <option value="enchanting">✨ Enchanting</option>
+                      <option value="mining">⛏️ Mining</option>
+                      <option value="herbalism">🌿 Herbalism</option>
+                      <option value="skinning">🔪 Skinning</option>
+                    </select>
+                  </div>
+                  <div class="ws-form-field">
+                    <label for="cfg-prof2">Profession 2</label>
+                    <select id="cfg-prof2" onchange="onProfessionChanged()">
+                      <option value="none">None</option>
+                      <option value="engineering">🛠️ Engineering</option>
+                      <option value="leatherworking" selected>🧵 Leatherworking</option>
+                      <option value="tailoring">🧶 Tailoring</option>
+                      <option value="blacksmithing">🔨 Blacksmithing</option>
+                      <option value="alchemy">🧪 Alchemy</option>
+                      <option value="enchanting">✨ Enchanting</option>
+                      <option value="mining">⛏️ Mining</option>
+                      <option value="herbalism">🌿 Herbalism</option>
+                      <option value="skinning">🔪 Skinning</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="ws-form-field" id="ws-settings-imbue-field">
+                  <label for="ws-settings-imbue-select">Weapon Imbue (Shaman)</label>
+                  <select id="ws-settings-imbue-select" onchange="setImbue(this.value)">
+                    <option value="WindfuryWeapon">🌪️ Windfury Weapon</option>
+                    <option value="FlametongueWeapon" selected>🔥 Flametongue Weapon</option>
+                    <option value="RockbiterWeapon">🪨 Rockbiter Weapon</option>
+                    <option value="FrostbrandWeapon">❄️ Frostbrand Weapon</option>
+                  </select>
                 </div>
               </div>
-              <div id="buffs-list-potion" class="buffs-list-items"></div>
-            </div>
 
-            <div class="buff-category-box">
-              <div class="buff-cat-header">
-                <span style="font-size: 1.1rem;">📜</span>
-                <div>
-                  <div style="font-weight: 700; color: var(--gold-bright); font-size: 0.85rem;">Scrolls & Weapon Oils</div>
-                  <div style="font-size: 0.7rem; color: #a0aec0;">Stat scrolls & temporary weapon oils</div>
+              <div class="ws-sec-block">
+                <div class="ws-sec-heading"><span>Active Bonus Stats</span></div>
+                <div id="buffs-active-summary-card" style="background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 6px; padding: 8px 10px;">
+                  <div id="buffs-summary-chips" style="display: flex; flex-wrap: wrap; gap: 5px; font-size: 0.74rem; font-weight: 600; color: #fef3c7;">
+                    <span style="color: #94a3b8; font-size: 0.72rem;">No consumables active (Unbuffed baseline).</span>
+                  </div>
                 </div>
               </div>
-              <div id="buffs-list-scrolls" class="buffs-list-items"></div>
             </div>
 
-            <div class="buff-category-box">
-              <div class="buff-cat-header">
-                <span style="font-size: 1.1rem;">✨</span>
+            <!-- COLUMN 2: CONSUMABLES (WOWSIMS ICON GRID) -->
+            <div class="ws-settings-col">
+              <div class="ws-sec-block">
+                <div class="ws-sec-heading">
+                  <span>Consumables</span>
+                  <div style="display:flex;gap:5px;align-items:center;">
+                    <button type="button" class="ws-ref-btn" style="border-color:rgba(245,158,11,0.5);color:#fbbf24;" onclick="autoOptimizeBiSConsumables(); onSettingChanged();">✨ BiS</button>
+                    <button type="button" id="ws-btn-buff-view-mode" class="ws-ref-btn" onclick="wsToggleBuffsViewMode()" title="Switch between compact WoWSims Icons and Detailed Cards">☰ List</button>
+                  </div>
+                </div>
+
                 <div>
-                  <div style="font-weight: 700; color: var(--gold-bright); font-size: 0.85rem;">Class & Raid Buffs</div>
-                  <div style="font-size: 0.7rem; color: #a0aec0;">Priest, Mage, Druid, Warrior, Paladin, Hunter &amp; Warlock</div>
+                  <div class="ws-sub-label">Food &amp; Drink (Well Fed • 1 Active)</div>
+                  <div id="buffs-list-food" class="ws-icon-grid"></div>
+                </div>
+                <div>
+                  <div class="ws-sub-label">Elixirs &amp; Potions</div>
+                  <div id="buffs-list-potion" class="ws-icon-grid"></div>
+                </div>
+                <div>
+                  <div class="ws-sub-label">Scrolls &amp; Weapon Oils</div>
+                  <div id="buffs-list-scrolls" class="ws-icon-grid"></div>
                 </div>
               </div>
-              <div id="buffs-list-class" class="buffs-list-items"></div>
             </div>
 
-            <div class="buff-category-box" style="border-color: rgba(249, 115, 22, 0.3);">
-              <div class="buff-cat-header">
-                <span style="font-size: 1.1rem;">🔥</span>
-                <div>
-                  <div style="font-weight: 700; color: #fb923c; font-size: 0.85rem;">Campfire Buffs (Profession Camp)</div>
-                  <div style="font-size: 0.7rem; color: #a0aec0;">Parallel to Raid Buffs • Do not stack with matching Class Buff</div>
+            <!-- COLUMN 3: RAID BUFFS & CAMPFIRE BUFFS (WOWSIMS ICON GRID) -->
+            <div class="ws-settings-col">
+              <div class="ws-sec-block">
+                <div class="ws-sec-heading"><span>Raid &amp; Class Buffs</span></div>
+                <div style="font-size:0.68rem;color:#94a3b8;margin-block-start:-4px;">Click any buff icon to toggle; middle-click or click WH to inspect on Wowhead Forever.</div>
+                <div id="buffs-list-class" class="ws-buff-grid"></div>
+              </div>
+
+              <div class="ws-sec-block">
+                <div class="ws-sec-heading"><span style="color:#fb923c;">🔥 Campfire Buffs (Profession Camp)</span></div>
+                <div style="font-size:0.68rem;color:#94a3b8;margin-block-start:-4px;">Parallel to Raid Buffs • Do not stack with matching Class Buff.</div>
+                <div id="buffs-list-campfire" class="ws-buff-grid"></div>
+              </div>
+            </div>
+
+            <!-- COLUMN 4 (RIGHT RAIL): PRESET CONFIGURATIONS & SAVED SETTINGS -->
+            <aside class="ws-right-rail" aria-label="Preset Configurations &amp; Saved Settings">
+              <div class="ws-rail-card">
+                <div class="ws-rail-title"><span>Preset Configurations</span></div>
+                <div class="ws-pill-list">
+                  <button type="button" class="ws-set-pill" onclick="autoOptimizeBiSConsumables(); onSettingChanged();">✨ Spec BiS</button>
+                  <button type="button" class="ws-set-pill" onclick="applyBuffPreset('unbuffed')">🚫 Unbuffed</button>
+                  <button type="button" class="ws-set-pill" onclick="applyBuffPreset('melee_twink')">⚔️ Melee DPS</button>
+                  <button type="button" class="ws-set-pill" onclick="applyBuffPreset('tank_warden')">🛡️ Warden Tank</button>
+                  <button type="button" class="ws-set-pill" onclick="applyBuffPreset('caster_resto')">💚 Caster/Heal</button>
+                  <button type="button" class="ws-set-pill" onclick="applyBuffPreset('campfire')">🏕️ Campfire</button>
+                  <button type="button" class="ws-set-pill" onclick="applyBuffPreset('full_raid')">⭐ Full Raid</button>
                 </div>
               </div>
-              <div id="buffs-list-campfire" class="buffs-list-items"></div>
-            </div>
+
+              <div class="ws-rail-card">
+                <div class="ws-rail-title">
+                  <span>Saved Settings</span>
+                  <span style="font-size:0.64rem;color:#64748b;font-weight:600;">Click to load</span>
+                </div>
+                <div class="ws-pill-list" id="ws-saved-settings-list">
+                  <!-- Populated dynamically from localStorage -->
+                </div>
+                <div class="ws-save-form">
+                  <label for="ws-saved-settings-name" style="font-size:0.66rem;color:#94a3b8;font-weight:600;">Settings Name</label>
+                  <input type="text" id="ws-saved-settings-name" class="ws-save-input" placeholder="e.g. Solo Questing / Dungeon">
+                  <button type="button" class="ws-save-btn" onclick="wsSaveCurrentSettingsProfile()">Save Settings</button>
+                </div>
+              </div>
+            </aside>
           </div>
         </div>
-      </div>
 
-    </div>
-
-    <!-- RIGHT COLUMN: LIVE TELEMETRY STRIP & SCENARIO ANALYSIS -->
-    <div class="sim-panel-sticky">
-
-      <!-- ALWAYS-VISIBLE 3-CARD TELEMETRY STRIP -->
-      <div class="telemetry-kpi-strip">
-        <!-- Card 1: Single-Target DPS / Tank Telemetry -->
-        <div class="telemetry-card dps-card">
-          <div class="telemetry-label" id="telemetry-primary-label">Single-Target DPS</div>
-          <div class="telemetry-main-row" style="align-items: baseline; gap: 6px;">
-            <span class="telemetry-big-val" id="res-dps" style="letter-spacing: -0.5px;">--.-</span>
-            <span id="res-unit-pill" style="font-size: 0.85rem; font-weight: 800; background: rgba(245, 158, 11, 0.16); border: 1px solid #f59e0b; color: #fbbf24; padding: 2px 7px; border-radius: 4px; letter-spacing: 0.5px;">DPS</span>
-            <span id="res-diff-badge" style="display: none; font-size: 0.68rem; padding: 2px 6px;" class="dps-diff"></span>
-          </div>
-          <div class="telemetry-sub-row" id="telemetry-primary-subrow">
-            <span>Min: <strong id="res-min" style="color: #e2e8f0;">--.-</strong></span>
-            <span>Max: <strong id="res-max" style="color: #e2e8f0;">--.-</strong></span>
-            <span>±<strong id="res-stdev" style="color: #e2e8f0;">--.-</strong></span>
-          </div>
-          <div id="telemetry-tank-mini-bar" style="display: none; margin-top: 4px; padding-top: 4px; border-top: 1px solid rgba(56, 189, 248, 0.25); font-size: 0.69rem; color: #bae6fd; justify-content: space-between; gap: 6px;">
-            <span>🛡️ EHP: <strong id="tel-tank-ehp" style="color: #38bdf8;">--</strong></span>
-            <span>⚡ Threat: <strong id="tel-tank-tps" style="color: #fbbf24;">-- TPS</strong></span>
-            <span>DR: <strong id="tel-tank-dr" style="color: #4ade80;">--%</strong></span>
-          </div>
-        </div>
-
-        <!-- Card 2: Overall Score & Grade -->
-        <div class="telemetry-card">
-          <div class="telemetry-label">Overall Grade</div>
-          <div class="telemetry-main-row">
-            <span class="telemetry-big-val" id="suite-composite-score" style="color: #fff;">--</span>
-            <span class="grade-pill lg gp-none" id="suite-composite-grade">--</span><span style="font-size:.7rem;color:#64748b;font-weight:600;">/ 100</span>
-          </div>
-          <div class="telemetry-sub-row">
-            <span id="sim-meta">12-Scenario Benchmark Ready</span>
-          </div>
-        </div>
-
-        <!-- Card 3: Build Highlights (Best Area & Bottleneck) -->
-        <div class="telemetry-card" style="gap: 5px;">
-          <div style="font-size: 0.72rem; background: rgba(46, 204, 113, 0.08); padding: 4px 8px; border-radius: 4px; border-left: 3px solid #2ecc71; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" id="suite-best-pill">
-            <span style="color: #2ecc71; font-weight: 700;">★ Best:</span>
-            <span id="suite-best-text" style="color: #f1f5f9;">Evaluating...</span>
-          </div>
-          <div style="font-size: 0.72rem; background: rgba(231, 76, 60, 0.08); padding: 4px 8px; border-radius: 4px; border-left: 3px solid #e74c3c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" id="suite-weak-pill">
-            <span style="color: #ff7675; font-weight: 700;">⚠ Weakest:</span>
-            <span id="suite-weak-text" style="color: #f1f5f9;">Evaluating...</span>
-          </div>
-        </div>
-      </div>
+        <!-- TAB 5: RESULTS (12-SCENARIO SUITE, FULL ATTRIBUTES & DAMAGE BREAKDOWN) -->
+        <div id="view-results" class="build-subpanel" style="display: none;">
+          <div class="sim-panel-sticky" style="position:static;">
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-block-end:10px;">
+              <div style="flex:1 1 220px;font-size: 0.76rem; background: rgba(46, 204, 113, 0.08); padding: 6px 10px; border-radius: 5px; border-left: 3px solid #2ecc71;" id="suite-best-pill">
+                <span style="color: #2ecc71; font-weight: 700;">★ Best:</span>
+                <span id="suite-best-text" style="color: #f1f5f9;">Evaluating...</span>
+              </div>
+              <div style="flex:1 1 220px;font-size: 0.76rem; background: rgba(231, 76, 60, 0.08); padding: 6px 10px; border-radius: 5px; border-left: 3px solid #e74c3c;" id="suite-weak-pill">
+                <span style="color: #ff7675; font-weight: 700;">⚠ Weakest:</span>
+                <span id="suite-weak-text" style="color: #f1f5f9;">Evaluating...</span>
+              </div>
+            </div>
 
       <!-- RIGHT ANALYSIS VIEW TABS (3-TAB SUITE) -->
       <div class="cockpit-right-tabs">
@@ -5219,18 +6191,21 @@
           </table>
         </div>
 
-        <!-- COLLAPSIBLE TERMINAL CLI COMMAND -->
-        <details class="cli-details-drawer">
-          <summary>💻 Terminal CLI Command (Click to expand)</summary>
-          <div class="cli-box" style="margin-top: 8px;">
-            <span class="cli-text" id="cli-cmd">python server.py</span>
-            <button class="btn-copy" onclick="copyCliCommand()">Copy</button>
+          <!-- COLLAPSIBLE TERMINAL CLI COMMAND -->
+          <details class="cli-details-drawer">
+            <summary>💻 Terminal CLI Command (Click to expand)</summary>
+            <div class="cli-box" style="margin-top: 8px;">
+              <span class="cli-text" id="cli-cmd">python server.py</span>
+              <button class="btn-copy" onclick="copyCliCommand()">Copy</button>
+            </div>
+          </details>
+        </div>
+
           </div>
-        </details>
+        </div>
+
       </div>
-
-    </div>
-
+    </main>
   </div>
 
   <!-- INTERACTIVE ITEM PICKER MODAL -->
@@ -8945,7 +9920,7 @@
 
     function toggleBuildSubPanel(sub) {
       const activeSub = (!sub || sub === 'none') ? 'gear' : sub;
-      const tabs = ['gear', 'talents', 'rotation', 'buffs'];
+      const tabs = ['gear', 'talents', 'rotation', 'buffs', 'results'];
       tabs.forEach(t => {
         const pane = document.getElementById(`view-${t}`);
         const btn = document.getElementById(`btn-build-${t}`);
@@ -8955,6 +9930,13 @@
           else btn.classList.remove('active');
         }
       });
+      const modeSingle = document.getElementById('ws-mode-single');
+      const modeUp = document.getElementById('ws-mode-upgrades');
+      if (modeSingle && modeUp) {
+        const isUp = activeSub === 'gear' && activeGearSubView === 'roadmap';
+        modeSingle.classList.toggle('active', !isUp);
+        modeUp.classList.toggle('active', isUp);
+      }
       if (activeSub === 'gear') {
         renderGearSlots();
       } else if (activeSub === 'talents') {
@@ -8966,9 +9948,38 @@
         renderRotationUI();
         if (latestSimData) renderHealingStudio(latestSimData);
       } else if (activeSub === 'buffs') {
+        wsSyncSettingsControls();
         renderBuffsView();
+        wsRenderSavedSettings();
+      } else if (activeSub === 'results') {
+        if (typeof renderScenariosView === 'function') renderScenariosView();
       }
       setTimeout(refreshWowhead, 50);
+    }
+
+    function wsSetSidebarMode(mode) {
+      const modeSingle = document.getElementById('ws-mode-single');
+      const modeUp = document.getElementById('ws-mode-upgrades');
+      if (mode === 'upgrades') {
+        toggleBuildSubPanel('gear');
+        switchGearSubView('roadmap');
+        if (modeSingle) modeSingle.classList.remove('active');
+        if (modeUp) modeUp.classList.add('active');
+      } else {
+        toggleBuildSubPanel('gear');
+        if (activeGearSubView === 'roadmap') switchGearSubView('paperdoll');
+        if (modeSingle) modeSingle.classList.add('active');
+        if (modeUp) modeUp.classList.remove('active');
+      }
+    }
+
+    function wsSyncSettingsControls() {
+      const imbueSel = document.getElementById('ws-settings-imbue-select');
+      const imbueField = document.getElementById('ws-settings-imbue-field');
+      if (imbueField) imbueField.style.display = (activeCharacterClass === 'shaman') ? 'flex' : 'none';
+      if (imbueSel && typeof currentImbue !== 'undefined' && currentImbue) {
+        imbueSel.value = currentImbue;
+      }
     }
 
     function getCurrentFightDuration() {
@@ -12515,18 +13526,130 @@
       return el;
     }
 
+    function createWoWSimsSlotRow(slot, alignRight = false) {
+      const data = getPaperdollSlotData(slot);
+      const { labelText, item, isEnchantable, encId, enc, nextUp } = data;
+      const fmtDisp = item.id > 0 ? getFormattedItemDisplay(item, slot) : null;
+      const srcInfo = getCompactPaperdollSourceInfo(item);
+
+      const row = document.createElement('div');
+      row.id = `pd-slot-${slot}`;
+      row.className = `ws-slot-row${alignRight ? ' align-right' : ''}`;
+      row.onclick = () => openPickerModal(slot);
+      row.onmouseenter = (e) => { if (item.id > 0) showItemTooltip(e, item); };
+      row.onmousemove = (e) => { if (item.id > 0) moveUnifiedTooltip(e); };
+      row.onmouseleave = () => hideUnifiedTooltip();
+      row.onmousedown = (e) => {
+        if (e.button === 1 && item.id > 0) {
+          e.preventDefault();
+          e.stopPropagation();
+          window.open(getWowheadItemUrl(item), '_blank');
+        }
+      };
+
+      const iconBox = document.createElement('div');
+      iconBox.className = `ws-slot-icon-box ${item.quality || 'common'}`;
+      iconBox.style.backgroundImage = `url('${getIconUrl(item.icon, item)}')`;
+      if (item.id > 0 && item.ilvl > 0) {
+        const ilvlTag = document.createElement('span');
+        ilvlTag.className = 'ws-slot-ilvl-tag';
+        ilvlTag.innerText = item.ilvl;
+        iconBox.appendChild(ilvlTag);
+      }
+
+      const info = document.createElement('div');
+      info.className = 'ws-slot-info';
+
+      const topLine = document.createElement('div');
+      topLine.className = 'ws-slot-top-line';
+
+      const nameEl = document.createElement(item.id > 0 ? 'a' : 'span');
+      nameEl.className = `ws-slot-name ${item.quality || 'common'}`;
+      if (item.id > 0) {
+        nameEl.innerText = fmtDisp.name;
+        nameEl.href = getWowheadItemUrl(item);
+        nameEl.target = '_blank';
+        nameEl.rel = 'noopener noreferrer';
+        nameEl.onclick = (e) => e.stopPropagation();
+      } else {
+        nameEl.innerText = labelText;
+        nameEl.style.color = '#64748b';
+      }
+      topLine.appendChild(nameEl);
+
+      if (item.id > 0) {
+        const slotTiny = document.createElement('span');
+        slotTiny.className = 'ws-slot-label-tiny';
+        slotTiny.innerText = labelText;
+        topLine.appendChild(slotTiny);
+      }
+      info.appendChild(topLine);
+
+      // Inline clickable enchant line (exact WoWSims UX)
+      if (isEnchantable) {
+        const encEl = document.createElement('div');
+        encEl.className = `ws-slot-enchant-line${enc ? '' : ' empty'}`;
+        encEl.innerText = enc ? `✨ ${enc.shortName || enc.name}` : '+ Add Enchant';
+        encEl.title = enc ? `${enc.name}: ${enc.summary} (Click to change)` : `Click to enchant ${labelText}`;
+        encEl.onclick = (e) => {
+          e.stopPropagation();
+          openEnchantPickerModal(slot);
+        };
+        info.appendChild(encEl);
+      }
+
+      // Compact leveling metadata chips (Source + Next-Level Upgrade Roadmap pill + Wowhead link)
+      if (item.id > 0) {
+        const chips = document.createElement('div');
+        chips.className = 'ws-slot-meta-chips';
+        if (srcInfo) {
+          const sc = document.createElement('span');
+          sc.className = `wow-pd-src-chip ${srcInfo.cat}`;
+          sc.innerText = srcInfo.shortText;
+          sc.title = srcInfo.fullTitle;
+          chips.appendChild(sc);
+        }
+        if (nextUp) {
+          const up = document.createElement('span');
+          up.className = 'ws-slot-up-pill';
+          const gainSign = nextUp.deltaFromEquipped >= 0 ? '+' : '';
+          up.innerText = `▲ L${nextUp.unlockLevel} ${gainSign}${nextUp.deltaFromEquipped}`;
+          up.title = `Upgrade at Lvl ${nextUp.unlockLevel}: ${nextUp.item.name} (${gainSign}${nextUp.deltaFromEquipped} pts)`;
+          up.onclick = (e) => {
+            e.stopPropagation();
+            jumpToSlotRoadmap(slot);
+          };
+          chips.appendChild(up);
+        }
+        const wh = document.createElement('a');
+        wh.className = 'ws-slot-wh-mini';
+        wh.href = getWowheadItemUrl(item);
+        wh.target = '_blank';
+        wh.rel = 'noopener noreferrer';
+        wh.innerText = '🔗';
+        wh.title = `Open ${fmtDisp.name} on Wowhead Forever`;
+        wh.onclick = (e) => e.stopPropagation();
+        chips.appendChild(wh);
+        info.appendChild(chips);
+      }
+
+      row.appendChild(iconBox);
+      row.appendChild(info);
+      return row;
+    }
+
     function renderGearPaperdoll() {
       const container = document.getElementById('gear-paperdoll-container');
       if (!container) return;
 
-      const leftSlots = ['head', 'neck', 'shoulders', 'back', 'chest', 'wrist'];
-      const rightSlots = ['hands', 'waist', 'legs', 'feet', 'ring1', 'ring2', 'trinket1', 'trinket2'];
+      const leftArmorSlots = ['head', 'neck', 'shoulders', 'back', 'chest', 'wrist'];
       const weaponSlots = ['mainhand', 'offhand', 'relic'];
+      const rightSlots = ['hands', 'waist', 'legs', 'feet', 'ring1', 'ring2', 'trinket1', 'trinket2'];
+      const allSlots = [...leftArmorSlots, ...rightSlots, ...weaponSlots];
 
-      const allSlots = [...leftSlots, ...rightSlots, ...weaponSlots];
-      let equippedCount = 0, ilvlSum = 0, enchantedCount = 0, enchantableCount = 0, upgradesReady = 0, firstUpgradeSlot = null;
+      let equippedCount = 0, ilvlSum = 0, enchantedCount = 0, enchantableCount = 0;
       const enchantableSet = new Set(['head', 'shoulders', 'back', 'chest', 'wrist', 'hands', 'legs', 'feet', 'mainhand', 'offhand']);
-      const srcCounts = { dungeon: 0, quest: 0, crafted: 0, world: 0, pvp: 0, vendor: 0, bop: 0, boe: 0 };
+      const srcCounts = { dungeon: 0, quest: 0, crafted: 0, world: 0, pvp: 0, vendor: 0, raid: 0, bop: 0, boe: 0 };
 
       allSlots.forEach(s => {
         const d = getPaperdollSlotData(s);
@@ -12543,85 +13666,62 @@
             if (si.isBoE) srcCounts.boe++; else srcCounts.bop++;
           }
         }
-        if (d.nextUp) {
-          upgradesReady++;
-          if (!firstUpgradeSlot) firstUpgradeSlot = s;
-        }
       });
 
       const avgIlvl = equippedCount > 0 ? (ilvlSum / equippedCount).toFixed(1) : '0.0';
+      const kpiIlvl = document.getElementById('ws-gear-kpi-ilvl');
+      if (kpiIlvl) kpiIlvl.innerText = `Avg iLvl ${avgIlvl}`;
+      const kpiEnc = document.getElementById('ws-gear-kpi-enc');
+      if (kpiEnc) kpiEnc.innerText = `Enchants ${enchantedCount}/${enchantableCount}`;
+
+      // Sync sidebar brand spec title
       const clsKey = activeCharacterClass || 'shaman';
       const cDef = WOW_CLASSES[clsKey] || WOW_CLASSES.shaman;
-      const rDef = (typeof WOW_RACES !== 'undefined' && WOW_RACES[activeCharacterRace]) ? WOW_RACES[activeCharacterRace] : { name: 'Tauren', icon: '🐂' };
       const specDef = (cDef.specs || []).find(sp => sp.id === currentCharacterSpec) || { name: currentCharacterSpec || '' };
-      const lvl = getCurrentPlayerLevel();
-      const faction = getActiveCharacterFaction();
+      const sbTitle = document.getElementById('ws-sidebar-spec-title');
+      if (sbTitle) {
+        sbTitle.innerText = `${specDef.name} ${cDef.name}`;
+        sbTitle.style.color = cDef.color || '#60a5fa';
+      }
 
       container.innerHTML = `
-        <div class="wow-pd-frame">
-          <div class="wow-pd-header">
-            <div class="wow-pd-title-group">
-              <img class="wow-pd-crest" src="https://wow.zamimg.com/images/wow/icons/large/classicon_${clsKey}.jpg" alt="${cDef.name}" style="border-color: ${cDef.color};" onerror="this.onerror=null; this.src='https://wow.zamimg.com/images/wow/icons/large/${cDef.icon || 'spell_nature_bloodlust'}.jpg';" />
-              <div>
-                <div class="wow-pd-char-line" style="color: ${cDef.color};">Level ${lvl} ${rDef.name} ${cDef.name}</div>
-                <div class="wow-pd-sub-line">${faction} • ${specDef.name} • ${equippedCount}/17 Equipped</div>
-              </div>
-            </div>
-            <div class="wow-pd-kpis">
-              <span class="wow-pd-kpi-pill gold">Avg iLvl ${avgIlvl}</span>
-              <span class="wow-pd-kpi-pill">Enchants ${enchantedCount}/${enchantableCount}</span>
-              <span class="wow-pd-kpi-pill green" style="cursor:pointer;" onclick="switchGearSubView('roadmap')">▲ ${upgradesReady} Upgrade${upgradesReady === 1 ? '' : 's'}</span>
-            </div>
-          </div>
-          <div class="wow-pd-body">
-            <div class="wow-pd-col" id="pd-col-left"></div>
-            <div class="wow-pd-center">
-              <div class="wow-pd-avatar-stage">
-                <div class="wow-pd-avatar-ring" style="border-color: ${cDef.color};">
-                  <img src="https://wow.zamimg.com/images/wow/icons/large/classicon_${clsKey}.jpg" alt="${cDef.name}" onerror="this.onerror=null; this.src='https://wow.zamimg.com/images/wow/icons/large/${cDef.icon || 'spell_nature_bloodlust'}.jpg';" />
-                </div>
-                <div style="min-width:0;text-align:left;">
-                  <div style="font-size:0.75rem;font-weight:800;color:${cDef.color};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${rDef.icon || ''} ${rDef.name} ${cDef.name}</div>
-                  <div style="font-size:0.62rem;color:#94a3b8;">${specDef.name} • Lvl ${lvl}</div>
-                </div>
-              </div>
-              <div class="wow-pd-spotlight" id="pd-spotlight-box"></div>
-            </div>
-            <div class="wow-pd-col" id="pd-col-right"></div>
-          </div>
-          <div class="wow-pd-weapons-row" id="pd-weapons-row"></div>
+        <div class="ws-equip-grid">
+          <div class="ws-equip-col" id="ws-equip-col-left"></div>
+          <div class="ws-equip-col" id="ws-equip-col-right"></div>
         </div>
       `;
 
-      const colL = document.getElementById('pd-col-left');
-      const colR = document.getElementById('pd-col-right');
-      const wpnR = document.getElementById('pd-weapons-row');
-      leftSlots.forEach(s => colL.appendChild(createPaperdollSlotElement(s)));
+      const colL = document.getElementById('ws-equip-col-left');
+      const colR = document.getElementById('ws-equip-col-right');
 
-      // Compact Equipped Source Categorization Summary (fills the 2-slot height below Wrist on Left Column)
-      const srcBox = document.createElement('div');
-      srcBox.className = 'wow-pd-sources-card';
-      srcBox.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <span style="font-size:0.56rem;font-weight:800;text-transform:uppercase;letter-spacing:0.4px;color:#94a3b8;">Equipped Gear Sources</span>
-          <span style="font-size:0.56rem;color:#cbd5e1;font-weight:700;">🔒 ${srcCounts.bop} BoP · 🔓 ${srcCounts.boe} BoE</span>
-        </div>
-        <div class="wow-pd-sources-grid">
-          <span class="wow-pd-src-chip dungeon">🏰 Dungeon ${srcCounts.dungeon}</span>
-          <span class="wow-pd-src-chip quest">📜 Quest ${srcCounts.quest}</span>
-          <span class="wow-pd-src-chip crafted">🔨 Craft ${srcCounts.crafted}</span>
-          <span class="wow-pd-src-chip world">🌍 BoE ${srcCounts.world}</span>
-          <span class="wow-pd-src-chip pvp">⚔️ Rep ${srcCounts.pvp}</span>
-          <span class="wow-pd-src-chip vendor">💰 Vendor ${srcCounts.vendor}</span>
-        </div>
-      `;
-      colL.appendChild(srcBox);
+      leftArmorSlots.forEach(s => colL.appendChild(createWoWSimsSlotRow(s, false)));
+      const divEl = document.createElement('div');
+      divEl.className = 'ws-equip-divider';
+      colL.appendChild(divEl);
+      weaponSlots.forEach(s => colL.appendChild(createWoWSimsSlotRow(s, false)));
 
-      rightSlots.forEach(s => colR.appendChild(createPaperdollSlotElement(s)));
-      weaponSlots.forEach(s => wpnR.appendChild(createPaperdollSlotElement(s)));
+      rightSlots.forEach(s => colR.appendChild(createWoWSimsSlotRow(s, true)));
 
-      const targetSpot = (pdInspectedSlot && allSlots.includes(pdInspectedSlot)) ? pdInspectedSlot : (firstUpgradeSlot || 'mainhand');
-      updatePaperdollSpotlight(targetSpot);
+      // Update Right Rail Equipped Gear Sources summary card
+      const srcSumEl = document.getElementById('ws-equipped-sources-summary');
+      if (srcSumEl) {
+        srcSumEl.innerHTML = `
+          <div class="ws-rail-title">
+            <span>Equipped Sources</span>
+            <span style="font-size:0.64rem;color:#cbd5e1;font-weight:700;">🔒 ${srcCounts.bop} BoP · 🔓 ${srcCounts.boe} BoE</span>
+          </div>
+          <div class="wow-pd-sources-grid">
+            <span class="wow-pd-src-chip dungeon">🏰 Dungeon ${srcCounts.dungeon}</span>
+            <span class="wow-pd-src-chip quest">📜 Quest ${srcCounts.quest}</span>
+            <span class="wow-pd-src-chip crafted">🔨 Craft ${srcCounts.crafted}</span>
+            <span class="wow-pd-src-chip world">🌍 BoE ${srcCounts.world}</span>
+            <span class="wow-pd-src-chip pvp">⚔️ Rep ${srcCounts.pvp}</span>
+            <span class="wow-pd-src-chip vendor">💰 Vendor ${srcCounts.vendor}</span>
+          </div>
+        `;
+      }
+
+      if (typeof wsRenderGearSets === 'function') wsRenderGearSets();
     }
 
     // --- NEXT-LEVEL BIS UPGRADE PLANNER & ROADMAP ENGINE ---
@@ -17513,6 +18613,11 @@
         const blkEl = document.getElementById('stat-bar-block');
         if (blkEl) blkEl.textContent = st.hasShield ? `${(st.blockPct || 0).toFixed(1)}% (${st.blockValue || 0} BV)` : 'No Shield (2H)';
 
+        // Mirror live character stats into the persistent WoWSims Left Sidebar Accordion
+        if (typeof wsSyncSidebarStats === 'function') {
+          wsSyncSidebarStats(st, currentPrimaryVal, primaryUnit);
+        }
+
         // Resistances
         const rFire = document.getElementById('attr-res-fire');
         if (rFire) rFire.textContent = st.fireRes || 0;
@@ -19244,7 +20349,62 @@
             : Object.entries(buff.stats || {}).map(([k, v]) => `+${v} ${k}`).join(', ');
           const reqLvl = buff.level || 1;
           const isOver = reqLvl > currentLvl;
-          
+          const iconUrl = `https://wow.zamimg.com/images/wow/icons/medium/${buff.icon || 'inv_misc_questionmark'}.jpg`;
+          const whUrl = getWowheadBuffUrl(buff);
+
+          // Compact WoWSims Icon-Grid Mode (default)
+          if (wsBuffsViewMode === 'icons') {
+            if (catKey === 'class' || catKey === 'campfire') {
+              const tile = document.createElement('div');
+              tile.className = `ws-buff-tile${catKey === 'campfire' ? ' campfire' : ''}${isActive ? ' active' : ''}`;
+              if (isOver) tile.style.opacity = '0.4';
+              tile.title = `${buff.name}${statStrs ? ' (' + statStrs + ')' : ''}\n${buff.desc || ''}${reqLvl > 1 ? ' (Req Lvl ' + reqLvl + ')' : ''}\nMiddle-click to open on Wowhead Forever`;
+              tile.onclick = () => {
+                if (isOver) { alert(`Requires character level ${reqLvl}. (Current: ${currentLvl})`); return; }
+                toggleBuff(buff.id);
+              };
+              tile.onmousedown = (e) => {
+                if (e.button === 1) { e.preventDefault(); e.stopPropagation(); window.open(whUrl, '_blank'); }
+              };
+              const shortName = (buff.name || '').replace(/\s*\([^)]*\)\s*/g, '').trim();
+              tile.innerHTML = `
+                <div class="ws-buff-tile-ico" style="background-image:url('${iconUrl}');"></div>
+                <div class="ws-buff-tile-txt">
+                  <div class="ws-buff-tile-name">${shortName}</div>
+                  <div class="ws-buff-tile-stat">${statStrs || (reqLvl > 1 ? 'Req L' + reqLvl : '')}</div>
+                </div>
+                <a href="${whUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" style="font-size:0.58rem;color:#fbbf24;text-decoration:none;opacity:0.75;flex-shrink:0;" title="Open ${buff.name} on Wowhead Forever">🔗</a>
+              `;
+              targetContainer.appendChild(tile);
+              return;
+            } else {
+              const tile = document.createElement('div');
+              tile.className = `ws-consume-tile${isActive ? ' active' : ''}${isOver ? ' overlevel' : ''}`;
+              tile.style.backgroundImage = `url('${iconUrl}')`;
+              const rData = buff.category === 'food' ? foodRankMap[buff.id] : null;
+              tile.title = `${buff.name}${rData && rData.rank === 1 && !isOver ? ' ⭐ #1 BiS Food' : ''}\n${statStrs}\n${buff.desc || ''}${reqLvl > 1 ? '\nRequires Level ' + reqLvl : ''}\nMiddle-click or click WH for Wowhead Forever`;
+              tile.onclick = () => {
+                if (isOver) { alert(`Requires character level ${reqLvl}. (Current: ${currentLvl})`); return; }
+                toggleBuff(buff.id);
+              };
+              tile.onmousedown = (e) => {
+                if (e.button === 1) { e.preventDefault(); e.stopPropagation(); window.open(whUrl, '_blank'); }
+              };
+              let badges = '';
+              if (rData && rData.rank === 1 && !isOver) {
+                badges += `<span class="ws-consume-tile-badge">BiS</span>`;
+              }
+              if (isOver) {
+                badges += `<span class="ws-consume-tile-lvl">L${reqLvl}</span>`;
+              }
+              badges += `<a class="ws-consume-tile-wh" href="${whUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="Open ${buff.name} on Wowhead Forever">WH</a>`;
+              tile.innerHTML = badges;
+              targetContainer.appendChild(tile);
+              return;
+            }
+          }
+
+          // Classic Detailed List Mode
           let rankBadge = '';
           if (buff.category === 'food') {
             const rData = foodRankMap[buff.id];
@@ -19272,9 +20432,6 @@
             toggleBuff(buff.id);
           };
 
-          const iconUrl = `https://wow.zamimg.com/images/wow/icons/medium/${buff.icon || 'inv_misc_questionmark'}.jpg`;
-          const whUrl = getWowheadBuffUrl(buff);
-
           card.innerHTML = `
             <input type="${buff.category === 'food' ? 'radio' : 'checkbox'}" ${isActive ? 'checked' : ''} style="cursor: pointer; flex-shrink: 0;" onclick="event.stopPropagation(); toggleBuff('${buff.id}')" />
             <div class="buff-item-icon" style="background-image: url('${iconUrl}'); flex-shrink: 0;"></div>
@@ -19295,6 +20452,229 @@
           targetContainer.appendChild(card);
         });
       });
+    }
+
+    // =========================================================================
+    // WOWSIMS WORKSPACE: LIVE STATS SIDEBAR, REFERENCE DPS, SAVED SETS & SETTINGS
+    // =========================================================================
+    let wsBuffsViewMode = 'icons';
+    let wsReferenceMetric = null; // { value, unit }
+    let wsLastPrimaryMetric = { value: 0, unit: 'DPS' };
+
+    function wsToggleBuffsViewMode() {
+      wsBuffsViewMode = (wsBuffsViewMode === 'icons') ? 'list' : 'icons';
+      const btn = document.getElementById('ws-btn-buff-view-mode');
+      if (btn) btn.innerText = (wsBuffsViewMode === 'icons') ? '☰ List' : '⊞ Icons';
+      ['buffs-list-food', 'buffs-list-potion', 'buffs-list-scrolls'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.className = (wsBuffsViewMode === 'icons') ? 'ws-icon-grid' : 'buffs-list-items';
+      });
+      ['buffs-list-class', 'buffs-list-campfire'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.className = (wsBuffsViewMode === 'icons') ? 'ws-buff-grid' : 'buffs-list-items';
+      });
+      renderBuffsView();
+    }
+
+    function wsSyncSidebarStats(st, primaryVal, primaryUnit) {
+      wsLastPrimaryMetric = { value: primaryVal || 0, unit: primaryUnit || 'DPS' };
+      const setTxt = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+      setTxt('ws-sb-hp', Math.round(st.maxHP || 0).toLocaleString());
+      setTxt('ws-sb-mana', st.maxMana > 0 ? Math.round(st.maxMana).toLocaleString() : '—');
+      setTxt('ws-sb-str', st.str ?? '--');
+      setTxt('ws-sb-agi', st.agi ?? '--');
+      setTxt('ws-sb-sta', st.sta ?? '--');
+      setTxt('ws-sb-int', st.int ?? '--');
+      setTxt('ws-sb-spi', st.spi ?? '--');
+      setTxt('ws-sb-ap', st.ap ?? '--');
+      setTxt('ws-sb-crit', `${st.critPct || 0}%`);
+      setTxt('ws-sb-hit', `+${st.hitPct || 0}%`);
+      setTxt('ws-sb-wdps', `${(st.mhDps || 0).toFixed(1)}`);
+      setTxt('ws-sb-armor', (st.armor || 0).toLocaleString());
+      setTxt('ws-sb-sp', `+${st.sp || 0}`);
+      setTxt('ws-sb-heal', `+${st.healing || st.sp || 0}`);
+      setTxt('ws-sb-spcrit', `${st.spellCritPct || 0}%`);
+      setTxt('ws-sb-sphit', `+${st.spellHitPct || 0}%`);
+      setTxt('ws-sb-mp5', `${st.mp5 || 0}`);
+      setTxt('ws-sb-dr', `${(st.armorDrPct || 0).toFixed(1)}%`);
+      setTxt('ws-sb-dp', `${(st.dodgePct || 0).toFixed(1)}% / ${(st.parryPct || 0).toFixed(1)}%`);
+      setTxt('ws-sb-block', st.hasShield ? `${(st.blockPct || 0).toFixed(1)}%` : '2H');
+
+      wsRenderReferenceDelta();
+    }
+
+    function wsToggleReferenceSnapshot() {
+      const btn = document.getElementById('btn-set-reference');
+      if (wsReferenceMetric) {
+        wsReferenceMetric = null;
+        if (btn) btn.innerText = '📌 Set as reference';
+      } else if (wsLastPrimaryMetric.value > 0) {
+        wsReferenceMetric = { ...wsLastPrimaryMetric };
+        if (btn) btn.innerText = `✕ Clear ref (${wsReferenceMetric.value.toFixed(1)})`;
+      }
+      wsRenderReferenceDelta();
+    }
+
+    function wsRenderReferenceDelta() {
+      const el = document.getElementById('ws-ref-delta-line');
+      if (!el) return;
+      if (!wsReferenceMetric || wsReferenceMetric.value <= 0) {
+        el.style.display = 'none';
+        return;
+      }
+      const diff = wsLastPrimaryMetric.value - wsReferenceMetric.value;
+      const pct = (diff / wsReferenceMetric.value) * 100;
+      const sign = diff >= 0 ? '+' : '';
+      el.style.display = 'block';
+      el.style.color = diff > 0.05 ? '#4ade80' : (diff < -0.05 ? '#f87171' : '#94a3b8');
+      el.innerText = `${sign}${diff.toFixed(1)} ${wsLastPrimaryMetric.unit} (${sign}${pct.toFixed(1)}%) vs ref ${wsReferenceMetric.value.toFixed(1)}`;
+    }
+
+    function wsGetSavedGearSets() {
+      try { return JSON.parse(localStorage.getItem('ws_saved_gear_sets_v1') || '[]'); } catch { return []; }
+    }
+    function wsSetSavedGearSets(list) {
+      try { localStorage.setItem('ws_saved_gear_sets_v1', JSON.stringify(list)); } catch {}
+    }
+
+    function wsRenderGearSets() {
+      const host = document.getElementById('ws-gear-sets-list');
+      if (!host) return;
+      const lvl = getCurrentPlayerLevel();
+      const saved = wsGetSavedGearSets();
+      host.innerHTML = '';
+
+      // Built-in WoWSims-style Level BiS Preset Pills
+      const builtins = [
+        { label: `⭐ Lvl ${lvl} Auto BiS`, action: () => { const ws = document.getElementById('cfg-weapon-style'); if (ws) ws.value = 'auto'; autoEquipLevelingBiS(); } },
+        { label: `⚔️ Lvl ${lvl} 2H BiS`, action: () => { const ws = document.getElementById('cfg-weapon-style'); if (ws) ws.value = 'twohand'; autoEquipLevelingBiS(); } },
+        { label: `🛡️ Lvl ${lvl} 1H+OH BiS`, action: () => { const ws = document.getElementById('cfg-weapon-style'); if (ws) ws.value = 'onehand_shield'; autoEquipLevelingBiS(); } }
+      ];
+      builtins.forEach(b => {
+        const pill = document.createElement('button');
+        pill.type = 'button';
+        pill.className = 'ws-set-pill';
+        pill.innerText = b.label;
+        pill.onclick = b.action;
+        host.appendChild(pill);
+      });
+
+      saved.forEach((entry, idx) => {
+        const pill = document.createElement('span');
+        pill.className = 'ws-set-pill';
+        pill.style.borderColor = 'rgba(52, 211, 153, 0.5)';
+        pill.title = `Saved at Level ${entry.level || lvl} (${entry.class || ''})`;
+        pill.innerHTML = `<span>${entry.name}</span><span class="ws-set-pill-del" title="Delete gear set">×</span>`;
+        pill.onclick = (e) => {
+          if (e.target.classList.contains('ws-set-pill-del')) {
+            e.stopPropagation();
+            const next = wsGetSavedGearSets().filter((_, i) => i !== idx);
+            wsSetSavedGearSets(next);
+            wsRenderGearSets();
+            return;
+          }
+          wsLoadGearSet(entry);
+        };
+        host.appendChild(pill);
+      });
+    }
+
+    function wsSaveCurrentGearSet() {
+      const inp = document.getElementById('ws-gear-set-name');
+      const name = (inp ? inp.value : '').trim() || `Lvl ${getCurrentPlayerLevel()} Set`;
+      const list = wsGetSavedGearSets().filter(x => x.name.toLowerCase() !== name.toLowerCase());
+      list.push({
+        name,
+        level: getCurrentPlayerLevel(),
+        class: activeCharacterClass,
+        spec: currentCharacterSpec,
+        weaponStyle: document.getElementById('cfg-weapon-style')?.value || 'auto',
+        gear: JSON.parse(JSON.stringify(currentGear)),
+        enchants: JSON.parse(JSON.stringify(currentEnchants))
+      });
+      wsSetSavedGearSets(list);
+      if (inp) inp.value = '';
+      wsRenderGearSets();
+      if (typeof showToast === 'function') showToast(`💾 Saved Gear Set: <strong>${name}</strong>`);
+    }
+
+    function wsLoadGearSet(entry) {
+      if (!entry || !entry.gear) return;
+      currentGear = JSON.parse(JSON.stringify(entry.gear));
+      if (entry.enchants) currentEnchants = JSON.parse(JSON.stringify(entry.enchants));
+      const wsEl = document.getElementById('cfg-weapon-style');
+      if (wsEl && entry.weaponStyle) wsEl.value = entry.weaponStyle;
+      renderGearSlots();
+      onSettingChanged();
+      if (typeof showToast === 'function') showToast(`🛡️ Loaded Gear Set: <strong>${entry.name}</strong>`);
+    }
+
+    function wsGetSavedSettingsProfiles() {
+      try { return JSON.parse(localStorage.getItem('ws_saved_settings_v1') || '[]'); } catch { return []; }
+    }
+    function wsSetSavedSettingsProfiles(list) {
+      try { localStorage.setItem('ws_saved_settings_v1', JSON.stringify(list)); } catch {}
+    }
+
+    function wsRenderSavedSettings() {
+      const host = document.getElementById('ws-saved-settings-list');
+      if (!host) return;
+      const list = wsGetSavedSettingsProfiles();
+      host.innerHTML = '';
+      if (list.length === 0) {
+        host.innerHTML = '<span style="font-size:0.7rem;color:#64748b;">No custom settings saved yet.</span>';
+        return;
+      }
+      list.forEach((entry, idx) => {
+        const pill = document.createElement('span');
+        pill.className = 'ws-set-pill';
+        pill.style.borderColor = 'rgba(251, 191, 36, 0.45)';
+        pill.title = `${entry.duration}s • ${entry.iterations} iters • ${Object.values(entry.buffs || {}).filter(Boolean).length} buffs`;
+        pill.innerHTML = `<span>${entry.name}</span><span class="ws-set-pill-del" title="Delete settings profile">×</span>`;
+        pill.onclick = (e) => {
+          if (e.target.classList.contains('ws-set-pill-del')) {
+            e.stopPropagation();
+            const next = wsGetSavedSettingsProfiles().filter((_, i) => i !== idx);
+            wsSetSavedSettingsProfiles(next);
+            wsRenderSavedSettings();
+            return;
+          }
+          wsLoadSettingsProfile(entry);
+        };
+        host.appendChild(pill);
+      });
+    }
+
+    function wsSaveCurrentSettingsProfile() {
+      const inp = document.getElementById('ws-saved-settings-name');
+      const name = (inp ? inp.value : '').trim() || `Settings (${getCurrentFightDuration()}s)`;
+      const list = wsGetSavedSettingsProfiles().filter(x => x.name.toLowerCase() !== name.toLowerCase());
+      list.push({
+        name,
+        duration: document.getElementById('cfg-duration')?.value || '30',
+        iterations: document.getElementById('cfg-iterations')?.value || '200',
+        imbue: (typeof currentImbue !== 'undefined') ? currentImbue : 'FlametongueWeapon',
+        buffs: JSON.parse(JSON.stringify(activeBuffs || {}))
+      });
+      wsSetSavedSettingsProfiles(list);
+      if (inp) inp.value = '';
+      wsRenderSavedSettings();
+      if (typeof showToast === 'function') showToast(`💾 Saved Settings: <strong>${name}</strong>`);
+    }
+
+    function wsLoadSettingsProfile(entry) {
+      if (!entry) return;
+      const dEl = document.getElementById('cfg-duration');
+      if (dEl && entry.duration) dEl.value = entry.duration;
+      const iEl = document.getElementById('cfg-iterations');
+      if (iEl && entry.iterations) iEl.value = entry.iterations;
+      if (entry.imbue && typeof setImbue === 'function') setImbue(entry.imbue);
+      activeBuffs = JSON.parse(JSON.stringify(entry.buffs || {}));
+      updateSimCfgSummaryLabel();
+      wsSyncSettingsControls();
+      renderBuffsView();
+      onSettingChanged();
+      if (typeof showToast === 'function') showToast(`⚙️ Loaded Settings: <strong>${entry.name}</strong>`);
     }
 
 
