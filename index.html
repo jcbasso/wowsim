@@ -5440,82 +5440,230 @@
   }
   .ws-tl-row {
     display: grid;
-    grid-template-columns: 210px 1fr;
-    border-block-end: 1px solid rgba(148, 163, 184, 0.09);
-    min-block-size: 30px;
+    grid-template-columns: 245px 1fr;
+    border-block-end: 1px solid rgba(148, 163, 184, 0.11);
+    min-block-size: 27px;
     align-items: center;
   }
   .ws-tl-row.ruler {
-    background: #0f1624;
+    background: #0a0f1a;
     position: sticky;
     inset-block-start: 0;
-    z-index: 5;
-    min-block-size: 28px;
+    z-index: 6;
+    min-block-size: 30px;
+    border-block-end: 1px solid rgba(226, 232, 240, 0.35);
   }
   .ws-tl-label {
     position: sticky;
     inset-inline-start: 0;
-    background: #0d1320;
-    border-inline-end: 1px solid rgba(148, 163, 184, 0.16);
-    padding: 4px 10px;
+    background: #090d16;
+    border-inline-end: 1px solid rgba(148, 163, 184, 0.14);
+    padding: 2px 8px;
     display: flex;
     align-items: center;
-    gap: 7px;
-    font-size: 0.78rem;
+    gap: 6px;
+    font-size: 0.76rem;
     font-weight: 700;
     color: #e2e8f0;
-    z-index: 4;
+    z-index: 5;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    block-size: 100%;
+  }
+  .ws-tl-zoom-bar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .ws-tl-zoom-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    color: #cbd5e1;
+    cursor: pointer;
+    font-size: 0.82rem;
+    padding: 2px 5px;
+    border-radius: 4px;
+    line-height: 1;
+  }
+  .ws-tl-zoom-btn:hover {
+    background: rgba(59, 130, 246, 0.18);
+    border-color: rgba(96, 165, 250, 0.4);
+    color: #ffffff;
+  }
+  .ws-tl-mode-seg {
+    display: inline-flex;
+    border: 1px solid #2563eb;
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  .ws-tl-mode-btn {
+    background: #0b1120;
+    color: #93c5fd;
+    border: none;
+    padding: 4px 11px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .ws-tl-mode-btn.active {
+    background: #2563eb;
+    color: #ffffff;
   }
   .ws-tl-track {
     position: relative;
     block-size: 100%;
-    min-block-size: 30px;
+    min-block-size: 27px;
+    overflow: hidden;
   }
   .ws-tl-tick {
     position: absolute;
-    inset-block: 0;
-    border-inline-start: 1px solid rgba(148, 163, 184, 0.14);
-    font-size: 0.68rem;
-    color: #94a3b8;
-    padding-inline-start: 4px;
-    padding-block-start: 4px;
+    inset-block-end: 0;
+    height: 8px;
+    border-inline-start: 1px solid rgba(226, 232, 240, 0.6);
     pointer-events: none;
+  }
+  .ws-tl-tick-lbl {
+    position: absolute;
+    bottom: 9px;
+    left: -10px;
+    font-size: 0.67rem;
+    font-weight: 700;
+    color: #cbd5e1;
+    white-space: nowrap;
+  }
+  .ws-tl-tick-minor {
+    position: absolute;
+    inset-block-end: 0;
+    height: 4px;
+    border-inline-start: 1px solid rgba(148, 163, 184, 0.32);
+    pointer-events: none;
+  }
+  .ws-tl-bar-aura {
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    background: rgba(29, 78, 216, 0.42);
+    border-top: 1px solid rgba(96, 165, 250, 0.45);
+    border-bottom: 1px solid rgba(96, 165, 250, 0.45);
+    border-right: 1px solid rgba(96, 165, 250, 0.55);
+    z-index: 1;
+    pointer-events: auto;
+    cursor: pointer;
+  }
+  .ws-tl-bar-cast {
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    background: #a3936b;
+    border-right: 2px solid #d8a7b1;
+    z-index: 1;
+  }
+  .ws-tl-dot-tick {
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    width: 2px;
+    background: #dc2626;
+    z-index: 3;
+    cursor: pointer;
+  }
+  .ws-tl-dot-tick.crit {
+    background: #facc15;
+    width: 3px;
+  }
+  .ws-tl-gcd-band {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background: rgba(148, 163, 184, 0.07);
+    border-left: 1px dashed rgba(148, 163, 184, 0.22);
+    pointer-events: none;
+    z-index: 0;
   }
   .ws-tl-marker {
     position: absolute;
     inset-block-start: 50%;
     transform: translate(-50%, -50%);
-    inline-size: 22px;
-    block-size: 22px;
-    border-radius: 3px;
-    border: 1px solid rgba(255, 255, 255, 0.35);
+    inline-size: 20px;
+    block-size: 20px;
+    border-radius: 2px;
+    border: 1px solid rgba(15, 23, 42, 0.9);
     background-size: cover;
     background-position: center;
     cursor: pointer;
-    z-index: 2;
+    z-index: 3;
   }
-  .ws-tl-marker.crit {
-    border-color: #fbbf24;
-    box-shadow: 0 0 7px rgba(251, 191, 36, 0.75);
+  .ws-tl-marker::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2px;
+    height: 2px;
+    background: #22c55e;
+  }
+  .ws-tl-marker.crit::after {
+    background: #facc15;
+    height: 3px;
   }
   .ws-tl-marker.miss {
-    border-color: #f87171;
-    opacity: 0.55;
+    opacity: 0.5;
+  }
+  .ws-tl-marker.miss::after {
+    background: #ef4444;
+  }
+  .ws-tl-marker.cast-only::after {
+    background: #60a5fa;
+  }
+  .ws-tl-badge {
+    position: absolute;
+    right: -11px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.66rem;
+    font-weight: 800;
+    color: #f8fafc;
+    text-shadow: 0 1px 2px #000;
+    pointer-events: none;
   }
   .ws-tl-mana-bar {
     position: absolute;
     inset-block-end: 0;
-    background: #3b82f6;
-    border-inline-end: 1px solid rgba(15, 23, 42, 0.45);
+    background: #38a3f1;
+    border-inline-end: 1px solid rgba(9, 13, 22, 0.55);
   }
   .ws-tl-hp-bar {
     position: absolute;
-    inset: 4px 0;
-    background: linear-gradient(90deg, #16a34a, #22c55e);
+    top: 11px;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: #22c55e;
+    opacity: 0.8;
     border-radius: 2px;
+  }
+  .ws-tl-footer-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-block-start: 8px;
+  }
+  .ws-tl-allrows-btn {
+    background: #2563eb;
+    color: #ffffff;
+    border: none;
+    border-radius: 4px;
+    padding: 5px 11px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .ws-tl-allrows-btn:hover {
+    background: #1d4ed8;
   }
 
   /* Combat Log View */
@@ -6504,21 +6652,31 @@
               </div>
             </div>
 
-            <!-- RESULTS PANE: TIMELINE (WOWSIMS GANTT CHART) -->
+            <!-- RESULTS PANE: TIMELINE (WARCRAFTLOGS / WOWSIMS GANTT CHART) -->
             <div id="ws-rp-timeline" class="ws-results-pane" style="display:none;">
               <div class="ws-tl-toolbar">
-                <div class="ws-tl-notice">
-                  <span>⚠️</span>
-                  <span>Timeline visualizes 1 sim iteration. Drag horizontally or hold Shift + scroll to pan; hover any icon or bar for details.</span>
+                <div class="ws-tl-notice" style="flex-direction:column;align-items:flex-start;gap:2px;">
+                  <div><span>⚠️</span> <span style="color:#e2e8f0;font-weight:600;">Timeline data visualizes only 1 sim iteration.</span></div>
+                  <div style="font-size:0.74rem;color:#94a3b8;">Note: You can move the timeline by holding Shift while scrolling, or by clicking and dragging.</div>
                 </div>
-                <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-                  <button type="button" class="ws-ref-btn" id="ws-tl-show-all-btn" onclick="wsTimelineResetHidden()">👁 All rows shown</button>
-                  <button type="button" class="ws-ref-btn" onclick="wsTimelineZoom(1.35)">🔍+ Zoom In</button>
-                  <button type="button" class="ws-ref-btn" onclick="wsTimelineZoom(0.75)">🔍- Zoom Out</button>
-                  <button type="button" class="ws-ref-btn" onclick="wsTimelineZoom(0)">↺ Reset</button>
+                <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+                  <label style="font-size:0.75rem;color:#cbd5e1;display:flex;align-items:center;gap:6px;cursor:pointer;">
+                    <input type="checkbox" id="ws-tl-show-gcd" onchange="wsToggleTimelineGcd(this.checked)"> Show GCD
+                  </label>
+                  <div class="ws-tl-mode-seg">
+                    <button type="button" class="ws-tl-mode-btn active" id="ws-tl-mode-rotation" onclick="wsSetTimelineMode('rotation')">Rotation</button>
+                    <button type="button" class="ws-tl-mode-btn" id="ws-tl-mode-dps" onclick="wsSetTimelineMode('dps')">DPS</button>
+                  </div>
                 </div>
               </div>
               <div class="ws-tl-scroll" id="ws-timeline-container"></div>
+              <div id="ws-timeline-dps-wrap" class="ws-hist-card" style="display:none;margin-block-start:0;">
+                <div class="ws-hist-title">1-Iteration Rolling DPS &amp; Cumulative DPS Over Time</div>
+                <canvas id="ws-timeline-dps-canvas" style="inline-size:100%;block-size:320px;display:block;cursor:crosshair;"></canvas>
+              </div>
+              <div class="ws-tl-footer-bar" id="ws-tl-footer-bar">
+                <button type="button" class="ws-tl-allrows-btn" id="ws-tl-show-all-btn" onclick="wsTimelineResetHidden()">👁 All rows shown</button>
+              </div>
             </div>
 
             <!-- RESULTS PANE: COMBAT LOG -->
@@ -21486,7 +21644,7 @@
     // WOWSIMS RESULTS SUITE ENGINE (DAMAGE, THREAT, HISTOGRAM, TIMELINE, LOG)
     // =========================================================================
     let wsActiveResultsSubTab = 'damage';
-    let wsTimelinePxPerSec = 58;
+    let wsTimelinePxPerSec = 78;
     let wsLastResultsData = null;
 
     const WS_SCHOOL_COLORS = {
@@ -21503,6 +21661,10 @@
     function wsSwitchResultsSubTab(tabKey) {
       wsActiveResultsSubTab = tabKey || 'damage';
       const customTabs = ['damage', 'threat', 'buffs', 'casts', 'resources', 'timeline', 'log'];
+      const kpiBar = document.querySelector('#view-results .ws-res-kpi-bar');
+      if (kpiBar) {
+        kpiBar.style.display = (wsActiveResultsSubTab === 'timeline' || wsActiveResultsSubTab === 'log') ? 'none' : '';
+      }
       const allTabs = [...customTabs, 'scenarios', 'attributes'];
       allTabs.forEach(k => {
         const btn = document.getElementById(`ws-rtab-${k}`);
@@ -22147,6 +22309,30 @@
     }
 
     const wsHiddenTimelineRows = new Set();
+    let wsTimelineShowGcd = false;
+    let wsTimelineMode = 'rotation';
+
+    function wsToggleTimelineGcd(val) {
+      wsTimelineShowGcd = Boolean(val);
+      if (wsLastResultsData) wsRenderTimelineTab(wsLastResultsData);
+    }
+
+    function wsSetTimelineMode(mode) {
+      wsTimelineMode = mode === 'dps' ? 'dps' : 'rotation';
+      document.getElementById('ws-tl-mode-rotation')?.classList.toggle('active', wsTimelineMode === 'rotation');
+      document.getElementById('ws-tl-mode-dps')?.classList.toggle('active', wsTimelineMode === 'dps');
+      const ganttEl = document.getElementById('ws-timeline-container');
+      const dpsEl = document.getElementById('ws-timeline-dps-wrap');
+      const footEl = document.getElementById('ws-tl-footer-bar');
+      if (ganttEl) ganttEl.style.display = wsTimelineMode === 'rotation' ? '' : 'none';
+      if (footEl) footEl.style.display = wsTimelineMode === 'rotation' ? '' : 'none';
+      if (dpsEl) dpsEl.style.display = wsTimelineMode === 'dps' ? '' : 'none';
+      if (wsLastResultsData) {
+        if (wsTimelineMode === 'dps') wsRenderTimelineDpsCurve(wsLastResultsData);
+        else wsRenderTimelineTab(wsLastResultsData);
+      }
+    }
+
     function wsTimelineToggleRow(name) {
       if (wsHiddenTimelineRows.has(name)) wsHiddenTimelineRows.delete(name);
       else wsHiddenTimelineRows.add(name);
@@ -22158,12 +22344,32 @@
     }
 
     function wsTimelineZoom(factor) {
-      if (factor === 0) wsTimelinePxPerSec = 58;
-      else wsTimelinePxPerSec = Math.max(22, Math.min(180, Math.round(wsTimelinePxPerSec * factor)));
+      if (factor === 0) wsTimelinePxPerSec = 78;
+      else wsTimelinePxPerSec = Math.max(24, Math.min(200, Math.round(wsTimelinePxPerSec * factor)));
       if (wsLastResultsData) wsRenderTimelineTab(wsLastResultsData);
     }
 
+    function wsGetAbilityDurationMeta(name) {
+      const n = String(name || '').toLowerCase();
+      if (n.includes('flame shock')) return { kind: 'dot', dur: 12, label: 'Flame Shock DoT (12s)' };
+      if (n.includes('stormstrike')) return { kind: 'debuff', dur: 12, badge: '2', label: 'Stormstrike Debuff (+20% Nature, 2 charges)' };
+      if (n.includes('searing totem')) return { kind: 'totem', dur: 55, label: 'Searing Totem Active' };
+      if (n.includes('magma totem')) return { kind: 'totem', dur: 20, label: 'Magma Totem Active' };
+      if (n.includes('windfury totem')) return { kind: 'totem', dur: 120, label: 'Windfury Totem Aura' };
+      if (n.includes('strength of earth') || n.includes('grace of air') || n.includes('mana spring') || n.includes('flametongue totem')) return { kind: 'totem', dur: 120, label: name + ' Aura' };
+      if (n.includes('lightning shield')) return { kind: 'aura', dur: 60, label: 'Lightning Shield Active' };
+      if (n.includes('crusader')) return { kind: 'aura', dur: 15, label: 'Holy Strength (+100 Str)' };
+      if (n.includes('lightning bolt') && !n.includes('maelstrom')) return { kind: 'cast', castTime: 2.0, label: 'Cast Time' };
+      if (n.includes('chain lightning')) return { kind: 'cast', castTime: 1.5, label: 'Cast Time' };
+      if (n.includes('dynamite')) return { kind: 'cast', castTime: 1.0, label: 'Cast Time' };
+      return { kind: 'instant' };
+    }
+
     function wsRenderTimelineTab(data) {
+      if (wsTimelineMode === 'dps') {
+        wsRenderTimelineDpsCurve(data);
+        return;
+      }
       const host = document.getElementById('ws-timeline-container');
       if (!host) return;
       const trace = data && data.single_iter_trace;
@@ -22172,20 +22378,39 @@
         return;
       }
       const dur = Math.max(5, trace.duration || 30);
-      const trackW = Math.max(760, Math.round(dur * wsTimelinePxPerSec));
-      const tickStep = wsTimelinePxPerSec >= 50 ? 1 : (wsTimelinePxPerSec >= 30 ? 2 : 5);
+      const pxSec = Math.max(24, wsTimelinePxPerSec || 78);
+      const trackW = Math.max(820, Math.round(dur * pxSec));
+      const tickStep = pxSec >= 55 ? 1 : (pxSec >= 30 ? 2 : 5);
 
       const showAllBtn = document.getElementById('ws-tl-show-all-btn');
       if (showAllBtn) {
         showAllBtn.textContent = wsHiddenTimelineRows.size > 0 ? `👁 Show all (${wsHiddenTimelineRows.size} hidden)` : '👁 All rows shown';
       }
 
+      // WarcraftLogs crisp major + half-second minor ruler ticks
       let ticksHtml = '';
       for (let s = 0; s <= dur; s += tickStep) {
         const left = Math.round((s / dur) * trackW);
-        ticksHtml += `<div class="ws-tl-tick" style="left:${left}px;">${s}s</div>`;
+        ticksHtml += `<div class="ws-tl-tick" style="left:${left}px;"><span class="ws-tl-tick-lbl">${s}s</span></div>`;
+        if (tickStep === 1 && s + 0.5 <= dur) {
+          const midL = Math.round(((s + 0.5) / dur) * trackW);
+          ticksHtml += `<div class="ws-tl-tick-minor" style="left:${midL}px;"></div>`;
+        }
       }
 
+      // Optional GCD overlay bands
+      let gcdOverlayHtml = '';
+      if (wsTimelineShowGcd) {
+        for (let g = 0; g < dur; g += 1.5) {
+          const left = (g / dur) * trackW;
+          const width = (1.5 / dur) * trackW;
+          if (Math.round(g / 1.5) % 2 === 0) {
+            gcdOverlayHtml += `<div class="ws-tl-gcd-band" style="left:${left.toFixed(1)}px;width:${width.toFixed(1)}px;"></div>`;
+          }
+        }
+      }
+
+      // Fine-grained WarcraftLogs Mana bar
       const manaSamples = trace.mana_timeline || [];
       let manaHtml = '';
       for (let i = 0; i < manaSamples.length; i++) {
@@ -22193,7 +22418,8 @@
         const nextT = (i + 1 < manaSamples.length) ? manaSamples[i + 1].t : dur;
         const left = (cur.t / dur) * trackW;
         const width = Math.max(2, ((nextT - cur.t) / dur) * trackW);
-        manaHtml += `<div class="ws-tl-mana-bar" data-mana-idx="${i}" style="left:${left.toFixed(1)}px;width:${width.toFixed(1)}px;height:${cur.pct}%;"></div>`;
+        const hPct = Math.max(4, Math.round(cur.pct * 0.82));
+        manaHtml += `<div class="ws-tl-mana-bar" data-mana-idx="${i}" style="left:${left.toFixed(1)}px;width:${width.toFixed(1)}px;height:${hPct}%;"></div>`;
       }
 
       const grouped = new Map();
@@ -22202,20 +22428,38 @@
         grouped.get(ev.name).events.push({ ev, idx });
       });
 
+      const hpIco = getIconUrl('spell_nature_healingtouch');
+      const manaIco = getIconUrl('inv_elemental_mote_mana');
+
       let html = `
         <div class="ws-tl-row ruler">
-          <div class="ws-tl-label" style="color:#94a3b8;">Timeline (${dur}s)</div>
+          <div class="ws-tl-label" style="justify-content:space-between;">
+            <div class="ws-tl-zoom-bar">
+              <button type="button" class="ws-tl-zoom-btn" onclick="wsTimelineZoom(1.35)" title="Zoom In">🔍+</button>
+              <button type="button" class="ws-tl-zoom-btn" onclick="wsTimelineZoom(0.75)" title="Zoom Out">🔍-</button>
+              <button type="button" class="ws-tl-zoom-btn" onclick="wsTimelineZoom(0)" title="Reset Zoom">↺</button>
+            </div>
+            <span style="font-size:0.68rem;color:#64748b;">${dur}s</span>
+          </div>
           <div class="ws-tl-track" style="width:${trackW}px;">${ticksHtml}</div>
         </div>
         <div class="ws-tl-row">
-          <div class="ws-tl-label"><span style="color:#4ade80;">💚</span> Health</div>
-          <div class="ws-tl-track" style="width:${trackW}px;"><div class="ws-tl-hp-bar" data-hp-bar="1"></div></div>
+          <div class="ws-tl-label">
+            <span class="ws-tl-eye" style="opacity:0.4;">👁</span>
+            <div class="ws-res-ico" style="inline-size:17px;block-size:17px;background-image:url('${hpIco}');"></div>
+            <span>Health</span>
+          </div>
+          <div class="ws-tl-track" style="width:${trackW}px;">${gcdOverlayHtml}<div class="ws-tl-hp-bar" data-hp-bar="1"></div></div>
         </div>
       `;
       if (trace.maxMana > 0) {
         html += `
           <div class="ws-tl-row">
-            <div class="ws-tl-label"><span style="color:#60a5fa;">💧</span> Mana</div>
+            <div class="ws-tl-label">
+              <span class="ws-tl-eye" style="opacity:0.4;">👁</span>
+              <div class="ws-res-ico" style="inline-size:17px;block-size:17px;background-image:url('${manaIco}');"></div>
+              <span>Mana</span>
+            </div>
             <div class="ws-tl-track" style="width:${trackW}px;">${manaHtml}</div>
           </div>
         `;
@@ -22224,44 +22468,91 @@
       grouped.forEach((grp, name) => {
         if (wsHiddenTimelineRows.has(name)) return;
         const icoUrl = getIconUrl(grp.icon);
-        let markers = '';
-        grp.events.forEach(({ ev, idx }) => {
-          const left = Math.round((ev.t / dur) * trackW);
-          const cls = ev.isMiss ? 'miss' : (ev.isCrit ? 'crit' : '');
-          markers += `<div class="ws-tl-marker ${cls}" data-ev-idx="${idx}" style="left:${left}px;background-image:url('${icoUrl}');"></div>`;
-        });
+        const meta = wsGetAbilityDurationMeta(name);
+        let rowContent = gcdOverlayHtml;
+
+        if (meta.kind === 'dot') {
+          // WarcraftLogs DoT: cast icon starts a continuous navy bar; DoT ticks render as thin red vertical tick lines!
+          const casts = grp.events.filter(x => x.ev.isCast);
+          const ticks = grp.events.filter(x => !x.ev.isCast);
+          casts.forEach(({ ev, idx }, ci) => {
+            const nextCastT = (ci + 1 < casts.length) ? casts[ci + 1].ev.t : dur;
+            const endT = Math.min(dur, nextCastT, ev.t + meta.dur);
+            const left = (ev.t / dur) * trackW;
+            const barW = Math.max(8, ((endT - ev.t) / dur) * trackW);
+            rowContent += `<div class="ws-tl-bar-aura" data-bar-label="${meta.label} (${ev.t.toFixed(1)}s – ${endT.toFixed(1)}s)" style="left:${left.toFixed(1)}px;width:${barW.toFixed(1)}px;"></div>`;
+            const cls = ev.isMiss ? 'miss' : (ev.isCrit ? 'crit' : '');
+            rowContent += `<div class="ws-tl-marker ${cls}" data-ev-idx="${idx}" style="left:${left.toFixed(1)}px;background-image:url('${icoUrl}');"></div>`;
+          });
+          ticks.forEach(({ ev, idx }) => {
+            const left = (ev.t / dur) * trackW;
+            rowContent += `<div class="ws-tl-dot-tick ${ev.isCrit ? 'crit' : ''}" data-ev-idx="${idx}" style="left:${left.toFixed(1)}px;"></div>`;
+          });
+        } else if (meta.kind === 'debuff' || meta.kind === 'totem' || meta.kind === 'aura') {
+          // WarcraftLogs Debuff / Totem / Aura: continuous navy duration bar from each cast + icons at casts/procs
+          const casts = grp.events.filter(x => x.ev.isCast);
+          const barStarts = casts.length > 0 ? casts : [grp.events[0]];
+          barStarts.forEach(({ ev }, ci) => {
+            const nextT = (ci + 1 < barStarts.length) ? barStarts[ci + 1].ev.t : dur;
+            const endT = Math.min(dur, nextT, ev.t + meta.dur);
+            const left = (ev.t / dur) * trackW;
+            const barW = Math.max(10, ((endT - ev.t) / dur) * trackW);
+            rowContent += `<div class="ws-tl-bar-aura" data-bar-label="${meta.label} (${ev.t.toFixed(1)}s – ${endT.toFixed(1)}s)" style="left:${left.toFixed(1)}px;width:${barW.toFixed(1)}px;"></div>`;
+          });
+          grp.events.forEach(({ ev, idx }) => {
+            const left = (ev.t / dur) * trackW;
+            const cls = ev.isMiss ? 'miss' : (ev.isCrit ? 'crit' : (ev.dmg <= 0 ? 'cast-only' : ''));
+            const badgeHtml = (meta.badge && ev.isCast) ? `<span class="ws-tl-badge">${meta.badge}</span>` : '';
+            rowContent += `<div class="ws-tl-marker ${cls}" data-ev-idx="${idx}" style="left:${left.toFixed(1)}px;background-image:url('${icoUrl}');">${badgeHtml}</div>`;
+          });
+        } else {
+          // Instant / Cast-time ability
+          grp.events.forEach(({ ev, idx }) => {
+            const left = (ev.t / dur) * trackW;
+            if (meta.kind === 'cast' && meta.castTime) {
+              const cStart = Math.max(0, ev.t - meta.castTime);
+              const cLeft = (cStart / dur) * trackW;
+              const cW = Math.max(6, ((ev.t - cStart) / dur) * trackW);
+              rowContent += `<div class="ws-tl-bar-cast" style="left:${cLeft.toFixed(1)}px;width:${cW.toFixed(1)}px;"></div>`;
+            }
+            const cls = ev.isMiss ? 'miss' : (ev.isCrit ? 'crit' : (ev.dmg <= 0 ? 'cast-only' : ''));
+            rowContent += `<div class="ws-tl-marker ${cls}" data-ev-idx="${idx}" style="left:${left.toFixed(1)}px;background-image:url('${icoUrl}');"></div>`;
+          });
+        }
+
         const safeName = name.replace(/'/g, "\\'");
         html += `
           <div class="ws-tl-row">
             <div class="ws-tl-label">
-              <button type="button" class="ws-tl-eye" onclick="wsTimelineToggleRow('${safeName}')" title="Hide row">👁</button>
-              <div class="ws-res-ico" style="inline-size:18px;block-size:18px;background-image:url('${icoUrl}');"></div>
+              <button type="button" class="ws-tl-eye" onclick="wsTimelineToggleRow('${safeName}')">👁</button>
+              <div class="ws-res-ico" style="inline-size:17px;block-size:17px;background-image:url('${icoUrl}');"></div>
               <span style="overflow:hidden;text-overflow:ellipsis;">${name}</span>
             </div>
-            <div class="ws-tl-track" style="width:${trackW}px;">${markers}</div>
+            <div class="ws-tl-track" style="width:${trackW}px;">${rowContent}</div>
           </div>
         `;
       });
 
       host.innerHTML = html;
 
-      // Delegated rich hover tooltips (zero native title overflow!)
+      // Delegated WarcraftLogs rich hover tooltips
       host.onmousemove = (e) => {
-        const marker = e.target.closest('.ws-tl-marker');
+        const marker = e.target.closest('.ws-tl-marker, .ws-tl-dot-tick');
         if (marker) {
           const ev = trace.events[Number(marker.dataset.evIdx)];
           if (ev) {
             const col = WS_SCHOOL_COLORS[ev.school] || '#e2e8f0';
+            const isDotTick = marker.classList.contains('ws-tl-dot-tick');
             const outcome = ev.isMiss
               ? '<span style="color:#f87171;font-weight:800;">MISS</span>'
               : (ev.dmg > 0
                 ? `<strong style="color:${col};">${ev.dmg} ${ev.school}</strong>${ev.isCrit ? ' <span style="color:#fbbf24;font-weight:800;">(CRIT!)</span>' : ''}`
-                : '<span style="color:#93c5fd;font-weight:700;">Cast / Buff Applied</span>');
+                : '<span style="color:#93c5fd;font-weight:700;">Cast / Aura Applied</span>');
             wsShowRichTooltip(e, `
               <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;">
                 <img src="${getIconUrl(ev.icon)}" style="width:26px;height:26px;border-radius:4px;border:1px solid ${ev.isCrit ? '#fbbf24' : '#64748b'};">
                 <div>
-                  <div class="tt-title tt-gold" style="margin:0;">${ev.name}</div>
+                  <div class="tt-title tt-gold" style="margin:0;">${ev.name}${isDotTick ? ' (Tick)' : ''}</div>
                   <div style="font-size:0.71rem;color:#94a3b8;">Time: ${wsFmtLogTime(ev.t)}</div>
                 </div>
               </div>
@@ -22271,19 +22562,24 @@
             return;
           }
         }
+        const auraBar = e.target.closest('.ws-tl-bar-aura');
+        if (auraBar) {
+          wsShowRichTooltip(e, `<div style="font-weight:700;color:#93c5fd;font-size:0.78rem;">${auraBar.dataset.barLabel || 'Active Aura / Debuff'}</div>`);
+          return;
+        }
         const mBar = e.target.closest('.ws-tl-mana-bar');
         if (mBar) {
           const pt = manaSamples[Number(mBar.dataset.manaIdx)];
           if (pt) {
             wsShowRichTooltip(e, `
-              <div style="font-weight:800;color:#60a5fa;font-size:0.8rem;margin-bottom:3px;">💧 Mana at ${pt.t}s</div>
+              <div style="font-weight:800;color:#38bdf8;font-size:0.8rem;margin-bottom:3px;">Mana at ${pt.t}s</div>
               <div style="font-size:0.76rem;color:#e2e8f0;"><strong>${pt.mana.toLocaleString()}</strong> / ${pt.maxMana.toLocaleString()} (${pt.pct}%)</div>
             `);
             return;
           }
         }
         if (e.target.closest('[data-hp-bar]')) {
-          wsShowRichTooltip(e, `<div style="font-weight:800;color:#4ade80;font-size:0.8rem;">💚 Health: ${(trace.maxHP || 0).toLocaleString()} / ${(trace.maxHP || 0).toLocaleString()} (100%)</div>`);
+          wsShowRichTooltip(e, `<div style="font-weight:800;color:#4ade80;font-size:0.8rem;">Health: ${(trace.maxHP || 0).toLocaleString()} / ${(trace.maxHP || 0).toLocaleString()} (100%)</div>`);
           return;
         }
         hideUnifiedTooltip();
@@ -22317,6 +22613,145 @@
           }
         }, { passive: false });
       }
+    }
+
+    let wsTlDpsState = null;
+    function wsDrawTimelineDpsFrame(hoverIdx = -1) {
+      const st = wsTlDpsState;
+      if (!st || !st.canvas) return;
+      const { canvas, w, h, dpr, points, maxDps, dur, padL, padR, padT, padB } = st;
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      // Gridlines
+      ctx.strokeStyle = 'rgba(148,163,184,0.14)';
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '11px Inter, system-ui, sans-serif';
+      ctx.textAlign = 'right';
+      for (let g = 0; g <= 4; g++) {
+        const v = (maxDps * g) / 4;
+        const y = padT + plotH - (g / 4) * plotH;
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
+        ctx.fillText(Math.round(v).toString(), padL - 8, y + 4);
+      }
+
+      // Rolling 10s DPS area
+      ctx.beginPath();
+      points.forEach((pt, i) => {
+        const x = padL + (pt.t / dur) * plotW;
+        const y = padT + plotH - (pt.rolling / maxDps) * plotH;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.lineTo(padL + plotW, padT + plotH);
+      ctx.lineTo(padL, padT + plotH);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
+      ctx.fill();
+
+      // Cumulative DPS line (gold)
+      ctx.beginPath();
+      points.forEach((pt, i) => {
+        const x = padL + (pt.t / dur) * plotW;
+        const y = padT + plotH - (pt.cum / maxDps) * plotH;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // X-axis labels
+      ctx.fillStyle = '#94a3b8';
+      ctx.textAlign = 'center';
+      const secStep = dur <= 30 ? 5 : (dur <= 90 ? 10 : 30);
+      for (let s = 0; s <= dur; s += secStep) {
+        const x = padL + (s / dur) * plotW;
+        ctx.fillText(`${s}s`, x, h - 8);
+      }
+
+      if (hoverIdx >= 0 && hoverIdx < points.length) {
+        const pt = points[hoverIdx];
+        const hx = padL + (pt.t / dur) * plotW;
+        const hyR = padT + plotH - (pt.rolling / maxDps) * plotH;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(248,250,252,0.45)';
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.moveTo(hx, padT); ctx.lineTo(hx, padT + plotH); ctx.stroke();
+        ctx.restore();
+        ctx.beginPath(); ctx.arc(hx, hyR, 5, 0, Math.PI * 2); ctx.fillStyle = '#38bdf8'; ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function wsRenderTimelineDpsCurve(data) {
+      const canvas = document.getElementById('ws-timeline-dps-canvas');
+      if (!canvas) return;
+      const trace = data && data.single_iter_trace;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(320, Math.round(rect.width || 960));
+      const h = 320;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+
+      if (!trace || !trace.events || trace.events.length === 0) return;
+      const dur = Math.max(5, Math.round(trace.duration || 30));
+      const perSec = new Array(dur + 1).fill(0);
+      trace.events.forEach(ev => {
+        if (ev.dmg > 0) {
+          const s = Math.min(dur, Math.max(0, Math.floor(ev.t)));
+          perSec[s] += ev.dmg;
+        }
+      });
+      const points = [];
+      let cumDmg = 0;
+      const win = 10;
+      for (let s = 1; s <= dur; s++) {
+        cumDmg += perSec[s - 1];
+        let winSum = 0;
+        const startS = Math.max(0, s - win);
+        for (let k = startS; k < s; k++) winSum += perSec[k];
+        const rolling = winSum / Math.max(1, s - startS);
+        const cum = cumDmg / s;
+        points.push({ t: s, rolling, cum });
+      }
+      const maxDps = Math.max(50, ...points.map(p => Math.max(p.rolling, p.cum))) * 1.12;
+      wsTlDpsState = { canvas, w, h, dpr, points, maxDps, dur, padL: 52, padR: 20, padT: 18, padB: 28 };
+      wsDrawTimelineDpsFrame(-1);
+
+      canvas.onmousemove = (e) => {
+        const st = wsTlDpsState;
+        if (!st) return;
+        const r = canvas.getBoundingClientRect();
+        const mx = e.clientX - r.left;
+        const plotW = st.w - st.padL - st.padR;
+        if (mx < st.padL || mx > st.padL + plotW) {
+          wsDrawTimelineDpsFrame(-1);
+          hideUnifiedTooltip();
+          return;
+        }
+        const tHover = ((mx - st.padL) / plotW) * st.dur;
+        const idx = Math.min(st.points.length - 1, Math.max(0, Math.round(tHover) - 1));
+        wsDrawTimelineDpsFrame(idx);
+        const pt = st.points[idx];
+        wsShowRichTooltip(e, `
+          <div style="font-weight:800;color:#f8fafc;font-size:0.82rem;margin-bottom:4px;">Timeline DPS at ${pt.t}s</div>
+          <div class="tt-row-split" style="font-size:0.77rem;"><span>10s Rolling DPS:</span><strong style="color:#38bdf8;">${pt.rolling.toFixed(1)}</strong></div>
+          <div class="tt-row-split" style="font-size:0.77rem;"><span>Cumulative DPS:</span><strong style="color:#fbbf24;">${pt.cum.toFixed(1)}</strong></div>
+        `);
+      };
+      canvas.onmouseleave = () => {
+        wsDrawTimelineDpsFrame(-1);
+        hideUnifiedTooltip();
+      };
     }
 
     function wsRenderCombatLogTab() {
