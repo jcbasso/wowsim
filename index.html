@@ -21556,10 +21556,34 @@
       return Math.round(num).toString();
     }
 
+    function wsShowRichTooltip(e, html) {
+      const tt = document.getElementById('unified-tooltip');
+      if (!tt) return;
+      tt.innerHTML = html;
+      tt.style.display = 'block';
+      moveUnifiedTooltip(e);
+    }
+
+    function wsOpenWowheadSpell(name) {
+      const clean = String(name || '').replace(/\s*\([^)]*\)/g, '').trim();
+      if (!clean) return;
+      window.open(`https://www.wowhead.com/classic/search?q=${encodeURIComponent(clean)}`, '_blank', 'noopener');
+    }
+
+    function wsFmtLogTime(sec) {
+      const msTotal = Math.max(0, Math.round((sec || 0) * 1000));
+      const mins = Math.floor(msTotal / 60000);
+      const secs = Math.floor((msTotal % 60000) / 1000);
+      const ms = msTotal % 1000;
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}:${String(ms).padStart(3, '0')}`;
+    }
+
     function wsRenderDamageTable(data) {
       const tbody = document.getElementById('ws-res-damage-body');
       if (!tbody) return;
-      const list = (data.actions || []).filter(a => (a.damage_per_sim || 0) > 0 || (a.casts_per_sim || 0) > 0);
+      const allActions = data.actions || [];
+      const dmgOnly = allActions.filter(a => (a.damage_per_sim || 0) > 0);
+      const list = dmgOnly.length > 0 ? dmgOnly : allActions.filter(a => (a.casts_per_sim || 0) > 0);
       if (list.length === 0) {
         tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;color:#94a3b8;padding:24px;">Click Simulate to generate combat results.</td></tr>';
         return;
@@ -21610,6 +21634,7 @@
       list.forEach(a => {
         const pct = ((a.threat_per_sim || 0) / totalThreat) * 100;
         const barW = ((a.threat_per_sim || 0) / maxThreat) * 100;
+        const avgThr = a.hits_per_sim > 0 ? (a.threat_per_sim || 0) / a.hits_per_sim : 0;
         const tr = document.createElement('tr');
         tr.innerHTML = `
           <td>
@@ -21627,9 +21652,24 @@
           </td>
           <td>${a.casts_per_sim ? a.casts_per_sim.toFixed(2) : '-'}</td>
           <td>${a.hits_per_sim ? a.hits_per_sim.toFixed(2) : '-'}</td>
-          <td>${a.hits_per_sim > 0 ? wsFmtK((a.threat_per_sim || 0) / a.hits_per_sim) : '-'}</td>
+          <td>${avgThr > 0 ? wsFmtK(avgThr) : '-'}</td>
           <td style="font-weight:800;color:#fbbf24;">${(a.tps || 0).toFixed(2)}</td>
         `;
+        tr.onmouseenter = (e) => wsShowRichTooltip(e, `
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+            <img src="${getIconUrl(a.icon)}" style="width:28px;height:28px;border-radius:4px;border:1px solid #f59e0b;">
+            <div>
+              <div class="tt-title tt-gold" style="margin:0;">${a.name}</div>
+              <div style="font-size:0.72rem;color:#94a3b8;">${a.school || 'Physical'} Threat</div>
+            </div>
+          </div>
+          <div class="tt-divider"></div>
+          <div class="tt-row-split" style="font-size:0.76rem;"><span>TPS:</span><strong style="color:#fbbf24;">${(a.tps || 0).toFixed(2)} (${pct.toFixed(1)}%)</strong></div>
+          <div class="tt-row-split" style="font-size:0.76rem;"><span>Total Threat:</span><strong>${Math.round(a.threat_per_sim || 0).toLocaleString()}</strong></div>
+          <div class="tt-row-split" style="font-size:0.76rem;"><span>Avg Threat / Hit:</span><strong>${Math.round(avgThr).toLocaleString()}</strong></div>
+        `);
+        tr.onmousemove = (e) => moveUnifiedTooltip(e);
+        tr.onmouseleave = () => hideUnifiedTooltip();
         tbody.appendChild(tr);
       });
     }
@@ -21638,31 +21678,44 @@
       const tbody = document.getElementById('ws-res-buffs-body');
       if (!tbody) return;
       const rows = [];
-      // Active raid/campfire/consumable buffs (100% uptime)
       Object.keys(activeBuffs || {}).forEach(bId => {
         if (!activeBuffs[bId]) return;
         const b = buffsCatalog && buffsCatalog[bId];
         if (!b) return;
         const statStr = b.pctAllStats ? `+${b.pctAllStats}% All Stats` : Object.entries(b.stats || {}).map(([k, v]) => `+${v} ${k}`).join(', ');
-        rows.push({ name: b.name, icon: b.icon, uptime: 100, procs: 'Passive', effect: statStr || b.desc, color: b.category === 'campfire' ? '#fb923c' : '#38bdf8' });
+        rows.push({ name: b.name, icon: b.icon, uptime: 100, procs: 'Passive', effect: statStr || b.desc, desc: b.desc || statStr || 'Active raid/consumable buff.', color: b.category === 'campfire' ? '#fb923c' : '#38bdf8' });
       });
-      // Combat totems / procs from sim actions
       (data.actions || []).filter(a => (a.damage_per_sim || 0) === 0 || /crusader|totem|shield|windfury/i.test(a.name)).forEach(a => {
         const up = Math.min(100, Math.round(((a.casts_per_sim || a.hits_per_sim || 1) / Math.max(1, (data.fight_duration || 30) / 15)) * 100));
-        rows.push({ name: a.name, icon: a.icon, uptime: Math.max(15, up), procs: (a.casts_per_sim || a.hits_per_sim || 0).toFixed(1), effect: a.school + ' Combat Effect', color: '#a3e635' });
+        rows.push({ name: a.name, icon: a.icon, uptime: Math.max(15, up), procs: (a.casts_per_sim || a.hits_per_sim || 0).toFixed(1), effect: a.school + ' Combat Effect', desc: `Triggered ${(a.casts_per_sim || a.hits_per_sim || 0).toFixed(1)} times per simulation.`, color: '#a3e635' });
       });
       if (rows.length === 0) {
         tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:20px;">No active buffs or combat procs.</td></tr>';
         return;
       }
-      tbody.innerHTML = rows.map(r => `
-        <tr>
+      tbody.innerHTML = '';
+      rows.forEach(r => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
           <td><div class="ws-res-name-cell"><div class="ws-res-ico" style="background-image:url('${getIconUrl(r.icon)}');"></div><span style="font-weight:700;">${r.name}</span></div></td>
           <td><div class="ws-res-bar-cell"><span>${r.uptime}%</span><div class="ws-res-bar-track"><div class="ws-res-bar-fill" style="width:${r.uptime}%;background:${r.color};"></div></div><span></span></div></td>
           <td>${r.procs}</td>
           <td style="color:#4ade80;">${r.effect}</td>
-        </tr>
-      `).join('');
+        `;
+        tr.onmouseenter = (e) => wsShowRichTooltip(e, `
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+            <img src="${getIconUrl(r.icon)}" style="width:28px;height:28px;border-radius:4px;border:1px solid ${r.color};">
+            <div>
+              <div class="tt-title tt-gold" style="margin:0;">${r.name}</div>
+              <div style="font-size:0.72rem;color:#94a3b8;">Uptime: ${r.uptime}% • ${r.procs}</div>
+            </div>
+          </div>
+          <div style="color:#ffd100;font-size:0.76rem;line-height:1.35;">${r.desc}</div>
+        `);
+        tr.onmousemove = (e) => moveUnifiedTooltip(e);
+        tr.onmouseleave = () => hideUnifiedTooltip();
+        tbody.appendChild(tr);
+      });
     }
 
     function wsRenderCastsTab(data) {
@@ -21670,37 +21723,112 @@
       if (!tbody) return;
       const dur = Math.max(1, data.fight_duration || 30);
       const list = (data.actions || []).filter(a => (a.casts_per_sim || 0) > 0).slice().sort((a, b) => (b.casts_per_sim || 0) - (a.casts_per_sim || 0));
-      tbody.innerHTML = list.map(a => {
+      tbody.innerHTML = '';
+      list.forEach(a => {
         const cpm = ((a.casts_per_sim || 0) / dur) * 60;
         const interval = (a.casts_per_sim || 0) > 0 ? (dur / a.casts_per_sim).toFixed(2) + 's' : '-';
-        return `
-          <tr>
-            <td><div class="ws-res-name-cell"><div class="ws-res-ico" style="background-image:url('${getIconUrl(a.icon)}');"></div><span style="font-weight:700;">${a.name}</span></div></td>
-            <td style="font-weight:700;">${(a.casts_per_sim || 0).toFixed(2)}</td>
-            <td style="color:#60a5fa;font-weight:700;">${cpm.toFixed(2)}</td>
-            <td>${interval}</td>
-            <td>${(a.hits_per_sim || 0).toFixed(2)}</td>
-            <td>${a.hits_per_sim > 0 ? (a.crit_percent || 0).toFixed(1) + '%' : '-'}</td>
-            <td>${a.miss_percent > 0 ? a.miss_percent.toFixed(1) + '%' : '-'}</td>
-          </tr>
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><div class="ws-res-name-cell"><div class="ws-res-ico" style="background-image:url('${getIconUrl(a.icon)}');"></div><span style="font-weight:700;">${a.name}</span></div></td>
+          <td style="font-weight:700;">${(a.casts_per_sim || 0).toFixed(2)}</td>
+          <td style="color:#60a5fa;font-weight:700;">${cpm.toFixed(2)}</td>
+          <td>${interval}</td>
+          <td>${(a.hits_per_sim || 0).toFixed(2)}</td>
+          <td>${a.hits_per_sim > 0 ? (a.crit_percent || 0).toFixed(1) + '%' : '-'}</td>
+          <td>${a.miss_percent > 0 ? a.miss_percent.toFixed(1) + '%' : '-'}</td>
         `;
-      }).join('');
+        tr.onmouseenter = (e) => showAbilityTooltip(e, a);
+        tr.onmousemove = (e) => moveUnifiedTooltip(e);
+        tr.onmouseleave = () => hideUnifiedTooltip();
+        tbody.appendChild(tr);
+      });
+    }
+
+    let wsHistHoverState = null;
+    function wsDrawDpsHistogramFrame(hoverIdx = -1) {
+      const st = wsHistHoverState;
+      if (!st || !st.canvas) return;
+      const { canvas, w, h, dpr, bins, counts, maxC, minV, range, mean, sd, padL, padR, padT, padB, barStep, barW, totalSamples } = st;
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      // Subtle horizontal gridlines
+      ctx.strokeStyle = 'rgba(148,163,184,0.08)';
+      ctx.lineWidth = 1;
+      for (let g = 1; g <= 3; g++) {
+        const gy = padT + (plotH * g) / 4;
+        ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(padL + plotW, gy); ctx.stroke();
+      }
+
+      // Draw bars
+      for (let i = 0; i < bins; i++) {
+        const binCenter = minV + ((i + 0.5) / bins) * range;
+        const inCore = Math.abs(binCenter - mean) <= sd;
+        const barH = counts[i] > 0 ? Math.max(3, (counts[i] / maxC) * plotH) : 0;
+        const x = padL + i * barStep + 1;
+        const y = padT + (plotH - barH);
+        const isHover = (i === hoverIdx);
+        ctx.fillStyle = isHover ? (inCore ? '#60a5fa' : '#f87171') : (inCore ? '#2563eb' : '#ef4444');
+        ctx.fillRect(x, y, barW, barH);
+        if (isHover && barH > 0) {
+          ctx.strokeStyle = '#f8fafc';
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(x + 0.5, y + 0.5, Math.max(1, barW - 1), Math.max(1, barH - 1));
+        }
+      }
+
+      // Dashed Mean vertical line
+      const meanX = padL + ((mean - minV) / range) * plotW;
+      if (meanX >= padL && meanX <= padL + plotW) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+        ctx.setLineDash([4, 3]);
+        ctx.lineWidth = 1.25;
+        ctx.beginPath(); ctx.moveTo(meanX, padT); ctx.lineTo(meanX, padT + plotH); ctx.stroke();
+        ctx.restore();
+      }
+
+      // X-axis labels
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '11px Inter, system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      const labelStep = Math.max(1, Math.ceil(bins / Math.max(8, Math.floor(plotW / 56))));
+      for (let i = 0; i < bins; i += labelStep) {
+        const val = Math.round(minV + ((i + 0.5) / bins) * range);
+        const x = padL + i * barStep + barW / 2;
+        ctx.fillText(String(val), x, h - 10);
+      }
+      ctx.restore();
     }
 
     function wsRenderDpsHistogram(data) {
       const canvas = document.getElementById('ws-dps-histogram-canvas');
       if (!canvas) return;
-      const ctx = canvas.getContext('2d');
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(320, Math.round(rect.width || 960));
+      const h = 230;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+
       const samples = data.dps_samples || [];
-      const w = canvas.width, h = canvas.height;
-      ctx.clearRect(0, 0, w, h);
       if (samples.length < 2) {
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
         ctx.fillStyle = '#94a3b8';
-        ctx.font = '13px sans-serif';
+        ctx.font = '13px Inter, system-ui, sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText('Run Simulate to generate DPS distribution histogram.', w / 2, h / 2);
+        wsHistHoverState = null;
         return;
       }
+
       const mean = data.dps.avg;
       const sd = data.dps.stdev || 1;
       const minV = Math.min(...samples);
@@ -21713,66 +21841,75 @@
         counts[idx]++;
       }
       const maxC = Math.max(1, ...counts);
-      const padL = 24, padR = 24, padT = 14, padB = 34;
+      const padL = 20, padR = 20, padT = 16, padB = 30;
       const plotW = w - padL - padR;
-      const plotH = h - padT - padB;
       const barStep = plotW / bins;
       const barW = Math.max(4, barStep - 3);
 
-      for (let i = 0; i < bins; i++) {
-        const binCenter = minV + ((i + 0.5) / bins) * range;
-        const inCore = Math.abs(binCenter - mean) <= sd;
-        const barH = (counts[i] / maxC) * plotH;
-        const x = padL + i * barStep + 1;
-        const y = padT + (plotH - barH);
-        ctx.fillStyle = inCore ? '#2563eb' : '#ef4444';
-        ctx.fillRect(x, y, barW, barH);
-      }
+      wsHistHoverState = { canvas, w, h, dpr, bins, counts, maxC, minV, range, mean, sd, padL, padR, padT, padB, barStep, barW, totalSamples: samples.length };
+      wsDrawDpsHistogramFrame(-1);
 
-      // X-axis labels
-      ctx.fillStyle = '#94a3b8';
-      ctx.font = '11px sans-serif';
-      ctx.textAlign = 'center';
-      const labelStep = Math.max(1, Math.floor(bins / 12));
-      for (let i = 0; i < bins; i += labelStep) {
-        const val = Math.round(minV + ((i + 0.5) / bins) * range);
-        const x = padL + i * barStep + barW / 2;
-        ctx.fillText(String(val), x, h - 10);
-      }
+      canvas.style.cursor = 'crosshair';
+      canvas.onmousemove = (e) => {
+        const st = wsHistHoverState;
+        if (!st) return;
+        const r = canvas.getBoundingClientRect();
+        const mx = e.clientX - r.left;
+        const idx = Math.floor((mx - st.padL) / st.barStep);
+        if (idx < 0 || idx >= st.bins) {
+          wsDrawDpsHistogramFrame(-1);
+          hideUnifiedTooltip();
+          return;
+        }
+        wsDrawDpsHistogramFrame(idx);
+        const lo = st.minV + (idx / st.bins) * st.range;
+        const hi = st.minV + ((idx + 1) / st.bins) * st.range;
+        const mid = (lo + hi) / 2;
+        const inCore = Math.abs(mid - st.mean) <= st.sd;
+        const cnt = st.counts[idx];
+        const pct = ((cnt / st.totalSamples) * 100).toFixed(1);
+        const swatch = inCore ? '#3b82f6' : '#ef4444';
+        wsShowRichTooltip(e, `
+          <div style="font-weight:800;color:#f8fafc;font-size:0.84rem;margin-bottom:4px;">${Math.round(mid)} DPS <span style="font-weight:500;color:#94a3b8;font-size:0.72rem;">(${lo.toFixed(1)} – ${hi.toFixed(1)})</span></div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:0.78rem;">
+            <span style="width:10px;height:10px;border-radius:2px;background:${swatch};display:inline-block;"></span>
+            <span><strong>${cnt}</strong> iterations (${pct}%)</span>
+          </div>
+          <div style="font-size:0.7rem;color:#94a3b8;margin-top:4px;">${inCore ? 'Inside Mean ±1σ core' : 'Outside ±1σ tail'} • Mean: ${st.mean.toFixed(1)} ±${st.sd.toFixed(1)}</div>
+        `);
+      };
+      canvas.onmouseleave = () => {
+        wsDrawDpsHistogramFrame(-1);
+        hideUnifiedTooltip();
+      };
     }
 
-    function wsRenderResourcesTab(data) {
-      const canvas = document.getElementById('ws-mana-curve-canvas');
-      if (!canvas) return;
+    let wsManaHoverState = null;
+    function wsDrawManaCurveFrame(hoverIdx = -1) {
+      const st = wsManaHoverState;
+      if (!st || !st.canvas) return;
+      const { canvas, w, h, dpr, samples, dur, padL, padR, padT, padB } = st;
       const ctx = canvas.getContext('2d');
-      const w = canvas.width, h = canvas.height;
+      ctx.save();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
-      const trace = data.single_iter_trace;
-      const samples = trace && trace.mana_timeline ? trace.mana_timeline : [];
-      if (samples.length < 2 || !trace.maxMana) {
-        ctx.fillStyle = '#94a3b8';
-        ctx.font = '13px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('No mana pool recorded for this class/build.', w / 2, h / 2);
-        return;
-      }
-      const padL = 54, padR = 20, padT = 18, padB = 30;
+
       const plotW = w - padL - padR;
       const plotH = h - padT - padB;
-      const dur = Math.max(1, trace.duration || 30);
 
-      // Grid lines
+      // Gridlines
       ctx.strokeStyle = 'rgba(148,163,184,0.14)';
       ctx.fillStyle = '#94a3b8';
-      ctx.font = '11px sans-serif';
+      ctx.font = '11px Inter, system-ui, sans-serif';
       ctx.textAlign = 'right';
+      ctx.lineWidth = 1;
       for (let p = 0; p <= 100; p += 25) {
         const y = padT + plotH - (p / 100) * plotH;
         ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
         ctx.fillText(`${p}%`, padL - 8, y + 4);
       }
 
-      // Filled mana area
+      // Line + area fill
       ctx.beginPath();
       samples.forEach((pt, i) => {
         const x = padL + (pt.t / dur) * plotW;
@@ -21780,7 +21917,7 @@
         if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       });
       ctx.strokeStyle = '#3b82f6';
-      ctx.lineWidth = 2.5;
+      ctx.lineWidth = 2.25;
       ctx.stroke();
 
       ctx.lineTo(padL + plotW, padT + plotH);
@@ -21797,6 +21934,201 @@
         const x = padL + (s / dur) * plotW;
         ctx.fillText(`${s}s`, x, h - 8);
       }
+
+      // Hover crosshair & marker
+      if (hoverIdx >= 0 && hoverIdx < samples.length) {
+        const pt = samples[hoverIdx];
+        const hx = padL + (pt.t / dur) * plotW;
+        const hy = padT + plotH - (pt.pct / 100) * plotH;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(248, 250, 252, 0.45)';
+        ctx.setLineDash([3, 3]);
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(hx, padT); ctx.lineTo(hx, padT + plotH); ctx.stroke();
+        ctx.restore();
+
+        ctx.beginPath();
+        ctx.arc(hx, hy, 5, 0, Math.PI * 2);
+        ctx.fillStyle = '#60a5fa';
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function wsRenderResourcesTab(data) {
+      const dur = Math.max(1, data.fight_duration || (data.single_iter_trace && data.single_iter_trace.duration) || 30);
+      const trace = data.single_iter_trace || { events: [], mana_timeline: [], maxHP: 0, maxMana: 0 };
+
+      // 1. Health Breakdown Table
+      const hpBody = document.getElementById('ws-res-health-body');
+      if (hpBody) {
+        const dtps = (data.tank && data.tank.mitigated_dtps) ? data.tank.mitigated_dtps : 0;
+        const totalTaken = dtps * dur;
+        hpBody.innerHTML = '';
+        const hpRow = document.createElement('tr');
+        hpRow.innerHTML = `
+          <td><div class="ws-res-name-cell"><div class="ws-res-ico" style="background-image:url('${getIconUrl('inv_sword_04')}');"></div><span style="font-weight:700;">Damage Taken</span></div></td>
+          <td>${dtps > 0 ? (dur / 2.2).toFixed(1) : '0.0'}</td>
+          <td class="${totalTaken > 0 ? 'ws-res-gain-neg' : ''}">${totalTaken > 0 ? '-' + totalTaken.toFixed(1) : '0.0'}</td>
+          <td class="${dtps > 0 ? 'ws-res-gain-neg' : ''}">${dtps > 0 ? '-' + dtps.toFixed(1) : '0.0'}</td>
+          <td>${dtps > 0 ? '-' + (totalTaken / Math.max(1, dur / 2.2)).toFixed(1) : '0.0'}</td>
+          <td>0.0</td>
+        `;
+        hpRow.onmouseenter = (e) => wsShowRichTooltip(e, `<div class="tt-title tt-gold">Health — Damage Taken</div><div style="font-size:0.76rem;color:#cbd5e1;">Max Health: <strong>${(trace.maxHP || 0).toLocaleString()}</strong><br>Mitigated DTPS: <strong>${dtps.toFixed(2)}</strong></div>`);
+        hpRow.onmousemove = (e) => moveUnifiedTooltip(e);
+        hpRow.onmouseleave = () => hideUnifiedTooltip();
+        hpBody.appendChild(hpRow);
+      }
+
+      // 2. Mana Breakdown Table (computed from 1-iteration trace mana deltas)
+      const manaBody = document.getElementById('ws-res-mana-body');
+      if (manaBody) {
+        const spendMap = new Map();
+        let prevMana = trace.maxMana || 0;
+        let totalRegen = 0;
+        let regenTicks = 0;
+        let wastedRegen = 0;
+        (trace.events || []).forEach(ev => {
+          if (typeof ev.mana !== 'number') return;
+          const delta = ev.mana - prevMana;
+          if (delta < -1) {
+            const cur = spendMap.get(ev.name) || { name: ev.name, icon: ev.icon, events: 0, gain: 0 };
+            cur.events += 1;
+            cur.gain += delta; // negative
+            spendMap.set(ev.name, cur);
+          } else if (delta > 1) {
+            totalRegen += delta;
+            regenTicks += 1;
+          }
+          prevMana = ev.mana;
+        });
+        // Add any passive regen captured between mana_timeline samples
+        const mSamples = trace.mana_timeline || [];
+        let timelinePositive = 0;
+        let timelineTicks = 0;
+        for (let i = 1; i < mSamples.length; i++) {
+          const d = mSamples[i].mana - mSamples[i - 1].mana;
+          if (d > 0) {
+            timelinePositive += d;
+            timelineTicks++;
+          } else if (mSamples[i].pct >= 99 && mSamples[i - 1].pct >= 99) {
+            wastedRegen += 6;
+          }
+        }
+        const netManaDrop = Math.max(0, (trace.maxMana || 0) - (mSamples.length ? mSamples[mSamples.length - 1].mana : prevMana));
+        const totalSpent = Array.from(spendMap.values()).reduce((s, r) => s + Math.abs(r.gain), 0);
+        const inferredRegen = Math.max(totalRegen, timelinePositive, Math.max(0, totalSpent - netManaDrop));
+        const rows = [];
+        if (inferredRegen > 0) {
+          const evCnt = Math.max(regenTicks, timelineTicks, Math.round(dur / 2));
+          rows.push({ name: 'Mana Tick (Spirit & MP5)', icon: 'spell_nature_manaregentotem', events: evCnt, gain: inferredRegen, wasted: wastedRegen });
+        }
+        Array.from(spendMap.values()).sort((a, b) => b.gain - a.gain).forEach(r => rows.push({ ...r, wasted: 0 }));
+
+        if (rows.length === 0) {
+          manaBody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#94a3b8;padding:18px;">No mana events recorded for this class/build.</td></tr>';
+        } else {
+          manaBody.innerHTML = '';
+          rows.forEach(r => {
+            const perSec = r.gain / dur;
+            const avg = r.events > 0 ? r.gain / r.events : 0;
+            const cls = r.gain >= 0 ? 'ws-res-gain-pos' : 'ws-res-gain-neg';
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+              <td><div class="ws-res-name-cell"><div class="ws-res-ico" style="background-image:url('${getIconUrl(r.icon)}');"></div><span style="font-weight:700;">${r.name}</span></div></td>
+              <td>${r.events.toFixed(1)}</td>
+              <td class="${cls}">${r.gain >= 0 ? '+' : ''}${r.gain.toFixed(1)}</td>
+              <td class="${cls}">${perSec >= 0 ? '+' : ''}${perSec.toFixed(1)}</td>
+              <td>${avg.toFixed(1)}</td>
+              <td>${(r.wasted || 0).toFixed(1)}</td>
+            `;
+            tr.onmouseenter = (e) => wsShowRichTooltip(e, `
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+                <img src="${getIconUrl(r.icon)}" style="width:26px;height:26px;border-radius:4px;border:1px solid #3b82f6;">
+                <div class="tt-title tt-gold" style="margin:0;">${r.name}</div>
+              </div>
+              <div class="tt-row-split" style="font-size:0.76rem;"><span>Events (1 iter):</span><strong>${r.events}</strong></div>
+              <div class="tt-row-split" style="font-size:0.76rem;"><span>Total Mana:</span><strong class="${cls}">${r.gain >= 0 ? '+' : ''}${Math.round(r.gain)}</strong></div>
+              <div class="tt-row-split" style="font-size:0.76rem;"><span>Mana / sec:</span><strong class="${cls}">${perSec >= 0 ? '+' : ''}${perSec.toFixed(1)}/s</strong></div>
+              <div class="tt-row-split" style="font-size:0.76rem;"><span>Avg per Event:</span><strong>${avg.toFixed(1)}</strong></div>
+            `);
+            tr.onmousemove = (e) => moveUnifiedTooltip(e);
+            tr.onmouseleave = () => hideUnifiedTooltip();
+            manaBody.appendChild(tr);
+          });
+        }
+      }
+
+      // 3. Sharp Interactive Mana Curve Canvas
+      const canvas = document.getElementById('ws-mana-curve-canvas');
+      if (!canvas) return;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(320, Math.round(rect.width || 960));
+      const h = 240;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+
+      const samples = trace && trace.mana_timeline ? trace.mana_timeline : [];
+      if (samples.length < 2 || !trace.maxMana) {
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '13px Inter, system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('No mana pool recorded for this class/build.', w / 2, h / 2);
+        wsManaHoverState = null;
+        return;
+      }
+
+      const padL = 52, padR = 20, padT = 16, padB = 28;
+      wsManaHoverState = { canvas, w, h, dpr, samples, dur: Math.max(1, trace.duration || 30), padL, padR, padT, padB };
+      wsDrawManaCurveFrame(-1);
+
+      canvas.onmousemove = (e) => {
+        const st = wsManaHoverState;
+        if (!st) return;
+        const r = canvas.getBoundingClientRect();
+        const mx = e.clientX - r.left;
+        const plotW = st.w - st.padL - st.padR;
+        if (mx < st.padL || mx > st.padL + plotW) {
+          wsDrawManaCurveFrame(-1);
+          hideUnifiedTooltip();
+          return;
+        }
+        const tHover = ((mx - st.padL) / plotW) * st.dur;
+        let bestIdx = 0, bestDiff = Infinity;
+        for (let i = 0; i < st.samples.length; i++) {
+          const d = Math.abs(st.samples[i].t - tHover);
+          if (d < bestDiff) { bestDiff = d; bestIdx = i; }
+        }
+        wsDrawManaCurveFrame(bestIdx);
+        const pt = st.samples[bestIdx];
+        wsShowRichTooltip(e, `
+          <div style="font-weight:800;color:#60a5fa;font-size:0.82rem;margin-bottom:4px;">💧 Mana at ${pt.t}s</div>
+          <div class="tt-row-split" style="font-size:0.78rem;"><span>Pool:</span><strong>${pt.mana.toLocaleString()} / ${pt.maxMana.toLocaleString()}</strong></div>
+          <div class="tt-row-split" style="font-size:0.78rem;"><span>Remaining:</span><strong style="color:${pt.pct <= 5 ? '#f87171' : '#60a5fa'};">${pt.pct}%</strong></div>
+        `);
+      };
+      canvas.onmouseleave = () => {
+        wsDrawManaCurveFrame(-1);
+        hideUnifiedTooltip();
+      };
+    }
+
+    const wsHiddenTimelineRows = new Set();
+    function wsTimelineToggleRow(name) {
+      if (wsHiddenTimelineRows.has(name)) wsHiddenTimelineRows.delete(name);
+      else wsHiddenTimelineRows.add(name);
+      if (wsLastResultsData) wsRenderTimelineTab(wsLastResultsData);
+    }
+    function wsTimelineResetHidden() {
+      wsHiddenTimelineRows.clear();
+      if (wsLastResultsData) wsRenderTimelineTab(wsLastResultsData);
     }
 
     function wsTimelineZoom(factor) {
@@ -21817,14 +22149,17 @@
       const trackW = Math.max(760, Math.round(dur * wsTimelinePxPerSec));
       const tickStep = wsTimelinePxPerSec >= 50 ? 1 : (wsTimelinePxPerSec >= 30 ? 2 : 5);
 
-      // Build time ruler ticks
+      const showAllBtn = document.getElementById('ws-tl-show-all-btn');
+      if (showAllBtn) {
+        showAllBtn.textContent = wsHiddenTimelineRows.size > 0 ? `👁 Show all (${wsHiddenTimelineRows.size} hidden)` : '👁 All rows shown';
+      }
+
       let ticksHtml = '';
       for (let s = 0; s <= dur; s += tickStep) {
         const left = Math.round((s / dur) * trackW);
         ticksHtml += `<div class="ws-tl-tick" style="left:${left}px;">${s}s</div>`;
       }
 
-      // Mana step bars
       const manaSamples = trace.mana_timeline || [];
       let manaHtml = '';
       for (let i = 0; i < manaSamples.length; i++) {
@@ -21832,14 +22167,13 @@
         const nextT = (i + 1 < manaSamples.length) ? manaSamples[i + 1].t : dur;
         const left = (cur.t / dur) * trackW;
         const width = Math.max(2, ((nextT - cur.t) / dur) * trackW);
-        manaHtml += `<div class="ws-tl-mana-bar" style="left:${left.toFixed(1)}px;width:${width.toFixed(1)}px;height:${cur.pct}%;" title="t=${cur.t}s • Mana: ${cur.mana}/${cur.maxMana} (${cur.pct}%)"></div>`;
+        manaHtml += `<div class="ws-tl-mana-bar" data-mana-idx="${i}" style="left:${left.toFixed(1)}px;width:${width.toFixed(1)}px;height:${cur.pct}%;"></div>`;
       }
 
-      // Group events by ability name preserving order of first appearance
       const grouped = new Map();
-      trace.events.forEach(ev => {
+      trace.events.forEach((ev, idx) => {
         if (!grouped.has(ev.name)) grouped.set(ev.name, { icon: ev.icon, school: ev.school, events: [] });
-        grouped.get(ev.name).events.push(ev);
+        grouped.get(ev.name).events.push({ ev, idx });
       });
 
       let html = `
@@ -21849,7 +22183,7 @@
         </div>
         <div class="ws-tl-row">
           <div class="ws-tl-label"><span style="color:#4ade80;">💚</span> Health</div>
-          <div class="ws-tl-track" style="width:${trackW}px;"><div class="ws-tl-hp-bar" title="Max Health: ${trace.maxHP}"></div></div>
+          <div class="ws-tl-track" style="width:${trackW}px;"><div class="ws-tl-hp-bar" data-hp-bar="1"></div></div>
         </div>
       `;
       if (trace.maxMana > 0) {
@@ -21862,17 +22196,19 @@
       }
 
       grouped.forEach((grp, name) => {
+        if (wsHiddenTimelineRows.has(name)) return;
         const icoUrl = getIconUrl(grp.icon);
         let markers = '';
-        grp.events.forEach(ev => {
+        grp.events.forEach(({ ev, idx }) => {
           const left = Math.round((ev.t / dur) * trackW);
           const cls = ev.isMiss ? 'miss' : (ev.isCrit ? 'crit' : '');
-          const dmgTxt = ev.isMiss ? 'MISS' : (ev.dmg > 0 ? `${ev.dmg} ${ev.school}${ev.isCrit ? ' (CRIT!)' : ''}` : 'Cast / Buff');
-          markers += `<div class="ws-tl-marker ${cls}" style="left:${left}px;background-image:url('${icoUrl}');" title="t=${ev.t.toFixed(2)}s • ${name} • ${dmgTxt} • Mana: ${ev.mana}/${ev.maxMana}"></div>`;
+          markers += `<div class="ws-tl-marker ${cls}" data-ev-idx="${idx}" style="left:${left}px;background-image:url('${icoUrl}');"></div>`;
         });
+        const safeName = name.replace(/'/g, "\\'");
         html += `
           <div class="ws-tl-row">
             <div class="ws-tl-label">
+              <button type="button" class="ws-tl-eye" onclick="wsTimelineToggleRow('${safeName}')" title="Hide row">👁</button>
               <div class="ws-res-ico" style="inline-size:18px;block-size:18px;background-image:url('${icoUrl}');"></div>
               <span style="overflow:hidden;text-overflow:ellipsis;">${name}</span>
             </div>
@@ -21882,19 +22218,94 @@
       });
 
       host.innerHTML = html;
+
+      // Delegated rich hover tooltips (zero native title overflow!)
+      host.onmousemove = (e) => {
+        const marker = e.target.closest('.ws-tl-marker');
+        if (marker) {
+          const ev = trace.events[Number(marker.dataset.evIdx)];
+          if (ev) {
+            const col = WS_SCHOOL_COLORS[ev.school] || '#e2e8f0';
+            const outcome = ev.isMiss
+              ? '<span style="color:#f87171;font-weight:800;">MISS</span>'
+              : (ev.dmg > 0
+                ? `<strong style="color:${col};">${ev.dmg} ${ev.school}</strong>${ev.isCrit ? ' <span style="color:#fbbf24;font-weight:800;">(CRIT!)</span>' : ''}`
+                : '<span style="color:#93c5fd;font-weight:700;">Cast / Buff Applied</span>');
+            wsShowRichTooltip(e, `
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;">
+                <img src="${getIconUrl(ev.icon)}" style="width:26px;height:26px;border-radius:4px;border:1px solid ${ev.isCrit ? '#fbbf24' : '#64748b'};">
+                <div>
+                  <div class="tt-title tt-gold" style="margin:0;">${ev.name}</div>
+                  <div style="font-size:0.71rem;color:#94a3b8;">Time: ${wsFmtLogTime(ev.t)}</div>
+                </div>
+              </div>
+              <div class="tt-row-split" style="font-size:0.77rem;"><span>Result:</span><span>${outcome}</span></div>
+              ${ev.maxMana > 0 ? `<div class="tt-row-split" style="font-size:0.75rem;color:#93c5fd;"><span>Mana:</span><strong>${ev.mana}/${ev.maxMana} (${Math.round((ev.mana / ev.maxMana) * 100)}%)</strong></div>` : ''}
+            `);
+            return;
+          }
+        }
+        const mBar = e.target.closest('.ws-tl-mana-bar');
+        if (mBar) {
+          const pt = manaSamples[Number(mBar.dataset.manaIdx)];
+          if (pt) {
+            wsShowRichTooltip(e, `
+              <div style="font-weight:800;color:#60a5fa;font-size:0.8rem;margin-bottom:3px;">💧 Mana at ${pt.t}s</div>
+              <div style="font-size:0.76rem;color:#e2e8f0;"><strong>${pt.mana.toLocaleString()}</strong> / ${pt.maxMana.toLocaleString()} (${pt.pct}%)</div>
+            `);
+            return;
+          }
+        }
+        if (e.target.closest('[data-hp-bar]')) {
+          wsShowRichTooltip(e, `<div style="font-weight:800;color:#4ade80;font-size:0.8rem;">💚 Health: ${(trace.maxHP || 0).toLocaleString()} / ${(trace.maxHP || 0).toLocaleString()} (100%)</div>`);
+          return;
+        }
+        hideUnifiedTooltip();
+      };
+      host.onmouseleave = () => hideUnifiedTooltip();
+
+      // Drag-to-pan + Shift+wheel horizontal scrolling
+      if (!host.dataset.panBound) {
+        host.dataset.panBound = '1';
+        let isDown = false, startX = 0, startScroll = 0;
+        host.addEventListener('mousedown', (e) => {
+          if (e.target.closest('button')) return;
+          isDown = true;
+          startX = e.pageX - host.offsetLeft;
+          startScroll = host.scrollLeft;
+          host.classList.add('dragging');
+        });
+        window.addEventListener('mouseup', () => {
+          if (isDown) { isDown = false; host.classList.remove('dragging'); }
+        });
+        host.addEventListener('mousemove', (e) => {
+          if (!isDown) return;
+          e.preventDefault();
+          const x = e.pageX - host.offsetLeft;
+          host.scrollLeft = startScroll - (x - startX) * 1.2;
+        });
+        host.addEventListener('wheel', (e) => {
+          if (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+            e.preventDefault();
+            host.scrollLeft += (e.deltaY || e.deltaX);
+          }
+        }, { passive: false });
+      }
     }
 
     function wsRenderCombatLogTab() {
       const host = document.getElementById('ws-combat-log-container');
       if (!host) return;
       const trace = wsLastResultsData && wsLastResultsData.single_iter_trace;
+      const badge = document.getElementById('ws-log-count-badge');
       if (!trace || !Array.isArray(trace.events) || trace.events.length === 0) {
-        host.innerHTML = '<div style="color:#94a3b8;padding:12px;">No combat log events yet. Click Simulate.</div>';
+        host.innerHTML = '<div style="color:#94a3b8;padding:16px;">No combat log events yet. Click Simulate.</div>';
+        if (badge) badge.textContent = '';
         return;
       }
       const q = (document.getElementById('ws-log-filter-input')?.value || '').trim().toLowerCase();
       const critsOnly = Boolean(document.getElementById('ws-log-crits-only')?.checked);
-      const filtered = trace.events.filter(ev => {
+      const filtered = trace.events.map((ev, idx) => ({ ev, idx })).filter(({ ev }) => {
         if (critsOnly && !ev.isCrit) return false;
         if (q) {
           const hay = `${ev.name} ${ev.school} ${ev.isCrit ? 'crit' : ''} ${ev.isMiss ? 'miss' : ''}`.toLowerCase();
@@ -21902,14 +22313,84 @@
         }
         return true;
       });
-      host.innerHTML = filtered.map(ev => {
+      if (badge) badge.textContent = `${filtered.length} / ${trace.events.length} events`;
+
+      const rowsHtml = filtered.map(({ ev, idx }) => {
         const col = WS_SCHOOL_COLORS[ev.school] || '#e2e8f0';
-        const ts = `[${ev.t.toFixed(2).padStart(6, '0')}s]`;
-        const verb = ev.isMiss ? '<span style="color:#f87171;font-weight:700;">MISSES</span>' : (ev.isCrit ? '<span style="color:#fbbf24;font-weight:800;">CRITS</span>' : (ev.dmg > 0 ? 'hits' : 'casts'));
-        const dmgPart = ev.dmg > 0 ? ` for <strong style="color:${col};">${ev.dmg} ${ev.school}</strong>` : '';
-        const manaPart = ev.maxMana > 0 ? ` <span style="color:#64748b;">(Mana: ${ev.mana}/${ev.maxMana})</span>` : '';
-        return `<div class="ws-log-line"><span class="ws-log-ts">${ts}</span><span><strong style="color:#f1f5f9;">${ev.name}</strong> ${verb}${dmgPart}${manaPart}</span></div>`;
-      }).join('') || '<div style="color:#94a3b8;padding:12px;">No matching log events.</div>';
+        const ts = wsFmtLogTime(ev.t);
+        const icoUrl = getIconUrl(ev.icon);
+        const verb = ev.isMiss
+          ? '<span style="color:#f87171;font-weight:800;">MISSES</span>'
+          : (ev.isCrit
+            ? '<span style="color:#fbbf24;font-weight:800;">CRITS</span>'
+            : (ev.dmg > 0 ? 'hits' : 'casts'));
+        const dmgPart = ev.dmg > 0 ? ` <span style="color:#f87171;">[Target 1]</span> for <strong style="color:${col};">${ev.dmg} ${ev.school}</strong>` : '';
+        const manaPart = ev.maxMana > 0 ? ` <span style="color:#64748b;font-size:0.74rem;">(Mana: ${ev.mana}/${ev.maxMana})</span>` : '';
+        return `
+          <tr>
+            <td style="color:#94a3b8;font-family:monospace;white-space:nowrap;width:96px;">${ts}</td>
+            <td>
+              <span style="color:#60a5fa;font-weight:700;">[Player 1]</span>
+              <span class="ws-log-spell-link" data-log-ev="${idx}"><span class="ws-log-spell-ico" style="background-image:url('${icoUrl}');"></span>${ev.name}</span>
+              ${verb}${dmgPart}${manaPart}
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      host.innerHTML = filtered.length > 0 ? `
+        <table class="ws-log-table">
+          <thead><tr><th>Time</th><th>Event</th></tr></thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      ` : '<div style="color:#94a3b8;padding:16px;">No matching log events.</div>';
+
+      // Delegated WoWSims spell hover tooltips & click-to-Wowhead
+      host.onmousemove = (e) => {
+        const link = e.target.closest('.ws-log-spell-link');
+        if (!link) { hideUnifiedTooltip(); return; }
+        const ev = trace.events[Number(link.dataset.logEv)];
+        if (!ev) return;
+        const meta = (typeof spellMetaDatabase !== 'undefined' && spellMetaDatabase[ev.name]) || {};
+        const desc = meta.desc || `${ev.school || 'Physical'} combat ability.`;
+        wsShowRichTooltip(e, `
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;">
+            <img src="${getIconUrl(ev.icon)}" style="width:28px;height:28px;border-radius:4px;border:1px solid #f59e0b;">
+            <div>
+              <div class="tt-title tt-gold" style="margin:0;">${ev.name}</div>
+              <div style="font-size:0.71rem;color:#94a3b8;">${ev.school || 'Physical'} • t=${wsFmtLogTime(ev.t)}</div>
+            </div>
+          </div>
+          <div style="color:#ffd100;font-size:0.76rem;line-height:1.35;margin-bottom:6px;">${desc}</div>
+          <div style="font-size:0.69rem;color:#94a3b8;border-top:1px solid rgba(148,163,184,0.2);padding-top:4px;">🔗 Click to view on Wowhead</div>
+        `);
+      };
+      host.onmouseleave = () => hideUnifiedTooltip();
+      host.onclick = (e) => {
+        const link = e.target.closest('.ws-log-spell-link');
+        if (!link) return;
+        const ev = trace.events[Number(link.dataset.logEv)];
+        if (ev) wsOpenWowheadSpell(ev.name);
+      };
+    }
+
+    function wsExportCombatLog() {
+      const trace = wsLastResultsData && wsLastResultsData.single_iter_trace;
+      if (!trace || !trace.events || !trace.events.length) return;
+      const lines = trace.events.map(ev => {
+        const ts = wsFmtLogTime(ev.t);
+        const verb = ev.isMiss ? 'MISSES' : (ev.isCrit ? 'CRITS' : (ev.dmg > 0 ? 'hits' : 'casts'));
+        const dmg = ev.dmg > 0 ? ` [Target 1] for ${ev.dmg} ${ev.school}` : '';
+        const mana = ev.maxMana > 0 ? ` (Mana: ${ev.mana}/${ev.maxMana})` : '';
+        return `${ts} [Player 1] ${ev.name} ${verb}${dmg}${mana}`;
+      });
+      const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `wowsim_combat_log_${Date.now()}.txt`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
     }
 
 
