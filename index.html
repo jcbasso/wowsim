@@ -6880,7 +6880,7 @@
                 </div>
                 <div>
                   <div class="ws-sub-label">Explosives, Mana &amp; Combat Procs</div>
-                  <div id="ws-settings-misc-consumables" class="ws-buff-grid"></div>
+                  <div id="ws-settings-misc-consumables" class="ws-icon-grid"></div>
                 </div>
               </div>
 
@@ -22083,7 +22083,6 @@
               const tile = document.createElement('div');
               tile.className = `ws-buff-tile${catKey === 'campfire' ? ' campfire' : ''}${isActive ? ' active' : ''}`;
               if (isOver) tile.style.opacity = '0.4';
-              tile.title = `${buff.name}${statStrs ? ' (' + statStrs + ')' : ''}\n${buff.desc || ''}${reqLvl > 1 ? ' (Req Lvl ' + reqLvl + ')' : ''}\nMiddle-click to open on Wowhead Forever`;
               tile.onclick = () => {
                 if (isOver) { alert(`Requires character level ${reqLvl}. (Current: ${currentLvl})`); return; }
                 toggleBuff(buff.id);
@@ -22091,6 +22090,9 @@
               tile.onmousedown = (e) => {
                 if (e.button === 1) { e.preventDefault(); e.stopPropagation(); window.open(whUrl, '_blank'); }
               };
+              tile.onmouseenter = (e) => showSettingsItemTooltip(e, buff, { whUrl, statStrs, isOver });
+              tile.onmousemove = (e) => moveUnifiedTooltip(e);
+              tile.onmouseleave = () => hideUnifiedTooltip();
               const shortName = (buff.name || '').replace(/\s*\([^)]*\)\s*/g, '').trim();
               tile.innerHTML = `
                 <div class="ws-buff-tile-ico" style="background-image:url('${iconUrl}');"></div>
@@ -22098,7 +22100,7 @@
                   <div class="ws-buff-tile-name">${shortName}</div>
                   <div class="ws-buff-tile-stat">${statStrs || (reqLvl > 1 ? 'Req L' + reqLvl : '')}</div>
                 </div>
-                <a href="${whUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" style="font-size:0.58rem;color:#fbbf24;text-decoration:none;opacity:0.75;flex-shrink:0;" title="Open ${buff.name} on Wowhead Forever">🔗</a>
+                <a href="${whUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" style="font-size:0.58rem;color:#fbbf24;text-decoration:none;opacity:0.75;flex-shrink:0;">🔗</a>
               `;
               targetContainer.appendChild(tile);
               return;
@@ -22107,7 +22109,6 @@
               tile.className = `ws-consume-tile${isActive ? ' active' : ''}${isOver ? ' overlevel' : ''}`;
               tile.style.backgroundImage = `url('${iconUrl}')`;
               const rData = buff.category === 'food' ? foodRankMap[buff.id] : null;
-              tile.title = `${buff.name}${rData && rData.rank === 1 && !isOver ? ' ⭐ #1 BiS Food' : ''}\n${statStrs}\n${buff.desc || ''}${reqLvl > 1 ? '\nRequires Level ' + reqLvl : ''}\nMiddle-click or click WH for Wowhead Forever`;
               tile.onclick = () => {
                 if (isOver) { alert(`Requires character level ${reqLvl}. (Current: ${currentLvl})`); return; }
                 toggleBuff(buff.id);
@@ -22115,6 +22116,9 @@
               tile.onmousedown = (e) => {
                 if (e.button === 1) { e.preventDefault(); e.stopPropagation(); window.open(whUrl, '_blank'); }
               };
+              tile.onmouseenter = (e) => showSettingsItemTooltip(e, buff, { whUrl, statStrs, isOver, isBiS: Boolean(rData && rData.rank === 1 && !isOver) });
+              tile.onmousemove = (e) => moveUnifiedTooltip(e);
+              tile.onmouseleave = () => hideUnifiedTooltip();
               let badges = '';
               if (rData && rData.rank === 1 && !isOver) {
                 badges += `<span class="ws-consume-tile-badge">BiS</span>`;
@@ -22122,7 +22126,7 @@
               if (isOver) {
                 badges += `<span class="ws-consume-tile-lvl">L${reqLvl}</span>`;
               }
-              badges += `<a class="ws-consume-tile-wh" href="${whUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="Open ${buff.name} on Wowhead Forever">WH</a>`;
+              badges += `<a class="ws-consume-tile-wh" href="${whUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">WH</a>`;
               tile.innerHTML = badges;
               targetContainer.appendChild(tile);
               return;
@@ -24272,75 +24276,169 @@
     }
 
     // =========================================================================
-    // WOWSIMS FOREVER SETTINGS: PARTY BUFFS, DEBUFFS, MISC CONS & ENCOUNTERS
+    // WOWSIMS FOREVER SETTINGS: PARTY BUFFS, DEBUFFS, MISC CONS & GEAR TOOLTIPS
     // =========================================================================
+    function buildSettingsGearStyleTooltipHtml(item, opts = {}) {
+      const cat = item.category || opts.category || 'buff';
+      const qColor = (cat === 'potion' && /flask/i.test(item.name || '')) ? '#0070dd'
+        : (cat === 'food' || cat === 'potion' || cat === 'scroll' || cat === 'oil' || cat === 'misc') ? '#1eff00'
+        : (cat === 'debuff' ? '#f87171' : '#ffd100');
+      const reqLvl = item.level || 1;
+      const curLvl = (typeof getCurrentPlayerLevel === 'function') ? getCurrentPlayerLevel() : 60;
+      const isOver = opts.isOver !== undefined ? opts.isOver : (reqLvl > curLvl);
+      const statLine = opts.statStrs || item.shortStat || (item.pctAllStats ? `+${item.pctAllStats}% All Stats` : Object.entries(item.stats || {}).map(([k, v]) => `+${v} ${k}`).join(', '));
+      const catLabel = {
+        food: 'Food & Drink (Well Fed)',
+        potion: 'Elixir / Flask / Potion',
+        scroll: 'Scroll',
+        oil: 'Weapon Oil / Stone',
+        class: 'Raid / Class Buff',
+        campfire: 'WoW Forever Campfire Buff',
+        party: 'Party Buff / External Totem',
+        debuff: 'Target Debuff',
+        misc: 'Combat Consumable / Explosive'
+      }[cat] || 'Buff / Consumable';
+
+      let html = `<div class="tt-title" style="color:${qColor};">${item.name || 'Item'}</div>`;
+      if (opts.isBiS) {
+        html += `<div style="color:#fbbf24;font-size:0.74rem;font-weight:700;margin-bottom:2px;">⭐ #1 BiS for Current Spec &amp; Level</div>`;
+      }
+      html += `<div style="color:#e2e8f0;font-size:0.76rem;margin-bottom:2px;">${catLabel}</div>`;
+      if (reqLvl > 1) {
+        html += `<div style="color:${isOver ? '#f87171' : '#e2e8f0'};font-size:0.76rem;margin-bottom:3px;">Requires Level ${reqLvl}</div>`;
+      }
+      if (statLine) {
+        html += `<div class="tt-green" style="font-size:0.78rem;font-weight:700;margin-top:3px;">${statLine}</div>`;
+      }
+      if (item.desc) {
+        html += `<div class="tt-green" style="font-size:0.76rem;line-height:1.38;margin-top:3px;">${item.desc}</div>`;
+      }
+      html += `<div class="tt-divider"></div>`;
+      html += `<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:0.72rem;color:#94a3b8;">
+        <span style="color:#fbbf24;">🔗 Wowhead</span>
+        <span>🖱️ Middle-click to open on Wowhead</span>
+      </div>`;
+      return html;
+    }
+
+    function showSettingsItemTooltip(e, item, opts = {}) {
+      const tt = document.getElementById('unified-tooltip');
+      if (!tt || !item) return;
+      const itemId = Number(item.itemId || 0);
+      if (itemId > 0 && typeof wowheadTooltipCache !== 'undefined' && wowheadTooltipCache[itemId] && typeof buildFullWowheadTooltipHtml === 'function') {
+        tt.innerHTML = buildFullWowheadTooltipHtml({ id: itemId, name: item.name, quality: 'uncommon', sourceDetail: item.category ? item.category.toUpperCase() : 'Consumable' }, wowheadTooltipCache[itemId]);
+      } else {
+        tt.innerHTML = buildSettingsGearStyleTooltipHtml(item, opts);
+        if (itemId > 0 && typeof WOWHEAD_NETHER_URL !== 'undefined') {
+          activeTooltipItemId = itemId;
+          fetch(`${WOWHEAD_NETHER_URL}/tooltip/item/${itemId}`)
+            .then(r => r.ok ? r.json() : null)
+            .then(data => {
+              if (data && data.tooltip) {
+                wowheadTooltipCache[itemId] = data.tooltip;
+                if (activeTooltipItemId === itemId && tt.style.display !== 'none') {
+                  tt.innerHTML = buildFullWowheadTooltipHtml({ id: itemId, name: item.name, quality: 'uncommon', sourceDetail: item.category ? item.category.toUpperCase() : 'Consumable' }, data.tooltip);
+                }
+              }
+            }).catch(() => {});
+        }
+      }
+      tt.style.display = 'block';
+      moveUnifiedTooltip(e);
+    }
+
     const WS_PARTY_BUFFS_DEF = [
-      { id: 'mana_spring_ext', name: 'Mana Spring Totem (Ext)', icon: 'spell_nature_manaregentotem', desc: 'Restores Mana every 2 seconds to the party.' },
-      { id: 'mana_tide_ext', name: 'Mana Tide Totem (Ext)', icon: 'spell_frost_summonwaterelemental', desc: 'Periodically restores Mana over the encounter.' },
-      { id: 'grace_of_air_ext', name: 'Grace of Air (Ext)', icon: 'spell_nature_invisibilitytotem', desc: 'Increases Agility for Melee Crit & Dodge.' },
-      { id: 'windfury_totem_ext', name: 'Windfury Totem (Ext)', icon: 'spell_nature_windfury', desc: '20% chance on hit for an extra melee attack with bonus AP.' },
-      { id: 'flametongue_totem_ext', name: 'Flametongue Totem (Ext)', icon: 'spell_nature_guardianward', desc: 'Adds bonus Fire damage on melee swings.' },
-      { id: 'thorns', name: 'Thorns', icon: 'spell_nature_thorns', desc: 'Reflects Nature damage to attackers.' },
-      { id: 'power_infusion', name: 'Power Infusion', icon: 'spell_holy_powerinfusion', desc: '+20% Spell Damage burst window.' },
-      { id: 'innervate', name: 'Innervate', icon: 'spell_nature_lightning', desc: 'Greatly increases Mana regeneration.' }
+      { id: 'mana_spring_ext', name: 'Mana Spring Totem', shortStat: '+10 MP2 (Ext)', category: 'party', icon: 'spell_nature_manaregentotem', desc: 'Use: Restores Mana every 2 seconds to the party (provided by another Shaman).' },
+      { id: 'mana_tide_ext', name: 'Mana Tide Totem', shortStat: '+24% Mana CD (Ext)', category: 'party', icon: 'spell_frost_summonwaterelemental', desc: 'Use: Periodically restores 6% of total Mana every 3 sec (provided by another Shaman).' },
+      { id: 'grace_of_air_ext', name: 'Grace of Air Totem', shortStat: '+Agi / Crit (Ext)', category: 'party', icon: 'spell_nature_invisibilitytotem', desc: 'Use: Increases Agility of party members (provided by another Shaman).' },
+      { id: 'windfury_totem_ext', name: 'Windfury Totem', shortStat: '20% Extra Attack (Ext)', category: 'party', icon: 'spell_nature_windfury', desc: 'Use: 20% chance on melee hit for an extra attack with bonus Attack Power (External).' },
+      { id: 'flametongue_totem_ext', name: 'Flametongue Totem', shortStat: '+Fire On-Hit (Ext)', category: 'party', icon: 'spell_nature_guardianward', desc: 'Use: Adds bonus Fire damage on melee swings (External).' },
+      { id: 'thorns', name: 'Thorns', shortStat: 'Reflects Nature Dmg', category: 'party', icon: 'spell_nature_thorns', desc: 'Use: Causes Nature damage to attackers when struck in melee.' },
+      { id: 'power_infusion', name: 'Power Infusion', shortStat: '+20% Spell Dmg CD', category: 'party', icon: 'spell_holy_powerinfusion', desc: 'Use: Infuses the target with power, increasing spell damage and healing by 20% for 15 sec.' },
+      { id: 'innervate', name: 'Innervate', shortStat: '+400% Mana Regen', category: 'party', icon: 'spell_nature_lightning', desc: 'Use: Increases Mana regeneration by 400% and allows full regen while casting for 20 sec.' }
     ];
     const WS_DEBUFFS_DEF = [
-      { id: 'major_armor', name: 'Major Armor Reduction', icon: 'ability_warrior_sunder', desc: 'Sunder Armor / Expose Armor: -2,250 Target Armor.' },
-      { id: 'minor_armor', name: 'Minor Armor Reduction', icon: 'spell_nature_faeriefire', desc: 'Faerie Fire: -505 Target Armor.' },
-      { id: 'curse_recklessness', name: 'Curse of Recklessness', icon: 'spell_shadow_unholystrength', desc: 'Reduces Target Armor by 640.' },
-      { id: 'curse_elements', name: 'Curse of the Elements', icon: 'spell_shadow_chilltouch', desc: '-75 Fire/Frost Resistance & +10% Fire/Frost damage taken.' },
-      { id: 'judgement_wisdom', name: 'Judgement of Wisdom', icon: 'spell_holy_righteousnessaura', desc: '50% chance on hit to restore Mana — huge for Enhancement Shaman!' },
-      { id: 'judgement_crusader', name: 'Judgement of Crusader', icon: 'spell_holy_holysmite', desc: 'Increases Holy spell damage taken by the target.' },
-      { id: 'hunters_mark', name: "Hunter's Mark", icon: 'ability_hunter_snipershot', desc: 'Increases Ranged Attack Power against the target.' },
-      { id: 'gift_arthas', name: 'Gift of Arthas', icon: 'spell_shadow_fingerofdeath', desc: 'Increases Physical damage taken by +8 per hit.' },
-      { id: 'ap_reduction', name: 'Attack Power Reduction', icon: 'ability_warrior_warcry', desc: 'Demoralizing Shout / Roar: reduces enemy melee damage.' },
-      { id: 'as_reduction', name: 'Attack Speed Reduction', icon: 'spell_nature_thunderclap', desc: 'Thunder Clap: reduces enemy attack speed by 10%.' }
+      { id: 'major_armor', name: 'Major Armor Reduction', shortStat: '-2,250 Armor (Sunder)', category: 'debuff', icon: 'ability_warrior_sunder', desc: 'Sunder Armor (5 stacks) / Expose Armor: Reduces target Armor by 2,250.' },
+      { id: 'minor_armor', name: 'Minor Armor Reduction', shortStat: '-505 Armor (Faerie Fire)', category: 'debuff', icon: 'spell_nature_faeriefire', desc: 'Faerie Fire: Decreases the armor of the target by 505 for 40 sec.' },
+      { id: 'curse_recklessness', name: 'Curse of Recklessness', shortStat: '-640 Armor', category: 'debuff', icon: 'spell_shadow_unholystrength', desc: 'Curses the target with recklessness, reducing Armor by 640.' },
+      { id: 'curse_elements', name: 'Curse of the Elements', shortStat: '+10% Fire/Frost Dmg', category: 'debuff', icon: 'spell_shadow_chilltouch', desc: 'Reduces Fire & Frost resistances by 75 and increases Fire & Frost damage taken by 10%.' },
+      { id: 'judgement_wisdom', name: 'Judgement of Wisdom', shortStat: '+Mana on Hit (50%)', category: 'debuff', icon: 'spell_holy_righteousnessaura', desc: 'Attacks against the target have a 50% chance to restore Mana to the attacker.' },
+      { id: 'judgement_crusader', name: 'Judgement of Crusader', shortStat: '+Holy Spell Dmg', category: 'debuff', icon: 'spell_holy_holysmite', desc: 'Increases Holy spell damage taken by the target.' },
+      { id: 'hunters_mark', name: "Hunter's Mark", shortStat: '+Ranged AP', category: 'debuff', icon: 'ability_hunter_snipershot', desc: 'Increases the Ranged Attack Power of all attackers against that target.' },
+      { id: 'gift_arthas', name: 'Gift of Arthas', shortStat: '+8 Physical Dmg Taken', category: 'debuff', icon: 'spell_shadow_fingerofdeath', desc: 'Increases physical damage taken by the target by 8 for 3 min.' },
+      { id: 'ap_reduction', name: 'Attack Power Reduction', shortStat: '-Enemy Melee Dmg', category: 'debuff', icon: 'ability_warrior_warcry', desc: 'Demoralizing Shout / Roar: Reduces melee attack power of nearby enemies.' },
+      { id: 'as_reduction', name: 'Attack Speed Reduction', shortStat: '-10% Enemy Atk Spd', category: 'debuff', icon: 'spell_nature_thunderclap', desc: 'Thunder Clap: Slows the attack speed of nearby enemies by 10%.' }
     ];
     const WS_MISC_CONS_DEF = [
-      { id: 'dragonbreath_chili', name: 'Dragonbreath Chili', icon: 'inv_misc_food_49', desc: 'Chance on hit to belch flame at the target for Fire damage.' },
-      { id: 'dynamite', name: 'Explosive Dynamite', icon: 'inv_misc_bomb_06', desc: 'Throws Engineering dynamite on 60s cooldown for AoE Fire damage.' },
-      { id: 'major_mana_pot', name: 'Mana Potion (Auto)', icon: 'inv_potion_76', desc: 'Automatically drinks a level-scaled Mana Potion when below 35% Mana (2m CD).' },
-      { id: 'demonic_rune', name: 'Demonic Rune (Auto)', icon: 'inv_misc_rune_04', desc: 'Automatically uses a Demonic/Dark Rune when below 40% Mana (2m CD).' }
+      { id: 'dragonbreath_chili', name: 'Dragonbreath Chili', shortStat: 'Fire Breath Proc', category: 'misc', itemId: 12217, level: 35, icon: 'inv_misc_food_49', desc: 'Use: Occasionally belch flame at enemies struck in melee for Fire damage.' },
+      { id: 'dynamite', name: 'Dense / Solid Dynamite', shortStat: 'AoE Fire (60s CD)', category: 'misc', itemId: 18641, level: 30, icon: 'inv_misc_bomb_06', desc: 'Use: Inflicts Fire damage in a 5 yard radius every 60 sec.' },
+      { id: 'major_mana_pot', name: 'Major Mana Potion', shortStat: 'Auto @ <35% Mana', category: 'misc', itemId: 13444, level: 40, icon: 'inv_potion_76', desc: 'Use: Automatically drinks a level-scaled Mana Potion when below 35% Mana (2 min CD).' },
+      { id: 'demonic_rune', name: 'Demonic Rune', shortStat: 'Auto @ <40% Mana', category: 'misc', itemId: 12662, level: 45, icon: 'inv_misc_rune_04', desc: 'Use: Automatically restores Mana at the cost of health when below 40% Mana (2 min CD).' }
     ];
 
     let wsActivePartyBuffs = {};
     let wsActiveDebuffs = {};
     let wsActiveMiscCons = {};
 
-    function wsRenderToggleGrid(hostId, defs, stateObj) {
+    function wsRenderToggleGrid(hostId, defs, stateObj, mode = 'buff') {
       const host = document.getElementById(hostId);
       if (!host) return;
       host.innerHTML = '';
       defs.forEach(item => {
         const active = Boolean(stateObj[item.id]);
-        const el = document.createElement('div');
-        el.className = 'ws-toggle-tile' + (active ? ' active' : '');
-        el.innerHTML = `
-          <div class="ws-toggle-tile-ico" style="background-image:url('${getIconUrl(item.icon)}');"></div>
-          <span style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${item.name}</span>
-        `;
-        el.onclick = () => {
-          stateObj[item.id] = !stateObj[item.id];
-          wsRenderToggleGrid(hostId, defs, stateObj);
-          if (typeof onSettingChanged === 'function') onSettingChanged();
-        };
-        el.onmouseenter = (e) => wsShowRichTooltip(e, `
-          <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;">
-            <img src="${getIconUrl(item.icon)}" style="width:26px;height:26px;border-radius:4px;border:1px solid ${active ? '#fbbf24' : '#64748b'};">
-            <div class="tt-title tt-gold" style="margin:0;">${item.name}</div>
-          </div>
-          <div style="color:#ffd100;font-size:0.76rem;line-height:1.35;">${item.desc}</div>
-        `);
-        el.onmousemove = (e) => moveUnifiedTooltip(e);
-        el.onmouseleave = () => hideUnifiedTooltip();
-        host.appendChild(el);
+        const iconUrl = getIconUrl(item.icon);
+        const whUrl = item.itemId
+          ? `https://www.wowhead.com/classic/item=${item.itemId}`
+          : `https://www.wowhead.com/classic/search?q=${encodeURIComponent(item.name)}`;
+
+        if (mode === 'icon') {
+          const tile = document.createElement('div');
+          tile.className = `ws-consume-tile${active ? ' active' : ''}`;
+          tile.style.backgroundImage = `url('${iconUrl}')`;
+          tile.innerHTML = `<a class="ws-consume-tile-wh" href="${whUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">WH</a>`;
+          tile.onclick = () => {
+            stateObj[item.id] = !stateObj[item.id];
+            wsRenderToggleGrid(hostId, defs, stateObj, mode);
+            if (typeof onSettingChanged === 'function') onSettingChanged();
+          };
+          tile.onmousedown = (e) => {
+            if (e.button === 1) { e.preventDefault(); e.stopPropagation(); window.open(whUrl, '_blank'); }
+          };
+          tile.onmouseenter = (e) => showSettingsItemTooltip(e, item, { whUrl, statStrs: item.shortStat });
+          tile.onmousemove = (e) => moveUnifiedTooltip(e);
+          tile.onmouseleave = () => hideUnifiedTooltip();
+          host.appendChild(tile);
+        } else {
+          const tile = document.createElement('div');
+          tile.className = `ws-buff-tile${active ? ' active' : ''}`;
+          tile.innerHTML = `
+            <div class="ws-buff-tile-ico" style="background-image:url('${iconUrl}');"></div>
+            <div class="ws-buff-tile-txt">
+              <div class="ws-buff-tile-name">${item.name}</div>
+              <div class="ws-buff-tile-stat">${item.shortStat || ''}</div>
+            </div>
+            <a href="${whUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" style="font-size:0.58rem;color:#fbbf24;text-decoration:none;opacity:0.75;flex-shrink:0;">🔗</a>
+          `;
+          tile.onclick = () => {
+            stateObj[item.id] = !stateObj[item.id];
+            wsRenderToggleGrid(hostId, defs, stateObj, mode);
+            if (typeof onSettingChanged === 'function') onSettingChanged();
+          };
+          tile.onmousedown = (e) => {
+            if (e.button === 1) { e.preventDefault(); e.stopPropagation(); window.open(whUrl, '_blank'); }
+          };
+          tile.onmouseenter = (e) => showSettingsItemTooltip(e, item, { whUrl, statStrs: item.shortStat });
+          tile.onmousemove = (e) => moveUnifiedTooltip(e);
+          tile.onmouseleave = () => hideUnifiedTooltip();
+          host.appendChild(tile);
+        }
       });
     }
 
     function wsRenderExtendedSettingsGrids() {
-      wsRenderToggleGrid('ws-settings-party-buffs', WS_PARTY_BUFFS_DEF, wsActivePartyBuffs);
-      wsRenderToggleGrid('ws-settings-debuffs', WS_DEBUFFS_DEF, wsActiveDebuffs);
-      wsRenderToggleGrid('ws-settings-misc-consumables', WS_MISC_CONS_DEF, wsActiveMiscCons);
+      wsRenderToggleGrid('ws-settings-party-buffs', WS_PARTY_BUFFS_DEF, wsActivePartyBuffs, 'buff');
+      wsRenderToggleGrid('ws-settings-debuffs', WS_DEBUFFS_DEF, wsActiveDebuffs, 'buff');
+      wsRenderToggleGrid('ws-settings-misc-consumables', WS_MISC_CONS_DEF, wsActiveMiscCons, 'icon');
       wsRenderSavedEncounters();
     }
 

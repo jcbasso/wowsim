@@ -686,5 +686,551 @@
       "Sta": 16
     },
     "desc": "Warlock Imp Buff: Increases party Stamina by 16."
+  },
+  "food_smoked_desert_dumplings": {
+    "id": "food_smoked_desert_dumplings",
+    "name": "Smoked Desert Dumplings",
+    "category": "food",
+    "stats": {
+      "Str": 20
+    },
+    "icon": "inv_misc_food_64",
+    "desc": "Use: Restores health and grants +20 Strength for 15 min (Well Fed).",
+    "level": 45,
+    "itemId": 20452
+  },
+  "food_grilled_squid": {
+    "id": "food_grilled_squid",
+    "name": "Grilled Squid",
+    "category": "food",
+    "stats": {
+      "Agi": 10
+    },
+    "icon": "inv_misc_fish_13",
+    "desc": "Use: Restores health and grants +10 Agility for 10 min (Well Fed).",
+    "level": 35,
+    "itemId": 13928
+  },
+  "food_nightfin_soup": {
+    "id": "food_nightfin_soup",
+    "name": "Nightfin Soup",
+    "category": "food",
+    "stats": {
+      "MP5": 8
+    },
+    "icon": "inv_drink_17",
+    "desc": "Use: Restores 8 Mana every 5 sec for 10 min (Well Fed).",
+    "level": 35,
+    "itemId": 13931
+  },
+  "food_runn_tum_tuber": {
+    "id": "food_runn_tum_tuber",
+    "name": "Runn Tum Tuber Surprise",
+    "category": "food",
+    "stats": {
+      "Int": 10
+    },
+    "icon": "inv_misc_food_63",
+    "desc": "Use: Increases Intellect by 10 for 10 min (Well Fed).",
+    "level": 45,
+    "itemId": 18254
+  },
+  "food_blessed_sunfruit": {
+    "id": "food_blessed_sunfruit",
+    "name": "Blessed Sunfruit",
+    "category": "food",
+    "stats": {
+      "Str": 10
+    },
+    "icon": "inv_misc_food_41",
+    "desc": "Use: Increases Strength by 10 for 10 min (Well Fed).",
+    "level": 45,
+    "itemId": 13810
+  },
+  "food_blessed_sunfruit_juice": {
+    "id": "food_blessed_sunfruit_juice",
+    "name": "Blessed Sunfruit Juice",
+    "category": "food",
+    "stats": {
+      "Spi": 10
+    },
+    "icon": "inv_drink_16",
+    "desc": "Use: Increases Spirit by 10 for 10 min (Well Fed).",
+    "level": 45,
+    "itemId": 13813
+  },
+  "food_tender_wolf_steak": {
+    "id": "food_tender_wolf_steak",
+    "name": "Tender Wolf Steak",
+    "category": "food",
+    "stats": {
+      "Sta": 12,
+      "Spi": 12
+    },
+    "icon": "inv_misc_food_47",
+    "desc": "Use: Increases Stamina and Spirit by 12 for 15 min (Well Fed).",
+    "level": 40,
+    "itemId": 18045
+  },
+  "food_monster_omelet": {
+    "id": "food_monster_omelet",
+    "name": "Monster Omelet",
+    "category": "food",
+    "stats": {
+      "Sta": 12,
+      "Spi": 12
+    },
+    "icon": "inv_misc_food_06",
+    "desc": "Use: Increases Stamina and Spirit by 12 for 15 min (Well Fed).",
+    "level": 40,
+    "itemId": 12218
+  },
+  "food_spiced_chili_crab": {
+    "id": "food_spiced_chili_crab",
+    "name": "Spiced Chili Crab",
+    "category": "food",
+    "stats": {
+      "Sta": 12,
+      "Spi": 12
+    },
+    "icon": "inv_misc_food_48",
+    "desc": "Use: Increases Stamina and Spirit by 12 for 15 min (Well Fed).",
+    "level": 40,
+    "itemId": 12216
+  },
+  "food_dirges_chops": {
+    "id": "food_dirges_chops",
+    "name": "Dirge's Kickin' Chimaerok Chops",
+    "category": "food",
+    "stats": {
+      "Sta": 25
+    },
+    "icon": "inv_misc_food_65",
+    "desc": "Use: Increases Stamina by 25 for 15 min (Well Fed).",
+    "level": 55,
+    "itemId": 21023
+  },
+  "elixir_mongoose": {
+    "id": "elixir_mongoose",
+    "name": "Elixir of the Mongoose",
+    "category": "potion",
+    "stats": {
+      "Agi": 25,
+      "Crit": 2
+    },
+    "icon": "inv_potion_32",
+    "desc": "Use: Increases Agility by 25 and chance to get a critical strike by 2% for 1 hr.",
+    "level": 46,
+    "itemId": 13452
+  },
+  "elixir_giants": {
+    "id": "elixir_giants",
+    "name": "Elixir of Giants",
+    "category": "potion",
+    "stats": {
+      "Str": 25
+    },
+    "icon": "inv_potion_61",
+    "desc": "Use: Increases Strength by 25 for 1 hr.",
+    "level": 46,
+    "itemId": 9206
+  },
+  "elixir_greater_agi": {
+    "id": "elixir_greater_agi",
+    "name": "Elixir of Greater Agility",
+    "category": "potion",
+    "stats": {
+      "Agi": 25
+    },
+    "icon": "inv_potion_94",
+    "desc": "Use: Increases Agility by 25 for 1 hr.",
+    "level": 38,
+    "itemId": 9187
+  },
+  "elixir_greater_int": {
+    "id": "elixir_greater_int",
+    "name": "Elixir of Greater Intellect",
+    "category": "potion",
+    "stats": {
+      "Int": 25
+    },
+    "icon": "inv_potion_10",
+    "desc": "Use: Increases Intellect by 25 for 1 hr.",
+    "level": 37,
+    "itemId": 9179
+  },
+  "elixir_arcane": {
+    "id": "elixir_arcane",
+    "name": "Arcane Elixir",
+    "category": "potion",
+    "stats": {
+      "SP": 20
+    },
+    "icon": "inv_potion_30",
+    "desc": "Use: Increases spell damage by up to 20 for 30 min.",
+    "level": 37,
+    "itemId": 9155
+  },
+  "elixir_greater_arcane": {
+    "id": "elixir_greater_arcane",
+    "name": "Greater Arcane Elixir",
+    "category": "potion",
+    "stats": {
+      "SP": 35
+    },
+    "icon": "inv_potion_25",
+    "desc": "Use: Increases spell damage by up to 35 for 1 hr.",
+    "level": 47,
+    "itemId": 13454
+  },
+  "elixir_greater_firepower": {
+    "id": "elixir_greater_firepower",
+    "name": "Elixir of Greater Firepower",
+    "category": "potion",
+    "stats": {
+      "FireSP": 40
+    },
+    "icon": "inv_potion_60",
+    "desc": "Use: Increases Fire spell damage by up to 40 for 30 min.",
+    "level": 40,
+    "itemId": 21546
+  },
+  "elixir_shadow_power": {
+    "id": "elixir_shadow_power",
+    "name": "Elixir of Shadow Power",
+    "category": "potion",
+    "stats": {
+      "ShadowSP": 40
+    },
+    "icon": "inv_potion_46",
+    "desc": "Use: Increases Shadow spell damage by up to 40 for 30 min.",
+    "level": 40,
+    "itemId": 9264
+  },
+  "elixir_frost_power": {
+    "id": "elixir_frost_power",
+    "name": "Elixir of Frost Power",
+    "category": "potion",
+    "stats": {
+      "FrostSP": 15
+    },
+    "icon": "inv_potion_03",
+    "desc": "Use: Increases Frost spell damage by up to 15 for 30 min.",
+    "level": 28,
+    "itemId": 17708
+  },
+  "elixir_mageblood": {
+    "id": "elixir_mageblood",
+    "name": "Mageblood Potion",
+    "category": "potion",
+    "stats": {
+      "MP5": 12
+    },
+    "icon": "inv_potion_45",
+    "desc": "Use: Regenerate 12 mana per 5 sec for 1 hr.",
+    "level": 40,
+    "itemId": 20007
+  },
+  "elixir_superior_defense": {
+    "id": "elixir_superior_defense",
+    "name": "Elixir of Superior Defense",
+    "category": "potion",
+    "stats": {
+      "Armor": 450
+    },
+    "icon": "inv_potion_66",
+    "desc": "Use: Increases Armor by 450 for 1 hr.",
+    "level": 43,
+    "itemId": 13445
+  },
+  "elixir_firewater": {
+    "id": "elixir_firewater",
+    "name": "Winterfall Firewater",
+    "category": "potion",
+    "stats": {
+      "AP": 35
+    },
+    "icon": "inv_potion_92",
+    "desc": "Use: Increases Melee Attack Power by 35 and size for 20 min.",
+    "level": 45,
+    "itemId": 12820
+  },
+  "elixir_juju_power": {
+    "id": "elixir_juju_power",
+    "name": "Juju Power",
+    "category": "potion",
+    "stats": {
+      "Str": 30
+    },
+    "icon": "inv_misc_monsterscales_11",
+    "desc": "Use: Increases Strength by 30 for 30 min.",
+    "level": 55,
+    "itemId": 12451
+  },
+  "elixir_juju_might": {
+    "id": "elixir_juju_might",
+    "name": "Juju Might",
+    "category": "potion",
+    "stats": {
+      "AP": 40
+    },
+    "icon": "inv_misc_monsterscales_07",
+    "desc": "Use: Increases Attack Power by 40 for 10 min.",
+    "level": 55,
+    "itemId": 12460
+  },
+  "elixir_roids": {
+    "id": "elixir_roids",
+    "name": "R.O.I.D.S.",
+    "category": "potion",
+    "stats": {
+      "Str": 25
+    },
+    "icon": "inv_stone_15",
+    "desc": "Use: Increases Strength by 25 for 60 min (Blasted Lands).",
+    "level": 45,
+    "itemId": 8410
+  },
+  "elixir_scorpok": {
+    "id": "elixir_scorpok",
+    "name": "Ground Scorpok Assay",
+    "category": "potion",
+    "stats": {
+      "Agi": 25
+    },
+    "icon": "inv_misc_dust_02",
+    "desc": "Use: Increases Agility by 25 for 60 min (Blasted Lands).",
+    "level": 45,
+    "itemId": 8412
+  },
+  "flask_supreme_power": {
+    "id": "flask_supreme_power",
+    "name": "Flask of Supreme Power",
+    "category": "potion",
+    "stats": {
+      "SP": 150
+    },
+    "icon": "inv_potion_41",
+    "desc": "Use: Increases spell damage by up to 150 for 2 hrs. Persists through death.",
+    "level": 50,
+    "itemId": 13512
+  },
+  "flask_titans": {
+    "id": "flask_titans",
+    "name": "Flask of the Titans",
+    "category": "potion",
+    "stats": {
+      "HP": 1200
+    },
+    "icon": "inv_potion_62",
+    "desc": "Use: Increases maximum health by 1200 for 2 hrs. Persists through death.",
+    "level": 50,
+    "itemId": 13510
+  },
+  "flask_distilled_wisdom": {
+    "id": "flask_distilled_wisdom",
+    "name": "Flask of Distilled Wisdom",
+    "category": "potion",
+    "stats": {
+      "Mana": 2000
+    },
+    "icon": "inv_potion_97",
+    "desc": "Use: Increases maximum mana by 2000 for 2 hrs. Persists through death.",
+    "level": 50,
+    "itemId": 13511
+  },
+  "scroll_str_3": {
+    "id": "scroll_str_3",
+    "name": "Scroll of Strength III",
+    "category": "scroll",
+    "stats": {
+      "Str": 13
+    },
+    "icon": "inv_scroll_02",
+    "desc": "Use: Increases Strength by 13 for 30 min.",
+    "level": 40,
+    "itemId": 4425
+  },
+  "scroll_str_4": {
+    "id": "scroll_str_4",
+    "name": "Scroll of Strength IV",
+    "category": "scroll",
+    "stats": {
+      "Str": 17
+    },
+    "icon": "inv_scroll_02",
+    "desc": "Use: Increases Strength by 17 for 30 min.",
+    "level": 55,
+    "itemId": 10310
+  },
+  "scroll_agi_3": {
+    "id": "scroll_agi_3",
+    "name": "Scroll of Agility III",
+    "category": "scroll",
+    "stats": {
+      "Agi": 13
+    },
+    "icon": "inv_scroll_02",
+    "desc": "Use: Increases Agility by 13 for 30 min.",
+    "level": 40,
+    "itemId": 4426
+  },
+  "scroll_agi_4": {
+    "id": "scroll_agi_4",
+    "name": "Scroll of Agility IV",
+    "category": "scroll",
+    "stats": {
+      "Agi": 17
+    },
+    "icon": "inv_scroll_02",
+    "desc": "Use: Increases Agility by 17 for 30 min.",
+    "level": 55,
+    "itemId": 10309
+  },
+  "scroll_int_3": {
+    "id": "scroll_int_3",
+    "name": "Scroll of Intellect III",
+    "category": "scroll",
+    "stats": {
+      "Int": 13
+    },
+    "icon": "inv_scroll_01",
+    "desc": "Use: Increases Intellect by 13 for 30 min.",
+    "level": 40,
+    "itemId": 4419
+  },
+  "scroll_int_4": {
+    "id": "scroll_int_4",
+    "name": "Scroll of Intellect IV",
+    "category": "scroll",
+    "stats": {
+      "Int": 17
+    },
+    "icon": "inv_scroll_01",
+    "desc": "Use: Increases Intellect by 17 for 30 min.",
+    "level": 55,
+    "itemId": 10308
+  },
+  "scroll_sta_3": {
+    "id": "scroll_sta_3",
+    "name": "Scroll of Stamina III",
+    "category": "scroll",
+    "stats": {
+      "Sta": 13
+    },
+    "icon": "inv_scroll_07",
+    "desc": "Use: Increases Stamina by 13 for 30 min.",
+    "level": 40,
+    "itemId": 4422
+  },
+  "scroll_sta_4": {
+    "id": "scroll_sta_4",
+    "name": "Scroll of Stamina IV",
+    "category": "scroll",
+    "stats": {
+      "Sta": 17
+    },
+    "icon": "inv_scroll_07",
+    "desc": "Use: Increases Stamina by 17 for 30 min.",
+    "level": 55,
+    "itemId": 10307
+  },
+  "scroll_prot_3": {
+    "id": "scroll_prot_3",
+    "name": "Scroll of Protection III",
+    "category": "scroll",
+    "stats": {
+      "Armor": 180
+    },
+    "icon": "inv_scroll_07",
+    "desc": "Use: Increases Armor by 180 for 30 min.",
+    "level": 40,
+    "itemId": 4421
+  },
+  "scroll_prot_4": {
+    "id": "scroll_prot_4",
+    "name": "Scroll of Protection IV",
+    "category": "scroll",
+    "stats": {
+      "Armor": 240
+    },
+    "icon": "inv_scroll_07",
+    "desc": "Use: Increases Armor by 240 for 30 min.",
+    "level": 55,
+    "itemId": 10305
+  },
+  "oil_wizard_std": {
+    "id": "oil_wizard_std",
+    "name": "Wizard Oil",
+    "category": "oil",
+    "stats": {
+      "SP": 24
+    },
+    "icon": "inv_potion_104",
+    "desc": "Use: Coats weapon, increasing Spell Damage by 24 for 30 min.",
+    "level": 40,
+    "itemId": 20750
+  },
+  "oil_brilliant_wizard": {
+    "id": "oil_brilliant_wizard",
+    "name": "Brilliant Wizard Oil",
+    "category": "oil",
+    "stats": {
+      "SP": 36,
+      "Crit": 1
+    },
+    "icon": "inv_potion_105",
+    "desc": "Use: Coats weapon, increasing Spell Damage by 36 and Spell Crit by 1% for 30 min.",
+    "level": 45,
+    "itemId": 20749
+  },
+  "oil_lesser_mana": {
+    "id": "oil_lesser_mana",
+    "name": "Lesser Mana Oil",
+    "category": "oil",
+    "stats": {
+      "MP5": 8
+    },
+    "icon": "inv_potion_99",
+    "desc": "Use: Coats weapon, restoring 8 Mana every 5 sec for 30 min.",
+    "level": 40,
+    "itemId": 20747
+  },
+  "oil_brilliant_mana": {
+    "id": "oil_brilliant_mana",
+    "name": "Brilliant Mana Oil",
+    "category": "oil",
+    "stats": {
+      "MP5": 12,
+      "Healing": 25
+    },
+    "icon": "inv_potion_100",
+    "desc": "Use: Coats weapon, restoring 12 Mana every 5 sec and +25 Healing for 30 min.",
+    "level": 45,
+    "itemId": 20748
+  },
+  "stone_dense_sharp": {
+    "id": "stone_dense_sharp",
+    "name": "Dense Sharpening Stone",
+    "category": "oil",
+    "stats": {
+      "AP": 16
+    },
+    "icon": "inv_stone_sharpeningstone_05",
+    "desc": "Use: Increases weapon damage by +8 for 30 min.",
+    "level": 35,
+    "itemId": 12404
+  },
+  "stone_elemental_sharp": {
+    "id": "stone_elemental_sharp",
+    "name": "Elemental Sharpening Stone",
+    "category": "oil",
+    "stats": {
+      "Crit": 2
+    },
+    "icon": "inv_stone_02",
+    "desc": "Use: Increases melee critical strike chance by 2% for 30 min.",
+    "level": 50,
+    "itemId": 18262
   }
 }
