@@ -5666,6 +5666,245 @@
     background: #1d4ed8;
   }
 
+  /* === WOWSIMS FOREVER APL ROTATION TAB === */
+  .ws-apl-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 280px;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 1080px) {
+    .ws-apl-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+  .ws-apl-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+    padding-bottom: 8px;
+    margin-bottom: 14px;
+  }
+  .ws-apl-subtabs {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .ws-apl-subtab {
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: #94a3b8;
+    font-size: 0.84rem;
+    font-weight: 700;
+    padding: 6px 12px;
+    cursor: pointer;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .ws-apl-subtab:hover { color: #e2e8f0; }
+  .ws-apl-subtab.active {
+    color: #ffffff;
+    border-bottom-color: #3b82f6;
+  }
+  .ws-apl-group-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 4px;
+    margin-top: 10px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+  }
+  .ws-apl-group-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.96rem;
+    font-weight: 800;
+    color: #f8fafc;
+  }
+  .ws-apl-card {
+    background: #0b111d;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 6px;
+    padding: 9px 12px;
+    margin-top: 7px;
+    transition: border-color 0.15s, opacity 0.15s;
+  }
+  .ws-apl-card:hover {
+    border-color: rgba(96, 165, 250, 0.45);
+  }
+  .ws-apl-card.is-disabled {
+    opacity: 0.48;
+  }
+  .ws-apl-card.is-locked {
+    border-color: rgba(245, 158, 11, 0.45);
+    background: rgba(30, 22, 16, 0.55);
+  }
+  .ws-apl-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .ws-apl-if-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    flex-wrap: wrap;
+    flex: 1;
+    font-size: 0.8rem;
+  }
+  .ws-apl-handle {
+    color: #64748b;
+    font-weight: 800;
+    cursor: grab;
+    user-select: none;
+    padding-top: 2px;
+  }
+  .ws-apl-sel {
+    background: #131c2e;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    color: #e2e8f0;
+    border-radius: 4px;
+    padding: 3px 7px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    outline: none;
+    cursor: pointer;
+  }
+  .ws-apl-sel:focus { border-color: #3b82f6; }
+  .ws-apl-num {
+    background: #131c2e;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    color: #f8fafc;
+    border-radius: 4px;
+    padding: 3px 7px;
+    font-size: 0.78rem;
+    width: 64px;
+    outline: none;
+  }
+  .ws-apl-clause-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding-left: 10px;
+    border-left: 2px solid rgba(59, 130, 246, 0.35);
+    margin-top: 2px;
+  }
+  .ws-apl-clause-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .ws-apl-action-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+    padding-left: 18px;
+    font-size: 0.82rem;
+  }
+  .ws-apl-spell-ico {
+    width: 20px;
+    height: 20px;
+    border-radius: 3px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background-size: cover;
+    background-position: center;
+    flex-shrink: 0;
+  }
+  .ws-apl-card-tools {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .ws-apl-icon-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    color: #94a3b8;
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-size: 0.78rem;
+    cursor: pointer;
+  }
+  .ws-apl-icon-btn:hover {
+    background: rgba(59, 130, 246, 0.16);
+    color: #ffffff;
+  }
+  .ws-apl-warn {
+    color: #f59e0b;
+    font-size: 0.92rem;
+    cursor: help;
+    padding: 0 3px;
+  }
+  .ws-apl-plus-btn {
+    background: transparent;
+    border: 1px dashed rgba(34, 197, 94, 0.45);
+    color: #4ade80;
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-size: 0.76rem;
+    font-weight: 800;
+    cursor: pointer;
+    margin-top: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .ws-apl-plus-btn:hover {
+    background: rgba(34, 197, 94, 0.14);
+    border-color: #4ade80;
+  }
+  .ws-apl-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(148, 163, 184, 0.14);
+    flex-wrap: wrap;
+  }
+  .ws-apl-primary-btn {
+    background: #2563eb;
+    color: #ffffff;
+    border: none;
+    border-radius: 5px;
+    padding: 7px 14px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .ws-apl-primary-btn:hover { background: #1d4ed8; }
+  .ws-apl-rail-card {
+    background: rgba(11, 17, 29, 0.88);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+  }
+  .ws-apl-rail-title {
+    font-size: 0.86rem;
+    font-weight: 800;
+    color: #f8fafc;
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
   /* Combat Log View */
   .ws-log-box {
     max-block-size: 540px;
@@ -6218,52 +6457,117 @@
           </div>
         </details>
 
-        <!-- APL ROTATION PANEL -->
-        <div class="panel" id="apl-rotation-panel">
-          <div class="panel-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-            <div>
-              <h2><span>⚡</span> Rotation</h2>
-              <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 2px;">Every global cooldown, the sim casts the <strong>first available</strong> action from top to bottom. Auto-attacks run in the background.</div>
+        <!-- WOWSIMS FOREVER APL ROTATION WORKSPACE -->
+        <div class="panel" id="apl-rotation-panel" style="padding: 14px 16px;">
+          <div class="ws-apl-topbar">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <span style="font-size:0.95rem;font-weight:800;color:#f8fafc;">APL ▾</span>
+              <span id="rot-active-name" style="font-size:0.78rem;color:#fbbf24;font-weight:700;"></span>
+              <button type="button" class="ws-ref-btn" onclick="autoOptimizeRotationForCurrentGear()" style="border-color:rgba(251,191,36,0.45);color:#fde68a;">✨ Auto-Optimize (Lvl-Aware)</button>
+            </div>
+            <div class="ws-apl-subtabs">
+              <button type="button" class="ws-apl-subtab" data-apl-tab="priority" onclick="wsSwitchAplSubTab('priority')">Priority List</button>
+              <button type="button" class="ws-apl-subtab active" data-apl-tab="groups" onclick="wsSwitchAplSubTab('groups')">Action Groups</button>
+              <button type="button" class="ws-apl-subtab" data-apl-tab="variables" onclick="wsSwitchAplSubTab('variables')">Variables</button>
             </div>
           </div>
 
-          <div class="rot-section-title"><span class="num">1</span> Choose a rotation <span class="hint">Click any card to load it &amp; re-simulate</span></div>
-          <div id="rotation-presets-container"></div>
-          <div id="dynamic-rot-telemetry-banner" style="margin-top: 8px; font-size: 0.72rem; color: #94a3b8; line-height: 1.4;">
-            <span id="dynamic-rot-telemetry-text">🔬 <strong>Auto-optimizer:</strong> tests spell combinations for your exact level, gear and talents, drops actions that lower damage, and orders the rest by priority.</span>
-          </div>
-
-          <div class="rot-section-title"><span class="num">2</span> Active rotation <span id="rot-active-name" style="color:#ffd700; text-transform:none; letter-spacing:0;"></span><span class="hint">Top = highest priority • tweak freely, DPS updates live</span></div>
-          <div id="rotation-flow-banner" style="background: rgba(16, 22, 34, 0.85); border: 1px solid #2b3548; border-radius: 6px; padding: 10px 14px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
-            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;" id="rotation-flow-steps"></div>
-            <div style="font-size: 0.72rem; color: var(--text-muted);" id="rotation-mana-estimate"></div>
-          </div>
-
-          <!-- UNIFIED SHAMAN 4-ELEMENT TOTEM BAR (100% synced with Rotation Steps below) -->
-          <div id="totems-panel" style="display: none; margin-bottom: 12px; padding: 10px 12px; background: rgba(15, 21, 33, 0.85); border: 1px solid rgba(59, 130, 246, 0.35); border-radius: 6px;">
-            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-bottom: 8px;">
-              <div style="font-size: 0.74rem; font-weight: 700; color: #60a5fa; display: flex; align-items: center; gap: 6px;">
-                <span>🌀</span> Active Totems in Rotation: <strong id="current-totems-summary-lbl" style="color: #f8fafc;">None</strong>
+          <div class="ws-apl-layout">
+            <!-- LEFT MAIN APL EDITOR -->
+            <div style="min-width:0;">
+              <!-- UNIFIED SHAMAN 4-ELEMENT TOTEM BAR (100% synced with APL) -->
+              <div id="totems-panel" style="display: none; margin-bottom: 12px; padding: 10px 12px; background: rgba(15, 21, 33, 0.85); border: 1px solid rgba(59, 130, 246, 0.35); border-radius: 6px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-bottom: 8px;">
+                  <div style="font-size: 0.74rem; font-weight: 700; color: #60a5fa; display: flex; align-items: center; gap: 6px;">
+                    <span>🌀</span> Active Totems in Rotation: <strong id="current-totems-summary-lbl" style="color: #f8fafc;">None</strong>
+                  </div>
+                  <span style="font-size: 0.68rem; color: #94a3b8;">1 totem per element • Syncs with Totem Maintenance group</span>
+                </div>
+                <div id="totems-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 8px;"></div>
               </div>
-              <span style="font-size: 0.68rem; color: #94a3b8;">1 totem per element • Swapping updates the rotation below</span>
-            </div>
-            <div id="totems-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 8px;"></div>
-          </div>
 
-          <div class="rot-list" id="rotation-list-container"></div>
-
-          <details class="rot-details">
-            <summary>➕ Customize: add a step or reset</summary>
-            <div style="margin-top: 8px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
-              <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                <span style="font-size: 0.74rem; font-weight: 700; color: var(--gold-bright); text-transform: uppercase;">Add spell:</span>
-                <select id="add-spell-select" onchange="onAddSpellSelectChanged()" style="background: #141720; border: 1px solid #283040; color: #fff; border-radius: 5px; padding: 4px 8px; font-size: 0.76rem; outline: none;"></select>
-                <select id="add-condition-select" style="background: #141720; border: 1px solid #283040; color: #fff; border-radius: 5px; padding: 4px 8px; font-size: 0.76rem; outline: none;"></select>
-                <button class="btn btn-secondary btn-sm" onclick="addNewActionToRotation()" style="color: #2ecc71; border-color: #2ecc71; font-weight: 700;">➕ Add to rotation</button>
+              <!-- SUB-TAB 1: PRIORITY LIST -->
+              <div id="ws-apl-pane-priority" style="display:none;">
+                <div style="font-size:0.76rem;color:#94a3b8;margin-bottom:8px;">
+                  Evaluated top-to-bottom on every GCD. Reference Action Groups (e.g. <strong>Single Target</strong> vs <strong>AOE</strong>) or cast spells directly.
+                </div>
+                <div id="ws-apl-priority-list"></div>
+                <div class="ws-apl-footer">
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button type="button" class="ws-apl-primary-btn" onclick="wsAplAddPriorityAction('cast')">+ New Action</button>
+                    <button type="button" class="ws-ref-btn" onclick="wsAplAddPriorityAction('group_ref')">+ Group Reference</button>
+                  </div>
+                  <button type="button" class="ws-ref-btn" onclick="wsAplResetToDefault()" style="color:#f87171;border-color:rgba(248,113,113,0.4);">✕ Reset APL</button>
+                </div>
               </div>
-              <button class="btn btn-secondary btn-sm" onclick="resetRotationToDefault()" style="color: #ff7675; border-color: #ff7675;">↺ Reset to first preset</button>
+
+              <!-- SUB-TAB 2: ACTION GROUPS (WOWSIMS FOREVER DEFAULT VIEW) -->
+              <div id="ws-apl-pane-groups">
+                <div style="font-size:0.86rem;font-weight:800;color:#e2e8f0;margin-bottom:6px;display:flex;align-items:center;gap:6px;">
+                  <span>Action Groups</span>
+                  <span style="font-size:0.72rem;color:#94a3b8;font-weight:500;">Reusable rotation blocks scaled to your current level</span>
+                </div>
+                <div id="ws-apl-groups-container"></div>
+                <div class="ws-apl-footer">
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button type="button" class="ws-apl-primary-btn" onclick="wsAplAddGroup()">+ New Action Group</button>
+                    <button type="button" class="ws-ref-btn" onclick="wsAplPasteGroup()" id="ws-apl-paste-group-btn" style="opacity:0.65;">📋 Paste Action Group</button>
+                  </div>
+                  <button type="button" class="ws-ref-btn" onclick="wsAplResetToDefault()" style="color:#f87171;border-color:rgba(248,113,113,0.4);">✕ Reset APL</button>
+                </div>
+              </div>
+
+              <!-- SUB-TAB 3: VARIABLES -->
+              <div id="ws-apl-pane-variables" style="display:none;">
+                <div style="font-size:0.78rem;color:#94a3b8;margin-bottom:10px;">
+                  Define named thresholds or reusable values (referenced inside APL Compare conditions).
+                </div>
+                <div id="ws-apl-variables-container"></div>
+                <div class="ws-apl-footer">
+                  <button type="button" class="ws-apl-primary-btn" onclick="wsAplAddVariable()">+ New Variable</button>
+                  <button type="button" class="ws-ref-btn" onclick="wsAplResetToDefault()" style="color:#f87171;border-color:rgba(248,113,113,0.4);">✕ Reset APL</button>
+                </div>
+              </div>
+
+              <!-- Compact Flow Summary Strip -->
+              <div id="rotation-flow-banner" style="background: rgba(16, 22, 34, 0.72); border: 1px solid #243045; border-radius: 6px; padding: 8px 12px; margin-top: 12px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+                <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;" id="rotation-flow-steps"></div>
+                <div style="font-size: 0.72rem; color: var(--text-muted);" id="rotation-mana-estimate"></div>
+              </div>
+
+              <!-- Hidden legacy container hooks kept for 100% backward compatibility -->
+              <div style="display:none;">
+                <div id="rotation-list-container"></div>
+                <select id="add-spell-select"></select>
+                <select id="add-condition-select"></select>
+                <div id="dynamic-rot-telemetry-banner"><span id="dynamic-rot-telemetry-text"></span></div>
+              </div>
             </div>
-          </details>
+
+            <!-- RIGHT SIDEBAR RAIL (PRESETS, SAVED ROTATIONS, SIML EXPORT/IMPORT) -->
+            <div style="min-width:0;">
+              <div class="ws-apl-rail-card">
+                <div class="ws-apl-rail-title"><span>Preset Configurations</span></div>
+                <div id="rotation-presets-container" style="display:flex;flex-direction:column;gap:6px;"></div>
+              </div>
+
+              <div class="ws-apl-rail-card">
+                <div class="ws-apl-rail-title"><span>Saved Rotations</span></div>
+                <div id="ws-saved-rotations-list" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;"></div>
+                <div style="font-size:0.72rem;color:#94a3b8;margin-bottom:4px;">Rotation Name</div>
+                <input type="text" id="ws-save-rot-name" class="ws-save-input" placeholder="e.g. Lvl 48 Enh BiS" style="width:100%;margin-bottom:8px;">
+                <button type="button" class="ws-apl-primary-btn" style="width:100%;justify-content:center;" onclick="wsSaveRotationProfile()">Save Rotation</button>
+              </div>
+
+              <div class="ws-apl-rail-card">
+                <div class="ws-apl-rail-title"><span>SIML / APL</span></div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                  <button type="button" class="ws-apl-primary-btn" style="justify-content:center;padding:7px 8px;font-size:0.76rem;" onclick="wsExportSiml()">↪ Export SIML</button>
+                  <button type="button" class="ws-apl-primary-btn" style="justify-content:center;padding:7px 8px;font-size:0.76rem;" onclick="wsImportSiml()">↩ Import SIML</button>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
         <!-- HEALING ANALYSIS PANEL (HEALER CLASSES ONLY) -->
@@ -9568,6 +9872,17 @@
     }
 
     function renderRotationUI() {
+      if (typeof wsRenderAplFromExternal === 'function') {
+        wsRenderAplFromExternal();
+      }
+      renderRotationFlowSummary();
+      if (activeCharacterClass === 'shaman' && typeof syncTotemsFromRotation === 'function') {
+        syncTotemsFromRotation();
+      }
+      return;
+    }
+
+    function _legacyRenderRotationUI_unused() {
       const container = document.getElementById('rotation-actions-list') || document.getElementById('rotation-list-container');
       if (!container) return;
       container.innerHTML = '';
@@ -18248,42 +18563,118 @@
               const isShock = (sid === 8045 || sid === 8052 || sid === 8056);
               if (isShock && t < shockCdUntil) continue;
 
-              // Check condition
-              const cond = step.condition || 'on_cd';
-              if (cond === 'dot_not_active') {
-                if (activeDots[sid] && t < activeDots[sid].until) continue;
-              } else if (cond === 'buff_not_active') {
-                if (sid === 324 && lsCharges > 0) continue;
-                if (sid === 6774 && t < sliceDiceActiveUntil) continue;
-                if (sid === 20375 && t < sealCommandUntil) continue;
-              } else if (cond === 'totem_le_1s') {
-                if ([8512, 8835, 8177, 15107, 25908, 10595].includes(sid)) {
-                  if ((airTotemUntil - t) > 1.0) continue;
-                } else if ([8075, 8071, 8143, 2484, 5730].includes(sid)) {
-                  if ((earthTotemUntil - t) > 1.0) continue;
-                } else if ([5675, 5394, 8166, 8184, 8170].includes(sid)) {
-                  if ((waterTotemUntil - t) > 1.0) continue;
-                } else {
-                  if ((totemActiveUntil - t) > 1.0) continue;
+              // Check condition (supports BOTH WoWSims compound condTree AND legacy condition strings!)
+              if (step.condTree && step.condTree.op && step.condTree.op !== 'none') {
+                const evalCondNode = (node) => {
+                  if (!node || !node.op || node.op === 'none') return true;
+                  if (node.op === 'all') return (node.clauses || []).every(evalCondNode);
+                  if (node.op === 'any') return (node.clauses || []).length === 0 || (node.clauses || []).some(evalCondNode);
+                  if (node.op === 'not') return !evalCondNode((node.clauses && node.clauses[0]) || null);
+                  if (node.op === 'aura_known') {
+                    const a = String(node.aura || '').toLowerCase();
+                    if (a.includes('maelstrom')) return maelstromRank > 0;
+                    if (a.includes('stormstrike')) return stormstrikeRank > 0;
+                    if (a.includes('flurry')) return flurryShamanRank > 0;
+                    return true;
+                  }
+                  if (node.op === 'aura_active') {
+                    const a = String(node.aura || '').toLowerCase();
+                    if (a.includes('stormstrike')) return stormstrikeNatureCharges > 0;
+                    if (a.includes('flurry')) return flurryCharges > 0;
+                    if (a.includes('crusader') || a.includes('holy strength')) return t <= crusaderActiveUntil;
+                    if (a.includes('lightning shield')) return lsCharges > 0;
+                    if (a.includes('slice')) return t < sliceDiceActiveUntil;
+                    if (a.includes('seal')) return t < sealCommandUntil;
+                    return false;
+                  }
+                  if (node.op === 'dot_missing') {
+                    const overlapSec = Math.max(0, (Number(step.overlapMs) || 0) / 1000.0);
+                    return !(activeDots[sid] && (activeDots[sid].until - t) > overlapSec);
+                  }
+                  if (node.op === 'totem_expiring') {
+                    if ([8512, 8835, 8177, 15107, 25908, 10595].includes(sid)) return (airTotemUntil - t) <= 1.0;
+                    if ([8075, 8071, 8143, 2484, 5730].includes(sid)) return (earthTotemUntil - t) <= 1.0;
+                    if ([5675, 5394, 8166, 8184, 8170].includes(sid)) return (waterTotemUntil - t) <= 1.0;
+                    return (totemActiveUntil - t) <= 1.0;
+                  }
+                  if (node.op === 'compare') {
+                    let lhs = 0;
+                    const m = node.metric || 'aura_stacks';
+                    if (m === 'aura_stacks') {
+                      const a = String(node.aura || '').toLowerCase();
+                      if (a.includes('maelstrom')) lhs = maelstromStacks;
+                      else if (a.includes('sunder')) lhs = sunderStacks;
+                      else if (a.includes('scorch')) lhs = scorchStacks;
+                      else if (a.includes('lightning shield')) lhs = lsCharges;
+                    } else if (m === 'mana_pct') {
+                      lhs = maxMana > 0 ? (curMana / maxMana) * 100 : 100;
+                    } else if (m === 'target_count') {
+                      lhs = Math.max(1, Number(reqBody.num_targets || reqBody.numTargets || 1));
+                    } else if (m === 'time_remaining') {
+                      lhs = Math.max(0, duration - t);
+                    } else if (m === 'time_to_next_auto') {
+                      lhs = Math.max(0, nextSwingTime - t);
+                    } else if (m === 'talent_rank') {
+                      const a = String(node.aura || '').toLowerCase();
+                      if (a.includes('maelstrom')) lhs = maelstromRank;
+                      else if (a.includes('flurry')) lhs = flurryShamanRank;
+                      else if (a.includes('stormstrike')) lhs = stormstrikeRank;
+                      else if (a.includes('elemental')) lhs = elemWpnRank;
+                    } else if (m === 'rage') {
+                      lhs = rage;
+                    } else if (m === 'combo_points') {
+                      lhs = comboPoints;
+                    }
+                    const rhs = Number(node.val || 0);
+                    const cmp = node.cmp || '>=';
+                    if (cmp === '==') return Math.abs(lhs - rhs) < 0.001;
+                    if (cmp === '!=') return Math.abs(lhs - rhs) >= 0.001;
+                    if (cmp === '>=') return lhs >= rhs;
+                    if (cmp === '<=') return lhs <= rhs;
+                    if (cmp === '>') return lhs > rhs;
+                    if (cmp === '<') return lhs < rhs;
+                  }
+                  return true;
+                };
+                if (!evalCondNode(step.condTree)) continue;
+              } else {
+                const cond = step.condition || 'on_cd';
+                if (cond === 'dot_not_active') {
+                  const overlapSec = Math.max(0, (Number(step.overlapMs) || 0) / 1000.0);
+                  if (activeDots[sid] && (activeDots[sid].until - t) > overlapSec) continue;
+                } else if (cond === 'buff_not_active') {
+                  if (sid === 324 && lsCharges > 0) continue;
+                  if (sid === 6774 && t < sliceDiceActiveUntil) continue;
+                  if (sid === 20375 && t < sealCommandUntil) continue;
+                } else if (cond === 'totem_le_1s') {
+                  if ([8512, 8835, 8177, 15107, 25908, 10595].includes(sid)) {
+                    if ((airTotemUntil - t) > 1.0) continue;
+                  } else if ([8075, 8071, 8143, 2484, 5730].includes(sid)) {
+                    if ((earthTotemUntil - t) > 1.0) continue;
+                  } else if ([5675, 5394, 8166, 8184, 8170].includes(sid)) {
+                    if ((waterTotemUntil - t) > 1.0) continue;
+                  } else {
+                    if ((totemActiveUntil - t) > 1.0) continue;
+                  }
+                } else if (cond === 'rage_gt_40') {
+                  if (rage < 40) continue;
+                } else if (cond === 'rage_gt_30') {
+                  if (rage < 30) continue;
+                } else if (cond === 'cp_gt_4') {
+                  if (comboPoints < 4) continue;
+                } else if (cond === 'cp_gt_3') {
+                  if (comboPoints < 3) continue;
+                } else if (cond === 'stack_lt_5') {
+                  if (sid === 11597 && sunderStacks >= 5) continue;
+                  if (sid === 2948 && scorchStacks >= 5) continue;
+                } else if (cond === 'execute_phase') {
+                  if (t < duration * 0.80) continue;
+                } else if (cond === 'on_proc') {
+                  if (sid === 7384 && t > overpowerAvailableUntil) continue;
+                  if (sid === 11601 && t > revengeAvailableUntil) continue;
+                } else if (cond === 'maelstrom_5') {
+                  if (maelstromStacks < 5) continue;
                 }
-              } else if (cond === 'rage_gt_40') {
-                if (rage < 40) continue;
-              } else if (cond === 'rage_gt_30') {
-                if (rage < 30) continue;
-              } else if (cond === 'cp_gt_4') {
-                if (comboPoints < 4) continue;
-              } else if (cond === 'cp_gt_3') {
-                if (comboPoints < 3) continue;
-              } else if (cond === 'stack_lt_5') {
-                if (sid === 11597 && sunderStacks >= 5) continue;
-                if (sid === 2948 && scorchStacks >= 5) continue;
-              } else if (cond === 'execute_phase') {
-                if (t < duration * 0.80) continue;
-              } else if (cond === 'on_proc') {
-                if (sid === 7384 && t > overpowerAvailableUntil) continue;
-                if (sid === 11601 && t > revengeAvailableUntil) continue;
-              } else if (cond === 'maelstrom_5') {
-                if (maelstromStacks < 5) continue;
               }
 
               const rData = sInfo.data || {};
@@ -22933,6 +23324,656 @@
 
 
     
+    // =========================================================================
+    // WOWSIMS FOREVER APL ROTATION ENGINE (PRIORITY LIST, ACTION GROUPS, VARS)
+    // =========================================================================
+    let wsActiveAplSubTab = 'groups';
+    let wsAplCopiedGroup = null;
+    let wsAplInternalSync = false;
+    let wsAplState = {
+      priorityList: [],
+      groups: [],
+      variables: [
+        { name: 'maelstrom_ready', value: '5', desc: 'Maelstrom Weapon stacks required for instant cast' },
+        { name: 'aoe_targets', value: '2', desc: 'Target count threshold to switch to AOE Rotation' },
+        { name: 'mana_reserve_pct', value: '15', desc: 'Minimum Mana % before conserving shocks' }
+      ]
+    };
+
+    const WS_APL_AURAS = [
+      'Maelstrom Weapon', 'Stormstrike', 'Flurry', 'Holy Strength (Crusader)',
+      'Lightning Shield', 'Sunder Armor', 'Scorch', 'Slice and Dice', 'Seal of Command'
+    ];
+    const WS_APL_TOTEM_IDS = new Set([8512, 8835, 8177, 15107, 25908, 10595, 8075, 8071, 8143, 2484, 5730, 5675, 5394, 8166, 8184, 8170, 3599, 8190, 1535, 8227, 8181]);
+    const WS_APL_AOE_IDS = new Set([1535, 8190, 421, 1449, 120, 10, 1680, 845, 26573]);
+    const WS_APL_DOT_IDS = new Set([8052, 589, 172, 980, 8921, 5570, 1978, 772, 1943]);
+
+    function wsStepToAplAction(step) {
+      const sid = Number(step.spellId);
+      const isDot = WS_APL_DOT_IDS.has(sid) || step.condition === 'dot_not_active';
+      let condTree = step.condTree ? JSON.parse(JSON.stringify(step.condTree)) : { op: 'none' };
+      if (!step.condTree) {
+        const c = step.condition || 'on_cd';
+        if (c === 'maelstrom_5') {
+          condTree = {
+            op: 'all',
+            clauses: [
+              { op: 'aura_known', aura: 'Maelstrom Weapon' },
+              { op: 'compare', metric: 'aura_stacks', aura: 'Maelstrom Weapon', cmp: '==', val: 5 }
+            ]
+          };
+        } else if (c === 'totem_le_1s') {
+          condTree = { op: 'totem_expiring' };
+        } else if (c === 'buff_not_active') {
+          condTree = { op: 'not', clauses: [{ op: 'aura_active', aura: sid === 324 ? 'Lightning Shield' : (sid === 6774 ? 'Slice and Dice' : 'Seal of Command') }] };
+        } else if (c === 'dot_not_active') {
+          condTree = { op: 'none' }; // Multi Dot handles dot check cleanly
+        } else if (c === 'rage_gt_40') {
+          condTree = { op: 'compare', metric: 'rage', cmp: '>=', val: 40 };
+        } else if (c === 'rage_gt_30') {
+          condTree = { op: 'compare', metric: 'rage', cmp: '>=', val: 30 };
+        } else if (c === 'cp_gt_4') {
+          condTree = { op: 'compare', metric: 'combo_points', cmp: '>=', val: 4 };
+        } else if (c === 'cp_gt_3') {
+          condTree = { op: 'compare', metric: 'combo_points', cmp: '>=', val: 3 };
+        } else if (c === 'execute_phase') {
+          condTree = { op: 'compare', metric: 'time_remaining', cmp: '<=', val: 20 };
+        }
+      }
+      return {
+        id: 'act_' + Math.random().toString(36).slice(2, 9),
+        enabled: step.enabled !== false,
+        actionType: step.actionType || (isDot ? 'multidot' : 'cast'),
+        spellId: sid,
+        maxDots: step.maxDots || 1,
+        overlapMs: step.overlapMs || 0,
+        condition: step.condition || 'on_cd',
+        condTree
+      };
+    }
+
+    function wsBuildAplFromCurrentRotation() {
+      const steps = Array.isArray(currentRotation) ? currentRotation : [];
+      const totemActs = [];
+      const stActs = [];
+      const aoeActs = [];
+
+      steps.forEach(st => {
+        const sid = Number(st.spellId);
+        const act = wsStepToAplAction(st);
+        if (activeCharacterClass === 'shaman' && (WS_APL_TOTEM_IDS.has(sid) || sid === 324) && !WS_APL_AOE_IDS.has(sid)) {
+          totemActs.push(act);
+        } else if (WS_APL_AOE_IDS.has(sid)) {
+          aoeActs.push(act);
+        } else {
+          stActs.push(act);
+        }
+      });
+
+      const groups = [];
+      if (totemActs.length > 0) {
+        groups.push({ id: 'grp_totems', name: 'Totem & Buff Maintenance', collapsed: false, actions: totemActs });
+      }
+      groups.push({ id: 'grp_st', name: 'Single Target Rotation', collapsed: false, actions: stActs });
+      if (aoeActs.length > 0 || activeCharacterClass === 'shaman') {
+        const defaultAoe = aoeActs.length > 0 ? aoeActs : [
+          wsStepToAplAction({ spellId: 1535, condition: 'on_cd', enabled: true }),
+          wsStepToAplAction({ spellId: 8052, condition: 'dot_not_active', maxDots: 3, enabled: true })
+        ];
+        groups.push({ id: 'grp_aoe', name: 'AOE Rotation', collapsed: false, actions: defaultAoe });
+      }
+
+      const priorityList = [];
+      if (groups.some(g => g.id === 'grp_totems')) {
+        priorityList.push({ id: 'pr_totems', enabled: true, actionType: 'group_ref', groupId: 'grp_totems', condTree: { op: 'none' } });
+      }
+      if (groups.some(g => g.id === 'grp_aoe')) {
+        priorityList.push({
+          id: 'pr_aoe',
+          enabled: true,
+          actionType: 'group_ref',
+          groupId: 'grp_aoe',
+          condTree: { op: 'compare', metric: 'target_count', cmp: '>=', val: 2 }
+        });
+      }
+      priorityList.push({ id: 'pr_st', enabled: true, actionType: 'group_ref', groupId: 'grp_st', condTree: { op: 'none' } });
+
+      wsAplState.groups = groups;
+      wsAplState.priorityList = priorityList;
+    }
+
+    function wsFlattenAplToCurrentRotation() {
+      const flat = [];
+      const groupById = {};
+      wsAplState.groups.forEach(g => { groupById[g.id] = g; });
+
+      const pushAction = (act, guardCond) => {
+        if (!act || !act.enabled) return;
+        if (act.actionType === 'group_ref') {
+          const grp = groupById[act.groupId];
+          if (!grp) return;
+          const combinedGuard = (act.condTree && act.condTree.op !== 'none') ? act.condTree : guardCond;
+          (grp.actions || []).forEach(child => pushAction(child, combinedGuard));
+          return;
+        }
+        let mergedCond = act.condTree || { op: 'none' };
+        if (guardCond && guardCond.op && guardCond.op !== 'none') {
+          mergedCond = (mergedCond.op === 'none')
+            ? guardCond
+            : { op: 'all', clauses: [guardCond, mergedCond] };
+        }
+        if (act.actionType === 'multidot') {
+          const dotNode = { op: 'dot_missing' };
+          mergedCond = (mergedCond.op === 'none')
+            ? dotNode
+            : { op: 'all', clauses: [dotNode, mergedCond] };
+        }
+        flat.push({
+          spellId: Number(act.spellId),
+          condition: act.actionType === 'multidot' ? 'dot_not_active' : (act.condition || 'on_cd'),
+          enabled: act.enabled !== false,
+          actionType: act.actionType,
+          maxDots: act.maxDots || 1,
+          overlapMs: act.overlapMs || 0,
+          condTree: mergedCond
+        });
+      };
+
+      wsAplState.priorityList.forEach(item => pushAction(item, null));
+      wsAplInternalSync = true;
+      currentRotation = flat;
+      renderRotationFlowSummary();
+      if (activeCharacterClass === 'shaman' && typeof syncTotemsFromRotation === 'function') {
+        syncTotemsFromRotation();
+      }
+      if (typeof onSettingChanged === 'function') onSettingChanged();
+      wsAplInternalSync = false;
+    }
+
+    function wsRenderAplFromExternal() {
+      if (!wsAplInternalSync) {
+        wsBuildAplFromCurrentRotation();
+      }
+      wsRenderAplEditor();
+      wsRenderSavedRotations();
+    }
+
+    function wsSwitchAplSubTab(tabKey) {
+      wsActiveAplSubTab = tabKey || 'groups';
+      document.querySelectorAll('.ws-apl-subtab').forEach(b => {
+        b.classList.toggle('active', b.dataset.aplTab === wsActiveAplSubTab);
+      });
+      ['priority', 'groups', 'variables'].forEach(k => {
+        const el = document.getElementById('ws-apl-pane-' + k);
+        if (el) el.style.display = (k === wsActiveAplSubTab) ? '' : 'none';
+      });
+      wsRenderAplEditor();
+    }
+
+    function wsGetClassSpellOptionsHtml(selectedSid) {
+      const curLvl = getCurrentPlayerLevel();
+      const sids = Object.keys(availableSpells || {}).map(Number);
+      if (selectedSid && !sids.includes(Number(selectedSid))) sids.unshift(Number(selectedSid));
+      return sids.map(sid => {
+        const sInfo = getSpellDisplayInfo(sid, curLvl);
+        const label = sInfo ? (sInfo.baseName + (sInfo.rank ? ` (Rank ${sInfo.rank})` : '') + (!sInfo.isUnlocked ? ` [Lvl ${sInfo.reqLvl || '?'}]` : '')) : `Spell #${sid}`;
+        return `<option value="${sid}" ${Number(sid) === Number(selectedSid) ? 'selected' : ''}>${label}</option>`;
+      }).join('');
+    }
+
+    function wsRenderCondNodeHtml(node, pathExpr) {
+      const n = node || { op: 'none' };
+      const opOpts = [
+        ['none', '<None>'],
+        ['all', 'All Of'],
+        ['any', 'Any Of'],
+        ['not', 'Not'],
+        ['compare', 'Compare'],
+        ['aura_active', 'Aura Active'],
+        ['aura_known', 'Aura Known'],
+        ['dot_missing', 'DoT Missing'],
+        ['totem_expiring', 'Totem <= 1s']
+      ].map(([v, l]) => `<option value="${v}" ${n.op === v ? 'selected' : ''}>${l}</option>`).join('');
+
+      let extra = '';
+      if (n.op === 'aura_active' || n.op === 'aura_known') {
+        const aOpts = WS_APL_AURAS.map(a => `<option value="${a}" ${n.aura === a ? 'selected' : ''}>${a}</option>`).join('');
+        extra = `<select class="ws-apl-sel" onchange="wsAplSetCondField('${pathExpr}','aura',this.value)">${aOpts}</select>`;
+      } else if (n.op === 'compare') {
+        const mOpts = [
+          ['aura_stacks', 'Aura Num Stacks'],
+          ['mana_pct', 'Mana %'],
+          ['target_count', 'Target Count'],
+          ['time_remaining', 'Fight Remaining (s)'],
+          ['time_to_next_auto', 'Time To Next Auto (s)'],
+          ['talent_rank', 'Talent Rank'],
+          ['rage', 'Rage'],
+          ['combo_points', 'Combo Points']
+        ].map(([v, l]) => `<option value="${v}" ${(n.metric || 'aura_stacks') === v ? 'selected' : ''}>${l}</option>`).join('');
+        const cmpOpts = ['==', '!=', '>=', '<=', '>', '<'].map(c => `<option value="${c}" ${(n.cmp || '>=') === c ? 'selected' : ''}>${c}</option>`).join('');
+        const needsAura = (n.metric === 'aura_stacks' || n.metric === 'talent_rank' || !n.metric);
+        const auraSel = needsAura ? `<select class="ws-apl-sel" onchange="wsAplSetCondField('${pathExpr}','aura',this.value)">${WS_APL_AURAS.map(a => `<option value="${a}" ${(n.aura || 'Maelstrom Weapon') === a ? 'selected' : ''}>${a}</option>`).join('')}</select>` : '';
+        extra = `
+          <select class="ws-apl-sel" onchange="wsAplSetCondField('${pathExpr}','metric',this.value)">${mOpts}</select>
+          ${auraSel}
+          <select class="ws-apl-sel" style="width:52px;" onchange="wsAplSetCondField('${pathExpr}','cmp',this.value)">${cmpOpts}</select>
+          <span style="color:#94a3b8;font-size:0.74rem;">Constant</span>
+          <input type="number" class="ws-apl-num" value="${n.val ?? 0}" onchange="wsAplSetCondField('${pathExpr}','val',Number(this.value))">
+        `;
+      } else if (n.op === 'all' || n.op === 'any') {
+        const clauses = n.clauses || [];
+        const rows = clauses.map((cl, ci) => `
+          <div class="ws-apl-clause-row">
+            <span style="color:#64748b;">=</span>
+            ${wsRenderCondNodeHtml(cl, `${pathExpr}.clauses.${ci}`)}
+            <button type="button" class="ws-apl-icon-btn" onclick="wsAplRemoveClause('${pathExpr}',${ci})" title="Remove clause">✕</button>
+          </div>
+        `).join('');
+        extra = `<div class="ws-apl-clause-stack">${rows}<div><button type="button" class="ws-apl-plus-btn" onclick="wsAplAddClause('${pathExpr}')">+</button></div></div>`;
+      } else if (n.op === 'not') {
+        const inner = (n.clauses && n.clauses[0]) || { op: 'aura_active', aura: 'Lightning Shield' };
+        extra = wsRenderCondNodeHtml(inner, `${pathExpr}.clauses.0`);
+      }
+
+      return `<select class="ws-apl-sel" onchange="wsAplSetCondOp('${pathExpr}',this.value)">${opOpts}</select>${extra}`;
+    }
+
+    function wsRenderAplCardHtml(act, scope, idx, total) {
+      const curLvl = getCurrentPlayerLevel();
+      let warnHtml = '';
+      let isLocked = false;
+      let actionControls = '';
+
+      if (act.actionType === 'group_ref') {
+        const grpOpts = wsAplState.groups.map(g => `<option value="${g.id}" ${g.id === act.groupId ? 'selected' : ''}>${g.name}</option>`).join('');
+        actionControls = `
+          <select class="ws-apl-sel" onchange="wsAplUpdateAction('${scope}',${idx},'actionType',this.value)">
+            <option value="group_ref" selected>Group Reference</option>
+            <option value="cast">Cast</option>
+            <option value="multidot">Multi Dot</option>
+          </select>
+          <span style="color:#60a5fa;font-weight:700;">📁</span>
+          <select class="ws-apl-sel" style="font-weight:700;color:#93c5fd;" onchange="wsAplUpdateAction('${scope}',${idx},'groupId',this.value)">${grpOpts}</select>
+        `;
+      } else {
+        const sInfo = getSpellDisplayInfo(act.spellId, curLvl);
+        isLocked = sInfo && !sInfo.isUnlocked;
+        const ico = (sInfo && sInfo.icon) || (availableSpells[act.spellId] && availableSpells[act.spellId].icon) || 'inv_misc_questionmark';
+        if (isLocked) {
+          const reqL = (sInfo && sInfo.reqLvl) || '?';
+          warnHtml = `<span class="ws-apl-warn" title="Locked at Level ${curLvl} — unlocks at Level ${reqL} (auto-bypassed in sim)">⚠️</span>`;
+        }
+        const multiDotExtra = act.actionType === 'multidot' ? `
+          <span style="color:#94a3b8;font-size:0.75rem;">Max Dots</span>
+          <input type="number" min="1" max="10" class="ws-apl-num" style="width:48px;" value="${act.maxDots || 1}" onchange="wsAplUpdateAction('${scope}',${idx},'maxDots',Number(this.value))">
+          <span style="color:#94a3b8;font-size:0.75rem;">Overlap</span>
+          <input type="number" min="0" step="100" class="ws-apl-num" style="width:66px;" value="${act.overlapMs || 0}" onchange="wsAplUpdateAction('${scope}',${idx},'overlapMs',Number(this.value))">
+          <span style="color:#64748b;font-size:0.72rem;">ms</span>
+        ` : '';
+        actionControls = `
+          <select class="ws-apl-sel" onchange="wsAplUpdateAction('${scope}',${idx},'actionType',this.value)">
+            <option value="cast" ${act.actionType === 'cast' ? 'selected' : ''}>Cast</option>
+            <option value="multidot" ${act.actionType === 'multidot' ? 'selected' : ''}>Multi Dot</option>
+            ${scope === 'priority' ? `<option value="group_ref">Group Reference</option>` : ''}
+          </select>
+          <div class="ws-apl-spell-ico" style="background-image:url('${getIconUrl(ico)}');"></div>
+          <select class="ws-apl-sel" style="font-weight:700;color:${isLocked ? '#fbbf24' : '#f8fafc'};" onchange="wsAplUpdateAction('${scope}',${idx},'spellId',Number(this.value))">
+            ${wsGetClassSpellOptionsHtml(act.spellId)}
+          </select>
+          ${multiDotExtra}
+        `;
+      }
+
+      const pathExpr = `${scope}:${idx}:condTree`;
+      return `
+        <div class="ws-apl-card ${!act.enabled ? 'is-disabled' : ''} ${isLocked ? 'is-locked' : ''}">
+          <div class="ws-apl-card-top">
+            <div class="ws-apl-if-row">
+              <span class="ws-apl-handle">=</span>
+              <span style="color:#94a3b8;font-weight:700;padding-top:3px;">If:</span>
+              ${wsRenderCondNodeHtml(act.condTree, pathExpr)}
+            </div>
+            <div class="ws-apl-card-tools">
+              ${warnHtml}
+              <button type="button" class="ws-apl-icon-btn" onclick="wsAplToggleAction('${scope}',${idx})" title="${act.enabled ? 'Disable action' : 'Enable action'}">${act.enabled ? '👁' : '🚫'}</button>
+              <button type="button" class="ws-apl-icon-btn" onclick="wsAplMoveAction('${scope}',${idx},-1)" ${idx === 0 ? 'disabled style="opacity:0.3;"' : ''} title="Move Up">▲</button>
+              <button type="button" class="ws-apl-icon-btn" onclick="wsAplMoveAction('${scope}',${idx},1)" ${idx === total - 1 ? 'disabled style="opacity:0.3;"' : ''} title="Move Down">▼</button>
+              <button type="button" class="ws-apl-icon-btn" onclick="wsAplDuplicateAction('${scope}',${idx})" title="Duplicate">⧉</button>
+              <button type="button" class="ws-apl-icon-btn" style="color:#f87171;" onclick="wsAplDeleteAction('${scope}',${idx})" title="Delete">✕</button>
+            </div>
+          </div>
+          <div class="ws-apl-action-row">
+            ${actionControls}
+          </div>
+        </div>
+      `;
+    }
+
+    function wsRenderAplEditor() {
+      const prioHost = document.getElementById('ws-apl-priority-list');
+      const grpHost = document.getElementById('ws-apl-groups-container');
+      const varHost = document.getElementById('ws-apl-variables-container');
+
+      if (prioHost) {
+        prioHost.innerHTML = wsAplState.priorityList.map((act, i) => wsRenderAplCardHtml(act, 'priority', i, wsAplState.priorityList.length)).join('')
+          || '<div style="color:#94a3b8;padding:16px;text-align:center;">No actions in Priority List. Click + New Action or + Group Reference.</div>';
+      }
+
+      if (grpHost) {
+        grpHost.innerHTML = wsAplState.groups.map((grp, gi) => {
+          const cards = grp.collapsed ? '' : `
+            <div style="font-size:0.74rem;color:#94a3b8;margin-top:6px;padding-left:4px;">Actions</div>
+            ${(grp.actions || []).map((act, ai) => wsRenderAplCardHtml(act, 'group:' + gi, ai, grp.actions.length)).join('')}
+            <div style="display:flex;gap:8px;align-items:center;margin-top:6px;">
+              <button type="button" class="ws-apl-plus-btn" onclick="wsAplAddGroupAction(${gi})">+ Add Action</button>
+              <button type="button" class="ws-apl-icon-btn" onclick="wsAplCopyGroup(${gi})" title="Copy Action Group">📋 Copy Group</button>
+            </div>
+          `;
+          return `
+            <div style="margin-bottom:14px;">
+              <div class="ws-apl-group-hdr">
+                <div class="ws-apl-group-title">
+                  <span style="color:#64748b;">=</span>
+                  <span>${grp.name}</span>
+                  <button type="button" class="ws-apl-icon-btn" onclick="wsAplRenameGroup(${gi})" title="Rename Group">✎</button>
+                </div>
+                <div style="display:flex;align-items:center;gap:4px;">
+                  <button type="button" class="ws-apl-icon-btn" onclick="wsAplToggleGroupCollapse(${gi})">${grp.collapsed ? '▸' : '▾'}</button>
+                  <button type="button" class="ws-apl-icon-btn" style="color:#f87171;" onclick="wsAplDeleteGroup(${gi})" title="Delete Group">✕</button>
+                </div>
+              </div>
+              ${cards}
+            </div>
+          `;
+        }).join('');
+      }
+
+      if (varHost) {
+        varHost.innerHTML = wsAplState.variables.map((v, vi) => `
+          <div class="ws-apl-card" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <span style="color:#64748b;font-weight:800;">=</span>
+            <input type="text" class="ws-apl-sel" style="width:160px;font-family:monospace;color:#60a5fa;" value="${v.name}" onchange="wsAplUpdateVar(${vi},'name',this.value)">
+            <span style="color:#94a3b8;">=</span>
+            <input type="text" class="ws-apl-num" style="width:90px;" value="${v.value}" onchange="wsAplUpdateVar(${vi},'value',this.value)">
+            <input type="text" class="ws-apl-sel" style="flex:1;min-width:160px;color:#94a3b8;" value="${v.desc || ''}" placeholder="Description..." onchange="wsAplUpdateVar(${vi},'desc',this.value)">
+            <button type="button" class="ws-apl-icon-btn" style="color:#f87171;" onclick="wsAplDeleteVar(${vi})">✕</button>
+          </div>
+        `).join('');
+      }
+    }
+
+    function wsResolveAplList(scope) {
+      if (scope === 'priority') return wsAplState.priorityList;
+      if (scope.startsWith('group:')) {
+        const gi = Number(scope.split(':')[1]);
+        return (wsAplState.groups[gi] && wsAplState.groups[gi].actions) || null;
+      }
+      return null;
+    }
+
+    function wsResolveCondNode(pathExpr) {
+      const [scope, idxStr, rest] = pathExpr.split(':');
+      const list = wsResolveAplList(scope);
+      if (!list) return null;
+      let cur = list[Number(idxStr)];
+      if (!cur) return null;
+      const parts = rest.split('.');
+      for (const p of parts) {
+        if (!cur[p]) cur[p] = (p === 'clauses' ? [] : { op: 'none' });
+        cur = cur[p];
+      }
+      return cur;
+    }
+
+    function wsAplSetCondOp(pathExpr, newOp) {
+      const node = wsResolveCondNode(pathExpr);
+      if (!node) return;
+      node.op = newOp;
+      if ((newOp === 'all' || newOp === 'any') && (!node.clauses || !node.clauses.length)) {
+        node.clauses = [{ op: 'aura_active', aura: 'Stormstrike' }];
+      } else if (newOp === 'not' && (!node.clauses || !node.clauses.length)) {
+        node.clauses = [{ op: 'aura_active', aura: 'Lightning Shield' }];
+      } else if (newOp === 'compare' && !node.metric) {
+        node.metric = 'mana_pct'; node.cmp = '>='; node.val = 20;
+      } else if ((newOp === 'aura_active' || newOp === 'aura_known') && !node.aura) {
+        node.aura = 'Maelstrom Weapon';
+      }
+      wsRenderAplEditor();
+      wsFlattenAplToCurrentRotation();
+    }
+
+    function wsAplSetCondField(pathExpr, field, val) {
+      const node = wsResolveCondNode(pathExpr);
+      if (!node) return;
+      node[field] = val;
+      wsRenderAplEditor();
+      wsFlattenAplToCurrentRotation();
+    }
+
+    function wsAplAddClause(pathExpr) {
+      const node = wsResolveCondNode(pathExpr);
+      if (!node) return;
+      if (!Array.isArray(node.clauses)) node.clauses = [];
+      node.clauses.push({ op: 'compare', metric: 'mana_pct', cmp: '>=', val: 20 });
+      wsRenderAplEditor();
+      wsFlattenAplToCurrentRotation();
+    }
+
+    function wsAplRemoveClause(pathExpr, ci) {
+      const node = wsResolveCondNode(pathExpr);
+      if (!node || !Array.isArray(node.clauses)) return;
+      node.clauses.splice(ci, 1);
+      wsRenderAplEditor();
+      wsFlattenAplToCurrentRotation();
+    }
+
+    function wsAplUpdateAction(scope, idx, field, val) {
+      const list = wsResolveAplList(scope);
+      if (!list || !list[idx]) return;
+      list[idx][field] = val;
+      if (field === 'actionType' && val === 'group_ref' && !list[idx].groupId && wsAplState.groups[0]) {
+        list[idx].groupId = wsAplState.groups[0].id;
+      }
+      if (field === 'actionType' && val !== 'group_ref' && !list[idx].spellId) {
+        const firstSid = Number(Object.keys(availableSpells || {})[0] || 8045);
+        list[idx].spellId = firstSid;
+      }
+      wsRenderAplEditor();
+      wsFlattenAplToCurrentRotation();
+    }
+
+    function wsAplToggleAction(scope, idx) {
+      const list = wsResolveAplList(scope);
+      if (!list || !list[idx]) return;
+      list[idx].enabled = !list[idx].enabled;
+      wsRenderAplEditor();
+      wsFlattenAplToCurrentRotation();
+    }
+
+    function wsAplMoveAction(scope, idx, dir) {
+      const list = wsResolveAplList(scope);
+      if (!list) return;
+      const ni = idx + dir;
+      if (ni < 0 || ni >= list.length) return;
+      const tmp = list[idx]; list[idx] = list[ni]; list[ni] = tmp;
+      wsRenderAplEditor();
+      wsFlattenAplToCurrentRotation();
+    }
+
+    function wsAplDuplicateAction(scope, idx) {
+      const list = wsResolveAplList(scope);
+      if (!list || !list[idx]) return;
+      const clone = JSON.parse(JSON.stringify(list[idx]));
+      clone.id = 'act_' + Math.random().toString(36).slice(2, 9);
+      list.splice(idx + 1, 0, clone);
+      wsRenderAplEditor();
+      wsFlattenAplToCurrentRotation();
+    }
+
+    function wsAplDeleteAction(scope, idx) {
+      const list = wsResolveAplList(scope);
+      if (!list) return;
+      list.splice(idx, 1);
+      wsRenderAplEditor();
+      wsFlattenAplToCurrentRotation();
+    }
+
+    function wsAplAddPriorityAction(type) {
+      if (type === 'group_ref' && wsAplState.groups.length > 0) {
+        wsAplState.priorityList.push({ id: 'pr_' + Date.now(), enabled: true, actionType: 'group_ref', groupId: wsAplState.groups[0].id, condTree: { op: 'none' } });
+      } else {
+        const firstSid = Number(Object.keys(availableSpells || {})[0] || 8045);
+        wsAplState.priorityList.push({ id: 'pr_' + Date.now(), enabled: true, actionType: 'cast', spellId: firstSid, condTree: { op: 'none' } });
+      }
+      wsRenderAplEditor();
+      wsFlattenAplToCurrentRotation();
+    }
+
+    function wsAplAddGroup() {
+      const name = prompt('Action Group Name:', 'Custom Rotation Group');
+      if (!name || !name.trim()) return;
+      const id = 'grp_' + Date.now();
+      wsAplState.groups.push({ id, name: name.trim(), collapsed: false, actions: [] });
+      wsRenderAplEditor();
+    }
+
+    function wsAplAddGroupAction(gi) {
+      const grp = wsAplState.groups[gi];
+      if (!grp) return;
+      const firstSid = Number(Object.keys(availableSpells || {})[0] || 8045);
+      grp.actions.push({ id: 'act_' + Date.now(), enabled: true, actionType: 'cast', spellId: firstSid, condTree: { op: 'none' } });
+      wsRenderAplEditor();
+      wsFlattenAplToCurrentRotation();
+    }
+
+    function wsAplRenameGroup(gi) {
+      const grp = wsAplState.groups[gi];
+      if (!grp) return;
+      const n = prompt('Rename Action Group:', grp.name);
+      if (n && n.trim()) { grp.name = n.trim(); wsRenderAplEditor(); }
+    }
+
+    function wsAplToggleGroupCollapse(gi) {
+      if (!wsAplState.groups[gi]) return;
+      wsAplState.groups[gi].collapsed = !wsAplState.groups[gi].collapsed;
+      wsRenderAplEditor();
+    }
+
+    function wsAplDeleteGroup(gi) {
+      wsAplState.groups.splice(gi, 1);
+      wsRenderAplEditor();
+      wsFlattenAplToCurrentRotation();
+    }
+
+    function wsAplCopyGroup(gi) {
+      if (!wsAplState.groups[gi]) return;
+      wsAplCopiedGroup = JSON.parse(JSON.stringify(wsAplState.groups[gi]));
+      const btn = document.getElementById('ws-apl-paste-group-btn');
+      if (btn) btn.style.opacity = '1';
+      if (typeof showToast === 'function') showToast(`📋 Copied group: <strong>${wsAplCopiedGroup.name}</strong>`);
+    }
+
+    function wsAplPasteGroup() {
+      if (!wsAplCopiedGroup) return;
+      const clone = JSON.parse(JSON.stringify(wsAplCopiedGroup));
+      clone.id = 'grp_' + Date.now();
+      clone.name = clone.name + ' (Copy)';
+      wsAplState.groups.push(clone);
+      wsRenderAplEditor();
+      wsFlattenAplToCurrentRotation();
+    }
+
+    function wsAplAddVariable() {
+      wsAplState.variables.push({ name: 'custom_var', value: '1', desc: 'Custom threshold' });
+      wsRenderAplEditor();
+    }
+    function wsAplUpdateVar(vi, f, val) {
+      if (!wsAplState.variables[vi]) return;
+      wsAplState.variables[vi][f] = val;
+    }
+    function wsAplDeleteVar(vi) {
+      wsAplState.variables.splice(vi, 1);
+      wsRenderAplEditor();
+    }
+
+    function wsAplResetToDefault() {
+      if (typeof resetRotationToDefault === 'function') resetRotationToDefault();
+      wsBuildAplFromCurrentRotation();
+      wsRenderAplEditor();
+      wsFlattenAplToCurrentRotation();
+    }
+
+    function wsGetSavedRotations() {
+      try { return JSON.parse(localStorage.getItem('wowsim_saved_rotations_v1') || '[]'); }
+      catch (e) { return []; }
+    }
+    function wsRenderSavedRotations() {
+      const host = document.getElementById('ws-saved-rotations-list');
+      if (!host) return;
+      const list = wsGetSavedRotations();
+      if (!list.length) {
+        host.innerHTML = '<span style="font-size:0.74rem;color:#64748b;">No saved rotations yet.</span>';
+        return;
+      }
+      host.innerHTML = '';
+      list.forEach((entry, idx) => {
+        const chip = document.createElement('div');
+        chip.style.cssText = 'display:inline-flex;align-items:center;gap:5px;background:#1d4ed8;color:#fff;border-radius:999px;padding:3px 10px;font-size:0.74rem;font-weight:700;cursor:pointer;';
+        chip.innerHTML = `<span>${entry.name}</span><span style="opacity:0.75;margin-left:2px;" title="Delete">×</span>`;
+        chip.onclick = (e) => {
+          if (e.target.textContent === '×') {
+            list.splice(idx, 1);
+            localStorage.setItem('wowsim_saved_rotations_v1', JSON.stringify(list));
+            wsRenderSavedRotations();
+            return;
+          }
+          wsAplState = JSON.parse(JSON.stringify(entry.apl));
+          wsRenderAplEditor();
+          wsFlattenAplToCurrentRotation();
+          if (typeof showToast === 'function') showToast(`⚡ Loaded Rotation: <strong>${entry.name}</strong>`);
+        };
+        host.appendChild(chip);
+      });
+    }
+
+    function wsSaveRotationProfile() {
+      const inp = document.getElementById('ws-save-rot-name');
+      const name = (inp && inp.value.trim()) || `Lvl ${getCurrentPlayerLevel()} ${activeCharacterClass} APL`;
+      const list = wsGetSavedRotations().filter(r => r.name !== name);
+      list.unshift({ name, apl: JSON.parse(JSON.stringify(wsAplState)) });
+      localStorage.setItem('wowsim_saved_rotations_v1', JSON.stringify(list.slice(0, 12)));
+      if (inp) inp.value = '';
+      wsRenderSavedRotations();
+      if (typeof showToast === 'function') showToast(`💾 Saved Rotation: <strong>${name}</strong>`);
+    }
+
+    function wsExportSiml() {
+      const payload = JSON.stringify({ format: 'wowsim-forever-apl-v1', class: activeCharacterClass, level: getCurrentPlayerLevel(), apl: wsAplState }, null, 2);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(payload).catch(() => {});
+      }
+      prompt('SIML / APL JSON (copied to clipboard):', payload);
+    }
+
+    function wsImportSiml() {
+      const raw = prompt('Paste exported SIML / APL JSON:');
+      if (!raw || !raw.trim()) return;
+      try {
+        const parsed = JSON.parse(raw);
+        const apl = parsed.apl || parsed;
+        if (apl && Array.isArray(apl.groups) && Array.isArray(apl.priorityList)) {
+          wsAplState = apl;
+          wsRenderAplEditor();
+          wsFlattenAplToCurrentRotation();
+          if (typeof showToast === 'function') showToast('✅ Imported APL Rotation!');
+        } else {
+          alert('Invalid APL JSON structure.');
+        }
+      } catch (err) {
+        alert('Could not parse APL JSON: ' + err.message);
+      }
+    }
+
     // Auto-dismiss details.popover-details when clicking outside
     document.addEventListener('click', (e) => {
       document.querySelectorAll('details.popover-details[open]').forEach(d => {
