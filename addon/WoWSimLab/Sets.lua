@@ -52,6 +52,26 @@ local function IsUnboundBoE(bag, slot, parsed)
     return true
 end
 
+-- Format exact Bag / Bank location so the player can find any item immediately
+local function FormatContainerLocation(location, bag, slot)
+    if location == "equipped" then return "Equipped" end
+    if bag == 0 then return "Backpack, Slot " .. tostring(slot) end
+    if bag and bag >= 1 and bag <= 4 then return "Bag " .. tostring(bag) .. ", Slot " .. tostring(slot) end
+    if bag == -1 then return "Main Bank, Slot " .. tostring(slot) end
+    if bag and bag >= 5 then return "Bank Bag " .. tostring(bag - 4) .. ", Slot " .. tostring(slot) end
+    return tostring(location or "Bag")
+end
+
+local function PrintSkippedBoEs(setName, skipped)
+    if not skipped or #skipped == 0 then return end
+    print(string.format("|cffffd100[WoWSimLab]|r Skipped %d unbound BoE upgrade(s) for |cffffd100%s|r (equip manually or disable 'Skip Unbound BoEs'):", #skipped, tostring(setName)))
+    for _, s in ipairs(skipped) do
+        local locStr = FormatContainerLocation(s.location, s.bag, s.slot)
+        local slotLbl = (s.slotKey or "gear"):gsub("^%l", string.upper)
+        print(string.format("  |cffff9900•|r %s |cff94a3b8(%s, score %.1f vs %.1f)|r — |cff38bdf8%s|r", s.link or s.name, slotLbl, s.score or 0, s.chosenScore or 0, locStr))
+    end
+end
+
 -- Compute the optimal owned gear plan for a given setDef (uses Equipped + Bags + Bank when open)
 function Sets:ComputeBestOwnedPlan(setDef)
     if not WoWSimLab.Scoring then return {}, {} end
@@ -60,7 +80,7 @@ function Sets:ComputeBestOwnedPlan(setDef)
     local owned = WoWSimLab.Scoring:GetAllOwnedGear()
 
     local candidatesBySlot = {}
-    local skippedBoEs = {}
+    local rawSkippedBoEs = {}
 
     for _, entry in ipairs(owned) do
         local p = entry.parsed
@@ -69,7 +89,15 @@ function Sets:ComputeBestOwnedPlan(setDef)
             if ok and sc > 0 then
                 local skipBoE = (entry.location ~= "equipped") and cfg.skipUnboundBoEOnEquip and IsUnboundBoE(entry.bag, entry.slot, p)
                 if skipBoE then
-                    table.insert(skippedBoEs, p.name)
+                    table.insert(rawSkippedBoEs, {
+                        link = p.link,
+                        name = p.name,
+                        slotKey = p.slots[1] or "gear",
+                        score = sc,
+                        location = entry.location,
+                        bag = entry.bag,
+                        slot = entry.slot,
+                    })
                 else
                     for _, slotKey in ipairs(p.slots) do
                         candidatesBySlot[slotKey] = candidatesBySlot[slotKey] or {}
@@ -143,6 +171,17 @@ function Sets:ComputeBestOwnedPlan(setDef)
         else
             if best1H then plan["mainhand"] = best1H end
             if bestOH then plan["offhand"] = bestOH end
+        end
+    end
+
+    -- Keep only skipped unbound BoEs that actually beat the chosen bound item for their slot
+    local skippedBoEs = {}
+    for _, sb in ipairs(rawSkippedBoEs) do
+        local chosenEntry = plan[sb.slotKey]
+        local chosenSc = chosenEntry and select(1, WoWSimLab.Scoring:ScoreParsedForSet(chosenEntry.parsed, setDef, lvl)) or 0
+        if sb.score > chosenSc + 0.05 then
+            sb.chosenScore = chosenSc
+            table.insert(skippedBoEs, sb)
         end
     end
 
@@ -263,7 +302,9 @@ function Sets:EquipSet(setIdx, forceRecompute)
                     pcall(C_EquipmentSet.SaveEquipmentSet, eqID, CleanIconForEquipmentSet(setDef.icon))
                 end
             end
-            print("|cff00e5ff[WoWSimLab]|r Equipped & saved |cffffd100" .. setDef.name .. "|r" .. (#skipped > 0 and (" (skipped " .. #skipped .. " unbound BoE)") or ""))
+            print("|cff00e5ff[WoWSimLab]|r Equipped & saved |cffffd100" .. setDef.name .. "|r")
+            PrintSkippedBoEs(setDef.name, skipped)
+            Sets:RefreshQuickBar()
         end
     end)
 end
@@ -306,7 +347,7 @@ function Sets:SyncAllFourWoWSets()
 
         local setDef = sets[cur]
         cur = cur + 1
-        local plan = self:ComputeBestOwnedPlan(setDef)
+        local plan, skipped = self:ComputeBestOwnedPlan(setDef)
         self:EquipPlanAsync(plan, function(ok)
             if ok and HasEquipmentManager() then
                 local eqID = FindEquipmentSetByName(setDef.name)
@@ -318,6 +359,7 @@ function Sets:SyncAllFourWoWSets()
                     pcall(C_EquipmentSet.SaveEquipmentSet, eqID, CleanIconForEquipmentSet(setDef.icon))
                 end
                 print("  |cff2ecc71✓|r Saved |cffffd100" .. setDef.name .. "|r")
+                PrintSkippedBoEs(setDef.name, skipped)
             end
             if C_Timer and C_Timer.After then
                 C_Timer.After(0.25, nextSet)
@@ -409,6 +451,143 @@ function Sets:ImportProfileFromString(str)
 end
 
 -- =========================================================================
+-- FLOATING DRAGGABLE 4-SET QUICK-SWAP BAR (/simbar)
+-- =========================================================================
+local quickBar = nil
+local quickBarButtons = {}
+
+function Sets:RefreshQuickBar()
+    if not quickBar then return end
+    local activeIdx = WoWSimLab.Scoring and WoWSimLab.Scoring:GetActiveSetIndex() or 1
+    for i, btn in ipairs(quickBarButtons) do
+        if btn.activeGlow then
+            if i == activeIdx then btn.activeGlow:Show() else btn.activeGlow:Hide() end
+        end
+    end
+end
+
+function Sets:BuildSetButtonsRow(parent, startX, startY, btnW, btnH)
+    local sets = WoWSimLab.Scoring:GetFourSets()
+    local buttons = {}
+    local activeIdx = WoWSimLab.Scoring:GetActiveSetIndex()
+    for i, sDef in ipairs(sets) do
+        local btn = CreateFrame("Button", nil, parent, "BackdropTemplate")
+        btn:SetSize(btnW or 86, btnH or 28)
+        btn:SetPoint("TOPLEFT", parent, "TOPLEFT", (startX or 4) + (i - 1) * ((btnW or 86) + 5), startY or -4)
+        btn:SetBackdrop({
+            bgFile = "Interface\\ChatFrame\\ChatFrameBackground",
+            edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+            tile = false, edgeSize = 10,
+            insets = { left = 2, right = 2, top = 2, bottom = 2 }
+        })
+        btn:SetBackdropColor(0.08, 0.11, 0.17, 0.94)
+        btn:SetBackdropBorderColor(0.3, 0.42, 0.58, 0.9)
+
+        local glow = btn:CreateTexture(nil, "OVERLAY")
+        glow:SetAllPoints(btn)
+        glow:SetColorTexture(1.0, 0.82, 0.15, 0.18)
+        if i == activeIdx then glow:Show() else glow:Hide() end
+        btn.activeGlow = glow
+
+        local ico = btn:CreateTexture(nil, "ARTWORK")
+        ico:SetSize(18, 18)
+        ico:SetPoint("LEFT", btn, "LEFT", 5, 0)
+        ico:SetTexture(sDef.icon or "Interface\\Icons\\INV_Misc_Gear_01")
+        ico:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+
+        local lbl = btn:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        lbl:SetPoint("LEFT", ico, "RIGHT", 4, 0)
+        lbl:SetPoint("RIGHT", btn, "RIGHT", -4, 0)
+        lbl:SetJustifyH("LEFT")
+        lbl:SetText(sDef.short or ("Set " .. i))
+
+        btn:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+        btn:SetScript("OnClick", function(_, mouseBtn)
+            local forceRecompute = (mouseBtn == "RightButton")
+            Sets:EquipSet(i, forceRecompute)
+            for j, b in ipairs(buttons) do
+                if b.activeGlow then
+                    if j == i then b.activeGlow:Show() else b.activeGlow:Hide() end
+                end
+            end
+        end)
+        btn:SetScript("OnEnter", function(self)
+            self:SetBackdropBorderColor(1.0, 0.82, 0.15, 1)
+            GameTooltip:SetOwner(self, "ANCHOR_TOP")
+            GameTooltip:AddLine("|cff00e5ff" .. (sDef.name or ("Set " .. i)) .. "|r")
+            GameTooltip:AddLine("Left-click: Equip Set (/simset " .. i .. ")", 1, 1, 1)
+            GameTooltip:AddLine("Right-click: Recompute best gear & re-save WoW Set", 0.7, 0.85, 1)
+            GameTooltip:Show()
+        end)
+        btn:SetScript("OnLeave", function(self)
+            self:SetBackdropBorderColor(0.3, 0.42, 0.58, 0.9)
+            GameTooltip:Hide()
+        end)
+
+        table.insert(buttons, btn)
+    end
+    return buttons
+end
+
+function Sets:CreateQuickBar()
+    if quickBar then return quickBar end
+    local sets = WoWSimLab.Scoring:GetFourSets()
+    local count = math.max(1, #sets)
+    local barW = count * 74 + 54
+
+    quickBar = CreateFrame("Frame", "WoWSimLabQuickBar", UIParent, "BackdropTemplate")
+    quickBar:SetSize(barW, 38)
+    quickBar:SetPoint("TOP", UIParent, "TOP", 0, -90)
+    quickBar:SetMovable(true)
+    quickBar:EnableMouse(true)
+    quickBar:RegisterForDrag("LeftButton")
+    quickBar:SetScript("OnDragStart", quickBar.StartMoving)
+    quickBar:SetScript("OnDragStop", quickBar.StopMovingOrSizing)
+    quickBar:SetBackdrop({
+        bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background-Dark",
+        edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+        tile = true, tileSize = 12, edgeSize = 12,
+        insets = { left = 3, right = 3, top = 3, bottom = 3 }
+    })
+
+    quickBarButtons = self:BuildSetButtonsRow(quickBar, 6, -5, 69, 28)
+
+    local syncBtn = CreateFrame("Button", nil, quickBar, "UIPanelButtonTemplate")
+    syncBtn:SetSize(42, 24)
+    syncBtn:SetPoint("RIGHT", quickBar, "RIGHT", -5, 0)
+    syncBtn:SetText("Sync")
+    syncBtn:SetScript("OnClick", function() Sets:SyncAllFourWoWSets() end)
+    syncBtn:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:AddLine("|cff00e5ffSync All 4 WoW Sets|r")
+        GameTooltip:AddLine("Rebuilds & saves all 4 sets into WoW Equipment Manager (best with Bank open).", 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+    syncBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
+
+    local cfg = WoWSimLab.Scoring:GetDB()
+    if cfg.showQuickBar == false then
+        quickBar:Hide()
+    else
+        quickBar:Show()
+    end
+    return quickBar
+end
+
+function Sets:ToggleQuickBar()
+    if not quickBar then self:CreateQuickBar() end
+    local cfg = WoWSimLab.Scoring:GetDB()
+    if quickBar:IsShown() then
+        quickBar:Hide()
+        cfg.showQuickBar = false
+    else
+        quickBar:Show()
+        cfg.showQuickBar = true
+        self:RefreshQuickBar()
+    end
+end
+
+-- =========================================================================
 -- ONEFORALL 3RD-PARTY PLUGIN INTEGRATION (OptionalDep)
 -- =========================================================================
 function Sets:RegisterOneForAllPlugin()
@@ -431,6 +610,22 @@ function Sets:RegisterOneForAllPlugin()
         icon = "Interface\\Icons\\INV_Misc_Gear_01",
         settings = {
             { type = "heading", text = "Active Set & WoW Equipment Manager Sync (Hash: " .. tostring(syncHash) .. ")" },
+            {
+                type = "custom", height = 40,
+                create = function(frame)
+                    Sets:BuildSetButtonsRow(frame, 4, -6, 98, 28)
+                end
+            },
+            {
+                type = "toggle", label = "Show Floating 4-Set Quick Bar (/simbar)",
+                desc = "Draggable 4-button bar on screen to swap sets in 1 click (Right-click a set to recompute & save).",
+                get = function() return WoWSimLab.Scoring:GetDB().showQuickBar ~= false end,
+                set = function(v)
+                    WoWSimLab.Scoring:GetDB().showQuickBar = v
+                    if not quickBar then Sets:CreateQuickBar() end
+                    if v then quickBar:Show(); Sets:RefreshQuickBar() else quickBar:Hide() end
+                end,
+            },
             {
                 type = "dropdown", label = "Active Primary Set",
                 desc = "Green arrows & default equip target use this set; other 3 sets show blue off-set arrows.",
@@ -567,6 +762,11 @@ SlashCmdList["SIMIMPORT"] = function(msg)
     Sets:ImportProfileFromString(msg)
 end
 
+SLASH_SIMBAR1 = "/simbar"
+SlashCmdList["SIMBAR"] = function()
+    Sets:ToggleQuickBar()
+end
+
 -- Boot hook on PLAYER_LOGIN
 local bootFrame = CreateFrame("Frame")
 bootFrame:RegisterEvent("PLAYER_LOGIN")
@@ -574,5 +774,6 @@ bootFrame:SetScript("OnEvent", function()
     if WoWSimLab.Overlays and WoWSimLab.Overlays.Init then
         WoWSimLab.Overlays:Init()
     end
+    Sets:CreateQuickBar()
     Sets:RegisterOneForAllPlugin()
 end)
