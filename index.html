@@ -17358,7 +17358,10 @@
       let encLookup = {};
       const targetEncCat = encCat || enchantsCatalog || [];
       if (Array.isArray(targetEncCat)) {
-        for (const enc of targetEncCat) encLookup[enc.id] = enc;
+        for (const enc of targetEncCat) {
+          if (enc.id !== undefined && enc.id !== null) encLookup[enc.id] = enc;
+          if (enc.effectId !== undefined && enc.effectId !== null) encLookup[enc.effectId] = enc;
+        }
       }
       for (const slot in enchants) {
         const eId = enchants[slot];
@@ -17707,11 +17710,54 @@
       let critChance = Math.min(1.0, Math.max(0.01, meleeCritPct / 100.0));
       let spellCritChance = Math.min(1.0, Math.max(0.01, spellCritPct / 100.0));
 
-      // Enchants
+      // Enchants (match by ID, effectId, OR enchant name so Grand Crusader 7940 works!)
       let mhEncId = enchants.mainhand || 0;
-      let hasCrusader = (mhEncId === 1900);
-      let hasFiery = (mhEncId === 803 || mhEncId === 13897);
-      let hasLifesteal = (mhEncId === 20007);
+      const mhEncObj = encLookup[mhEncId] || null;
+      const mhEncName = (mhEncObj && (mhEncObj.name || mhEncObj.shortName) ? (mhEncObj.name || mhEncObj.shortName) : '').toLowerCase();
+      let hasCrusader = (mhEncId === 1900 || mhEncId === 7940 || mhEncName.includes('crusader'));
+      let hasFiery = (mhEncId === 803 || mhEncId === 13897 || mhEncName.includes('fiery'));
+      let hasLifesteal = (mhEncId === 20007 || mhEncName.includes('lifesteal'));
+
+      // Weapon Chance-on-Hit Proc Resolver (Bigger Rock on Bigger Stick & dynamic tooltip parser)
+      const KNOWN_WEAPON_PROCS = {
+        279480: { name: 'Bigger Rock on Bigger Stick (Bash)', type: 'dot', school: 'Physical', tickDmg: 14, interval: 2.0, duration: 20.0, ppm: 2.0, icon: 'inv_mace_04' }
+      };
+      let mhWeaponProc = null;
+      if (mhItem && mhItem.id) {
+        if (KNOWN_WEAPON_PROCS[mhItem.id]) {
+          mhWeaponProc = { ...KNOWN_WEAPON_PROCS[mhItem.id], icon: mhItem.icon || KNOWN_WEAPON_PROCS[mhItem.id].icon };
+        } else {
+          const rawTip = ((typeof wowheadTooltipCache !== 'undefined' && wowheadTooltipCache[mhItem.id]) || mhItem.summary || '').replace(/<[^>]+>/g, ' ');
+          const dotM = rawTip.match(/Chance on hit:[^.]*?(\d+)\s+(Physical|Fire|Nature|Frost|Shadow|Arcane|Holy)\s+damage\s+every\s+(\d+(?:\.\d+)?)\s*sec\s+for\s+(\d+)\s*sec/i);
+          if (dotM) {
+            mhWeaponProc = {
+              name: `${mhItem.name} (Proc)`,
+              type: 'dot',
+              school: dotM[2].charAt(0).toUpperCase() + dotM[2].slice(1).toLowerCase(),
+              tickDmg: Number(dotM[1]),
+              interval: Number(dotM[3]),
+              duration: Number(dotM[4]),
+              ppm: 2.0,
+              icon: mhItem.icon || 'inv_sword_04'
+            };
+          } else {
+            const dirM = rawTip.match(/Chance on hit:[^.]*?(\d+)(?:\s*(?:to|-)\s*(\d+))?\s+(Physical|Fire|Nature|Frost|Shadow|Arcane|Holy)\s+damage/i);
+            if (dirM) {
+              const lo = Number(dirM[1]);
+              const hi = dirM[2] ? Number(dirM[2]) : lo;
+              mhWeaponProc = {
+                name: `${mhItem.name} (Proc)`,
+                type: 'direct',
+                school: dirM[3].charAt(0).toUpperCase() + dirM[3].slice(1).toLowerCase(),
+                minDmg: lo,
+                maxDmg: hi,
+                ppm: 2.0,
+                icon: mhItem.icon || 'inv_sword_04'
+              };
+            }
+          }
+        }
+      }
 
       // Shaman spell ranks
       let esRank = 1, esMin = 19, esMax = 22, esCost = 30;
@@ -17881,7 +17927,10 @@
         const mwProcChance = (charClass === 'shaman' && maelstromRank > 0) ? Math.min(0.95, (wpnSpeed * (5 + maelstromRank)) / 60.0) : 0;
         const rollShamanMeleeProcs = (didCrit) => {
           if (charClass !== 'shaman') return;
-          if (didCrit && flurryShamanRank > 0) flurryCharges = 3;
+          if (didCrit && flurryShamanRank > 0) {
+            flurryCharges = 3;
+            recordAction('Flurry', 'Physical', 'ability_ghoulfrenzy', 0, true, false, false, false);
+          }
           if (mwProcChance > 0 && Math.random() < mwProcChance) maelstromStacks = Math.min(5, maelstromStacks + 1);
         };
         let scorchStacks = 0;
@@ -18152,6 +18201,31 @@
               if (hasLifesteal && Math.random() < 0.15) {
                 iterDamage += 30;
                 recordAction('Lifestealing (Proc)', 'Shadow', 'spell_shadow_lifedrain02', 30, false, true, false, false);
+              }
+
+              // Main-Hand Weapon Chance-on-Hit Proc (e.g. Bigger Rock on Bigger Stick bleed DoT)
+              if (mhWeaponProc && Math.random() < ((mhWeaponProc.ppm / 60.0) * wpnSpeed)) {
+                if (mhWeaponProc.type === 'dot') {
+                  const tickMit = mhWeaponProc.school === 'Physical' ? (1.0 - curArmorDR) : 1.0;
+                  activeDots['mh_wpn_proc'] = {
+                    name: mhWeaponProc.name,
+                    school: mhWeaponProc.school,
+                    icon: mhWeaponProc.icon,
+                    tickDmg: mhWeaponProc.tickDmg * tickMit,
+                    interval: mhWeaponProc.interval,
+                    nextTick: t + mhWeaponProc.interval,
+                    until: t + mhWeaponProc.duration,
+                    canCrit: false
+                  };
+                  recordAction(mhWeaponProc.name, mhWeaponProc.school, mhWeaponProc.icon, 0, true, false, false, false);
+                } else if (mhWeaponProc.type === 'direct') {
+                  let pDmg = mhWeaponProc.minDmg + Math.random() * (mhWeaponProc.maxDmg - mhWeaponProc.minDmg);
+                  if (mhWeaponProc.school === 'Physical') pDmg *= (1.0 - curArmorDR);
+                  const pCrit = Math.random() < spellCritChance;
+                  if (pCrit) pDmg *= 1.5;
+                  iterDamage += pDmg;
+                  recordAction(mhWeaponProc.name, mhWeaponProc.school, mhWeaponProc.icon, pDmg, false, true, pCrit, false);
+                }
               }
             }
             nextSwingTime = t + swingSpeed;
@@ -22352,7 +22426,10 @@
     function wsGetAbilityDurationMeta(name) {
       const n = String(name || '').toLowerCase();
       if (n.includes('flame shock')) return { kind: 'dot', dur: 12, label: 'Flame Shock DoT (12s)' };
+      if (n.includes('bigger rock') || n.includes('(bash)')) return { kind: 'dot', dur: 20, label: 'Bigger Rock on Bigger Stick Bleed (20s)' };
       if (n.includes('stormstrike')) return { kind: 'debuff', dur: 12, badge: '2', label: 'Stormstrike Debuff (+20% Nature, 2 charges)' };
+      if (n.includes('flurry')) return { kind: 'aura', dur: 9, badge: '3', label: 'Flurry (+30% Attack Speed, 3 swings)' };
+      if (n.includes('holy strength') || n.includes('crusader')) return { kind: 'aura', dur: 15, label: 'Holy Strength (+100 Strength, 15s)' };
       if (n.includes('searing totem')) return { kind: 'totem', dur: 55, label: 'Searing Totem Active' };
       if (n.includes('magma totem')) return { kind: 'totem', dur: 20, label: 'Magma Totem Active' };
       if (n.includes('windfury totem')) return { kind: 'totem', dur: 120, label: 'Windfury Totem Aura' };
