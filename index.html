@@ -17165,6 +17165,32 @@
               for (const k in bestSuf.stats) addStatKey(k, bestSuf.stats[k]);
             }
           }
+          // Simulated Proc / On-Use / Equip Effects (e.g. Bigger Rock on Bigger Stick, trinket procs)
+          if (it.effects && typeof it.effects === 'object' && !Array.isArray(it.effects)) {
+            const effCls = (charClass || 'shaman').toUpperCase();
+            const effSpecRaw = (typeof resolveForeverModelSpecKey === 'function')
+              ? resolveForeverModelSpecKey(charClass, reqBody.spec || currentCharacterSpec, activeWeightProfile)
+              : (reqBody.spec || currentCharacterSpec);
+            const effSpec = (effSpecRaw === 'SHAMAN_TANK_CUSTOM') ? 'enhancement' : effSpecRaw;
+            let effRow = it.effects[effCls] && effSpec ? it.effects[effCls][effSpec] : null;
+            if (effRow && slot === 'offhand' && effRow.offHand) effRow = effRow.offHand;
+            if (effRow) {
+              let lvlScale = 1.0;
+              const scKey = it.effects.levelScale;
+              if (scKey && typeof FOREVER_TABLES !== 'undefined' && FOREVER_TABLES.effectLevelScales && FOREVER_TABLES.effectLevelScales[scKey]) {
+                const arr = FOREVER_TABLES.effectLevelScales[scKey];
+                lvlScale = arr[Math.max(0, Math.min(arr.length - 1, (level || 1) - 1))] ?? 1.0;
+              }
+              for (const [ek, ev] of Object.entries(effRow)) {
+                if (typeof ev !== 'number') continue;
+                const mk = (typeof SUFFIX_STAT_KEY_MAP !== 'undefined') ? SUFFIX_STAT_KEY_MAP[ek] : null;
+                if (mk) addStatKey(mk[0], ev * lvlScale);
+                else if (ek === 'critPct') addStatKey('Crit', ev * lvlScale);
+                else if (ek === 'hitPct') addStatKey('Hit', ev * lvlScale);
+                else if (ek === 'hastePct') addStatKey('Haste', ev * lvlScale);
+              }
+            }
+          }
         }
       }
 

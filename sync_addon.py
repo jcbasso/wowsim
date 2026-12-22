@@ -27,15 +27,14 @@ SIMDATA_LUA_PATH = os.path.join(ADDON_SRC_DIR, "SimData.lua")
 LIVE_ADDON_DIR = r"F:\Games\World of Warcraft\_forever_\Interface\AddOns\WoWSimLab"
 
 
-def extract_forever_model_weights(index_html: str) -> dict:
+def extract_forever_tables(index_html: str) -> dict:
     m = re.search(r"const\s+FOREVER_TABLES\s*=\s*(\{.*?\});", index_html, re.DOTALL)
     if not m:
         raise RuntimeError("Could not find FOREVER_TABLES in index.html")
     tables = json.loads(m.group(1))
-    mw = tables.get("modelWeights")
-    if not mw:
+    if not tables.get("modelWeights"):
         raise RuntimeError("FOREVER_TABLES.modelWeights missing")
-    return mw
+    return tables
 
 
 def to_lua(val, indent=0) -> str:
@@ -83,7 +82,9 @@ def build_simdata():
     with open(INDEX_PATH, "r", encoding="utf-8") as f:
         index_html = f.read()
 
-    raw_model_weights = extract_forever_model_weights(index_html)
+    forever_tables = extract_forever_tables(index_html)
+    raw_model_weights = forever_tables["modelWeights"]
+    effect_level_scales = forever_tables.get("effectLevelScales", {})
 
     # Keep only the exact fields needed for deterministic Lua scoring (upTo, stats, speedRef, setups.shield)
     slim_weights = {}
@@ -124,14 +125,17 @@ def build_simdata():
 
     generated_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
-    # Build compact Dungeon -> Boss -> ItemIDs table directly from catalog_full.json
+    # Build compact Dungeon -> Boss -> ItemIDs AND Item Effects (proc / on-use) tables from catalog_full.json
     dungeon_loot = []
+    item_effects = {}
     if os.path.exists(CATALOG_PATH):
         with open(CATALOG_PATH, "r", encoding="utf-8") as f:
             cat = json.load(f)
         dg_map = {}
         for slot, items in cat.items():
             for it in items:
+                if it.get("effects") and isinstance(it.get("effects"), dict):
+                    item_effects[int(it["id"])] = it["effects"]
                 if it.get("sourceCategory") in ("dungeon", "raid"):
                     sd = it.get("sourceDetail") or ""
                     m = re.match(r"(?:Dungeon|Raid):\s*([^(]+?)(?:\s*\(([^)]+)\))?$", sd)
@@ -172,6 +176,8 @@ def build_simdata():
         f'  defaultFourSets = {to_lua(cfg["defaultFourSets"], 1)},',
         f'  shamanTankCustomWeights = {to_lua(cfg["shamanTankCustomWeights"], 1)},',
         f'  modelWeights = {to_lua(slim_weights, 1)},',
+        f'  effectLevelScales = {to_lua(effect_level_scales, 1)},',
+        f'  itemEffects = {to_lua(item_effects, 1)},',
         f'  dungeonLoot = {to_lua(dungeon_loot, 1)},',
         "}",
         "",

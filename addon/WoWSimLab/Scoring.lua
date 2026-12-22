@@ -482,6 +482,38 @@ function Scoring:ScoreParsedForSet(parsed, setDef, levelOverride)
         end
     end
 
+    -- Simulated Proc / On-Use / Equip Effects (100% synced with index.html calculateItemScore)
+    local effTbl = WoWSimLab_Data and WoWSimLab_Data.itemEffects and WoWSimLab_Data.itemEffects[parsed.id]
+    if effTbl then
+        local _, classFile = UnitClass("player")
+        local clsUpper = (classFile or "SHAMAN"):upper()
+        local effSpecKey = (setDef.specKey == "SHAMAN_TANK_CUSTOM") and "enhancement" or (setDef.specKey or "")
+        local byCls = effTbl[clsUpper]
+        local effRow = byCls and byCls[effSpecKey]
+        if effRow then
+            local lvlScale = 1.0
+            local scKey = effTbl.levelScale
+            local scales = scKey and WoWSimLab_Data.effectLevelScales and WoWSimLab_Data.effectLevelScales[scKey]
+            if scales and #scales > 0 then
+                local lvl = levelOverride or UnitLevel("player") or 1
+                local idx = math.max(1, math.min(#scales, lvl))
+                lvlScale = scales[idx] or 1.0
+            end
+            local effPts = 0
+            for rawK, ev in pairs(effRow) do
+                if type(ev) == "number" then
+                    local canon = RAW_TO_CANON[rawK]
+                    if canon and w[canon] then
+                        effPts = effPts + (ev * w[canon])
+                    end
+                end
+            end
+            if effPts > 0 then
+                s = s + (effPts * lvlScale)
+            end
+        end
+    end
+
     return math.floor(s * 10 + 0.5) / 10, true, nil
 end
 
