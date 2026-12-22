@@ -4607,7 +4607,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 9px 11px;
+    padding: 9px 12px;
     border-radius: 7px;
     background: rgba(15, 23, 42, 0.52);
     border: 1px solid rgba(148, 163, 184, 0.12);
@@ -4655,15 +4655,26 @@
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 3px;
   }
   .ws-slot-top-line {
     display: flex;
     align-items: center;
-    gap: 7px;
+    justify-content: space-between;
+    gap: 8px;
     min-inline-size: 0;
   }
   .ws-slot-row.align-right .ws-slot-top-line {
+    flex-direction: row-reverse;
+  }
+  .ws-slot-title-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    min-inline-size: 0;
+    flex: 1;
+  }
+  .ws-slot-row.align-right .ws-slot-title-wrap {
     flex-direction: row-reverse;
   }
   .ws-slot-name {
@@ -4676,35 +4687,64 @@
   }
   .ws-slot-name:hover { text-decoration: underline; }
   .ws-slot-label-tiny {
-    font-size: 0.66rem;
+    font-size: 0.64rem;
     font-weight: 700;
     color: #64748b;
     text-transform: uppercase;
     letter-spacing: 0.4px;
     flex-shrink: 0;
   }
-  .ws-slot-enchant-row {
+  .ws-slot-stats-line {
+    font-size: 0.76rem;
+    color: #94a3b8;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ws-slot-bottom-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-block-start: 1px;
+    min-inline-size: 0;
+  }
+  .ws-slot-row.align-right .ws-slot-bottom-row {
+    flex-direction: row-reverse;
+  }
+  .ws-slot-left-pills {
     display: flex;
     align-items: center;
     gap: 6px;
     flex-wrap: wrap;
+    min-inline-size: 0;
   }
-  .ws-slot-row.align-right .ws-slot-enchant-row {
+  .ws-slot-row.align-right .ws-slot-left-pills {
+    flex-direction: row-reverse;
+  }
+  .ws-slot-right-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    max-inline-size: 48%;
+  }
+  .ws-slot-row.align-right .ws-slot-right-meta {
     flex-direction: row-reverse;
   }
   .ws-slot-enchant-btn {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    font-size: 0.76rem;
+    font-size: 0.74rem;
     font-weight: 700;
-    padding: 2px 8px;
+    padding: 1px 7px;
     border-radius: 4px;
     background: rgba(34, 197, 94, 0.14);
     border: 1px solid rgba(74, 222, 128, 0.42);
     color: #4ade80;
     cursor: pointer;
-    max-inline-size: 100%;
+    max-inline-size: 185px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -4727,60 +4767,54 @@
     font-weight: 700;
     color: #4ade80;
     text-decoration: none;
-    padding: 1px 5px;
-    border-radius: 3px;
-    border: 1px solid rgba(74, 222, 128, 0.35);
-    background: rgba(15, 23, 42, 0.6);
+    padding: 0 4px;
+    opacity: 0.7;
   }
-  .ws-slot-enc-wh:hover { background: rgba(34, 197, 94, 0.2); }
-  .ws-slot-meta-chips {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
-    margin-block-start: 1px;
-  }
-  .ws-slot-row.align-right .ws-slot-meta-chips {
-    justify-content: flex-end;
-  }
-  .ws-slot-meta-chips .wow-pd-src-chip {
-    font-size: 0.72rem;
+  .ws-slot-enc-wh:hover { opacity: 1; color: #bbf7d0; }
+  .ws-slot-left-pills .wow-pd-src-chip {
+    font-size: 0.71rem;
     padding: 1px 7px;
   }
   .ws-slot-up-pill {
     font-size: 0.72rem;
     font-weight: 700;
     color: #34d399;
-    background: rgba(16, 185, 129, 0.14);
-    border: 1px solid rgba(16, 185, 129, 0.38);
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    padding: 1px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-inline-size: 210px;
+  }
+  .ws-slot-up-pill:hover {
+    background: rgba(16, 185, 129, 0.26);
+  }
+  .ws-slot-bis-tag {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #fbbf24;
+    background: rgba(245, 158, 11, 0.1);
+    border: 1px solid rgba(245, 158, 11, 0.28);
     padding: 1px 7px;
     border-radius: 4px;
     white-space: nowrap;
   }
-  .ws-slot-up-pill:hover {
-    background: rgba(16, 185, 129, 0.28);
-  }
-  .ws-slot-wh-mini {
-    font-size: 0.72rem;
-    color: #fbbf24;
-    text-decoration: none;
-    padding: 1px 5px;
-    border-radius: 3px;
-    opacity: 0.8;
-  }
-  .ws-slot-wh-mini:hover { opacity: 1; background: rgba(245, 158, 11, 0.15); }
   .ws-slot-clear-btn {
     background: transparent;
-    border: 1px solid rgba(239, 68, 68, 0.3);
+    border: 1px solid rgba(239, 68, 68, 0.28);
     color: #f87171;
     font-size: 0.68rem;
     font-weight: 700;
     padding: 1px 5px;
     border-radius: 3px;
     cursor: pointer;
-    opacity: 0.65;
+    opacity: 0.35;
+    transition: opacity 0.14s, background 0.14s;
   }
-  .ws-slot-clear-btn:hover { opacity: 1; background: rgba(239, 68, 68, 0.2); }
+  .ws-slot-row:hover .ws-slot-clear-btn { opacity: 0.85; }
+  .ws-slot-clear-btn:hover { opacity: 1 !important; background: rgba(239, 68, 68, 0.22); }
 
   /* --- RIGHT RAIL (GEAR SETS & AUTO-BIS / SAVED SETTINGS) --- */
   .ws-right-rail {
@@ -5113,15 +5147,14 @@
     .ws-equip-grid {
       grid-template-columns: minmax(0, 1fr);
     }
-    .ws-slot-row.align-right {
+    .ws-slot-row.align-right,
+    .ws-slot-row.align-right .ws-slot-top-line,
+    .ws-slot-row.align-right .ws-slot-title-wrap,
+    .ws-slot-row.align-right .ws-slot-bottom-row,
+    .ws-slot-row.align-right .ws-slot-left-pills,
+    .ws-slot-row.align-right .ws-slot-right-meta {
       flex-direction: row;
       text-align: left;
-    }
-    .ws-slot-row.align-right .ws-slot-top-line {
-      flex-direction: row;
-    }
-    .ws-slot-row.align-right .ws-slot-meta-chips {
-      justify-content: flex-start;
     }
     .ws-settings-layout {
       grid-template-columns: minmax(0, 1fr);
@@ -13582,8 +13615,12 @@
       const info = document.createElement('div');
       info.className = 'ws-slot-info';
 
+      // LINE 1: Item Name (clickable Wowhead link) + Slot tag on primary side | Unequip [✕] on opposite edge
       const topLine = document.createElement('div');
       topLine.className = 'ws-slot-top-line';
+
+      const titleWrap = document.createElement('div');
+      titleWrap.className = 'ws-slot-title-wrap';
 
       const nameEl = document.createElement(item.id > 0 ? 'a' : 'span');
       nameEl.className = `ws-slot-name ${item.quality || 'common'}`;
@@ -13592,83 +13629,23 @@
         nameEl.href = getWowheadItemUrl(item);
         nameEl.target = '_blank';
         nameEl.rel = 'noopener noreferrer';
+        nameEl.title = `Open ${fmtDisp.name} on Wowhead Forever`;
         nameEl.onclick = (e) => e.stopPropagation();
       } else {
         nameEl.innerText = labelText;
         nameEl.style.color = '#64748b';
       }
-      topLine.appendChild(nameEl);
+      titleWrap.appendChild(nameEl);
 
       if (item.id > 0) {
         const slotTiny = document.createElement('span');
         slotTiny.className = 'ws-slot-label-tiny';
         slotTiny.innerText = labelText;
-        topLine.appendChild(slotTiny);
+        titleWrap.appendChild(slotTiny);
       }
-      info.appendChild(topLine);
+      topLine.appendChild(titleWrap);
 
-      // Inline clickable enchant pill + Enchant Wowhead link (unmistakable & always one click away)
-      if (isEnchantable) {
-        const encRow = document.createElement('div');
-        encRow.className = 'ws-slot-enchant-row';
-        const encBtn = document.createElement('button');
-        encBtn.type = 'button';
-        encBtn.className = `ws-slot-enchant-btn${enc ? '' : ' empty'}`;
-        encBtn.innerText = enc ? `✨ ${enc.shortName || enc.name}` : '+ Add Enchant';
-        encBtn.title = enc ? `${enc.name}: ${enc.summary} (Click to change enchant)` : `Click to add an enchant to ${labelText}`;
-        encBtn.onclick = (e) => {
-          e.stopPropagation();
-          openEnchantPickerModal(slot);
-        };
-        encRow.appendChild(encBtn);
-
-        if (enc) {
-          const encWh = document.createElement('a');
-          encWh.className = 'ws-slot-enc-wh';
-          encWh.href = getWowheadEnchantUrl(enc);
-          encWh.target = '_blank';
-          encWh.rel = 'noopener noreferrer';
-          encWh.innerText = '✨ WH';
-          encWh.title = `Inspect ${enc.name} on Wowhead Forever`;
-          encWh.onclick = (e) => e.stopPropagation();
-          encRow.appendChild(encWh);
-        }
-        info.appendChild(encRow);
-      }
-
-      // Compact leveling metadata chips (Source + Next-Level Upgrade Roadmap pill + Item Wowhead + Unequip)
       if (item.id > 0) {
-        const chips = document.createElement('div');
-        chips.className = 'ws-slot-meta-chips';
-        if (srcInfo) {
-          const sc = document.createElement('span');
-          sc.className = `wow-pd-src-chip ${srcInfo.cat}`;
-          sc.innerText = srcInfo.shortText;
-          sc.title = srcInfo.fullTitle;
-          chips.appendChild(sc);
-        }
-        if (nextUp) {
-          const up = document.createElement('span');
-          up.className = 'ws-slot-up-pill';
-          const gainSign = nextUp.deltaFromEquipped >= 0 ? '+' : '';
-          up.innerText = `▲ L${nextUp.unlockLevel} ${gainSign}${nextUp.deltaFromEquipped}`;
-          up.title = `Upgrade at Lvl ${nextUp.unlockLevel}: ${nextUp.item.name} (${gainSign}${nextUp.deltaFromEquipped} pts)`;
-          up.onclick = (e) => {
-            e.stopPropagation();
-            jumpToSlotRoadmap(slot);
-          };
-          chips.appendChild(up);
-        }
-        const wh = document.createElement('a');
-        wh.className = 'ws-slot-wh-mini';
-        wh.href = getWowheadItemUrl(item);
-        wh.target = '_blank';
-        wh.rel = 'noopener noreferrer';
-        wh.innerText = '🔗 WH';
-        wh.title = `Open ${fmtDisp.name} on Wowhead Forever`;
-        wh.onclick = (e) => e.stopPropagation();
-        chips.appendChild(wh);
-
         const clr = document.createElement('button');
         clr.type = 'button';
         clr.className = 'ws-slot-clear-btn';
@@ -13680,8 +13657,90 @@
           renderGearSlots();
           onSettingChanged();
         };
-        chips.appendChild(clr);
-        info.appendChild(chips);
+        topLine.appendChild(clr);
+      }
+      info.appendChild(topLine);
+
+      // LINE 2: Instant Key Item Stats summary (fills horizontal width cleanly without needing List View)
+      if (item.id > 0 && fmtDisp && fmtDisp.summary) {
+        const statsEl = document.createElement('div');
+        statsEl.className = 'ws-slot-stats-line';
+        statsEl.innerText = fmtDisp.summary;
+        info.appendChild(statsEl);
+      } else if (item.id === 0) {
+        const emptyHint = document.createElement('div');
+        emptyHint.className = 'ws-slot-stats-line';
+        emptyHint.innerText = 'Click to equip an item';
+        info.appendChild(emptyHint);
+      }
+
+      // LINE 3: Enchant Pill + Source Chip on primary side | Next-Level Upgrade Preview on opposite side
+      if (item.id > 0) {
+        const bottomRow = document.createElement('div');
+        bottomRow.className = 'ws-slot-bottom-row';
+
+        const leftPills = document.createElement('div');
+        leftPills.className = 'ws-slot-left-pills';
+
+        if (isEnchantable) {
+          const encBtn = document.createElement('button');
+          encBtn.type = 'button';
+          encBtn.className = `ws-slot-enchant-btn${enc ? '' : ' empty'}`;
+          encBtn.innerText = enc ? `✨ ${enc.shortName || enc.name}` : '+ Add Enchant';
+          encBtn.title = enc ? `${enc.name}: ${enc.summary} (Click to change)` : `Click to add an enchant to ${labelText}`;
+          encBtn.onclick = (e) => {
+            e.stopPropagation();
+            openEnchantPickerModal(slot);
+          };
+          leftPills.appendChild(encBtn);
+
+          if (enc) {
+            const encWh = document.createElement('a');
+            encWh.className = 'ws-slot-enc-wh';
+            encWh.href = getWowheadEnchantUrl(enc);
+            encWh.target = '_blank';
+            encWh.rel = 'noopener noreferrer';
+            encWh.innerText = '↗';
+            encWh.title = `Open ${enc.name} on Wowhead Forever`;
+            encWh.onclick = (e) => e.stopPropagation();
+            leftPills.appendChild(encWh);
+          }
+        }
+
+        if (srcInfo) {
+          const sc = document.createElement('span');
+          sc.className = `wow-pd-src-chip ${srcInfo.cat}`;
+          sc.innerText = srcInfo.shortText;
+          sc.title = srcInfo.fullTitle;
+          leftPills.appendChild(sc);
+        }
+        bottomRow.appendChild(leftPills);
+
+        const rightMeta = document.createElement('div');
+        rightMeta.className = 'ws-slot-right-meta';
+        if (nextUp) {
+          const up = document.createElement('span');
+          up.className = 'ws-slot-up-pill';
+          const gainSign = nextUp.deltaFromEquipped >= 0 ? '+' : '';
+          up.innerText = `▲ L${nextUp.unlockLevel}: ${nextUp.item.name} (${gainSign}${nextUp.deltaFromEquipped})`;
+          up.title = `Upgrade at Lvl ${nextUp.unlockLevel}: ${nextUp.item.name} (${gainSign}${nextUp.deltaFromEquipped} pts) — Click to view in Roadmap`;
+          up.onmouseenter = (e) => { e.stopPropagation(); showItemTooltip(e, nextUp.item); };
+          up.onmousemove = (e) => { e.stopPropagation(); moveUnifiedTooltip(e); };
+          up.onmouseleave = (e) => { e.stopPropagation(); hideUnifiedTooltip(); };
+          up.onclick = (e) => {
+            e.stopPropagation();
+            jumpToSlotRoadmap(slot);
+          };
+          rightMeta.appendChild(up);
+        } else {
+          const bisTag = document.createElement('span');
+          bisTag.className = 'ws-slot-bis-tag';
+          bisTag.innerText = '★ Top Pick';
+          bisTag.title = 'No higher-scoring upgrade found in current lookahead window';
+          rightMeta.appendChild(bisTag);
+        }
+        bottomRow.appendChild(rightMeta);
+        info.appendChild(bottomRow);
       }
 
       row.appendChild(iconBox);
