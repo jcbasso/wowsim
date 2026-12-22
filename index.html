@@ -17239,6 +17239,8 @@
       const gear = reqBody.gear || {};
       const enchants = reqBody.enchants || {};
       const buffs = reqBody.buffs || {};
+      const charClass = reqBody.characterClass || activeCharacterClass || 'shaman';
+      const charRace = reqBody.characterRace || activeCharacterRace || (charClass === 'paladin' ? 'human' : 'orc');
 
       // Parse Talents
       const talParts = talentsStr.split('-');
@@ -17411,8 +17413,6 @@
       const ohItem = gear.offhand ? itemLookup[gear.offhand] : null;
       const rangedItem = gear.relic ? itemLookup[gear.relic] : null;
       const hasShield = Boolean(ohItem && (ohItem.isShield || (ohItem.armor && ohItem.armor > 80)));
-      const charClass = reqBody.characterClass || activeCharacterClass || 'shaman';
-      const charRace = reqBody.characterRace || activeCharacterRace || (charClass === 'paladin' ? 'human' : 'orc');
 
       // Character Attributes based on active class
       let baseStr = 20, baseAgi = 20, baseSta = 20, baseInt = 20, baseSpi = 20;
