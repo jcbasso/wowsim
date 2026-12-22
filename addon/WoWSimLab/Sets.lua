@@ -649,8 +649,8 @@ function Sets:RegisterOneForAllPlugin()
             },
             { type = "heading", text = "Scoring & Triage Rules (Synced with Website)" },
             {
-                type = "toggle", label = "Primary Armor Only",
-                desc = "Ignore lower armor classes (e.g. Cloth on Mail/Leather classes).",
+                type = "toggle", label = "Block Cloth / Strict Armor",
+                desc = "Blocks Cloth on Leather/Mail/Plate classes (allows Mail+Leather for 40+ Shaman/Hunter, Plate+Mail for 40+ Warrior/Paladin).",
                 get = function() return WoWSimLab.Scoring:GetDB().primaryArmorOnly end,
                 set = function(v) WoWSimLab.Scoring:GetDB().primaryArmorOnly = v; WoWSimLab.Scoring:InvalidateCaches() end,
             },

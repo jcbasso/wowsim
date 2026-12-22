@@ -423,8 +423,12 @@ function Scoring:CheckEligibility(parsed, levelOverride)
             if itemRank > maxRank then
                 return false, "Cannot wear " .. parsed.itemSubType
             end
-            if cfg.primaryArmorOnly and itemRank < maxRank then
-                return false, "Lower armor (" .. parsed.itemSubType .. ")"
+            if cfg.primaryArmorOnly then
+                -- Allow 1 armor tier down for Mail/Plate (e.g. Mail+Leather for 40+ Shaman, Plate+Mail for 40+ Warrior) while always blocking Cloth on non-Cloth classes
+                local minRank = (maxRank >= 3) and (maxRank - 1) or maxRank
+                if itemRank < minRank then
+                    return false, "Lower armor (" .. parsed.itemSubType .. ")"
+                end
             end
         end
     end
