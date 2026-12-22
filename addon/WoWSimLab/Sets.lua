@@ -175,13 +175,17 @@ function Sets:ComputeBestOwnedPlan(setDef)
     end
 
     -- Keep only skipped unbound BoEs that actually beat the chosen bound item for their slot
+    -- Skip offhand BoEs when the chosen mainhand is a 2-Hander!
+    local using2H = plan["mainhand"] and plan["mainhand"].parsed and plan["mainhand"].parsed.is2H
     local skippedBoEs = {}
     for _, sb in ipairs(rawSkippedBoEs) do
-        local chosenEntry = plan[sb.slotKey]
-        local chosenSc = chosenEntry and select(1, WoWSimLab.Scoring:ScoreParsedForSet(chosenEntry.parsed, setDef, lvl)) or 0
-        if sb.score > chosenSc + 0.05 then
-            sb.chosenScore = chosenSc
-            table.insert(skippedBoEs, sb)
+        if not (using2H and sb.slotKey == "offhand") then
+            local chosenEntry = plan[sb.slotKey]
+            local chosenSc = chosenEntry and select(1, WoWSimLab.Scoring:ScoreParsedForSet(chosenEntry.parsed, setDef, lvl)) or 0
+            if sb.score > chosenSc + 0.05 then
+                sb.chosenScore = chosenSc
+                table.insert(skippedBoEs, sb)
+            end
         end
     end
 

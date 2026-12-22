@@ -302,17 +302,31 @@ function Scoring:ParseItem(itemLink)
         if armorTxt and (stats.Armor or 0) == 0 then stats.Armor = tonumber(armorTxt) or 0 end
 
         -- School-specific SP & combined SP/Healing lines (Classic/Forever tooltip wording)
+        -- IMPORTANT: Never double-count SP and SpellDmg!
+        -- Combined "+X damage and healing" -> SP = X (SpellDmg = 0, Healing = 0)
+        -- Split "+H healing and +D damage" -> SpellDmg = D, Healing = H (SP = 0)
         local allSp = ltxt:match("damage and healing done by magical spells and effects by up to (%d+)")
         if allSp then
             local v = tonumber(allSp) or 0
-            if v > (stats.SP or 0) then stats.SP = v end
-            if v > (stats.Healing or 0) then stats.Healing = v end
+            stats.SP = math.max(stats.SP or 0, v)
+            stats.SpellDmg = 0
+            stats.Healing = 0
         end
         local healOnly, dmgPart = ltxt:match("healing done by up to (%d+) and damage done by up to (%d+)")
         if healOnly and dmgPart then
-            local hv, dv = tonumber(healOnly) or 0, tonumber(dmgPart) or 0
-            if hv > (stats.Healing or 0) then stats.Healing = hv end
-            if dv > (stats.SP or 0) then stats.SP = dv end
+            stats.SP = 0
+            stats.Healing = math.max(stats.Healing or 0, tonumber(healOnly) or 0)
+            stats.SpellDmg = math.max(stats.SpellDmg or 0, tonumber(dmgPart) or 0)
+        end
+        local pureHeal = ltxt:match("^%+(%d+) Spell Healing$")
+        if pureHeal then
+            stats.SP = 0
+            stats.Healing = math.max(stats.Healing or 0, tonumber(pureHeal) or 0)
+        end
+        local pureDmg = ltxt:match("^%+(%d+) Spell Damage$")
+        if pureDmg then
+            stats.SP = 0
+            stats.SpellDmg = math.max(stats.SpellDmg or 0, tonumber(pureDmg) or 0)
         end
         local shad = ltxt:match("Shadow spells and effects by up to (%d+)")
         if shad then stats.ShadowSP = math.max(stats.ShadowSP or 0, tonumber(shad) or 0) end
@@ -327,9 +341,9 @@ function Scoring:ParseItem(itemLink)
         local hol = ltxt:match("Holy spells and effects by up to (%d+)")
         if hol then stats.HolySP = math.max(stats.HolySP or 0, tonumber(hol) or 0) end
 
-        local critPct = ltxt:match("critical strike with .- by (%d+)%%")
+        local critPct = ltxt:match("critical strike with .- by (%d+)%%") or ltxt:match("^%+(%d+)%% Critical Strike")
         if critPct then stats.Crit = math.max(stats.Crit or 0, tonumber(critPct) or 0) end
-        local hitPct = ltxt:match("chance to hit with .- by (%d+)%%")
+        local hitPct = ltxt:match("chance to hit with .- by (%d+)%%") or ltxt:match("^%+(%d+)%% Hit")
         if hitPct then stats.Hit = math.max(stats.Hit or 0, tonumber(hitPct) or 0) end
         local dodgePct = ltxt:match("chance to dodge an attack by (%d+)%%")
         if dodgePct then stats.Dodge = math.max(stats.Dodge or 0, tonumber(dodgePct) or 0) end
@@ -345,6 +359,17 @@ function Scoring:ParseItem(itemLink)
     end
 
     if dpsFromTip > 0 then stats.dps = dpsFromTip end
+
+    -- Prevent GetItemStats from double-counting SP alongside SpellDmg/Healing
+    if (stats.Healing or 0) > 0 or (stats.SpellDmg or 0) > 0 then
+        if (stats.Healing or 0) == (stats.SpellDmg or 0) and (stats.Healing or 0) > 0 then
+            stats.SP = math.max(stats.SP or 0, stats.SpellDmg)
+            stats.SpellDmg = 0
+            stats.Healing = 0
+        else
+            stats.SP = 0
+        end
+    end
 
     -- Normalize legacy rating-encoded percentages (matches index.html)
     if (stats.Crit or 0) >= 5 then stats.Crit = stats.Crit / 14.0 end
@@ -585,13 +610,18 @@ function Scoring:EvaluateItem(itemLink, isOwnedInBagOrBank)
         local bestEntry = bestList[cmpIdx] or bestList[1]
         local bestOwnedScore = bestEntry and bestEntry.score or 0
 
-        -- Check if THIS exact item IS one of the top-N owned items for this set
+        -- Check if THIS exact item IS one of the top-N owned items for this set (match by link OR itemID)
         local isBestOwnedForSet = false
         for i = 1, cmpIdx do
-            if bestList[i] and bestList[i].entry.parsed.link == itemLink then
+            if bestList[i] and (bestList[i].entry.parsed.link == itemLink or bestList[i].entry.parsed.id == parsed.id) then
                 isBestOwnedForSet = true
                 break
             end
+        end
+        -- Also treat currently equipped item as Best Owned if it ties/beats baseline
+        local isWornNow = wornLink and (wornLink == itemLink or (wornParsed and wornParsed.id == parsed.id))
+        if isWornNow and ok and score > 0 and score >= (bestOwnedScore - 0.05) then
+            isBestOwnedForSet = true
         end
 
         local baseline = (setIdx == activeIdx) and wornScore or bestOwnedScore
