@@ -5163,6 +5163,306 @@
       padding: 12px 10px 24px;
     }
   }
+
+  /* =====================================================================
+     WOWSIMS RESULTS SUITE (DAMAGE, THREAT, HISTOGRAM, TIMELINE, LOG)
+     ===================================================================== */
+  .ws-res-top-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    border-block-end: 1px solid rgba(148, 163, 184, 0.16);
+    padding-block-end: 10px;
+    margin-block-end: 14px;
+  }
+  .ws-res-action-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ws-res-subtabs {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .ws-res-subtabs::-webkit-scrollbar { display: none; }
+  .ws-res-subtab {
+    background: transparent;
+    border: none;
+    border-block-end: 2px solid transparent;
+    color: #94a3b8;
+    font-size: 0.85rem;
+    font-weight: 700;
+    padding: 8px 12px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 0.14s, border-color 0.14s;
+  }
+  .ws-res-subtab:hover { color: #f8fafc; }
+  .ws-res-subtab.active {
+    color: #ffffff;
+    border-block-end-color: #3b82f6;
+  }
+
+  /* WoWSims Big KPI Header Strip */
+  .ws-res-kpi-bar {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 12px;
+    padding: 12px 16px;
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    border-radius: 8px;
+    margin-block-end: 16px;
+    text-align: center;
+  }
+  .ws-res-kpi-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-inline-size: 0;
+  }
+  .ws-res-kpi-lbl {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .ws-res-kpi-val {
+    font-size: 1.55rem;
+    font-weight: 900;
+    color: #f8fafc;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+  .ws-res-kpi-sub {
+    font-size: 0.72rem;
+    color: #94a3b8;
+    font-weight: 600;
+  }
+
+  /* WoWSims School-Colored Breakdown Table */
+  .ws-res-table-wrap {
+    overflow-x: auto;
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    border-radius: 8px;
+    background: rgba(11, 15, 23, 0.85);
+  }
+  .ws-res-table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .ws-res-table th {
+    text-align: right;
+    padding: 9px 10px;
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: #94a3b8;
+    border-block-end: 1px solid rgba(148, 163, 184, 0.16);
+    background: rgba(15, 23, 42, 0.9);
+    white-space: nowrap;
+  }
+  .ws-res-table th:first-child { text-align: left; }
+  .ws-res-table th.col-bar { text-align: center; min-inline-size: 230px; }
+  .ws-res-table td {
+    text-align: right;
+    padding: 7px 10px;
+    border-block-end: 1px solid rgba(148, 163, 184, 0.08);
+    color: #e2e8f0;
+    white-space: nowrap;
+  }
+  .ws-res-table td:first-child { text-align: left; }
+  .ws-res-table tbody tr:hover {
+    background: rgba(59, 130, 246, 0.08);
+  }
+  .ws-res-name-cell {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ws-res-ico {
+    inline-size: 24px;
+    block-size: 24px;
+    border-radius: 4px;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    background-size: cover;
+    background-position: center;
+    flex-shrink: 0;
+  }
+  .ws-res-bar-cell {
+    display: grid;
+    grid-template-columns: 50px minmax(110px, 1fr) 64px;
+    align-items: center;
+    gap: 8px;
+  }
+  .ws-res-bar-track {
+    block-size: 14px;
+    background: rgba(148, 163, 184, 0.08);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .ws-res-bar-fill {
+    block-size: 100%;
+    border-radius: 2px;
+    transition: width 0.25s ease;
+  }
+  .ws-res-dps-col {
+    font-weight: 800;
+    color: #4ade80 !important;
+  }
+
+  /* DPS Histogram Card */
+  .ws-hist-card {
+    margin-block-start: 18px;
+    background: rgba(11, 15, 23, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .ws-hist-title {
+    text-align: center;
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: #e2e8f0;
+    margin-block-end: 8px;
+  }
+
+  /* WoWSims Timeline Gantt View */
+  .ws-tl-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-block-end: 10px;
+  }
+  .ws-tl-notice {
+    font-size: 0.78rem;
+    color: #fbbf24;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .ws-tl-scroll {
+    overflow-x: auto;
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 8px;
+    background: #0a0e16;
+    scrollbar-gutter: stable;
+  }
+  .ws-tl-row {
+    display: grid;
+    grid-template-columns: 210px 1fr;
+    border-block-end: 1px solid rgba(148, 163, 184, 0.09);
+    min-block-size: 30px;
+    align-items: center;
+  }
+  .ws-tl-row.ruler {
+    background: #0f1624;
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 5;
+    min-block-size: 28px;
+  }
+  .ws-tl-label {
+    position: sticky;
+    inset-inline-start: 0;
+    background: #0d1320;
+    border-inline-end: 1px solid rgba(148, 163, 184, 0.16);
+    padding: 4px 10px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #e2e8f0;
+    z-index: 4;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ws-tl-track {
+    position: relative;
+    block-size: 100%;
+    min-block-size: 30px;
+  }
+  .ws-tl-tick {
+    position: absolute;
+    inset-block: 0;
+    border-inline-start: 1px solid rgba(148, 163, 184, 0.14);
+    font-size: 0.68rem;
+    color: #94a3b8;
+    padding-inline-start: 4px;
+    padding-block-start: 4px;
+    pointer-events: none;
+  }
+  .ws-tl-marker {
+    position: absolute;
+    inset-block-start: 50%;
+    transform: translate(-50%, -50%);
+    inline-size: 22px;
+    block-size: 22px;
+    border-radius: 3px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background-size: cover;
+    background-position: center;
+    cursor: pointer;
+    z-index: 2;
+  }
+  .ws-tl-marker.crit {
+    border-color: #fbbf24;
+    box-shadow: 0 0 7px rgba(251, 191, 36, 0.75);
+  }
+  .ws-tl-marker.miss {
+    border-color: #f87171;
+    opacity: 0.55;
+  }
+  .ws-tl-mana-bar {
+    position: absolute;
+    inset-block-end: 0;
+    background: #3b82f6;
+    border-inline-end: 1px solid rgba(15, 23, 42, 0.45);
+  }
+  .ws-tl-hp-bar {
+    position: absolute;
+    inset: 4px 0;
+    background: linear-gradient(90deg, #16a34a, #22c55e);
+    border-radius: 2px;
+  }
+
+  /* Combat Log View */
+  .ws-log-box {
+    max-block-size: 540px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.79rem;
+    background: #090d14;
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 8px;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .ws-log-line {
+    display: flex;
+    gap: 10px;
+    line-height: 1.45;
+    border-block-end: 1px solid rgba(148, 163, 184, 0.05);
+    padding-block: 2px;
+  }
+  .ws-log-ts { color: #64748b; flex-shrink: 0; }
+  @media (max-width: 900px) {
+    .ws-res-kpi-bar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
 </style>
 
 </head>
@@ -5936,32 +6236,187 @@
           </div>
         </div>
 
-        <!-- TAB 5: RESULTS (12-SCENARIO SUITE, FULL ATTRIBUTES & DAMAGE BREAKDOWN) -->
+        <!-- TAB 5: WOWSIMS RESULTS SUITE (DAMAGE, THREAT, BUFFS, CASTS, RESOURCES, TIMELINE, LOG, 12-SCENARIO SUITE & ATTRIBUTES) -->
         <div id="view-results" class="build-subpanel" style="display: none;">
           <div class="sim-panel-sticky" style="position:static;">
-            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-block-end:10px;">
-              <div style="flex:1 1 220px;font-size: 0.76rem; background: rgba(46, 204, 113, 0.08); padding: 6px 10px; border-radius: 5px; border-left: 3px solid #2ecc71;" id="suite-best-pill">
-                <span style="color: #2ecc71; font-weight: 700;">★ Best:</span>
-                <span id="suite-best-text" style="color: #f1f5f9;">Evaluating...</span>
+            <!-- Top Action Bar + WoWSims Results Sub-Tabs -->
+            <div class="ws-res-top-controls">
+              <div class="ws-res-action-group">
+                <button type="button" class="ws-save-btn" onclick="wsSimOneIteration()" title="Run a fresh single-iteration trace for Timeline, Resources &amp; Combat Log">⚡ Sim 1 Iteration</button>
               </div>
-              <div style="flex:1 1 220px;font-size: 0.76rem; background: rgba(231, 76, 60, 0.08); padding: 6px 10px; border-radius: 5px; border-left: 3px solid #e74c3c;" id="suite-weak-pill">
-                <span style="color: #ff7675; font-weight: 700;">⚠ Weakest:</span>
-                <span id="suite-weak-text" style="color: #f1f5f9;">Evaluating...</span>
+              <div class="ws-res-subtabs" role="tablist" aria-label="Simulation result views">
+                <button type="button" id="ws-rtab-damage" class="ws-res-subtab active" onclick="wsSwitchResultsSubTab('damage')">Damage</button>
+                <button type="button" id="ws-rtab-threat" class="ws-res-subtab" onclick="wsSwitchResultsSubTab('threat')">Threat</button>
+                <button type="button" id="ws-rtab-buffs" class="ws-res-subtab" onclick="wsSwitchResultsSubTab('buffs')">Buffs</button>
+                <button type="button" id="ws-rtab-casts" class="ws-res-subtab" onclick="wsSwitchResultsSubTab('casts')">Casts</button>
+                <button type="button" id="ws-rtab-resources" class="ws-res-subtab" onclick="wsSwitchResultsSubTab('resources')">Resources</button>
+                <button type="button" id="ws-rtab-timeline" class="ws-res-subtab" onclick="wsSwitchResultsSubTab('timeline')">Timeline</button>
+                <button type="button" id="ws-rtab-log" class="ws-res-subtab" onclick="wsSwitchResultsSubTab('log')">Log</button>
+                <button type="button" id="ws-rtab-scenarios" class="ws-res-subtab" onclick="wsSwitchResultsSubTab('scenarios')">🌐 12-Scenarios</button>
+                <button type="button" id="ws-rtab-attributes" class="ws-res-subtab" onclick="wsSwitchResultsSubTab('attributes')">👤 Attributes</button>
               </div>
             </div>
 
-      <!-- RIGHT ANALYSIS VIEW TABS (3-TAB SUITE) -->
-      <div class="cockpit-right-tabs">
-        <button id="btn-cockpit-tab-attributes" class="cockpit-tab-btn active" onclick="switchCockpitRightTab('attributes')">
-          <span>👤</span> Attributes &amp; Stats
-        </button>
-        <button id="btn-cockpit-tab-breakdown" class="cockpit-tab-btn" onclick="switchCockpitRightTab('breakdown')">
-          <span>📊</span> Damage Breakdown
-        </button>
-        <button id="btn-cockpit-tab-scenarios" class="cockpit-tab-btn" onclick="switchCockpitRightTab('scenarios')">
-          <span>🌐</span> 12-Scenario Suite &amp; Config
-        </button>
-      </div>
+            <!-- WoWSims Always-Visible KPI Summary Strip -->
+            <div class="ws-res-kpi-bar">
+              <div class="ws-res-kpi-item">
+                <span class="ws-res-kpi-lbl">DPS</span>
+                <span class="ws-res-kpi-val" id="ws-rkpi-dps">--.-</span>
+                <span class="ws-res-kpi-sub" id="ws-rkpi-dps-sd">±--</span>
+              </div>
+              <div class="ws-res-kpi-item">
+                <span class="ws-res-kpi-lbl">TPS</span>
+                <span class="ws-res-kpi-val" id="ws-rkpi-tps">--.-</span>
+                <span class="ws-res-kpi-sub" id="ws-rkpi-tps-sd">±--</span>
+              </div>
+              <div class="ws-res-kpi-item">
+                <span class="ws-res-kpi-lbl">APM</span>
+                <span class="ws-res-kpi-val" id="ws-rkpi-apm">--.-</span>
+                <span class="ws-res-kpi-sub">actions/min</span>
+              </div>
+              <div class="ws-res-kpi-item">
+                <span class="ws-res-kpi-lbl">DTPS</span>
+                <span class="ws-res-kpi-val" id="ws-rkpi-dtps">0.0</span>
+                <span class="ws-res-kpi-sub" id="ws-rkpi-dtps-sub">mitigated</span>
+              </div>
+              <div class="ws-res-kpi-item">
+                <span class="ws-res-kpi-lbl">OOM</span>
+                <span class="ws-res-kpi-val" id="ws-rkpi-oom" style="color:#4ade80;">0.00s</span>
+                <span class="ws-res-kpi-sub" id="ws-rkpi-oom-sub">time dry</span>
+              </div>
+              <div class="ws-res-kpi-item">
+                <span class="ws-res-kpi-lbl">Grade</span>
+                <span class="ws-res-kpi-val" id="ws-rkpi-grade" style="color:#fbbf24;">--</span>
+                <span class="ws-res-kpi-sub" id="ws-rkpi-grade-sub">12-scenario avg</span>
+              </div>
+            </div>
+
+            <!-- Hidden legacy buttons kept for backwards-compat JS hooks -->
+            <div style="display:none;">
+              <button id="btn-cockpit-tab-attributes" onclick="wsSwitchResultsSubTab('attributes')"></button>
+              <button id="btn-cockpit-tab-breakdown" onclick="wsSwitchResultsSubTab('damage')"></button>
+              <button id="btn-cockpit-tab-scenarios" onclick="wsSwitchResultsSubTab('scenarios')"></button>
+              <div id="suite-best-pill"><span id="suite-best-text"></span></div>
+              <div id="suite-weak-pill"><span id="suite-weak-text"></span></div>
+            </div>
+
+            <!-- RESULTS PANE: DAMAGE (+ DPS HISTOGRAM) -->
+            <div id="ws-rp-damage" class="ws-results-pane">
+              <div class="ws-res-table-wrap">
+                <table class="ws-res-table">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th class="col-bar">Damage done</th>
+                      <th>Casts</th>
+                      <th>Avg Cast</th>
+                      <th>Hits</th>
+                      <th>Avg Hit</th>
+                      <th>Crit %</th>
+                      <th>Miss %</th>
+                      <th>DPET</th>
+                      <th>DPS</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ws-res-damage-body"></tbody>
+                </table>
+              </div>
+              <div class="ws-hist-card">
+                <div class="ws-hist-title">DPS Histogram</div>
+                <canvas id="ws-dps-histogram-canvas" width="960" height="230" style="inline-size:100%;block-size:230px;display:block;"></canvas>
+              </div>
+            </div>
+
+            <!-- RESULTS PANE: THREAT -->
+            <div id="ws-rp-threat" class="ws-results-pane" style="display:none;">
+              <div class="ws-res-table-wrap">
+                <table class="ws-res-table">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th class="col-bar">Threat done</th>
+                      <th>Casts</th>
+                      <th>Hits</th>
+                      <th>Avg Threat</th>
+                      <th>TPS</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ws-res-threat-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- RESULTS PANE: BUFFS -->
+            <div id="ws-rp-buffs" class="ws-results-pane" style="display:none;">
+              <div class="ws-res-table-wrap">
+                <table class="ws-res-table">
+                  <thead>
+                    <tr>
+                      <th>Buff / Aura / Proc</th>
+                      <th class="col-bar">Uptime / Source</th>
+                      <th>Procs / Casts</th>
+                      <th>Bonus Effect</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ws-res-buffs-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- RESULTS PANE: CASTS -->
+            <div id="ws-rp-casts" class="ws-results-pane" style="display:none;">
+              <div class="ws-res-table-wrap">
+                <table class="ws-res-table">
+                  <thead>
+                    <tr>
+                      <th>Ability</th>
+                      <th>Casts</th>
+                      <th>CPM</th>
+                      <th>Avg Interval</th>
+                      <th>Hits</th>
+                      <th>Crit %</th>
+                      <th>Miss %</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ws-res-casts-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- RESULTS PANE: RESOURCES (MANA CURVE) -->
+            <div id="ws-rp-resources" class="ws-results-pane" style="display:none;">
+              <div class="ws-hist-card" style="margin-block-start:0;">
+                <div class="ws-hist-title" id="ws-res-mana-title">Mana Pool Over Time (1 Iteration)</div>
+                <canvas id="ws-mana-curve-canvas" width="960" height="260" style="inline-size:100%;block-size:260px;display:block;"></canvas>
+              </div>
+            </div>
+
+            <!-- RESULTS PANE: TIMELINE (WOWSIMS GANTT CHART) -->
+            <div id="ws-rp-timeline" class="ws-results-pane" style="display:none;">
+              <div class="ws-tl-toolbar">
+                <div class="ws-tl-notice">
+                  <span>⚠️</span>
+                  <span>Timeline visualizes 1 sim iteration. Scroll horizontally to inspect every swing, proc &amp; cast.</span>
+                </div>
+                <div style="display:flex;gap:6px;align-items:center;">
+                  <button type="button" class="ws-ref-btn" onclick="wsTimelineZoom(1.35)">🔍+ Zoom In</button>
+                  <button type="button" class="ws-ref-btn" onclick="wsTimelineZoom(0.75)">🔍- Zoom Out</button>
+                  <button type="button" class="ws-ref-btn" onclick="wsTimelineZoom(0)">↺ Reset</button>
+                </div>
+              </div>
+              <div class="ws-tl-scroll" id="ws-timeline-container"></div>
+            </div>
+
+            <!-- RESULTS PANE: COMBAT LOG -->
+            <div id="ws-rp-log" class="ws-results-pane" style="display:none;">
+              <div style="display:flex;gap:8px;align-items:center;margin-block-end:10px;flex-wrap:wrap;">
+                <input type="text" id="ws-log-filter-input" class="ws-save-input" placeholder="Filter combat log (e.g. Stormstrike, CRIT, Windfury)..." oninput="wsRenderCombatLogTab()" style="max-inline-size:360px;">
+                <label style="font-size:0.78rem;color:#cbd5e1;display:flex;align-items:center;gap:5px;cursor:pointer;">
+                  <input type="checkbox" id="ws-log-crits-only" onchange="wsRenderCombatLogTab()"> Crits only
+                </label>
+              </div>
+              <div class="ws-log-box" id="ws-combat-log-container"></div>
+            </div>
 
       <!-- ANALYSIS PANE 1: 12 SCENARIOS & 8-AXIS RADAR -->
       <div id="view-scenarios" class="cockpit-pane" style="display: none;">
@@ -10007,6 +10462,10 @@
         renderBuffsView();
         wsRenderSavedSettings();
       } else if (activeSub === 'results') {
+        wsSwitchResultsSubTab(wsActiveResultsSubTab || 'damage');
+        if (latestSimData && typeof wsRenderWoWSimsResults === 'function') {
+          wsRenderWoWSimsResults(latestSimData);
+        }
         if (typeof renderScenariosView === 'function') renderScenariosView();
       }
       setTimeout(refreshWowhead, 50);
@@ -16978,8 +17437,15 @@
       let canCastEarthShock = level >= 4;
       let canCastStormstrike = level >= 25 && stormstrikeRank >= 1;
 
-      // Actions tracker across iterations
+      // Actions tracker across iterations + 1-iteration trace for WoWSims Timeline, Resources & Log
       let actionsMap = {};
+      let captureTrace = !reqBody.fastMode;
+      let traceEvents = [];
+      let traceManaSamples = [];
+      let currentIterTime = 0;
+      let currentIterMana = maxMana;
+      let isTracingThisIter = false;
+
       const recordAction = (name, school, icon, dmg, isCast, isHit, isCrit, isMiss) => {
         if (!actionsMap[name]) {
           actionsMap[name] = {
@@ -16996,6 +17462,19 @@
         if (isHit) actionsMap[name].hits += 1;
         if (isCrit) actionsMap[name].crits += 1;
         if (isMiss) actionsMap[name].misses += 1;
+        if (isTracingThisIter && traceEvents.length < 1200) {
+          traceEvents.push({
+            t: Math.round(currentIterTime * 100) / 100,
+            name, school, icon,
+            dmg: Math.round(dmg),
+            isCast: Boolean(isCast),
+            isHit: Boolean(isHit),
+            isCrit: Boolean(isCrit),
+            isMiss: Boolean(isMiss),
+            mana: Math.round(currentIterMana),
+            maxMana: Math.round(maxMana)
+          });
+        }
       };
 
       let blockVal = hasShield ? Math.round(8 + (level * 0.65) + (totalStr / 20) + (gearStats.Block || 0)) : 0;
@@ -17030,7 +17509,14 @@
 
       // Monte Carlo loop
       const batchSize = Math.max(4, Math.ceil(iterations / 35));
+      let totalOomDurationSum = 0;
       for (let it = 0; it < iterations; it++) {
+        isTracingThisIter = captureTrace && (it === 0);
+        let nextManaSampleTime = 0;
+        if (isTracingThisIter) {
+          traceManaSamples.push({ t: 0, mana: Math.round(maxMana), maxMana: Math.round(maxMana), pct: 100 });
+          nextManaSampleTime = 1.0;
+        }
         if (it > 0 && ((!reqBody.fastMode && it % batchSize === 0) || (reqBody.fastMode && it % 100 === 0))) {
           if (!reqBody.fastMode && onProgress) onProgress(it, iterations);
           await new Promise(r => setTimeout(r, reqBody.fastMode ? 0 : 12));
@@ -17104,6 +17590,13 @@
         let revengeAvailableUntil = hasShield ? 5.0 : -1;
 
         while (t < duration) {
+          currentIterTime = t;
+          currentIterMana = curMana;
+          if (isTracingThisIter && t >= nextManaSampleTime) {
+            const pctM = maxMana > 0 ? Math.max(0, Math.min(100, Math.round((curMana / maxMana) * 100))) : 100;
+            traceManaSamples.push({ t: Math.round(t * 10) / 10, mana: Math.round(curMana), maxMana: Math.round(maxMana), pct: pctM });
+            nextManaSampleTime = Math.floor(t) + 1.0;
+          }
           let candidates = [duration];
           if (!isPureCaster && nextSwingTime > t && nextSwingTime <= duration) candidates.push(nextSwingTime);
           if (nextResourceTick > t && nextResourceTick <= duration) candidates.push(nextResourceTick);
@@ -18049,7 +18542,12 @@
           totalEndManaPct += Math.max(0, Math.min(100, (curMana / maxMana) * 100));
           if (firstOomAt >= 0) {
             totalOomTimeSum += firstOomAt;
+            totalOomDurationSum += Math.max(0, duration - firstOomAt);
             oomIterCount += 1;
+          }
+          if (isTracingThisIter) {
+            const pctM = maxMana > 0 ? Math.max(0, Math.min(100, Math.round((curMana / maxMana) * 100))) : 100;
+            traceManaSamples.push({ t: duration, mana: Math.round(curMana), maxMana: Math.round(maxMana), pct: pctM });
           }
         }
       }
@@ -18064,25 +18562,54 @@
       let stdevDps = Math.sqrt(variance);
 
       let actionsList = [];
+      let totalCastsAll = 0;
+      let totalThreatPerSim = 0;
+      const isTankStance = (charClass === 'warrior' && (reqBody.spec === 'protection' || rotationPreset.includes('tank'))) ||
+                           (charClass === 'paladin' && (reqBody.spec === 'protection' || rotationPreset.includes('tank'))) ||
+                           (charClass === 'druid' && (reqBody.spec === 'bear' || reqBody.spec === 'feral_tank')) ||
+                           (charClass === 'shaman' && (reqBody.spec === 'tank' || reqBody.spec === 'warden' || imbue === 'RockbiterWeapon'));
       for (const name in actionsMap) {
         const a = actionsMap[name];
         let dps = a.totalDamage / (iterations * duration);
         let pct = avgDps > 0 ? (dps / avgDps) * 100.0 : 0.0;
+        let castsPerSim = a.casts / iterations;
+        let hitsPerSim = a.hits / iterations;
+        let missesPerSim = a.misses / iterations;
+        let dmgPerSim = a.totalDamage / iterations;
+        let attempts = hitsPerSim + missesPerSim;
+        let threatMult = 1.0;
+        if (/earth shock/i.test(name)) threatMult = 2.0;
+        else if (/rockbiter|sunder|revenge|shield slam|maul|holy shield/i.test(name)) threatMult = 1.45;
+        else if (isTankStance) threatMult = 1.25;
+        else if (charClass === 'rogue') threatMult = 0.71;
+        let threatPerSim = dmgPerSim * threatMult + (/earth shock/i.test(name) ? castsPerSim * 45 : 0);
+        let tps = threatPerSim / duration;
+        totalCastsAll += castsPerSim;
+        totalThreatPerSim += threatPerSim;
         actionsList.push({
           name: a.name,
           school: a.school,
           icon: a.icon,
-          damage_per_sim: Math.round((a.totalDamage / iterations) * 10) / 10,
+          damage_per_sim: Math.round(dmgPerSim * 10) / 10,
           dps: Math.round(dps * 100) / 100,
           percent: Math.round(pct * 10) / 10,
-          casts_per_sim: Math.round((a.casts / iterations) * 10) / 10,
-          hits_per_sim: Math.round((a.hits / iterations) * 10) / 10,
-          crits_per_sim: Math.round((a.crits / iterations) * 10) / 10,
+          casts_per_sim: Math.round(castsPerSim * 100) / 100,
+          avg_cast: castsPerSim > 0 ? Math.round((dmgPerSim / castsPerSim) * 10) / 10 : 0,
+          hits_per_sim: Math.round(hitsPerSim * 100) / 100,
+          avg_hit: hitsPerSim > 0 ? Math.round((dmgPerSim / hitsPerSim) * 10) / 10 : 0,
+          crits_per_sim: Math.round((a.crits / iterations) * 100) / 100,
           crit_percent: a.hits > 0 ? Math.round((a.crits / a.hits) * 1000) / 10 : 0.0,
-          misses_per_sim: Math.round((a.misses / iterations) * 10) / 10
+          misses_per_sim: Math.round(missesPerSim * 100) / 100,
+          miss_percent: attempts > 0 ? Math.round((missesPerSim / attempts) * 1000) / 10 : 0.0,
+          dpet: castsPerSim > 0 ? Math.round((dmgPerSim / (castsPerSim * 1.5)) * 10) / 10 : 0,
+          threat_per_sim: Math.round(threatPerSim * 10) / 10,
+          tps: Math.round(tps * 100) / 100
         });
       }
       actionsList.sort((a, b) => b.damage_per_sim - a.damage_per_sim);
+      let avgTps = totalThreatPerSim / duration;
+      let avgApm = (totalCastsAll / Math.max(1, duration)) * 60.0;
+      let avgOomSecs = Math.round((totalOomDurationSum / iterations) * 100) / 100;
 
       // Healing calculations
       let effectiveHeal = gearStats.Healing + spellPower;
@@ -18251,6 +18778,20 @@
         iterations: iterations,
         character_level: level,
         actions: actionsList,
+        metrics: {
+          tps: Math.round(avgTps * 10) / 10,
+          tps_stdev: Math.round(stdevDps * (avgDps > 0 ? avgTps / avgDps : 1) * 10) / 10,
+          apm: Math.round(avgApm * 100) / 100,
+          oom_seconds: avgOomSecs
+        },
+        dps_samples: captureTrace ? iterationDpsList : null,
+        single_iter_trace: captureTrace ? {
+          duration: duration,
+          maxHP: maxHP,
+          maxMana: maxMana,
+          events: traceEvents,
+          mana_timeline: traceManaSamples
+        } : null,
         cli_equivalent: 'wowsim --class ' + charClass + ' --level ' + level + ' --rotation ' + rotationPreset + ' --iterations ' + iterations
       };
     }
@@ -18864,6 +19405,11 @@
         healCard.style.display = 'none';
       }
 
+      // Render full WoWSims Results Suite (KPI Strip, School Bars, DPS Histogram, Threat, Buffs, Casts, Resources, Timeline, Log)
+      if (typeof wsRenderWoWSimsResults === 'function') {
+        wsRenderWoWSimsResults(data);
+      }
+
       // Damage Breakdown Table with Unified Tooltips
       const tbody = document.getElementById('breakdown-body');
       tbody.innerHTML = '';
@@ -19243,6 +19789,10 @@
         gradeVal.innerText = grade;
         gradeVal.className = 'grade-pill lg ' + gradePillClass(grade);
       }
+      const wsGradeEl = document.getElementById('ws-rkpi-grade');
+      const wsGradeSubEl = document.getElementById('ws-rkpi-grade-sub');
+      if (wsGradeEl) wsGradeEl.textContent = grade;
+      if (wsGradeSubEl) wsGradeSubEl.textContent = `${score}/100 avg`;
 
       if (bestText && suiteResultsData.best_scenario) {
         bestText.innerText = `${suiteResultsData.best_scenario.name} (${suiteResultsData.best_scenario.metric || suiteResultsData.best_scenario.score + ' pts'})`;
@@ -20785,6 +21335,462 @@
       renderBuffsView();
       onSettingChanged();
       if (typeof showToast === 'function') showToast(`⚙️ Loaded Settings: <strong>${entry.name}</strong>`);
+    }
+
+    // =========================================================================
+    // WOWSIMS RESULTS SUITE ENGINE (DAMAGE, THREAT, HISTOGRAM, TIMELINE, LOG)
+    // =========================================================================
+    let wsActiveResultsSubTab = 'damage';
+    let wsTimelinePxPerSec = 58;
+    let wsLastResultsData = null;
+
+    const WS_SCHOOL_COLORS = {
+      Physical: '#d4b46a',
+      Nature: '#a3e635',
+      Fire: '#f43f5e',
+      Frost: '#38bdf8',
+      Shadow: '#a78bfa',
+      Holy: '#fde047',
+      Arcane: '#e879f9',
+      Healing: '#34d399'
+    };
+
+    function wsSwitchResultsSubTab(tabKey) {
+      wsActiveResultsSubTab = tabKey || 'damage';
+      const customTabs = ['damage', 'threat', 'buffs', 'casts', 'resources', 'timeline', 'log'];
+      const allTabs = [...customTabs, 'scenarios', 'attributes'];
+      allTabs.forEach(k => {
+        const btn = document.getElementById(`ws-rtab-${k}`);
+        if (btn) btn.classList.toggle('active', k === wsActiveResultsSubTab);
+      });
+      customTabs.forEach(k => {
+        const pane = document.getElementById(`ws-rp-${k}`);
+        if (pane) pane.style.display = (k === wsActiveResultsSubTab) ? 'block' : 'none';
+      });
+      const scenPane = document.getElementById('view-scenarios');
+      if (scenPane) scenPane.style.display = (wsActiveResultsSubTab === 'scenarios') ? 'block' : 'none';
+      const attrPane = document.getElementById('cockpit-pane-attributes');
+      if (attrPane) attrPane.style.display = (wsActiveResultsSubTab === 'attributes') ? 'flex' : 'none';
+      const oldBkPane = document.getElementById('cockpit-pane-breakdown');
+      if (oldBkPane) oldBkPane.style.display = 'none';
+
+      if (wsActiveResultsSubTab === 'scenarios' && typeof renderScenariosView === 'function') {
+        renderScenariosView();
+      } else if (wsLastResultsData) {
+        if (wsActiveResultsSubTab === 'damage') wsRenderDpsHistogram(wsLastResultsData);
+        else if (wsActiveResultsSubTab === 'resources') wsRenderResourcesTab(wsLastResultsData);
+        else if (wsActiveResultsSubTab === 'timeline') wsRenderTimelineTab(wsLastResultsData);
+        else if (wsActiveResultsSubTab === 'log') wsRenderCombatLogTab();
+      }
+    }
+
+    async function wsSimOneIteration() {
+      if (typeof runSimulation === 'function') {
+        await runSimulation();
+      }
+      if (wsActiveResultsSubTab !== 'timeline' && wsActiveResultsSubTab !== 'log') {
+        wsSwitchResultsSubTab('timeline');
+      }
+    }
+
+    function wsRenderWoWSimsResults(data) {
+      if (!data) return;
+      wsLastResultsData = data;
+      const m = data.metrics || {};
+      const dps = data.dps || { avg: 0, stdev: 0 };
+      const setT = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+
+      setT('ws-rkpi-dps', (dps.avg || 0).toFixed(2));
+      setT('ws-rkpi-dps-sd', `±${(dps.stdev || 0).toFixed(1)}`);
+      setT('ws-rkpi-tps', (m.tps !== undefined ? m.tps : (data.tank?.tps || dps.avg * 0.9)).toFixed(1));
+      setT('ws-rkpi-tps-sd', `±${(m.tps_stdev || 0).toFixed(1)}`);
+      setT('ws-rkpi-apm', (m.apm || 0).toFixed(2));
+      const dtpsVal = (data.tank && data.tank.mitigated_dtps) ? data.tank.mitigated_dtps : 0;
+      setT('ws-rkpi-dtps', dtpsVal.toFixed(2));
+
+      const oomSec = m.oom_seconds || 0;
+      const oomEl = document.getElementById('ws-rkpi-oom');
+      if (oomEl) {
+        oomEl.textContent = `${oomSec.toFixed(2)}s`;
+        oomEl.style.color = oomSec <= 0.5 ? '#4ade80' : (oomSec <= 5 ? '#fbbf24' : '#f87171');
+      }
+      const gradeEl = document.getElementById('ws-rkpi-grade');
+      const gradeSubEl = document.getElementById('ws-rkpi-grade-sub');
+      const compGrade = document.getElementById('suite-composite-grade')?.textContent || '--';
+      const compScore = document.getElementById('suite-composite-score')?.textContent || '--';
+      if (gradeEl) gradeEl.textContent = compGrade;
+      if (gradeSubEl) gradeSubEl.textContent = compScore !== '--' ? `${compScore}/100 avg` : '12-scenario avg';
+
+      wsRenderDamageTable(data);
+      wsRenderThreatTable(data);
+      wsRenderBuffsTab(data);
+      wsRenderCastsTab(data);
+      if (wsActiveResultsSubTab === 'damage') wsRenderDpsHistogram(data);
+      if (wsActiveResultsSubTab === 'resources') wsRenderResourcesTab(data);
+      if (wsActiveResultsSubTab === 'timeline') wsRenderTimelineTab(data);
+      if (wsActiveResultsSubTab === 'log') wsRenderCombatLogTab();
+    }
+
+    function wsFmtK(num) {
+      if (!num || num <= 0) return '0';
+      if (num >= 1000) return (num / 1000).toFixed(2) + 'K';
+      return Math.round(num).toString();
+    }
+
+    function wsRenderDamageTable(data) {
+      const tbody = document.getElementById('ws-res-damage-body');
+      if (!tbody) return;
+      const list = (data.actions || []).filter(a => (a.damage_per_sim || 0) > 0 || (a.casts_per_sim || 0) > 0);
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;color:#94a3b8;padding:24px;">Click Simulate to generate combat results.</td></tr>';
+        return;
+      }
+      const maxPct = Math.max(1, ...list.map(a => a.percent || 0));
+      tbody.innerHTML = '';
+      list.forEach(a => {
+        const col = WS_SCHOOL_COLORS[a.school] || '#d4b46a';
+        const barW = Math.max(1, Math.min(100, ((a.percent || 0) / maxPct) * 100));
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>
+            <div class="ws-res-name-cell">
+              <div class="ws-res-ico" style="background-image:url('${getIconUrl(a.icon)}');"></div>
+              <span style="font-weight:700;color:#f1f5f9;">${a.name}</span>
+            </div>
+          </td>
+          <td>
+            <div class="ws-res-bar-cell">
+              <span style="color:#cbd5e1;font-weight:700;">${(a.percent || 0).toFixed(2)}%</span>
+              <div class="ws-res-bar-track"><div class="ws-res-bar-fill" style="width:${barW.toFixed(1)}%;background:${col};"></div></div>
+              <span style="color:#e2e8f0;font-weight:700;">${wsFmtK(a.damage_per_sim)}</span>
+            </div>
+          </td>
+          <td>${a.casts_per_sim ? a.casts_per_sim.toFixed(2) : '-'}</td>
+          <td>${a.avg_cast ? wsFmtK(a.avg_cast) : '-'}</td>
+          <td>${a.hits_per_sim ? a.hits_per_sim.toFixed(2) : '-'}</td>
+          <td>${a.avg_hit ? wsFmtK(a.avg_hit) : '-'}</td>
+          <td>${a.hits_per_sim > 0 ? (a.crit_percent || 0).toFixed(2) + '%' : '-'}</td>
+          <td>${a.miss_percent > 0 ? a.miss_percent.toFixed(2) + '%' : '-'}</td>
+          <td>${a.dpet > 0 ? wsFmtK(a.dpet) : '-'}</td>
+          <td class="ws-res-dps-col">${(a.dps || 0).toFixed(2)}</td>
+        `;
+        tr.onmouseenter = (e) => showAbilityTooltip(e, a);
+        tr.onmousemove = (e) => moveUnifiedTooltip(e);
+        tr.onmouseleave = () => hideUnifiedTooltip();
+        tbody.appendChild(tr);
+      });
+    }
+
+    function wsRenderThreatTable(data) {
+      const tbody = document.getElementById('ws-res-threat-body');
+      if (!tbody) return;
+      const list = (data.actions || []).filter(a => (a.threat_per_sim || 0) > 0).slice().sort((a, b) => (b.threat_per_sim || 0) - (a.threat_per_sim || 0));
+      const totalThreat = list.reduce((s, a) => s + (a.threat_per_sim || 0), 0) || 1;
+      const maxThreat = Math.max(1, ...list.map(a => a.threat_per_sim || 0));
+      tbody.innerHTML = '';
+      list.forEach(a => {
+        const pct = ((a.threat_per_sim || 0) / totalThreat) * 100;
+        const barW = ((a.threat_per_sim || 0) / maxThreat) * 100;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>
+            <div class="ws-res-name-cell">
+              <div class="ws-res-ico" style="background-image:url('${getIconUrl(a.icon)}');"></div>
+              <span style="font-weight:700;color:#f1f5f9;">${a.name}</span>
+            </div>
+          </td>
+          <td>
+            <div class="ws-res-bar-cell">
+              <span style="color:#cbd5e1;font-weight:700;">${pct.toFixed(2)}%</span>
+              <div class="ws-res-bar-track"><div class="ws-res-bar-fill" style="width:${barW.toFixed(1)}%;background:#f59e0b;"></div></div>
+              <span style="color:#e2e8f0;font-weight:700;">${wsFmtK(a.threat_per_sim)}</span>
+            </div>
+          </td>
+          <td>${a.casts_per_sim ? a.casts_per_sim.toFixed(2) : '-'}</td>
+          <td>${a.hits_per_sim ? a.hits_per_sim.toFixed(2) : '-'}</td>
+          <td>${a.hits_per_sim > 0 ? wsFmtK((a.threat_per_sim || 0) / a.hits_per_sim) : '-'}</td>
+          <td style="font-weight:800;color:#fbbf24;">${(a.tps || 0).toFixed(2)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function wsRenderBuffsTab(data) {
+      const tbody = document.getElementById('ws-res-buffs-body');
+      if (!tbody) return;
+      const rows = [];
+      // Active raid/campfire/consumable buffs (100% uptime)
+      Object.keys(activeBuffs || {}).forEach(bId => {
+        if (!activeBuffs[bId]) return;
+        const b = buffsCatalog && buffsCatalog[bId];
+        if (!b) return;
+        const statStr = b.pctAllStats ? `+${b.pctAllStats}% All Stats` : Object.entries(b.stats || {}).map(([k, v]) => `+${v} ${k}`).join(', ');
+        rows.push({ name: b.name, icon: b.icon, uptime: 100, procs: 'Passive', effect: statStr || b.desc, color: b.category === 'campfire' ? '#fb923c' : '#38bdf8' });
+      });
+      // Combat totems / procs from sim actions
+      (data.actions || []).filter(a => (a.damage_per_sim || 0) === 0 || /crusader|totem|shield|windfury/i.test(a.name)).forEach(a => {
+        const up = Math.min(100, Math.round(((a.casts_per_sim || a.hits_per_sim || 1) / Math.max(1, (data.fight_duration || 30) / 15)) * 100));
+        rows.push({ name: a.name, icon: a.icon, uptime: Math.max(15, up), procs: (a.casts_per_sim || a.hits_per_sim || 0).toFixed(1), effect: a.school + ' Combat Effect', color: '#a3e635' });
+      });
+      if (rows.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:20px;">No active buffs or combat procs.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map(r => `
+        <tr>
+          <td><div class="ws-res-name-cell"><div class="ws-res-ico" style="background-image:url('${getIconUrl(r.icon)}');"></div><span style="font-weight:700;">${r.name}</span></div></td>
+          <td><div class="ws-res-bar-cell"><span>${r.uptime}%</span><div class="ws-res-bar-track"><div class="ws-res-bar-fill" style="width:${r.uptime}%;background:${r.color};"></div></div><span></span></div></td>
+          <td>${r.procs}</td>
+          <td style="color:#4ade80;">${r.effect}</td>
+        </tr>
+      `).join('');
+    }
+
+    function wsRenderCastsTab(data) {
+      const tbody = document.getElementById('ws-res-casts-body');
+      if (!tbody) return;
+      const dur = Math.max(1, data.fight_duration || 30);
+      const list = (data.actions || []).filter(a => (a.casts_per_sim || 0) > 0).slice().sort((a, b) => (b.casts_per_sim || 0) - (a.casts_per_sim || 0));
+      tbody.innerHTML = list.map(a => {
+        const cpm = ((a.casts_per_sim || 0) / dur) * 60;
+        const interval = (a.casts_per_sim || 0) > 0 ? (dur / a.casts_per_sim).toFixed(2) + 's' : '-';
+        return `
+          <tr>
+            <td><div class="ws-res-name-cell"><div class="ws-res-ico" style="background-image:url('${getIconUrl(a.icon)}');"></div><span style="font-weight:700;">${a.name}</span></div></td>
+            <td style="font-weight:700;">${(a.casts_per_sim || 0).toFixed(2)}</td>
+            <td style="color:#60a5fa;font-weight:700;">${cpm.toFixed(2)}</td>
+            <td>${interval}</td>
+            <td>${(a.hits_per_sim || 0).toFixed(2)}</td>
+            <td>${a.hits_per_sim > 0 ? (a.crit_percent || 0).toFixed(1) + '%' : '-'}</td>
+            <td>${a.miss_percent > 0 ? a.miss_percent.toFixed(1) + '%' : '-'}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function wsRenderDpsHistogram(data) {
+      const canvas = document.getElementById('ws-dps-histogram-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const samples = data.dps_samples || [];
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+      if (samples.length < 2) {
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '13px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Run Simulate to generate DPS distribution histogram.', w / 2, h / 2);
+        return;
+      }
+      const mean = data.dps.avg;
+      const sd = data.dps.stdev || 1;
+      const minV = Math.min(...samples);
+      const maxV = Math.max(...samples);
+      const range = Math.max(1, maxV - minV);
+      const bins = Math.min(48, Math.max(18, Math.round(Math.sqrt(samples.length) * 2.2)));
+      const counts = new Array(bins).fill(0);
+      for (const v of samples) {
+        const idx = Math.min(bins - 1, Math.floor(((v - minV) / range) * bins));
+        counts[idx]++;
+      }
+      const maxC = Math.max(1, ...counts);
+      const padL = 24, padR = 24, padT = 14, padB = 34;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+      const barStep = plotW / bins;
+      const barW = Math.max(4, barStep - 3);
+
+      for (let i = 0; i < bins; i++) {
+        const binCenter = minV + ((i + 0.5) / bins) * range;
+        const inCore = Math.abs(binCenter - mean) <= sd;
+        const barH = (counts[i] / maxC) * plotH;
+        const x = padL + i * barStep + 1;
+        const y = padT + (plotH - barH);
+        ctx.fillStyle = inCore ? '#2563eb' : '#ef4444';
+        ctx.fillRect(x, y, barW, barH);
+      }
+
+      // X-axis labels
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '11px sans-serif';
+      ctx.textAlign = 'center';
+      const labelStep = Math.max(1, Math.floor(bins / 12));
+      for (let i = 0; i < bins; i += labelStep) {
+        const val = Math.round(minV + ((i + 0.5) / bins) * range);
+        const x = padL + i * barStep + barW / 2;
+        ctx.fillText(String(val), x, h - 10);
+      }
+    }
+
+    function wsRenderResourcesTab(data) {
+      const canvas = document.getElementById('ws-mana-curve-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+      const trace = data.single_iter_trace;
+      const samples = trace && trace.mana_timeline ? trace.mana_timeline : [];
+      if (samples.length < 2 || !trace.maxMana) {
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '13px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('No mana pool recorded for this class/build.', w / 2, h / 2);
+        return;
+      }
+      const padL = 54, padR = 20, padT = 18, padB = 30;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+      const dur = Math.max(1, trace.duration || 30);
+
+      // Grid lines
+      ctx.strokeStyle = 'rgba(148,163,184,0.14)';
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '11px sans-serif';
+      ctx.textAlign = 'right';
+      for (let p = 0; p <= 100; p += 25) {
+        const y = padT + plotH - (p / 100) * plotH;
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
+        ctx.fillText(`${p}%`, padL - 8, y + 4);
+      }
+
+      // Filled mana area
+      ctx.beginPath();
+      samples.forEach((pt, i) => {
+        const x = padL + (pt.t / dur) * plotW;
+        const y = padT + plotH - (pt.pct / 100) * plotH;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = '#3b82f6';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      ctx.lineTo(padL + plotW, padT + plotH);
+      ctx.lineTo(padL, padT + plotH);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(59, 130, 246, 0.22)';
+      ctx.fill();
+
+      // Time labels
+      ctx.fillStyle = '#94a3b8';
+      ctx.textAlign = 'center';
+      const secStep = dur <= 30 ? 5 : (dur <= 90 ? 10 : 30);
+      for (let s = 0; s <= dur; s += secStep) {
+        const x = padL + (s / dur) * plotW;
+        ctx.fillText(`${s}s`, x, h - 8);
+      }
+    }
+
+    function wsTimelineZoom(factor) {
+      if (factor === 0) wsTimelinePxPerSec = 58;
+      else wsTimelinePxPerSec = Math.max(22, Math.min(180, Math.round(wsTimelinePxPerSec * factor)));
+      if (wsLastResultsData) wsRenderTimelineTab(wsLastResultsData);
+    }
+
+    function wsRenderTimelineTab(data) {
+      const host = document.getElementById('ws-timeline-container');
+      if (!host) return;
+      const trace = data && data.single_iter_trace;
+      if (!trace || !Array.isArray(trace.events) || trace.events.length === 0) {
+        host.innerHTML = '<div style="padding:24px;text-align:center;color:#94a3b8;">Click <strong>Sim 1 Iteration</strong> or <strong>Simulate</strong> to generate the combat timeline.</div>';
+        return;
+      }
+      const dur = Math.max(5, trace.duration || 30);
+      const trackW = Math.max(760, Math.round(dur * wsTimelinePxPerSec));
+      const tickStep = wsTimelinePxPerSec >= 50 ? 1 : (wsTimelinePxPerSec >= 30 ? 2 : 5);
+
+      // Build time ruler ticks
+      let ticksHtml = '';
+      for (let s = 0; s <= dur; s += tickStep) {
+        const left = Math.round((s / dur) * trackW);
+        ticksHtml += `<div class="ws-tl-tick" style="left:${left}px;">${s}s</div>`;
+      }
+
+      // Mana step bars
+      const manaSamples = trace.mana_timeline || [];
+      let manaHtml = '';
+      for (let i = 0; i < manaSamples.length; i++) {
+        const cur = manaSamples[i];
+        const nextT = (i + 1 < manaSamples.length) ? manaSamples[i + 1].t : dur;
+        const left = (cur.t / dur) * trackW;
+        const width = Math.max(2, ((nextT - cur.t) / dur) * trackW);
+        manaHtml += `<div class="ws-tl-mana-bar" style="left:${left.toFixed(1)}px;width:${width.toFixed(1)}px;height:${cur.pct}%;" title="t=${cur.t}s • Mana: ${cur.mana}/${cur.maxMana} (${cur.pct}%)"></div>`;
+      }
+
+      // Group events by ability name preserving order of first appearance
+      const grouped = new Map();
+      trace.events.forEach(ev => {
+        if (!grouped.has(ev.name)) grouped.set(ev.name, { icon: ev.icon, school: ev.school, events: [] });
+        grouped.get(ev.name).events.push(ev);
+      });
+
+      let html = `
+        <div class="ws-tl-row ruler">
+          <div class="ws-tl-label" style="color:#94a3b8;">Timeline (${dur}s)</div>
+          <div class="ws-tl-track" style="width:${trackW}px;">${ticksHtml}</div>
+        </div>
+        <div class="ws-tl-row">
+          <div class="ws-tl-label"><span style="color:#4ade80;">💚</span> Health</div>
+          <div class="ws-tl-track" style="width:${trackW}px;"><div class="ws-tl-hp-bar" title="Max Health: ${trace.maxHP}"></div></div>
+        </div>
+      `;
+      if (trace.maxMana > 0) {
+        html += `
+          <div class="ws-tl-row">
+            <div class="ws-tl-label"><span style="color:#60a5fa;">💧</span> Mana</div>
+            <div class="ws-tl-track" style="width:${trackW}px;">${manaHtml}</div>
+          </div>
+        `;
+      }
+
+      grouped.forEach((grp, name) => {
+        const icoUrl = getIconUrl(grp.icon);
+        let markers = '';
+        grp.events.forEach(ev => {
+          const left = Math.round((ev.t / dur) * trackW);
+          const cls = ev.isMiss ? 'miss' : (ev.isCrit ? 'crit' : '');
+          const dmgTxt = ev.isMiss ? 'MISS' : (ev.dmg > 0 ? `${ev.dmg} ${ev.school}${ev.isCrit ? ' (CRIT!)' : ''}` : 'Cast / Buff');
+          markers += `<div class="ws-tl-marker ${cls}" style="left:${left}px;background-image:url('${icoUrl}');" title="t=${ev.t.toFixed(2)}s • ${name} • ${dmgTxt} • Mana: ${ev.mana}/${ev.maxMana}"></div>`;
+        });
+        html += `
+          <div class="ws-tl-row">
+            <div class="ws-tl-label">
+              <div class="ws-res-ico" style="inline-size:18px;block-size:18px;background-image:url('${icoUrl}');"></div>
+              <span style="overflow:hidden;text-overflow:ellipsis;">${name}</span>
+            </div>
+            <div class="ws-tl-track" style="width:${trackW}px;">${markers}</div>
+          </div>
+        `;
+      });
+
+      host.innerHTML = html;
+    }
+
+    function wsRenderCombatLogTab() {
+      const host = document.getElementById('ws-combat-log-container');
+      if (!host) return;
+      const trace = wsLastResultsData && wsLastResultsData.single_iter_trace;
+      if (!trace || !Array.isArray(trace.events) || trace.events.length === 0) {
+        host.innerHTML = '<div style="color:#94a3b8;padding:12px;">No combat log events yet. Click Simulate.</div>';
+        return;
+      }
+      const q = (document.getElementById('ws-log-filter-input')?.value || '').trim().toLowerCase();
+      const critsOnly = Boolean(document.getElementById('ws-log-crits-only')?.checked);
+      const filtered = trace.events.filter(ev => {
+        if (critsOnly && !ev.isCrit) return false;
+        if (q) {
+          const hay = `${ev.name} ${ev.school} ${ev.isCrit ? 'crit' : ''} ${ev.isMiss ? 'miss' : ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      host.innerHTML = filtered.map(ev => {
+        const col = WS_SCHOOL_COLORS[ev.school] || '#e2e8f0';
+        const ts = `[${ev.t.toFixed(2).padStart(6, '0')}s]`;
+        const verb = ev.isMiss ? '<span style="color:#f87171;font-weight:700;">MISSES</span>' : (ev.isCrit ? '<span style="color:#fbbf24;font-weight:800;">CRITS</span>' : (ev.dmg > 0 ? 'hits' : 'casts'));
+        const dmgPart = ev.dmg > 0 ? ` for <strong style="color:${col};">${ev.dmg} ${ev.school}</strong>` : '';
+        const manaPart = ev.maxMana > 0 ? ` <span style="color:#64748b;">(Mana: ${ev.mana}/${ev.maxMana})</span>` : '';
+        return `<div class="ws-log-line"><span class="ws-log-ts">${ts}</span><span><strong style="color:#f1f5f9;">${ev.name}</strong> ${verb}${dmgPart}${manaPart}</span></div>`;
+      }).join('') || '<div style="color:#94a3b8;padding:12px;">No matching log events.</div>';
     }
 
 
