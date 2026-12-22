@@ -4162,7 +4162,7 @@
 
   .ws-shell {
     display: grid;
-    grid-template-columns: 266px minmax(0, 1fr);
+    grid-template-columns: 296px minmax(0, 1fr);
     grid-template-areas: "sidebar main";
     min-block-size: 100dvh;
     inline-size: 100%;
@@ -4180,23 +4180,23 @@
     overscroll-behavior: contain;
     background: linear-gradient(180deg, #0d121d 0%, #090d15 100%);
     border-inline-end: 1px solid rgba(148, 163, 184, 0.14);
-    padding: 12px 12px 20px;
+    padding: 14px 14px 22px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 11px;
     z-index: 40;
   }
 
   .ws-brand-head {
     display: flex;
     align-items: center;
-    gap: 9px;
-    padding-block-end: 8px;
+    gap: 10px;
+    padding-block-end: 9px;
     border-block-end: 1px solid rgba(148, 163, 184, 0.12);
   }
   .ws-brand-emblem {
-    inline-size: 38px;
-    block-size: 38px;
+    inline-size: 44px;
+    block-size: 44px;
     border-radius: 6px;
     border: 1px solid rgba(59, 130, 246, 0.55);
     overflow: hidden;
@@ -4214,24 +4214,24 @@
     flex: 1;
   }
   .ws-brand-eyebrow {
-    font-size: 0.64rem;
+    font-size: 0.72rem;
     color: #94a3b8;
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
     letter-spacing: 0.3px;
   }
   .ws-brand-title {
-    font-size: 0.92rem;
+    font-size: 1.06rem;
     font-weight: 800;
     color: #60a5fa;
-    line-height: 1.15;
+    line-height: 1.2;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
   .ws-brand-sub {
-    font-size: 0.66rem;
+    font-size: 0.75rem;
     color: #fbbf24;
     font-weight: 600;
   }
@@ -4240,16 +4240,16 @@
   .ws-id-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 5px;
+    gap: 7px;
   }
   .ws-id-field {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 3px;
     min-inline-size: 0;
   }
   .ws-id-field label {
-    font-size: 0.6rem;
+    font-size: 0.68rem;
     font-weight: 700;
     color: #94a3b8;
     text-transform: uppercase;
@@ -4258,11 +4258,11 @@
   .ws-id-field select,
   .ws-id-field input {
     background: #121826;
-    border: 1px solid rgba(148, 163, 184, 0.22);
+    border: 1px solid rgba(148, 163, 184, 0.24);
     color: #f1f5f9;
-    border-radius: 4px;
-    padding: 4px 6px;
-    font-size: 0.72rem;
+    border-radius: 5px;
+    padding: 6px 8px;
+    font-size: 0.82rem;
     font-weight: 600;
     inline-size: 100%;
     min-inline-size: 0;
@@ -4273,65 +4273,38 @@
     border-color: #3b82f6;
   }
   .ws-spec-strip {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
   }
   .ws-spec-strip .spec-tab-pill {
-    flex: 1 1 46%;
-    padding: 4px 6px;
-    font-size: 0.67rem;
+    padding: 6px 8px;
+    font-size: 0.76rem;
     justify-content: flex-start;
-    border-radius: 4px;
+    border-radius: 5px;
   }
   .ws-spec-strip .spec-role-tag {
     margin-inline-start: auto;
-    font-size: 0.56rem;
+    font-size: 0.62rem;
   }
 
-  /* Sidebar Mode Segmented Control (Single | Upgrades) */
-  .ws-mode-switch {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    background: #111827;
-    border: 1px solid rgba(59, 130, 246, 0.35);
-    border-radius: 5px;
-    overflow: hidden;
-  }
-  .ws-mode-btn {
-    background: transparent;
-    border: none;
-    color: #94a3b8;
-    font-size: 0.72rem;
-    font-weight: 700;
-    padding: 6px 4px;
-    cursor: pointer;
-    transition: background 0.15s, color 0.15s;
-  }
-  .ws-mode-btn.active {
-    background: #2563eb;
-    color: #ffffff;
-  }
-  .ws-mode-btn:hover:not(.active) {
-    color: #e2e8f0;
-    background: rgba(59, 130, 246, 0.12);
-  }
-
-  /* Sidebar Simulate CTA */
+  /* Sidebar Simulate CTA (explicitly reset legacy #btn-simulate order: 3) */
+  #btn-simulate.ws-sim-btn,
   .ws-sim-btn {
+    order: 0;
     inline-size: 100%;
     background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
     border: 1px solid #3b82f6;
     color: #ffffff;
-    font-size: 0.84rem;
+    font-size: 0.94rem;
     font-weight: 800;
     letter-spacing: 0.4px;
-    padding: 9px 12px;
-    border-radius: 5px;
+    padding: 10px 14px;
+    border-radius: 6px;
     cursor: pointer;
     position: relative;
     overflow: hidden;
-    box-shadow: 0 2px 10px rgba(37, 99, 235, 0.35);
+    box-shadow: 0 2px 12px rgba(37, 99, 235, 0.38);
     transition: filter 0.15s, transform 0.1s;
   }
   .ws-sim-btn:hover { filter: brightness(1.1); }
@@ -4340,20 +4313,21 @@
   .ws-quick-icon-row {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 5px;
+    gap: 6px;
   }
   .ws-quick-icon-btn {
     background: #131b2b;
-    border: 1px solid rgba(148, 163, 184, 0.2);
+    border: 1px solid rgba(148, 163, 184, 0.22);
     color: #cbd5e1;
-    border-radius: 4px;
-    padding: 6px 4px;
-    font-size: 0.78rem;
+    border-radius: 5px;
+    padding: 7px 5px;
+    font-size: 0.84rem;
+    font-weight: 700;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 3px;
+    gap: 4px;
     transition: border-color 0.15s, background 0.15s, color 0.15s;
   }
   .ws-quick-icon-btn:hover {
@@ -4362,25 +4336,25 @@
     color: #ffffff;
   }
   .ws-quick-icon-btn.gold {
-    border-color: rgba(245, 158, 11, 0.45);
+    border-color: rgba(245, 158, 11, 0.5);
     color: #fbbf24;
   }
 
   /* Sidebar Last Run Telemetry Box */
   .ws-lastrun-box {
     background: rgba(15, 23, 42, 0.72);
-    border: 1px solid rgba(148, 163, 184, 0.14);
-    border-radius: 6px;
-    padding: 9px 10px;
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 7px;
+    padding: 11px 12px;
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 6px;
   }
   .ws-lastrun-head {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 0.65rem;
+    font-size: 0.72rem;
     color: #94a3b8;
     font-weight: 700;
     text-transform: uppercase;
@@ -4388,11 +4362,11 @@
   .ws-dps-line {
     display: flex;
     align-items: baseline;
-    gap: 6px;
+    gap: 7px;
     flex-wrap: wrap;
   }
   .ws-dps-num {
-    font-size: 1.48rem;
+    font-size: 1.78rem;
     font-weight: 900;
     color: #f8fafc;
     letter-spacing: -0.4px;
@@ -4403,17 +4377,17 @@
     align-items: center;
     justify-content: space-between;
     gap: 6px;
-    padding-block-start: 4px;
-    border-block-start: 1px solid rgba(148, 163, 184, 0.1);
+    padding-block-start: 6px;
+    border-block-start: 1px solid rgba(148, 163, 184, 0.12);
   }
   .ws-ref-btn {
     background: transparent;
     border: 1px solid rgba(96, 165, 250, 0.45);
     color: #93c5fd;
-    font-size: 0.67rem;
+    font-size: 0.75rem;
     font-weight: 700;
-    padding: 3px 7px;
-    border-radius: 4px;
+    padding: 4px 9px;
+    border-radius: 5px;
     cursor: pointer;
   }
   .ws-ref-btn:hover { background: rgba(59, 130, 246, 0.18); color: #fff; }
@@ -4421,7 +4395,7 @@
     background: transparent;
     border: none;
     color: #60a5fa;
-    font-size: 0.69rem;
+    font-size: 0.78rem;
     font-weight: 700;
     cursor: pointer;
     padding: 2px 4px;
@@ -4432,24 +4406,24 @@
   .ws-stats-accordion {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 3px;
     border-block-start: 1px solid rgba(148, 163, 184, 0.14);
-    padding-block-start: 6px;
+    padding-block-start: 8px;
   }
   .ws-stats-accordion details {
     border-block-end: 1px solid rgba(148, 163, 184, 0.08);
-    padding-block: 3px;
+    padding-block: 4px;
   }
   .ws-stats-accordion summary {
     list-style: none;
     display: flex;
     align-items: center;
     gap: 0.45ch;
-    font-size: 0.74rem;
+    font-size: 0.84rem;
     font-weight: 800;
-    color: #cbd5e1;
+    color: #e2e8f0;
     cursor: pointer;
-    padding: 4px 2px;
+    padding: 5px 2px;
     user-select: none;
   }
   .ws-stats-accordion summary::-webkit-details-marker { display: none; }
@@ -4483,9 +4457,9 @@
   .ws-stat-rows {
     display: flex;
     flex-direction: column;
-    gap: 3px;
-    padding: 3px 4px 6px 14px;
-    font-size: 0.72rem;
+    gap: 4px;
+    padding: 4px 4px 8px 16px;
+    font-size: 0.82rem;
   }
   .ws-stat-row {
     display: flex;
@@ -4514,11 +4488,11 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    padding: 0 18px;
+    gap: 12px;
+    padding: 0 22px;
     background: #0d121d;
     border-block-end: 1px solid rgba(148, 163, 184, 0.16);
-    min-block-size: 46px;
+    min-block-size: 52px;
     position: sticky;
     inset-block-start: 0;
     z-index: 35;
@@ -4527,7 +4501,7 @@
   .ws-topnav-tabs {
     display: flex;
     align-items: stretch;
-    gap: 2px;
+    gap: 4px;
     overflow-x: auto;
     scrollbar-width: none;
   }
@@ -4537,13 +4511,13 @@
     border: none;
     border-block-end: 2px solid transparent;
     color: #94a3b8;
-    font-size: 0.82rem;
+    font-size: 0.94rem;
     font-weight: 700;
-    padding: 12px 14px;
+    padding: 14px 16px;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 7px;
     white-space: nowrap;
     transition: color 0.15s, border-color 0.15s, background 0.15s;
   }
@@ -4563,17 +4537,17 @@
     padding-block: 6px;
   }
   .ws-nav-action {
-    background: rgba(30, 41, 59, 0.7);
-    border: 1px solid rgba(148, 163, 184, 0.22);
+    background: rgba(30, 41, 59, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.24);
     color: #cbd5e1;
-    font-size: 0.74rem;
+    font-size: 0.82rem;
     font-weight: 700;
-    padding: 5px 10px;
+    padding: 6px 12px;
     border-radius: 5px;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
     white-space: nowrap;
   }
   .ws-nav-action:hover {
@@ -4583,7 +4557,7 @@
   }
 
   .ws-content-body {
-    padding: 16px 20px 28px;
+    padding: 18px 24px 32px;
     flex: 1;
     min-inline-size: 0;
   }
@@ -4591,8 +4565,8 @@
   /* --- WOWSIMS GEAR ("SET") TAB LAYOUT --- */
   .ws-gear-layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 268px;
-    gap: 18px;
+    grid-template-columns: minmax(0, 1fr) 304px;
+    gap: 22px;
     align-items: start;
   }
   .ws-gear-canvas {
@@ -4602,44 +4576,48 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 12px;
     flex-wrap: wrap;
-    margin-block-end: 12px;
-    padding-block-end: 10px;
-    border-block-end: 1px solid rgba(148, 163, 184, 0.12);
+    margin-block-end: 14px;
+    padding-block-end: 12px;
+    border-block-end: 1px solid rgba(148, 163, 184, 0.14);
+  }
+  .ws-gear-toolbar .gear-subview-btn {
+    font-size: 0.86rem;
+    padding: 7px 14px;
   }
   .ws-equip-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px 24px;
+    gap: 12px 26px;
     align-items: start;
   }
   .ws-equip-col {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 10px;
     min-inline-size: 0;
   }
   .ws-equip-divider {
     block-size: 1px;
-    background: linear-gradient(90deg, rgba(148, 163, 184, 0.22), transparent);
+    background: linear-gradient(90deg, rgba(148, 163, 184, 0.28), transparent);
     margin-block: 6px;
   }
   .ws-slot-row {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 6px 8px;
-    border-radius: 6px;
-    background: rgba(15, 23, 42, 0.45);
-    border: 1px solid rgba(148, 163, 184, 0.1);
+    gap: 12px;
+    padding: 9px 11px;
+    border-radius: 7px;
+    background: rgba(15, 23, 42, 0.52);
+    border: 1px solid rgba(148, 163, 184, 0.12);
     cursor: pointer;
     min-inline-size: 0;
     transition: background 0.14s, border-color 0.14s;
   }
   .ws-slot-row:hover {
-    background: rgba(30, 41, 59, 0.68);
-    border-color: rgba(96, 165, 250, 0.45);
+    background: rgba(30, 41, 59, 0.72);
+    border-color: rgba(96, 165, 250, 0.48);
   }
   .ws-slot-row.align-right {
     flex-direction: row-reverse;
@@ -4647,9 +4625,9 @@
   }
   .ws-slot-icon-box {
     position: relative;
-    inline-size: 46px;
-    block-size: 46px;
-    border-radius: 5px;
+    inline-size: 56px;
+    block-size: 56px;
+    border-radius: 6px;
     border: 2px solid #475569;
     background-size: cover;
     background-position: center;
@@ -4664,32 +4642,32 @@
     position: absolute;
     inset-block-start: -1px;
     inset-inline-start: -1px;
-    background: rgba(8, 12, 20, 0.86);
-    color: #e2e8f0;
-    font-size: 0.58rem;
+    background: rgba(8, 12, 20, 0.88);
+    color: #f1f5f9;
+    font-size: 0.68rem;
     font-weight: 800;
-    padding: 1px 4px;
+    padding: 1px 5px;
     border-end-end-radius: 4px;
-    line-height: 1.1;
+    line-height: 1.15;
   }
   .ws-slot-info {
     min-inline-size: 0;
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 4px;
   }
   .ws-slot-top-line {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 7px;
     min-inline-size: 0;
   }
   .ws-slot-row.align-right .ws-slot-top-line {
     flex-direction: row-reverse;
   }
   .ws-slot-name {
-    font-size: 0.82rem;
+    font-size: 0.96rem;
     font-weight: 700;
     text-decoration: none;
     white-space: nowrap;
@@ -4698,81 +4676,134 @@
   }
   .ws-slot-name:hover { text-decoration: underline; }
   .ws-slot-label-tiny {
-    font-size: 0.58rem;
+    font-size: 0.66rem;
     font-weight: 700;
     color: #64748b;
     text-transform: uppercase;
     letter-spacing: 0.4px;
     flex-shrink: 0;
   }
-  .ws-slot-enchant-line {
-    font-size: 0.7rem;
+  .ws-slot-enchant-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .ws-slot-row.align-right .ws-slot-enchant-row {
+    flex-direction: row-reverse;
+  }
+  .ws-slot-enchant-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: rgba(34, 197, 94, 0.14);
+    border: 1px solid rgba(74, 222, 128, 0.42);
     color: #4ade80;
-    font-weight: 600;
+    cursor: pointer;
+    max-inline-size: 100%;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    cursor: pointer;
   }
-  .ws-slot-enchant-line.empty {
-    color: #64748b;
-    font-weight: 500;
+  .ws-slot-enchant-btn:hover {
+    background: rgba(34, 197, 94, 0.26);
+    color: #bbf7d0;
   }
-  .ws-slot-enchant-line:hover {
-    text-decoration: underline;
+  .ws-slot-enchant-btn.empty {
+    background: rgba(148, 163, 184, 0.08);
+    border: 1px dashed rgba(74, 222, 128, 0.45);
     color: #86efac;
   }
+  .ws-slot-enchant-btn.empty:hover {
+    background: rgba(34, 197, 94, 0.18);
+    border-style: solid;
+  }
+  .ws-slot-enc-wh {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #4ade80;
+    text-decoration: none;
+    padding: 1px 5px;
+    border-radius: 3px;
+    border: 1px solid rgba(74, 222, 128, 0.35);
+    background: rgba(15, 23, 42, 0.6);
+  }
+  .ws-slot-enc-wh:hover { background: rgba(34, 197, 94, 0.2); }
   .ws-slot-meta-chips {
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
     flex-wrap: wrap;
     margin-block-start: 1px;
   }
   .ws-slot-row.align-right .ws-slot-meta-chips {
     justify-content: flex-end;
   }
+  .ws-slot-meta-chips .wow-pd-src-chip {
+    font-size: 0.72rem;
+    padding: 1px 7px;
+  }
   .ws-slot-up-pill {
-    font-size: 0.62rem;
+    font-size: 0.72rem;
     font-weight: 700;
     color: #34d399;
     background: rgba(16, 185, 129, 0.14);
-    border: 1px solid rgba(16, 185, 129, 0.35);
-    padding: 0 5px;
-    border-radius: 3px;
+    border: 1px solid rgba(16, 185, 129, 0.38);
+    padding: 1px 7px;
+    border-radius: 4px;
     white-space: nowrap;
   }
-  .ws-slot-wh-mini {
-    font-size: 0.62rem;
-    color: #94a3b8;
-    text-decoration: none;
-    padding: 0 3px;
-    opacity: 0.75;
+  .ws-slot-up-pill:hover {
+    background: rgba(16, 185, 129, 0.28);
   }
-  .ws-slot-wh-mini:hover { opacity: 1; color: #fbbf24; }
+  .ws-slot-wh-mini {
+    font-size: 0.72rem;
+    color: #fbbf24;
+    text-decoration: none;
+    padding: 1px 5px;
+    border-radius: 3px;
+    opacity: 0.8;
+  }
+  .ws-slot-wh-mini:hover { opacity: 1; background: rgba(245, 158, 11, 0.15); }
+  .ws-slot-clear-btn {
+    background: transparent;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    color: #f87171;
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 3px;
+    cursor: pointer;
+    opacity: 0.65;
+  }
+  .ws-slot-clear-btn:hover { opacity: 1; background: rgba(239, 68, 68, 0.2); }
 
   /* --- RIGHT RAIL (GEAR SETS & AUTO-BIS / SAVED SETTINGS) --- */
   .ws-right-rail {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 16px;
     min-inline-size: 0;
   }
   .ws-rail-card {
-    background: rgba(15, 23, 42, 0.72);
-    border: 1px solid rgba(148, 163, 184, 0.15);
-    border-radius: 7px;
-    padding: 12px;
+    background: rgba(15, 23, 42, 0.74);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 8px;
+    padding: 14px;
     display: flex;
     flex-direction: column;
-    gap: 9px;
+    gap: 10px;
   }
   .ws-rail-title {
-    font-size: 0.8rem;
+    font-size: 0.9rem;
     font-weight: 800;
-    color: #f1f5f9;
-    padding-block-end: 6px;
-    border-block-end: 1px solid rgba(148, 163, 184, 0.14);
+    color: #f8fafc;
+    padding-block-end: 7px;
+    border-block-end: 1px solid rgba(148, 163, 184, 0.15);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -4781,15 +4812,15 @@
   .ws-pill-list {
     display: flex;
     flex-wrap: wrap;
-    gap: 5px;
+    gap: 6px;
   }
   .ws-set-pill {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    padding: 4px 9px;
+    padding: 5px 11px;
     border-radius: 999px;
-    font-size: 0.72rem;
+    font-size: 0.78rem;
     font-weight: 700;
     background: #131c2e;
     border: 1px solid rgba(96, 165, 250, 0.45);
@@ -4808,7 +4839,7 @@
     color: #fff;
   }
   .ws-set-pill-del {
-    font-size: 0.68rem;
+    font-size: 0.76rem;
     color: #94a3b8;
     margin-inline-start: 2px;
     padding: 0 2px;
@@ -4817,25 +4848,25 @@
   .ws-save-form {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 7px;
   }
   .ws-save-input {
     background: #0d1320;
-    border: 1px solid rgba(148, 163, 184, 0.25);
+    border: 1px solid rgba(148, 163, 184, 0.26);
     color: #f8fafc;
-    border-radius: 4px;
-    padding: 6px 8px;
-    font-size: 0.75rem;
+    border-radius: 5px;
+    padding: 7px 10px;
+    font-size: 0.82rem;
     inline-size: 100%;
   }
   .ws-save-btn {
     background: #2563eb;
     border: 1px solid #3b82f6;
     color: #fff;
-    font-size: 0.76rem;
+    font-size: 0.84rem;
     font-weight: 700;
-    padding: 6px 10px;
-    border-radius: 4px;
+    padding: 8px 12px;
+    border-radius: 5px;
     cursor: pointer;
   }
   .ws-save-btn:hover { background: #1d4ed8; }
@@ -4844,36 +4875,36 @@
   .ws-source-pills {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px;
+    gap: 5px;
   }
   .ws-source-pills .source-toggle .toggle-pill {
-    font-size: 0.66rem;
-    padding: 3px 7px;
+    font-size: 0.74rem;
+    padding: 4px 8px;
   }
 
   /* --- WOWSIMS SETTINGS TAB (3-COLUMN + RIGHT RAIL) --- */
   .ws-settings-layout {
     display: grid;
-    grid-template-columns: minmax(210px, 0.95fr) minmax(240px, 1.15fr) minmax(250px, 1.15fr) 244px;
-    gap: 18px;
+    grid-template-columns: minmax(225px, 0.95fr) minmax(260px, 1.15fr) minmax(270px, 1.15fr) 268px;
+    gap: 20px;
     align-items: start;
   }
   .ws-settings-col {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 16px;
     min-inline-size: 0;
   }
   .ws-sec-block {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 9px;
   }
   .ws-sec-heading {
-    font-size: 0.86rem;
+    font-size: 0.96rem;
     font-weight: 800;
     color: #f8fafc;
-    padding-block-end: 5px;
+    padding-block-end: 6px;
     border-block-end: 1px solid rgba(148, 163, 184, 0.16);
     display: flex;
     align-items: center;
@@ -4881,35 +4912,35 @@
     gap: 8px;
   }
   .ws-sub-label {
-    font-size: 0.68rem;
+    font-size: 0.76rem;
     font-weight: 700;
     color: #94a3b8;
-    margin-block-end: 3px;
+    margin-block-end: 5px;
   }
   .ws-form-row-2 {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 8px;
+    gap: 10px;
   }
   .ws-form-field {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 4px;
     min-inline-size: 0;
   }
   .ws-form-field label {
-    font-size: 0.68rem;
+    font-size: 0.76rem;
     color: #cbd5e1;
     font-weight: 600;
   }
   .ws-form-field select,
   .ws-form-field input {
     background: #121826;
-    border: 1px solid rgba(148, 163, 184, 0.24);
+    border: 1px solid rgba(148, 163, 184, 0.26);
     color: #f8fafc;
-    border-radius: 4px;
-    padding: 6px 8px;
-    font-size: 0.76rem;
+    border-radius: 5px;
+    padding: 7px 10px;
+    font-size: 0.84rem;
     font-weight: 600;
     inline-size: 100%;
   }
@@ -4918,13 +4949,13 @@
   .ws-icon-grid {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 7px;
   }
   .ws-consume-tile {
     position: relative;
-    inline-size: 42px;
-    block-size: 42px;
-    border-radius: 5px;
+    inline-size: 48px;
+    block-size: 48px;
+    border-radius: 6px;
     border: 2px solid rgba(148, 163, 184, 0.24);
     background-size: cover;
     background-position: center;
@@ -4940,7 +4971,7 @@
   .ws-consume-tile.active {
     filter: none;
     border-color: #fbbf24;
-    box-shadow: 0 0 10px rgba(251, 191, 36, 0.42);
+    box-shadow: 0 0 11px rgba(251, 191, 36, 0.45);
   }
   .ws-consume-tile.overlevel {
     opacity: 0.35;
@@ -4948,38 +4979,38 @@
   }
   .ws-consume-tile-badge {
     position: absolute;
-    inset-block-start: -4px;
-    inset-inline-end: -4px;
+    inset-block-start: -5px;
+    inset-inline-end: -5px;
     background: #f59e0b;
     color: #000;
-    font-size: 0.52rem;
+    font-size: 0.58rem;
     font-weight: 900;
-    padding: 0 3px;
+    padding: 0 4px;
     border-radius: 3px;
-    line-height: 1.3;
+    line-height: 1.35;
   }
   .ws-consume-tile-lvl {
     position: absolute;
     inset-block-end: 0;
     inset-inline-start: 0;
     inset-inline-end: 0;
-    background: rgba(0, 0, 0, 0.78);
+    background: rgba(0, 0, 0, 0.8);
     color: #f87171;
-    font-size: 0.52rem;
+    font-size: 0.58rem;
     font-weight: 800;
     text-align: center;
-    line-height: 1.2;
+    line-height: 1.25;
   }
   .ws-consume-tile-wh {
     position: absolute;
     inset-block-end: -3px;
     inset-inline-end: -3px;
     background: #0f172a;
-    border: 1px solid rgba(251, 191, 36, 0.6);
+    border: 1px solid rgba(251, 191, 36, 0.65);
     color: #fbbf24;
-    font-size: 0.5rem;
+    font-size: 0.56rem;
     font-weight: 800;
-    padding: 0 2px;
+    padding: 0 3px;
     border-radius: 3px;
     text-decoration: none;
     opacity: 0;
@@ -4991,36 +5022,36 @@
   .ws-buff-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
+    gap: 7px;
   }
   .ws-buff-tile {
     display: flex;
     align-items: center;
-    gap: 7px;
-    padding: 4px 6px;
-    border-radius: 5px;
-    background: rgba(15, 23, 42, 0.45);
-    border: 1px solid rgba(148, 163, 184, 0.12);
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    background: rgba(15, 23, 42, 0.48);
+    border: 1px solid rgba(148, 163, 184, 0.14);
     cursor: pointer;
     min-inline-size: 0;
     transition: background 0.14s, border-color 0.14s;
   }
   .ws-buff-tile:hover {
-    background: rgba(30, 41, 59, 0.7);
+    background: rgba(30, 41, 59, 0.72);
     border-color: rgba(96, 165, 250, 0.45);
   }
   .ws-buff-tile.active {
-    background: rgba(37, 99, 235, 0.18);
+    background: rgba(37, 99, 235, 0.2);
     border-color: rgba(96, 165, 250, 0.65);
   }
   .ws-buff-tile.campfire.active {
-    background: rgba(249, 115, 22, 0.16);
-    border-color: rgba(251, 146, 60, 0.7);
+    background: rgba(249, 115, 22, 0.18);
+    border-color: rgba(251, 146, 60, 0.72);
   }
   .ws-buff-tile-ico {
-    inline-size: 30px;
-    block-size: 30px;
-    border-radius: 4px;
+    inline-size: 36px;
+    block-size: 36px;
+    border-radius: 5px;
     border: 1px solid rgba(148, 163, 184, 0.3);
     background-size: cover;
     background-position: center;
@@ -5036,7 +5067,7 @@
     flex: 1;
   }
   .ws-buff-tile-name {
-    font-size: 0.71rem;
+    font-size: 0.79rem;
     font-weight: 700;
     color: #cbd5e1;
     white-space: nowrap;
@@ -5047,7 +5078,7 @@
     color: #ffffff;
   }
   .ws-buff-tile-stat {
-    font-size: 0.62rem;
+    font-size: 0.69rem;
     color: #4ade80;
     white-space: nowrap;
     overflow: hidden;
@@ -5179,12 +5210,6 @@
           <span>Elemental</span>
           <span class="spec-role-tag">CAST</span>
         </button>
-      </div>
-
-      <!-- WoWSims Mode Switcher: Single Sim vs Upgrade Roadmap -->
-      <div class="ws-mode-switch" role="group" aria-label="Workspace mode">
-        <button type="button" id="ws-mode-single" class="ws-mode-btn active" onclick="wsSetSidebarMode('single')">Single</button>
-        <button type="button" id="ws-mode-upgrades" class="ws-mode-btn" onclick="wsSetSidebarMode('upgrades')">Upgrades</button>
       </div>
 
       <!-- Encounter / BiS Target + Primary Simulate Button -->
@@ -5379,12 +5404,9 @@
             <!-- LEFT/CENTER: 2-COLUMN WOWSIMS EQUIPMENT CANVAS (+ LIST / ROADMAP MODES) -->
             <div class="ws-gear-canvas">
               <div class="ws-gear-toolbar">
-                <div class="gear-subview-switcher" title="Switch between WoWSims Gear Set, Detailed List, and Next-Level Upgrade Roadmap">
+                <div class="gear-subview-switcher" title="Switch between Gear Set and Next-Level Upgrade Roadmap">
                   <button type="button" class="gear-subview-btn active" id="btn-gear-subview-paperdoll" onclick="switchGearSubView('paperdoll')">
                     <span>🛡️</span> Gear Set
-                  </button>
-                  <button type="button" class="gear-subview-btn" id="btn-gear-subview-slots" onclick="switchGearSubView('slots')">
-                    <span>📋</span> List View
                   </button>
                   <button type="button" class="gear-subview-btn" id="btn-gear-subview-roadmap" onclick="switchGearSubView('roadmap')">
                     <span>📈</span> Upgrade Roadmap
@@ -13585,20 +13607,36 @@
       }
       info.appendChild(topLine);
 
-      // Inline clickable enchant line (exact WoWSims UX)
+      // Inline clickable enchant pill + Enchant Wowhead link (unmistakable & always one click away)
       if (isEnchantable) {
-        const encEl = document.createElement('div');
-        encEl.className = `ws-slot-enchant-line${enc ? '' : ' empty'}`;
-        encEl.innerText = enc ? `✨ ${enc.shortName || enc.name}` : '+ Add Enchant';
-        encEl.title = enc ? `${enc.name}: ${enc.summary} (Click to change)` : `Click to enchant ${labelText}`;
-        encEl.onclick = (e) => {
+        const encRow = document.createElement('div');
+        encRow.className = 'ws-slot-enchant-row';
+        const encBtn = document.createElement('button');
+        encBtn.type = 'button';
+        encBtn.className = `ws-slot-enchant-btn${enc ? '' : ' empty'}`;
+        encBtn.innerText = enc ? `✨ ${enc.shortName || enc.name}` : '+ Add Enchant';
+        encBtn.title = enc ? `${enc.name}: ${enc.summary} (Click to change enchant)` : `Click to add an enchant to ${labelText}`;
+        encBtn.onclick = (e) => {
           e.stopPropagation();
           openEnchantPickerModal(slot);
         };
-        info.appendChild(encEl);
+        encRow.appendChild(encBtn);
+
+        if (enc) {
+          const encWh = document.createElement('a');
+          encWh.className = 'ws-slot-enc-wh';
+          encWh.href = getWowheadEnchantUrl(enc);
+          encWh.target = '_blank';
+          encWh.rel = 'noopener noreferrer';
+          encWh.innerText = '✨ WH';
+          encWh.title = `Inspect ${enc.name} on Wowhead Forever`;
+          encWh.onclick = (e) => e.stopPropagation();
+          encRow.appendChild(encWh);
+        }
+        info.appendChild(encRow);
       }
 
-      // Compact leveling metadata chips (Source + Next-Level Upgrade Roadmap pill + Wowhead link)
+      // Compact leveling metadata chips (Source + Next-Level Upgrade Roadmap pill + Item Wowhead + Unequip)
       if (item.id > 0) {
         const chips = document.createElement('div');
         chips.className = 'ws-slot-meta-chips';
@@ -13626,10 +13664,23 @@
         wh.href = getWowheadItemUrl(item);
         wh.target = '_blank';
         wh.rel = 'noopener noreferrer';
-        wh.innerText = '🔗';
+        wh.innerText = '🔗 WH';
         wh.title = `Open ${fmtDisp.name} on Wowhead Forever`;
         wh.onclick = (e) => e.stopPropagation();
         chips.appendChild(wh);
+
+        const clr = document.createElement('button');
+        clr.type = 'button';
+        clr.className = 'ws-slot-clear-btn';
+        clr.innerText = '✕';
+        clr.title = `Unequip ${labelText}`;
+        clr.onclick = (e) => {
+          e.stopPropagation();
+          currentGear[slot] = 0;
+          renderGearSlots();
+          onSettingChanged();
+        };
+        chips.appendChild(clr);
         info.appendChild(chips);
       }
 
