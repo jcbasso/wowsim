@@ -5904,6 +5904,59 @@
     align-items: center;
     justify-content: space-between;
   }
+  .ws-check-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.76rem;
+    color: #cbd5e1;
+    padding: 3px 0;
+    cursor: pointer;
+  }
+  .ws-check-row input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: #2563eb;
+    cursor: pointer;
+  }
+  .ws-toggle-tile {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 7px;
+    border-radius: 5px;
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    background: rgba(15, 23, 42, 0.55);
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, opacity 0.15s;
+    opacity: 0.62;
+    font-size: 0.72rem;
+    color: #cbd5e1;
+  }
+  .ws-toggle-tile:hover {
+    opacity: 0.95;
+    border-color: rgba(96, 165, 250, 0.45);
+  }
+  .ws-toggle-tile.active {
+    opacity: 1;
+    border-color: #3b82f6;
+    background: rgba(37, 99, 235, 0.22);
+    color: #f8fafc;
+  }
+  .ws-toggle-tile-ico {
+    width: 24px;
+    height: 24px;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background-size: cover;
+    background-position: center;
+    flex-shrink: 0;
+  }
+  .ws-toggle-tile.active .ws-toggle-tile-ico {
+    border-color: #fbbf24;
+    box-shadow: 0 0 6px rgba(251, 191, 36, 0.45);
+  }
 
   /* Combat Log View */
   .ws-log-box {
@@ -6612,10 +6665,11 @@
         <div id="view-buffs" class="build-subpanel" style="display: none;">
           <div class="ws-settings-layout">
 
-            <!-- COLUMN 1: ENCOUNTER & PLAYER -->
+            <!-- COLUMN 1: ENCOUNTER & PLAYER (FULL WOWSIMS FOREVER PARITY) -->
             <div class="ws-settings-col">
               <div class="ws-sec-block">
                 <div class="ws-sec-heading"><span>Encounter</span></div>
+                <div class="ws-sub-label">Timing</div>
                 <div class="ws-form-row-2">
                   <div class="ws-form-field">
                     <label for="cfg-duration">Duration</label>
@@ -6626,16 +6680,122 @@
                       <option value="60">60s (Extended)</option>
                       <option value="90">90s (Boss)</option>
                       <option value="120">120s (Long)</option>
+                      <option value="180">180s (3-Min Raid)</option>
                       <option value="300">300s (5-Min)</option>
                     </select>
                   </div>
                   <div class="ws-form-field">
-                    <label for="cfg-iterations">Iterations</label>
-                    <select id="cfg-iterations" onchange="updateSimCfgSummaryLabel(); onSettingChanged();">
-                      <option value="100">100 (Fast)</option>
-                      <option value="200" selected>200 (Balanced)</option>
-                      <option value="500">500 (Precise)</option>
+                    <label for="ws-enc-dur-var">Duration +/- (s)</label>
+                    <input type="number" id="ws-enc-dur-var" class="ws-save-input" value="5" min="0" max="60" onchange="onSettingChanged()">
+                  </div>
+                </div>
+                <div class="ws-form-field">
+                  <label for="cfg-iterations">Iterations</label>
+                  <select id="cfg-iterations" onchange="updateSimCfgSummaryLabel(); onSettingChanged();">
+                    <option value="100">100 (Fast)</option>
+                    <option value="200" selected>200 (Balanced)</option>
+                    <option value="500">500 (Precise)</option>
+                  </select>
+                </div>
+
+                <div class="ws-sub-label" style="margin-top:8px;">Targets</div>
+                <div class="ws-form-field">
+                  <label for="ws-enc-preset">Encounter</label>
+                  <select id="ws-enc-preset" onchange="wsOnEncounterPresetChanged()">
+                    <option value="st_static" selected>Default (1 Target • Patchwerk)</option>
+                    <option value="st_move">Default / Movement (1 Target)</option>
+                    <option value="cleave_2">Cleave (2 Targets)</option>
+                    <option value="pack_3">Dungeon Pack (3 Targets)</option>
+                    <option value="aoe_5">AoE Pack (5 Targets)</option>
+                    <option value="raid_boss">Raid Boss (+3 Lvl • High Armor)</option>
+                  </select>
+                </div>
+                <div class="ws-form-row-2">
+                  <div class="ws-form-field">
+                    <label for="ws-enc-target-lvl">Target Level</label>
+                    <select id="ws-enc-target-lvl" onchange="onSettingChanged()">
+                      <option value="0" selected>Same Level (+0)</option>
+                      <option value="1">+1 Level</option>
+                      <option value="2">+2 Level</option>
+                      <option value="3">+3 Boss</option>
                     </select>
+                  </div>
+                  <div class="ws-form-field">
+                    <label for="ws-enc-target-armor">Target Armor</label>
+                    <select id="ws-enc-target-armor" onchange="onSettingChanged()">
+                      <option value="auto" selected>Auto (Level-Scaled)</option>
+                      <option value="0">0 (Cloth / Caster)</option>
+                      <option value="1500">1,500 (Light)</option>
+                      <option value="2400">2,400 (Dungeon)</option>
+                      <option value="3731">3,731 (Raid Boss)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="ws-sub-label" style="margin-top:8px;">Conditions (WoW Forever)</div>
+                <div class="ws-form-row-2">
+                  <div class="ws-form-field">
+                    <label for="ws-enc-zone">Zone</label>
+                    <select id="ws-enc-zone" onchange="onSettingChanged()">
+                      <option value="none" selected>Not set</option>
+                      <option value="tanaris">Tanaris (Desert)</option>
+                      <option value="brd">Blackrock Depths</option>
+                      <option value="st">Sunken Temple</option>
+                      <option value="zf">Zul'Farrak</option>
+                      <option value="mc">Molten Core</option>
+                      <option value="strat">Stratholme</option>
+                      <option value="scholo">Scholomance</option>
+                    </select>
+                  </div>
+                  <div class="ws-form-field">
+                    <label for="ws-enc-mobtype">Mob Type</label>
+                    <select id="ws-enc-mobtype" onchange="onSettingChanged()">
+                      <option value="none" selected>None</option>
+                      <option value="beast">Beast</option>
+                      <option value="demon">Demon</option>
+                      <option value="dragonkin">Dragonkin</option>
+                      <option value="elemental">Elemental</option>
+                      <option value="giant">Giant</option>
+                      <option value="humanoid">Humanoid</option>
+                      <option value="mechanical">Mechanical</option>
+                      <option value="undead">Undead</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="ws-form-row-2">
+                  <div class="ws-form-field">
+                    <label for="ws-enc-tod">Time of Day</label>
+                    <select id="ws-enc-tod" onchange="onSettingChanged()">
+                      <option value="none" selected>Not set</option>
+                      <option value="day">Day</option>
+                      <option value="night">Night</option>
+                    </select>
+                  </div>
+                  <div class="ws-form-field">
+                    <label for="ws-enc-season">Season</label>
+                    <select id="ws-enc-season" onchange="onSettingChanged()">
+                      <option value="none" selected>Not set</option>
+                      <option value="spring">Spring</option>
+                      <option value="summer">Summer</option>
+                      <option value="autumn">Autumn</option>
+                      <option value="winter">Winter</option>
+                    </select>
+                  </div>
+                </div>
+                <label class="ws-check-row">
+                  <span>In or on Water</span>
+                  <input type="checkbox" id="ws-enc-water" onchange="onSettingChanged()">
+                </label>
+
+                <div class="ws-sub-label" style="margin-top:8px;">Movement Options</div>
+                <div class="ws-form-row-2">
+                  <div class="ws-form-field">
+                    <label for="ws-enc-move-int">Move Interval (s)</label>
+                    <input type="number" id="ws-enc-move-int" class="ws-save-input" value="0" min="0" max="120" step="1" onchange="onSettingChanged()">
+                  </div>
+                  <div class="ws-form-field">
+                    <label for="ws-enc-move-yds">Yards</label>
+                    <input type="number" id="ws-enc-move-yds" class="ws-save-input" value="5" min="0" max="40" step="1" onchange="onSettingChanged()">
                   </div>
                 </div>
               </div>
@@ -6695,7 +6855,7 @@
               </div>
             </div>
 
-            <!-- COLUMN 2: CONSUMABLES (WOWSIMS ICON GRID) -->
+            <!-- COLUMN 2: CONSUMABLES & OTHER -->
             <div class="ws-settings-col">
               <div class="ws-sec-block">
                 <div class="ws-sec-heading">
@@ -6718,10 +6878,44 @@
                   <div class="ws-sub-label">Scrolls &amp; Weapon Oils</div>
                   <div id="buffs-list-scrolls" class="ws-icon-grid"></div>
                 </div>
+                <div>
+                  <div class="ws-sub-label">Explosives, Mana &amp; Combat Procs</div>
+                  <div id="ws-settings-misc-consumables" class="ws-buff-grid"></div>
+                </div>
+              </div>
+
+              <div class="ws-sec-block">
+                <div class="ws-sec-heading"><span>Other</span></div>
+                <div class="ws-form-row-2">
+                  <div class="ws-form-field">
+                    <label for="ws-other-shield-rate">Shield Proc Rate</label>
+                    <input type="number" id="ws-other-shield-rate" class="ws-save-input" value="0.00" step="0.5" min="0" onchange="onSettingChanged()">
+                  </div>
+                  <div class="ws-form-field">
+                    <label for="ws-other-input-delay">Input Delay (ms)</label>
+                    <input type="number" id="ws-other-input-delay" class="ws-save-input" value="100" step="25" min="0" max="500" onchange="onSettingChanged()">
+                  </div>
+                </div>
+                <div class="ws-form-field">
+                  <label for="ws-other-tank-role">Tank Assignment</label>
+                  <select id="ws-other-tank-role" onchange="onSettingChanged()">
+                    <option value="none" selected>None (DPS / Healer)</option>
+                    <option value="main_tank">Main Tank</option>
+                    <option value="off_tank">Off Tank</option>
+                  </select>
+                </div>
+                <label class="ws-check-row">
+                  <span>In Front of Target (Parry enabled)</span>
+                  <input type="checkbox" id="ws-other-in-front" onchange="onSettingChanged()">
+                </label>
+                <label class="ws-check-row">
+                  <span>Enable Item Swapping</span>
+                  <input type="checkbox" id="ws-other-item-swap" onchange="onSettingChanged()">
+                </label>
               </div>
             </div>
 
-            <!-- COLUMN 3: RAID BUFFS & CAMPFIRE BUFFS (WOWSIMS ICON GRID) -->
+            <!-- COLUMN 3: RAID BUFFS, PARTY BUFFS, CAMPFIRE BUFFS & TARGET DEBUFFS -->
             <div class="ws-settings-col">
               <div class="ws-sec-block">
                 <div class="ws-sec-heading"><span>Raid &amp; Class Buffs</span></div>
@@ -6730,13 +6924,25 @@
               </div>
 
               <div class="ws-sec-block">
+                <div class="ws-sec-heading"><span style="color:#60a5fa;">Party Buffs &amp; External Totems</span></div>
+                <div style="font-size:0.68rem;color:#94a3b8;margin-block-start:-4px;">Assumed provided by other party/raid members.</div>
+                <div id="ws-settings-party-buffs" class="ws-buff-grid"></div>
+              </div>
+
+              <div class="ws-sec-block">
                 <div class="ws-sec-heading"><span style="color:#fb923c;">🔥 Campfire Buffs (Profession Camp)</span></div>
                 <div style="font-size:0.68rem;color:#94a3b8;margin-block-start:-4px;">Parallel to Raid Buffs • Do not stack with matching Class Buff.</div>
                 <div id="buffs-list-campfire" class="ws-buff-grid"></div>
               </div>
+
+              <div class="ws-sec-block">
+                <div class="ws-sec-heading"><span style="color:#f87171;">Debuffs (On Target)</span></div>
+                <div style="font-size:0.68rem;color:#94a3b8;margin-block-start:-4px;">Armor shred, Judgement of Wisdom, and school vulnerability debuffs.</div>
+                <div id="ws-settings-debuffs" class="ws-buff-grid"></div>
+              </div>
             </div>
 
-            <!-- COLUMN 4 (RIGHT RAIL): PRESET CONFIGURATIONS & SAVED SETTINGS -->
+            <!-- COLUMN 4 (RIGHT RAIL): PRESETS, SAVED ENCOUNTERS & SAVED SETTINGS -->
             <aside class="ws-right-rail" aria-label="Preset Configurations &amp; Saved Settings">
               <div class="ws-rail-card">
                 <div class="ws-rail-title"><span>Preset Configurations</span></div>
@@ -6747,7 +6953,20 @@
                   <button type="button" class="ws-set-pill" onclick="applyBuffPreset('tank_warden')">🛡️ Warden Tank</button>
                   <button type="button" class="ws-set-pill" onclick="applyBuffPreset('caster_resto')">💚 Caster/Heal</button>
                   <button type="button" class="ws-set-pill" onclick="applyBuffPreset('campfire')">🏕️ Campfire</button>
-                  <button type="button" class="ws-set-pill" onclick="applyBuffPreset('full_raid')">⭐ Full Raid</button>
+                  <button type="button" class="ws-set-pill" onclick="wsApplyFullRaidWithDebuffs()">⭐ Full Raid + Debuffs</button>
+                </div>
+              </div>
+
+              <div class="ws-rail-card">
+                <div class="ws-rail-title">
+                  <span>Saved Encounters</span>
+                  <span style="font-size:0.64rem;color:#64748b;font-weight:600;">Click to load</span>
+                </div>
+                <div class="ws-pill-list" id="ws-saved-encounters-list"></div>
+                <div class="ws-save-form">
+                  <label for="ws-saved-enc-name" style="font-size:0.66rem;color:#94a3b8;font-weight:600;">Encounter Name</label>
+                  <input type="text" id="ws-saved-enc-name" class="ws-save-input" placeholder="e.g. 3-Min Boss + Move">
+                  <button type="button" class="ws-save-btn" onclick="wsSaveEncounterProfile()">Save Encounter</button>
                 </div>
               </div>
 
@@ -6756,9 +6975,7 @@
                   <span>Saved Settings</span>
                   <span style="font-size:0.64rem;color:#64748b;font-weight:600;">Click to load</span>
                 </div>
-                <div class="ws-pill-list" id="ws-saved-settings-list">
-                  <!-- Populated dynamically from localStorage -->
-                </div>
+                <div class="ws-pill-list" id="ws-saved-settings-list"></div>
                 <div class="ws-save-form">
                   <label for="ws-saved-settings-name" style="font-size:0.66rem;color:#94a3b8;font-weight:600;">Settings Name</label>
                   <input type="text" id="ws-saved-settings-name" class="ws-save-input" placeholder="e.g. Solo Questing / Dungeon">
@@ -18013,17 +18230,40 @@
       let rangedMin = rangedItem && rangedItem.dmgMin > 0 ? rangedItem.dmgMin : Math.round(5 + level * 1.5);
       let rangedMax = rangedItem && rangedItem.dmgMax > 0 ? rangedItem.dmgMax : Math.round(10 + level * 2.2);
 
-      // Target mitigation
-      let targetLvl = level;
-      let targetArmor = 200 + targetLvl * 65;
+      // Target mitigation (respects Encounter Target Level, Target Armor override, and Raid Debuffs!)
+      const reqDebuffs = reqBody.debuffs || {};
+      const reqPartyBuffs = reqBody.party_buffs || {};
+      const reqMiscCons = reqBody.misc_consumables || {};
+      let targetLvl = level + Math.max(0, Math.min(3, Number(reqBody.target_level_offset) || 0));
+      let baseTargetArmor = (reqBody.target_armor_override && reqBody.target_armor_override !== 'auto')
+        ? Math.max(0, Number(reqBody.target_armor_override) || 0)
+        : (200 + targetLvl * 65);
+      if (reqDebuffs.major_armor) baseTargetArmor = Math.max(0, baseTargetArmor - 2250);
+      if (reqDebuffs.minor_armor) baseTargetArmor = Math.max(0, baseTargetArmor - 505);
+      if (reqDebuffs.curse_recklessness) baseTargetArmor = Math.max(0, baseTargetArmor - 640);
+      let targetArmor = baseTargetArmor;
       let armorDenom = targetArmor + 400 + 85 * targetLvl;
-      let armorDR = Math.min(0.75, Math.max(0.05, targetArmor / armorDenom));
+      let armorDR = Math.min(0.75, Math.max(0.0, targetArmor / armorDenom));
 
-      // Hit tables
-      let missChance = Math.max(0.01, (5.0 - meleeHitPct) / 100.0);
-      let dodgeChance = 0.05;
+      // External Party Buffs stat bonuses
+      if (reqPartyBuffs.grace_of_air_ext) {
+        totalAgi += Math.round(level * 0.9);
+        meleeCritPct += (level * 0.9) / agiPerCrit;
+      }
+      if (reqDebuffs.hunters_mark && charClass === 'hunter') {
+        rangedAP += Math.round(level * 1.8);
+      }
+
+      // Hit tables (adds Parry when In Front of Target is checked, +miss for higher level targets)
+      const lvlDiffMiss = Math.max(0, targetLvl - level) * 1.0;
+      let missChance = Math.max(0.01, (5.0 + lvlDiffMiss - meleeHitPct) / 100.0);
+      let dodgeChance = 0.05 + (reqBody.in_front_of_target ? 0.056 : 0);
       let critChance = Math.min(1.0, Math.max(0.01, meleeCritPct / 100.0));
       let spellCritChance = Math.min(1.0, Math.max(0.01, spellCritPct / 100.0));
+      const coeFireMult = reqDebuffs.curse_elements ? 1.10 : 1.0;
+      const giftArthasBonus = reqDebuffs.gift_arthas ? 8 : 0;
+      const moveInterval = Math.max(0, Number(reqBody.movement_interval) || 0);
+      const moveDuration = moveInterval > 0 ? Math.min(3.5, Math.max(0.6, (Number(reqBody.movement_yards) || 5) / 7.0)) : 0;
 
       // Enchants (match by ID, effectId, OR enchant name so Grand Crusader 7940 works!)
       let mhEncId = enchants.mainhand || 0;
@@ -18308,8 +18548,33 @@
               let mp5Gain = (gearStats.MP5 || 0) * 0.4;
               let fullSpiTick = totalSpi * 0.22 + 5;
               let spiGain = (t - lastManaCastTime >= 5.0) ? fullSpiTick : ((charClass === 'shaman' && t <= impSsRegenUntil) ? fullSpiTick * 0.50 : 0);
-              let manaSpringTick = (charClass === 'shaman' && t <= waterTotemUntil && activeWaterTotem === 'mana_spring_totem') ? activeWaterMp2 : 0;
-              curMana = Math.min(maxMana, curMana + mp5Gain + spiGain + manaSpringTick);
+              let manaSpringTick = (charClass === 'shaman' && t <= waterTotemUntil && activeWaterTotem === 'mana_spring_totem') ? activeWaterMp2 : (reqPartyBuffs.mana_spring_ext ? Math.round(4 + level * 0.12) : 0);
+              let manaTideTick = reqPartyBuffs.mana_tide_ext ? Math.round(maxMana * 0.008) : 0;
+              curMana = Math.min(maxMana, curMana + mp5Gain + spiGain + manaSpringTick + manaTideTick);
+              // Auto Mana Potion / Demonic Rune consumables when below 30% Mana
+              if (reqMiscCons.major_mana_pot && t >= (cdUntil['mana_pot'] || 0) && curMana < maxMana * 0.35) {
+                const potGain = Math.min(maxMana - curMana, Math.round(450 + level * 22));
+                curMana += potGain;
+                cdUntil['mana_pot'] = t + 120.0;
+                recordAction('Major Mana Potion', 'Arcane', 'inv_potion_76', 0, true, false, false, false);
+              }
+              if (reqMiscCons.demonic_rune && t >= (cdUntil['demonic_rune'] || 0) && curMana < maxMana * 0.40) {
+                const runeGain = Math.min(maxMana - curMana, Math.round(350 + level * 14));
+                curMana += runeGain;
+                cdUntil['demonic_rune'] = t + 120.0;
+                recordAction('Demonic Rune', 'Shadow', 'inv_misc_rune_04', 0, true, false, false, false);
+              }
+              if (reqMiscCons.dynamite && t >= (cdUntil['dynamite'] || 0)) {
+                const dynDmg = Math.round((140 + level * 5.5) * coeFireMult);
+                iterDamage += dynDmg;
+                cdUntil['dynamite'] = t + 60.0;
+                recordAction('Explosive Dynamite', 'Fire', 'inv_misc_bomb_06', dynDmg, true, true, false, false);
+              }
+              if (moveInterval > 0 && t >= (cdUntil['move_next'] || moveInterval)) {
+                cdUntil['move_next'] = t + moveInterval;
+                nextSwingTime = Math.max(nextSwingTime, t + moveDuration);
+                recordAction('Moving', 'Physical', 'ability_rogue_sprint', 0, true, false, false, false);
+              }
             }
             if (charClass === 'warrior') {
               // Periodic incoming/dodge rage & procs
@@ -18416,8 +18681,29 @@
               if (charClass === 'warrior') overpowerAvailableUntil = t + 5.0;
             } else {
               let isCrit = Math.random() < effCritChance;
-              let mitigatedDmg = baseDmg * (1.0 - curArmorDR) * talentDmgBonus;
+              let mitigatedDmg = (baseDmg * (1.0 - curArmorDR) + giftArthasBonus) * talentDmgBonus;
               if (isCrit) mitigatedDmg *= 2.0;
+
+              // Judgement of Wisdom mana return on hit (~50% proc)
+              if (reqDebuffs.judgement_wisdom && maxMana > 0 && Math.random() < 0.50) {
+                curMana = Math.min(maxMana, curMana + Math.round(15 + level * 0.75));
+              }
+              // Dragonbreath Chili Fire breath proc on hit
+              if (reqMiscCons.dragonbreath_chili && Math.random() < 0.08) {
+                let chiliDmg = (60 + level * 2.5 + fireSP * 0.2) * coeFireMult;
+                let chiliCrit = Math.random() < spellCritChance;
+                if (chiliCrit) chiliDmg *= 1.5;
+                iterDamage += chiliDmg;
+                recordAction('Dragonbreath Chili', 'Fire', 'inv_misc_food_49', chiliDmg, false, true, chiliCrit, false);
+              }
+              // External Windfury Totem (Party Buff)
+              if (reqPartyBuffs.windfury_totem_ext && !hasActiveWfTotem && Math.random() < 0.20) {
+                let extWfDmg = (minD + Math.random() * (maxD - minD) + ((curAP + level * 4.5) / 14.0) * wpnSpeed) * (1.0 - curArmorDR) * talentDmgBonus;
+                let extWfCrit = Math.random() < effCritChance;
+                if (extWfCrit) extWfDmg *= 2.0;
+                iterDamage += extWfDmg;
+                recordAction('Windfury Totem (External)', 'Physical', 'spell_nature_windfury', extWfDmg, false, true, extWfCrit, false);
+              }
 
               // Warrior Heroic Strike on swing if enabled in APL and rage >= threshold
               if (charClass === 'warrior' && hsStep && rage >= hsRageThreshold) {
@@ -19796,6 +20082,7 @@
       const btn = document.getElementById('btn-simulate');
       const btnText = document.getElementById('btn-text');
 
+      const wsEncCfg = (typeof wsGetEncounterAndExtraSettings === 'function') ? wsGetEncounterAndExtraSettings() : {};
       const reqBody = {
         characterClass: activeCharacterClass,
         characterRace: activeCharacterRace,
@@ -19808,6 +20095,16 @@
         custom_rotation: currentRotation,
         duration: parseInt(document.getElementById('cfg-duration').value) || 30,
         iterations: parseInt(document.getElementById('cfg-iterations').value) || 200,
+        num_targets: wsEncCfg.num_targets || 1,
+        target_level_offset: wsEncCfg.target_level_offset || 0,
+        target_armor_override: wsEncCfg.target_armor_override || 'auto',
+        movement_interval: wsEncCfg.movement_interval || 0,
+        movement_yards: wsEncCfg.movement_yards || 5,
+        in_front_of_target: Boolean(wsEncCfg.in_front_of_target),
+        input_delay_ms: wsEncCfg.input_delay_ms || 0,
+        debuffs: wsEncCfg.debuffs || {},
+        party_buffs: wsEncCfg.party_buffs || {},
+        misc_consumables: wsEncCfg.misc_consumables || {},
         gear: currentGear,
         enchants: currentEnchants,
         buffs: activeBuffs || {}
@@ -23973,6 +24270,181 @@
         alert('Could not parse APL JSON: ' + err.message);
       }
     }
+
+    // =========================================================================
+    // WOWSIMS FOREVER SETTINGS: PARTY BUFFS, DEBUFFS, MISC CONS & ENCOUNTERS
+    // =========================================================================
+    const WS_PARTY_BUFFS_DEF = [
+      { id: 'mana_spring_ext', name: 'Mana Spring Totem (Ext)', icon: 'spell_nature_manaregentotem', desc: 'Restores Mana every 2 seconds to the party.' },
+      { id: 'mana_tide_ext', name: 'Mana Tide Totem (Ext)', icon: 'spell_frost_summonwaterelemental', desc: 'Periodically restores Mana over the encounter.' },
+      { id: 'grace_of_air_ext', name: 'Grace of Air (Ext)', icon: 'spell_nature_invisibilitytotem', desc: 'Increases Agility for Melee Crit & Dodge.' },
+      { id: 'windfury_totem_ext', name: 'Windfury Totem (Ext)', icon: 'spell_nature_windfury', desc: '20% chance on hit for an extra melee attack with bonus AP.' },
+      { id: 'flametongue_totem_ext', name: 'Flametongue Totem (Ext)', icon: 'spell_nature_guardianward', desc: 'Adds bonus Fire damage on melee swings.' },
+      { id: 'thorns', name: 'Thorns', icon: 'spell_nature_thorns', desc: 'Reflects Nature damage to attackers.' },
+      { id: 'power_infusion', name: 'Power Infusion', icon: 'spell_holy_powerinfusion', desc: '+20% Spell Damage burst window.' },
+      { id: 'innervate', name: 'Innervate', icon: 'spell_nature_lightning', desc: 'Greatly increases Mana regeneration.' }
+    ];
+    const WS_DEBUFFS_DEF = [
+      { id: 'major_armor', name: 'Major Armor Reduction', icon: 'ability_warrior_sunder', desc: 'Sunder Armor / Expose Armor: -2,250 Target Armor.' },
+      { id: 'minor_armor', name: 'Minor Armor Reduction', icon: 'spell_nature_faeriefire', desc: 'Faerie Fire: -505 Target Armor.' },
+      { id: 'curse_recklessness', name: 'Curse of Recklessness', icon: 'spell_shadow_unholystrength', desc: 'Reduces Target Armor by 640.' },
+      { id: 'curse_elements', name: 'Curse of the Elements', icon: 'spell_shadow_chilltouch', desc: '-75 Fire/Frost Resistance & +10% Fire/Frost damage taken.' },
+      { id: 'judgement_wisdom', name: 'Judgement of Wisdom', icon: 'spell_holy_righteousnessaura', desc: '50% chance on hit to restore Mana — huge for Enhancement Shaman!' },
+      { id: 'judgement_crusader', name: 'Judgement of Crusader', icon: 'spell_holy_holysmite', desc: 'Increases Holy spell damage taken by the target.' },
+      { id: 'hunters_mark', name: "Hunter's Mark", icon: 'ability_hunter_snipershot', desc: 'Increases Ranged Attack Power against the target.' },
+      { id: 'gift_arthas', name: 'Gift of Arthas', icon: 'spell_shadow_fingerofdeath', desc: 'Increases Physical damage taken by +8 per hit.' },
+      { id: 'ap_reduction', name: 'Attack Power Reduction', icon: 'ability_warrior_warcry', desc: 'Demoralizing Shout / Roar: reduces enemy melee damage.' },
+      { id: 'as_reduction', name: 'Attack Speed Reduction', icon: 'spell_nature_thunderclap', desc: 'Thunder Clap: reduces enemy attack speed by 10%.' }
+    ];
+    const WS_MISC_CONS_DEF = [
+      { id: 'dragonbreath_chili', name: 'Dragonbreath Chili', icon: 'inv_misc_food_49', desc: 'Chance on hit to belch flame at the target for Fire damage.' },
+      { id: 'dynamite', name: 'Explosive Dynamite', icon: 'inv_misc_bomb_06', desc: 'Throws Engineering dynamite on 60s cooldown for AoE Fire damage.' },
+      { id: 'major_mana_pot', name: 'Mana Potion (Auto)', icon: 'inv_potion_76', desc: 'Automatically drinks a level-scaled Mana Potion when below 35% Mana (2m CD).' },
+      { id: 'demonic_rune', name: 'Demonic Rune (Auto)', icon: 'inv_misc_rune_04', desc: 'Automatically uses a Demonic/Dark Rune when below 40% Mana (2m CD).' }
+    ];
+
+    let wsActivePartyBuffs = {};
+    let wsActiveDebuffs = {};
+    let wsActiveMiscCons = {};
+
+    function wsRenderToggleGrid(hostId, defs, stateObj) {
+      const host = document.getElementById(hostId);
+      if (!host) return;
+      host.innerHTML = '';
+      defs.forEach(item => {
+        const active = Boolean(stateObj[item.id]);
+        const el = document.createElement('div');
+        el.className = 'ws-toggle-tile' + (active ? ' active' : '');
+        el.innerHTML = `
+          <div class="ws-toggle-tile-ico" style="background-image:url('${getIconUrl(item.icon)}');"></div>
+          <span style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${item.name}</span>
+        `;
+        el.onclick = () => {
+          stateObj[item.id] = !stateObj[item.id];
+          wsRenderToggleGrid(hostId, defs, stateObj);
+          if (typeof onSettingChanged === 'function') onSettingChanged();
+        };
+        el.onmouseenter = (e) => wsShowRichTooltip(e, `
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;">
+            <img src="${getIconUrl(item.icon)}" style="width:26px;height:26px;border-radius:4px;border:1px solid ${active ? '#fbbf24' : '#64748b'};">
+            <div class="tt-title tt-gold" style="margin:0;">${item.name}</div>
+          </div>
+          <div style="color:#ffd100;font-size:0.76rem;line-height:1.35;">${item.desc}</div>
+        `);
+        el.onmousemove = (e) => moveUnifiedTooltip(e);
+        el.onmouseleave = () => hideUnifiedTooltip();
+        host.appendChild(el);
+      });
+    }
+
+    function wsRenderExtendedSettingsGrids() {
+      wsRenderToggleGrid('ws-settings-party-buffs', WS_PARTY_BUFFS_DEF, wsActivePartyBuffs);
+      wsRenderToggleGrid('ws-settings-debuffs', WS_DEBUFFS_DEF, wsActiveDebuffs);
+      wsRenderToggleGrid('ws-settings-misc-consumables', WS_MISC_CONS_DEF, wsActiveMiscCons);
+      wsRenderSavedEncounters();
+    }
+
+    function wsOnEncounterPresetChanged() {
+      const p = document.getElementById('ws-enc-preset')?.value || 'st_static';
+      const lvlEl = document.getElementById('ws-enc-target-lvl');
+      const armEl = document.getElementById('ws-enc-target-armor');
+      const mvEl = document.getElementById('ws-enc-move-int');
+      if (p === 'st_move') { if (mvEl) mvEl.value = 10; }
+      else { if (mvEl) mvEl.value = 0; }
+      if (p === 'raid_boss') {
+        if (lvlEl) lvlEl.value = '3';
+        if (armEl) armEl.value = '3731';
+      } else {
+        if (lvlEl) lvlEl.value = '0';
+        if (armEl) armEl.value = 'auto';
+      }
+      if (typeof onSettingChanged === 'function') onSettingChanged();
+    }
+
+    function wsGetEncounterAndExtraSettings() {
+      const preset = document.getElementById('ws-enc-preset')?.value || 'st_static';
+      const targetMap = { st_static: 1, st_move: 1, cleave_2: 2, pack_3: 3, aoe_5: 5, raid_boss: 1 };
+      return {
+        num_targets: targetMap[preset] || 1,
+        target_level_offset: Number(document.getElementById('ws-enc-target-lvl')?.value || 0),
+        target_armor_override: document.getElementById('ws-enc-target-armor')?.value || 'auto',
+        movement_interval: Number(document.getElementById('ws-enc-move-int')?.value || 0),
+        movement_yards: Number(document.getElementById('ws-enc-move-yds')?.value || 5),
+        in_front_of_target: Boolean(document.getElementById('ws-other-in-front')?.checked),
+        input_delay_ms: Number(document.getElementById('ws-other-input-delay')?.value || 100),
+        debuffs: wsActiveDebuffs,
+        party_buffs: wsActivePartyBuffs,
+        misc_consumables: wsActiveMiscCons
+      };
+    }
+
+    function wsApplyFullRaidWithDebuffs() {
+      if (typeof applyBuffPreset === 'function') applyBuffPreset('full_raid');
+      wsActiveDebuffs = { major_armor: true, minor_armor: true, curse_recklessness: true, curse_elements: true, judgement_wisdom: true, gift_arthas: true };
+      wsActivePartyBuffs = { mana_spring_ext: true, grace_of_air_ext: true };
+      wsActiveMiscCons = { dragonbreath_chili: true, major_mana_pot: true };
+      wsRenderExtendedSettingsGrids();
+      if (typeof onSettingChanged === 'function') onSettingChanged();
+      if (typeof showToast === 'function') showToast('⭐ Applied <strong>Full Raid + Target Debuffs</strong>');
+    }
+
+    function wsGetSavedEncounters() {
+      try { return JSON.parse(localStorage.getItem('wowsim_saved_encounters_v1') || '[]'); }
+      catch (e) { return []; }
+    }
+    function wsRenderSavedEncounters() {
+      const host = document.getElementById('ws-saved-encounters-list');
+      if (!host) return;
+      const list = wsGetSavedEncounters();
+      if (!list.length) {
+        host.innerHTML = '<span style="font-size:0.72rem;color:#64748b;">No saved encounters yet.</span>';
+        return;
+      }
+      host.innerHTML = '';
+      list.forEach((enc, idx) => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'ws-set-pill';
+        chip.innerHTML = `${enc.name} <span style="opacity:0.65;margin-left:4px;">×</span>`;
+        chip.onclick = (e) => {
+          if (e.target.textContent === '×') {
+            list.splice(idx, 1);
+            localStorage.setItem('wowsim_saved_encounters_v1', JSON.stringify(list));
+            wsRenderSavedEncounters();
+            return;
+          }
+          const setV = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined) el.value = v; };
+          setV('cfg-duration', enc.duration);
+          setV('ws-enc-preset', enc.preset);
+          setV('ws-enc-target-lvl', enc.targetLvl);
+          setV('ws-enc-target-armor', enc.targetArmor);
+          setV('ws-enc-move-int', enc.moveInt);
+          if (typeof onSettingChanged === 'function') onSettingChanged();
+        };
+        host.appendChild(chip);
+      });
+    }
+    function wsSaveEncounterProfile() {
+      const inp = document.getElementById('ws-saved-enc-name');
+      const name = (inp && inp.value.trim()) || `Encounter ${document.getElementById('cfg-duration')?.value || 30}s`;
+      const list = wsGetSavedEncounters().filter(e => e.name !== name);
+      list.unshift({
+        name,
+        duration: document.getElementById('cfg-duration')?.value || '30',
+        preset: document.getElementById('ws-enc-preset')?.value || 'st_static',
+        targetLvl: document.getElementById('ws-enc-target-lvl')?.value || '0',
+        targetArmor: document.getElementById('ws-enc-target-armor')?.value || 'auto',
+        moveInt: document.getElementById('ws-enc-move-int')?.value || '0'
+      });
+      localStorage.setItem('wowsim_saved_encounters_v1', JSON.stringify(list.slice(0, 10)));
+      if (inp) inp.value = '';
+      wsRenderSavedEncounters();
+      if (typeof showToast === 'function') showToast(`💾 Saved Encounter: <strong>${name}</strong>`);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      setTimeout(wsRenderExtendedSettingsGrids, 120);
+    });
 
     // Auto-dismiss details.popover-details when clicking outside
     document.addEventListener('click', (e) => {
