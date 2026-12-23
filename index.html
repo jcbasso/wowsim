@@ -26621,6 +26621,10 @@
             spi: empStats.spirit
           } : null);
 
+      // Normalize faction capitalization so <select id="cfg-active-faction"> ("Horde" / "Alliance") always matches!
+      if (faction) {
+        faction = String(faction).toLowerCase() === 'alliance' ? 'Alliance' : 'Horde';
+      }
       // Apply Faction, Class, Race, Level, Professions to simulator UI
       isInitializing = true;
       try {
