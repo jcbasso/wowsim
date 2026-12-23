@@ -6,6 +6,7 @@
   <meta name="color-scheme" content="dark">
   <title>WoW Forever - WoW Sim</title>
   <link rel="icon" type="image/png" href="https://wow.zamimg.com/images/logos/favicon-classicplus.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
   
 
   <style>
@@ -5130,19 +5131,129 @@
       grid-template-columns: minmax(0, 1fr);
     }
   }
+  /* Mobile Drawer Topbar & Backdrop (Desktop hidden) */
+  .ws-mobile-topbar {
+    display: none;
+  }
+  .ws-sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.72);
+    backdrop-filter: blur(2px);
+    z-index: 1190;
+  }
+  .ws-sidebar-backdrop.open {
+    display: block;
+  }
+  .ws-sidebar-mobile-close {
+    display: none;
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: rgba(30, 41, 59, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    color: #e2e8f0;
+    border-radius: 6px;
+    width: 30px;
+    height: 30px;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 10;
+  }
+
   @media (max-width: 900px) {
     .ws-shell {
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-areas:
-        "sidebar"
-        "main";
+      display: block;
+    }
+    .ws-mobile-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      position: sticky;
+      top: 0;
+      z-index: 960;
+      height: 46px;
+      padding: 0 10px;
+      background: #0c101a;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+    }
+    .ws-mob-icon-btn {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      color: #e2e8f0;
+      border-radius: 6px;
+      height: 34px;
+      min-width: 34px;
+      padding: 0 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .ws-mob-icon-btn.primary {
+      background: #2563eb;
+      border-color: #60a5fa;
+      color: #ffffff;
+    }
+    .ws-mob-dps-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .ws-sidebar {
-      position: relative;
-      block-size: auto;
-      border-inline-end: none;
-      border-block-end: 1px solid rgba(148, 163, 184, 0.16);
-      padding: 10px 12px;
+      position: fixed;
+      inset-block: 0;
+      inset-inline-start: 0;
+      inline-size: min(310px, 86vw);
+      max-block-size: 100dvh;
+      overflow-y: auto;
+      z-index: 1200;
+      transform: translateX(-105%);
+      transition: transform 0.22s ease;
+      box-shadow: 12px 0 36px rgba(0, 0, 0, 0.75);
+      padding: 12px;
+      border-inline-end: 1px solid rgba(148, 163, 184, 0.24);
+    }
+    .ws-sidebar.mobile-open {
+      transform: translateX(0);
+    }
+    .ws-sidebar-mobile-close {
+      display: inline-flex;
+    }
+    .ws-topnav {
+      position: sticky;
+      top: 46px;
+      z-index: 950;
+      padding: 0 8px;
+      background: #0f1420;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .ws-topnav::-webkit-scrollbar { display: none; }
+    .ws-topnav-actions {
+      display: none !important;
+    }
+    .ws-topnav-tabs {
+      width: 100%;
+      flex-wrap: nowrap;
+      gap: 2px;
+    }
+    .ws-nav-tab {
+      padding: 9px 11px;
+      font-size: 0.82rem;
+      white-space: nowrap;
     }
     .ws-equip-grid {
       grid-template-columns: minmax(0, 1fr);
@@ -5160,7 +5271,21 @@
       grid-template-columns: minmax(0, 1fr);
     }
     .ws-content-body {
-      padding: 12px 10px 24px;
+      padding: 10px 8px 28px;
+    }
+    .ws-res-kpi-bar {
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      gap: 6px;
+      padding: 10px 8px;
+    }
+    .ws-res-kpi-val {
+      font-size: 1.1rem !important;
+    }
+    .ws-res-table-wrap, .ws-tl-scroll {
+      -webkit-overflow-scrolling: touch;
+    }
+    #ws-direct-armory-grid {
+      grid-template-columns: 1fr !important;
     }
   }
 
@@ -5991,7 +6116,11 @@
   <div class="ws-shell">
 
     <!-- PERSISTENT LEFT CHARACTER & SIMULATION SIDEBAR (WOWSIMS STYLE) -->
-    <aside class="ws-sidebar" aria-label="Character & Simulation Controls">
+    <div class="ws-sidebar-backdrop" id="ws-sidebar-backdrop" onclick="wsToggleMobileSidebar(false)"></div>
+    <aside class="ws-sidebar" id="ws-sidebar-drawer" aria-label="Character & Simulation Controls">
+      <button type="button" class="ws-sidebar-mobile-close" onclick="wsToggleMobileSidebar(false)" aria-label="Close sidebar">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
       <!-- Brand + Active Spec Identity -->
       <div class="ws-brand-head">
         <div class="ws-brand-emblem" id="brand-class-emblem" title="Active Class Emblem">
@@ -6181,38 +6310,63 @@
 
     <!-- MAIN WORKSPACE COLUMN -->
     <main class="ws-main">
+      <!-- COMPACT MOBILE TOP BAR (ONLY VISIBLE ON PHONE / <=900px) -->
+      <div class="ws-mobile-topbar">
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+          <button type="button" class="ws-mob-icon-btn" onclick="wsToggleMobileSidebar(true)" aria-label="Open character drawer">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="ws-mob-dps-pill">
+            <span id="ws-mob-spec-lbl" style="color:#93c5fd;font-size:0.74rem;font-weight:700;">Shaman</span>
+            <span style="color:#475569;">|</span>
+            <span id="ws-mob-dps-val" style="color:#fbbf24;">--.- DPS</span>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+          <button type="button" class="ws-mob-icon-btn primary" onclick="runOneStopSimulate()" title="Simulate">
+            <i class="fa-solid fa-play"></i><span>Sim</span>
+          </button>
+          <button type="button" class="ws-mob-icon-btn" onclick="openArmoryImportModal()" title="Import Character">
+            <i class="fa-solid fa-file-import"></i>
+          </button>
+          <button type="button" class="ws-mob-icon-btn" onclick="syncFourSetsToAddon()" title="Export">
+            <i class="fa-solid fa-file-export"></i>
+          </button>
+        </div>
+      </div>
+
       <!-- WOWSIMS TOP NAVIGATION BAR -->
       <nav class="ws-topnav" aria-label="Simulator sections">
         <div class="ws-topnav-tabs">
           <button id="btn-build-gear" class="ws-nav-tab active" onclick="toggleBuildSubPanel('gear')">
-            <span>Gear</span>
+            <i class="fa-solid fa-shield-halved" style="margin-right:5px;font-size:0.78rem;opacity:0.8;"></i><span>Gear</span>
           </button>
           <button id="btn-build-buffs" class="ws-nav-tab" onclick="toggleBuildSubPanel('buffs')">
-            <span>Settings</span>
+            <i class="fa-solid fa-sliders" style="margin-right:5px;font-size:0.78rem;opacity:0.8;"></i><span>Settings</span>
             <span class="tab-pill-badge" id="drawer-active-consumes-badge">0</span>
             <span id="header-buffs-summary" style="display: none;">0 Active</span>
           </button>
           <button id="btn-build-talents" class="ws-nav-tab" onclick="toggleBuildSubPanel('talents')">
-            <span>Talents</span>
+            <i class="fa-solid fa-diagram-project" style="margin-right:5px;font-size:0.78rem;opacity:0.8;"></i><span>Talents</span>
             <span class="tab-pill-badge" id="spec-points-spent">10/10</span>
           </button>
           <button id="btn-build-rotation" class="ws-nav-tab" onclick="toggleBuildSubPanel('rotation')">
-            <span>Rotation</span>
+            <i class="fa-solid fa-bolt" style="margin-right:5px;font-size:0.78rem;opacity:0.8;"></i><span>Rotation</span>
           </button>
           <button id="btn-build-results" class="ws-nav-tab" onclick="toggleBuildSubPanel('results')">
-            <span>Results</span>
+            <i class="fa-solid fa-chart-column" style="margin-right:5px;font-size:0.78rem;opacity:0.8;"></i><span>Results</span>
           </button>
         </div>
 
         <div class="ws-topnav-actions">
-          <button id="btn-open-armory" type="button" class="ws-nav-action" style="border-color:rgba(59,130,246,0.5);color:#93c5fd;" onclick="openArmoryImportModal()" title="Sync your WoW Forever character via Drag &amp; Drop, /simsync, or Armory">
-            <span>📥</span> Import / Sync
+          <button id="btn-open-armory" type="button" class="ws-nav-action" style="border-color:rgba(59,130,246,0.5);color:#93c5fd;" onclick="openArmoryImportModal()" title="Import WoW Forever Character">
+            <i class="fa-solid fa-file-import"></i> Import
           </button>
           <button id="btn-open-simlab" type="button" class="ws-nav-action" onclick="openSimLabDialog()" title="Open SimLab Combat Log Validator">
-            <span>🧪</span> SimLab
+            <i class="fa-solid fa-flask"></i> SimLab
           </button>
-          <button type="button" class="ws-nav-action" onclick="syncFourSetsToAddon()" title="Export 4 Spec BiS Sets to your in-game addon">
-            <span>📤</span> Export
+          <button type="button" class="ws-nav-action" onclick="syncFourSetsToAddon()" title="Export Gear Sets">
+            <i class="fa-solid fa-file-export"></i> Export
           </button>
         </div>
       </nav>
@@ -6220,33 +6374,33 @@
       <!-- IMPORTED ARMORY CHARACTER, INVENTORY & MULTI-BUILD BAR -->
       <div id="imported-char-banner" style="display: none; background: linear-gradient(90deg, rgba(30, 58, 138, 0.28), rgba(15, 23, 42, 0.92)); border-bottom: 1px solid rgba(59, 130, 246, 0.4); padding: 8px 18px; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 0.76rem;">
         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-          <span style="font-size: 1rem;">👤</span>
+          <i class="fa-solid fa-user-shield" style="font-size: 0.95rem; color: #60a5fa;"></i>
           <div>
             <strong id="imp-char-name" style="color: #93c5fd; font-size: 0.84rem;">Character</strong>
             <span id="imp-char-meta" style="color: #cbd5e1; margin-left: 6px;"></span>
-            <span id="imp-char-inv-badge" onclick="openArmoryImportModal('inventory')" style="display: none; cursor: pointer; margin-left: 8px; padding: 2px 7px; border-radius: 4px; background: rgba(16,185,129,0.18); border: 1px solid rgba(16,185,129,0.45); color: #34d399; font-weight: 700; font-size: 0.7rem;" title="Click to inspect your synced Bags &amp; Bank inventory">🎒 0 Bags • 🏦 0 Bank</span>
-            <a id="imp-char-armory-link" href="#" target="_blank" rel="noopener noreferrer" style="display: none; color: #60a5fa; font-size: 0.7rem; margin-left: 8px; text-decoration: underline;">↗ Armory</a>
+            <span id="imp-char-inv-badge" onclick="openArmoryImportModal('inventory')" style="display: none; cursor: pointer; margin-left: 8px; padding: 2px 7px; border-radius: 4px; background: rgba(16,185,129,0.18); border: 1px solid rgba(16,185,129,0.45); color: #34d399; font-weight: 700; font-size: 0.7rem;" title="Click to inspect your synced Bags &amp; Bank inventory">0 Bags • 0 Bank</span>
+            <a id="imp-char-armory-link" href="#" target="_blank" rel="noopener noreferrer" style="display: none; color: #60a5fa; font-size: 0.72rem; margin-left: 8px; text-decoration: none;"><i class="fa-solid fa-arrow-up-right-from-square" style="font-size:0.65rem;margin-right:3px;"></i>Armory</a>
           </div>
           <span id="imp-char-dps-delta" style="display: none; padding: 2px 8px; border-radius: 12px; font-weight: 700; font-size: 0.72rem; background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.45); color: #34d399;"></span>
         </div>
 
         <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-          <div style="display: flex; align-items: center; gap: 4px; background: rgba(15, 23, 42, 0.75); border: 1px solid #334155; border-radius: 5px; padding: 2px 6px; margin-right: 4px;">
-            <span style="font-size: 0.67rem; color: #fbbf24; font-weight: 800; text-transform: uppercase;">🗂️ Build:</span>
+          <div style="display: flex; align-items: center; gap: 5px; background: rgba(15, 23, 42, 0.75); border: 1px solid #334155; border-radius: 5px; padding: 2px 6px; margin-right: 4px;">
+            <span style="font-size: 0.67rem; color: #fbbf24; font-weight: 800; text-transform: uppercase;"><i class="fa-solid fa-layer-group" style="margin-right:3px;"></i>Build:</span>
             <select id="char-saved-builds-select" onchange="loadCharacterBuildById(this.value)" style="background: #0b0e14; border: 1px solid #334155; color: #f8fafc; border-radius: 4px; padding: 2px 6px; font-size: 0.71rem; font-weight: 600; max-width: 190px;">
               <option value="">-- Current Setup --</option>
             </select>
-            <button type="button" onclick="promptSaveCurrentCharacterBuild()" style="cursor: pointer; padding: 2px 7px; border-radius: 4px; font-size: 0.7rem; font-weight: 700; border: 1px solid rgba(16,185,129,0.5); background: rgba(16,185,129,0.18); color: #34d399;">💾 Save</button>
-            <button type="button" onclick="openArmoryImportModal('builds')" style="cursor: pointer; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; font-weight: 700; border: 1px solid #475569; background: #1e293b; color: #cbd5e1;">🗂️</button>
+            <button type="button" onclick="promptSaveCurrentCharacterBuild()" style="cursor: pointer; padding: 2px 7px; border-radius: 4px; font-size: 0.7rem; font-weight: 700; border: 1px solid rgba(16,185,129,0.5); background: rgba(16,185,129,0.18); color: #34d399;"><i class="fa-solid fa-floppy-disk" style="margin-right:3px;"></i>Save</button>
+            <button type="button" onclick="openArmoryImportModal('builds')" style="cursor: pointer; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; font-weight: 700; border: 1px solid #475569; background: #1e293b; color: #cbd5e1;" title="Manage Builds"><i class="fa-solid fa-layer-group"></i></button>
           </div>
-          <button type="button" id="btn-toggle-owned-only" onclick="toggleCharacterConstraint('ownedOnly')" style="display: none; cursor: pointer; padding: 3px 8px; border-radius: 4px; font-size: 0.71rem; font-weight: 700; border: 1px solid rgba(16,185,129,0.5); background: rgba(16,185,129,0.2); color: #34d399;">🎒 Owned Gear Only</button>
-          <button type="button" id="btn-toggle-strict-prof" onclick="toggleCharacterConstraint('strictProf')" style="cursor: pointer; padding: 3px 8px; border-radius: 4px; font-size: 0.71rem; font-weight: 700; border: 1px solid rgba(59,130,246,0.5); background: rgba(59,130,246,0.2); color: #93c5fd;">🔒 Prof Skills</button>
-          <button type="button" id="btn-toggle-strict-rep" onclick="toggleCharacterConstraint('strictRep')" style="cursor: pointer; padding: 3px 8px; border-radius: 4px; font-size: 0.71rem; font-weight: 700; border: 1px solid rgba(59,130,246,0.5); background: rgba(59,130,246,0.2); color: #93c5fd;">🔒 Reputations</button>
-          <button type="button" id="btn-toggle-strict-pvp" onclick="toggleCharacterConstraint('strictPvp')" style="cursor: pointer; padding: 3px 8px; border-radius: 4px; font-size: 0.71rem; font-weight: 700; border: 1px solid rgba(59,130,246,0.5); background: rgba(59,130,246,0.2); color: #93c5fd;">🔒 PvP Rank</button>
-          <button type="button" id="btn-quick-resync-file" onclick="resyncFromLinkedSavedVarsFile()" style="display: none; cursor: pointer; padding: 3px 8px; border-radius: 4px; font-size: 0.71rem; font-weight: 700; border: 1px solid rgba(34,211,238,0.55); background: rgba(34,211,238,0.16); color: #67e8f9;">🔄 Re-Sync</button>
-          <button type="button" onclick="openArmoryImportModal('limits')" style="cursor: pointer; padding: 3px 8px; border-radius: 4px; font-size: 0.71rem; font-weight: 700; border: 1px solid #475569; background: #1e293b; color: #e2e8f0;">⚙️ Limits</button>
-          <button type="button" onclick="revertToArmoryGear()" style="cursor: pointer; padding: 3px 8px; border-radius: 4px; font-size: 0.71rem; font-weight: 700; border: 1px solid rgba(245,158,11,0.5); background: rgba(245,158,11,0.15); color: #fbbf24;">↺ Revert</button>
-          <button type="button" onclick="clearImportedCharacter()" style="cursor: pointer; padding: 3px 7px; border-radius: 4px; font-size: 0.71rem; font-weight: 700; border: 1px solid rgba(239,68,68,0.45); background: rgba(239,68,68,0.12); color: #fca5a5;">✕</button>
+          <button type="button" id="btn-toggle-owned-only" onclick="toggleCharacterConstraint('ownedOnly')" style="display: none; cursor: pointer; padding: 3px 8px; border-radius: 4px; font-size: 0.71rem; font-weight: 700; border: 1px solid rgba(16,185,129,0.5); background: rgba(16,185,129,0.2); color: #34d399;">Owned Gear Only</button>
+          <button type="button" id="btn-toggle-strict-prof" onclick="toggleCharacterConstraint('strictProf')" style="cursor: pointer; padding: 3px 8px; border-radius: 4px; font-size: 0.71rem; font-weight: 700; border: 1px solid rgba(59,130,246,0.5); background: rgba(59,130,246,0.2); color: #93c5fd;">Prof Skills</button>
+          <button type="button" id="btn-toggle-strict-rep" onclick="toggleCharacterConstraint('strictRep')" style="cursor: pointer; padding: 3px 8px; border-radius: 4px; font-size: 0.71rem; font-weight: 700; border: 1px solid rgba(59,130,246,0.5); background: rgba(59,130,246,0.2); color: #93c5fd;">Reputations</button>
+          <button type="button" id="btn-toggle-strict-pvp" onclick="toggleCharacterConstraint('strictPvp')" style="cursor: pointer; padding: 3px 8px; border-radius: 4px; font-size: 0.71rem; font-weight: 700; border: 1px solid rgba(59,130,246,0.5); background: rgba(59,130,246,0.2); color: #93c5fd;">PvP Rank</button>
+          <button type="button" id="btn-quick-resync-file" onclick="resyncFromLinkedSavedVarsFile()" style="display: none; cursor: pointer; padding: 3px 8px; border-radius: 4px; font-size: 0.71rem; font-weight: 700; border: 1px solid rgba(34,211,238,0.55); background: rgba(34,211,238,0.16); color: #67e8f9;"><i class="fa-solid fa-arrows-rotate" style="margin-right:3px;"></i>Re-Sync</button>
+          <button type="button" onclick="openArmoryImportModal('limits')" style="cursor: pointer; padding: 3px 8px; border-radius: 4px; font-size: 0.71rem; font-weight: 700; border: 1px solid #475569; background: #1e293b; color: #e2e8f0;"><i class="fa-solid fa-sliders" style="margin-right:4px;"></i>Limits</button>
+          <button type="button" onclick="revertToArmoryGear()" style="cursor: pointer; padding: 3px 8px; border-radius: 4px; font-size: 0.71rem; font-weight: 700; border: 1px solid rgba(245,158,11,0.5); background: rgba(245,158,11,0.15); color: #fbbf24;"><i class="fa-solid fa-rotate-left" style="margin-right:4px;"></i>Revert</button>
+          <button type="button" onclick="clearImportedCharacter()" style="cursor: pointer; padding: 3px 7px; border-radius: 4px; font-size: 0.71rem; font-weight: 700; border: 1px solid rgba(239,68,68,0.45); background: rgba(239,68,68,0.12); color: #fca5a5;" title="Exit Character Mode"><i class="fa-solid fa-xmark"></i></button>
         </div>
       </div>
 
@@ -22475,6 +22629,11 @@
 
       setT('ws-rkpi-dps', (dps.avg || 0).toFixed(2));
       setT('ws-rkpi-dps-sd', `±${(dps.stdev || 0).toFixed(1)}`);
+      const mobDps = document.getElementById('ws-mob-dps-val');
+      if (mobDps) mobDps.textContent = `${(dps.avg || 0).toFixed(1)} DPS`;
+      const mobSpec = document.getElementById('ws-mob-spec-lbl');
+      const sbTitle = document.getElementById('ws-sidebar-spec-title')?.textContent;
+      if (mobSpec && sbTitle) mobSpec.textContent = sbTitle;
       setT('ws-rkpi-tps', (m.tps !== undefined ? m.tps : (data.tank?.tps || dps.avg * 0.9)).toFixed(1));
       setT('ws-rkpi-tps-sd', `±${(m.tps_stdev || 0).toFixed(1)}`);
       setT('ws-rkpi-apm', (m.apm || 0).toFixed(2));
@@ -24538,6 +24697,15 @@
       if (inp) inp.value = '';
       wsRenderSavedEncounters();
       if (typeof showToast === 'function') showToast(`💾 Saved Encounter: <strong>${name}</strong>`);
+    }
+
+    function wsToggleMobileSidebar(forceState) {
+      const sb = document.getElementById('ws-sidebar-drawer');
+      const bd = document.getElementById('ws-sidebar-backdrop');
+      if (!sb) return;
+      const shouldOpen = (typeof forceState === 'boolean') ? forceState : !sb.classList.contains('mobile-open');
+      sb.classList.toggle('mobile-open', shouldOpen);
+      if (bd) bd.classList.toggle('open', shouldOpen);
     }
 
     const WS_ARMORY_WORKER_URL = 'https://wowsim-armory.jcbasso95.workers.dev';
@@ -26994,26 +27162,26 @@
     <div style="background: #111622; border: 1px solid rgba(59, 130, 246, 0.5); border-radius: 10px; max-width: 620px; width: 100%; max-height: 92vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0,0,0,0.75); padding: 20px 22px; color: #f8fafc;">
       <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 12px; margin-bottom: 14px;">
         <div style="display: flex; align-items: center; gap: 10px;">
-          <span style="font-size: 1.35rem;">⚡</span>
+          <i class="fa-solid fa-cloud-arrow-down" style="font-size: 1.25rem; color: #60a5fa;"></i>
           <div>
             <h3 style="margin: 0; font-size: 1.05rem; color: #f8fafc;">Import WoW Forever Character</h3>
             <div style="font-size: 0.74rem; color: #94a3b8; margin-top: 2px;">Enter your character Name and Surname to sync live Armory gear, talents, professions &amp; stats</div>
           </div>
         </div>
-        <button type="button" onclick="closeArmoryImportModal()" style="background: transparent; border: none; color: #94a3b8; font-size: 1.2rem; cursor: pointer;">✕</button>
+        <button type="button" onclick="closeArmoryImportModal()" style="background: transparent; border: none; color: #94a3b8; font-size: 1.15rem; cursor: pointer;" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
       </div>
 
       <!-- Modal Tabs -->
       <div style="display: flex; gap: 6px; margin-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 8px; flex-wrap: wrap;">
-        <button type="button" id="armory-tab-btn-import" onclick="switchArmoryModalTab('import')" style="cursor: pointer; padding: 6px 12px; border-radius: 5px; font-size: 0.76rem; font-weight: 700; border: 1px solid #3b82f6; background: rgba(59,130,246,0.22); color: #fff;">⚡ Armory Import</button>
-        <button type="button" id="armory-tab-btn-builds" onclick="switchArmoryModalTab('builds')" style="cursor: pointer; padding: 6px 12px; border-radius: 5px; font-size: 0.76rem; font-weight: 700; border: 1px solid #334155; background: #1e293b; color: #94a3b8;">🗂️ Multi-Build Locker</button>
-        <button type="button" id="armory-tab-btn-limits" onclick="switchArmoryModalTab('limits')" style="cursor: pointer; padding: 6px 12px; border-radius: 5px; font-size: 0.76rem; font-weight: 700; border: 1px solid #334155; background: #1e293b; color: #94a3b8;">🛠️ Skills, Reps &amp; PvP Rank</button>
-        <button type="button" id="armory-tab-btn-inventory" onclick="switchArmoryModalTab('inventory')" style="display: none;">🎒 Bags &amp; Bank Inventory</button>
+        <button type="button" id="armory-tab-btn-import" onclick="switchArmoryModalTab('import')" style="cursor: pointer; padding: 6px 12px; border-radius: 5px; font-size: 0.76rem; font-weight: 700; border: 1px solid #3b82f6; background: rgba(59,130,246,0.22); color: #fff;"><i class="fa-solid fa-user-check" style="margin-right:5px;"></i>Armory Import</button>
+        <button type="button" id="armory-tab-btn-builds" onclick="switchArmoryModalTab('builds')" style="cursor: pointer; padding: 6px 12px; border-radius: 5px; font-size: 0.76rem; font-weight: 700; border: 1px solid #334155; background: #1e293b; color: #94a3b8;"><i class="fa-solid fa-layer-group" style="margin-right:5px;"></i>Multi-Build Locker</button>
+        <button type="button" id="armory-tab-btn-limits" onclick="switchArmoryModalTab('limits')" style="cursor: pointer; padding: 6px 12px; border-radius: 5px; font-size: 0.76rem; font-weight: 700; border: 1px solid #334155; background: #1e293b; color: #94a3b8;"><i class="fa-solid fa-sliders" style="margin-right:5px;"></i>Skills, Reps &amp; PvP Rank</button>
+        <button type="button" id="armory-tab-btn-inventory" onclick="switchArmoryModalTab('inventory')" style="display: none;">Bags &amp; Bank Inventory</button>
       </div>
 
       <!-- TAB 1: SIMPLE DIRECT WOW FOREVER ARMORY IMPORT -->
       <div id="armory-tab-import">
-        <div style="display: grid; grid-template-columns: 1fr 1fr 92px; gap: 10px; margin-bottom: 14px;">
+        <div id="ws-direct-armory-grid" style="display: grid; grid-template-columns: 1fr 1fr 92px; gap: 10px; margin-bottom: 14px;">
           <div>
             <label for="ws-direct-armory-name" style="display:block;font-size:0.74rem;color:#cbd5e1;margin-bottom:5px;font-weight:700;">Character Name</label>
             <input id="ws-direct-armory-name" type="text" placeholder="e.g. Cotto" onkeydown="if(event.key==='Enter') wsFetchDirectArmoryCharacter()" style="width:100%;background:#0b0e14;border:1px solid #334155;color:#f8fafc;border-radius:6px;padding:9px 11px;font-size:0.86rem;outline:none;" />
@@ -27038,7 +27206,7 @@
 
         <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px;">
           <button type="button" onclick="closeArmoryImportModal()" style="cursor: pointer; padding: 8px 14px; border-radius: 6px; font-size: 0.8rem; background: #1e293b; border: 1px solid #475569; color: #cbd5e1;">Cancel</button>
-          <button type="button" id="ws-btn-direct-armory-fetch" onclick="wsFetchDirectArmoryCharacter()" style="cursor:pointer;padding:8px 18px;border-radius:6px;font-size:0.84rem;font-weight:800;background:linear-gradient(135deg,#2563eb,#1d4ed8);border:1px solid #60a5fa;color:#fff;">⚡ Fetch &amp; Sync</button>
+          <button type="button" id="ws-btn-direct-armory-fetch" onclick="wsFetchDirectArmoryCharacter()" style="cursor:pointer;padding:8px 18px;border-radius:6px;font-size:0.84rem;font-weight:800;background:linear-gradient(135deg,#2563eb,#1d4ed8);border:1px solid #60a5fa;color:#fff;display:inline-flex;align-items:center;gap:6px;"><i class="fa-solid fa-cloud-arrow-down"></i> Fetch &amp; Sync</button>
         </div>
 
         <!-- Hidden legacy Addon / File / Raw JSON inputs (kept hidden for internal import pipeline) -->
