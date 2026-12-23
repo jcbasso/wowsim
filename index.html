@@ -6670,7 +6670,7 @@
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
               <span style="font-size:0.95rem;font-weight:800;color:#f8fafc;">APL ▾</span>
               <span id="rot-active-name" style="font-size:0.78rem;color:#fbbf24;font-weight:700;"></span>
-              <button type="button" class="ws-ref-btn" onclick="autoOptimizeRotationForCurrentGear()" style="border-color:rgba(251,191,36,0.45);color:#fde68a;">✨ Auto-Optimize (Lvl-Aware)</button>
+              <button type="button" class="ws-ref-btn" onclick="autoOptimizeRotationForCurrentGear()" style="border-color:rgba(251,191,36,0.45);color:#fde68a;"><i class="fa-solid fa-wand-magic-sparkles" style="margin-right:4px;"></i>Auto-Optimize</button>
             </div>
             <div class="ws-apl-subtabs">
               <button type="button" class="ws-apl-subtab" data-apl-tab="priority" onclick="wsSwitchAplSubTab('priority')">Priority List</button>
@@ -6769,8 +6769,8 @@
               <div class="ws-apl-rail-card">
                 <div class="ws-apl-rail-title"><span>SIML / APL</span></div>
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-                  <button type="button" class="ws-apl-primary-btn" style="justify-content:center;padding:7px 8px;font-size:0.76rem;" onclick="wsExportSiml()">↪ Export SIML</button>
-                  <button type="button" class="ws-apl-primary-btn" style="justify-content:center;padding:7px 8px;font-size:0.76rem;" onclick="wsImportSiml()">↩ Import SIML</button>
+                  <button type="button" class="ws-apl-primary-btn" style="justify-content:center;padding:7px 8px;font-size:0.76rem;" onclick="wsExportSiml()"><i class="fa-solid fa-file-export"></i> Export SIML</button>
+                  <button type="button" class="ws-apl-primary-btn" style="justify-content:center;padding:7px 8px;font-size:0.76rem;" onclick="wsImportSiml()"><i class="fa-solid fa-file-import"></i> Import SIML</button>
                 </div>
               </div>
             </div>
@@ -7101,13 +7101,13 @@
               <div class="ws-rail-card">
                 <div class="ws-rail-title"><span>Preset Configurations</span></div>
                 <div class="ws-pill-list">
-                  <button type="button" class="ws-set-pill" onclick="autoOptimizeBiSConsumables(); onSettingChanged();">✨ Spec BiS</button>
-                  <button type="button" class="ws-set-pill" onclick="applyBuffPreset('unbuffed')">🚫 Unbuffed</button>
-                  <button type="button" class="ws-set-pill" onclick="applyBuffPreset('melee_twink')">⚔️ Melee DPS</button>
-                  <button type="button" class="ws-set-pill" onclick="applyBuffPreset('tank_warden')">🛡️ Warden Tank</button>
-                  <button type="button" class="ws-set-pill" onclick="applyBuffPreset('caster_resto')">💚 Caster/Heal</button>
-                  <button type="button" class="ws-set-pill" onclick="applyBuffPreset('campfire')">🏕️ Campfire</button>
-                  <button type="button" class="ws-set-pill" onclick="wsApplyFullRaidWithDebuffs()">⭐ Full Raid + Debuffs</button>
+                  <button type="button" class="ws-set-pill" onclick="autoOptimizeBiSConsumables(); onSettingChanged();"><i class="fa-solid fa-wand-magic-sparkles" style="color:#fbbf24;"></i> Spec BiS</button>
+                  <button type="button" class="ws-set-pill" onclick="applyBuffPreset('unbuffed')"><i class="fa-solid fa-ban" style="color:#94a3b8;"></i> Unbuffed</button>
+                  <button type="button" class="ws-set-pill" onclick="applyBuffPreset('melee_twink')"><i class="fa-solid fa-khanda" style="color:#f87171;"></i> Melee DPS</button>
+                  <button type="button" class="ws-set-pill" onclick="applyBuffPreset('tank_warden')"><i class="fa-solid fa-shield-halved" style="color:#60a5fa;"></i> Warden Tank</button>
+                  <button type="button" class="ws-set-pill" onclick="applyBuffPreset('caster_resto')"><i class="fa-solid fa-heart-pulse" style="color:#4ade80;"></i> Caster/Heal</button>
+                  <button type="button" class="ws-set-pill" onclick="applyBuffPreset('campfire')"><i class="fa-solid fa-fire" style="color:#fb923c;"></i> Campfire</button>
+                  <button type="button" class="ws-set-pill" onclick="wsApplyFullRaidWithDebuffs()"><i class="fa-solid fa-star" style="color:#fbbf24;"></i> Full Raid + Debuffs</button>
                 </div>
               </div>
 
@@ -7350,7 +7350,7 @@
                 <canvas id="ws-timeline-dps-canvas" style="inline-size:100%;block-size:320px;display:block;cursor:crosshair;"></canvas>
               </div>
               <div class="ws-tl-footer-bar" id="ws-tl-footer-bar">
-                <button type="button" class="ws-tl-allrows-btn" id="ws-tl-show-all-btn" onclick="wsTimelineResetHidden()">👁 All rows shown</button>
+                <button type="button" class="ws-tl-allrows-btn" id="ws-tl-show-all-btn" onclick="wsTimelineResetHidden()"><i class="fa-solid fa-eye"></i> All rows shown</button>
               </div>
             </div>
 
@@ -7364,7 +7364,7 @@
                   </label>
                   <span id="ws-log-count-badge" style="font-size:0.74rem;color:#94a3b8;"></span>
                 </div>
-                <button type="button" class="ws-ref-btn" onclick="wsExportCombatLog()">⬇ Export Log</button>
+                <button type="button" class="ws-ref-btn" onclick="wsExportCombatLog()"><i class="fa-solid fa-download" style="margin-right:5px;"></i>Export Log</button>
               </div>
               <div class="ws-log-box" id="ws-combat-log-container" style="padding:0;"></div>
             </div>
