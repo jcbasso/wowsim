@@ -26989,123 +26989,65 @@
   </script>
 
 
-  <!-- ACCOUNT, ARMORY, BAGS/BANK INVENTORY & MULTI-BUILD MODAL -->
+  <!-- ACCOUNT, ARMORY & MULTI-BUILD MODAL -->
   <div id="armory-import-modal" style="display: none; position: fixed; inset: 0; z-index: 9999; background: rgba(2, 6, 23, 0.82); backdrop-filter: blur(4px); align-items: center; justify-content: center; padding: 16px;">
-    <div style="background: #111622; border: 1px solid rgba(59, 130, 246, 0.5); border-radius: 10px; max-width: 780px; width: 100%; max-height: 92vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0,0,0,0.75); padding: 18px 20px; color: #f8fafc;">
-      <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 10px; margin-bottom: 12px;">
-        <div style="display: flex; align-items: center; gap: 8px;">
-          <span style="font-size: 1.3rem;">🔄</span>
+    <div style="background: #111622; border: 1px solid rgba(59, 130, 246, 0.5); border-radius: 10px; max-width: 620px; width: 100%; max-height: 92vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0,0,0,0.75); padding: 20px 22px; color: #f8fafc;">
+      <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 12px; margin-bottom: 14px;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <span style="font-size: 1.35rem;">⚡</span>
           <div>
-            <h3 style="margin: 0; font-size: 1rem; color: #93c5fd;">Sync WoW Forever Account, Bags &amp; Bank Inventory &amp; Multi-Build Locker</h3>
-            <div style="font-size: 0.72rem; color: #94a3b8;">Drag &amp; drop <code style="color:#67e8f9;">WoWSimLab.lua</code>, paste <code style="color:#34d399;">/simsync</code> Addon JSON, or paste Armory JSON to sync Equipped + Bags + Bank + Professions + Reputations + PvP Rank</div>
+            <h3 style="margin: 0; font-size: 1.05rem; color: #f8fafc;">Import WoW Forever Character</h3>
+            <div style="font-size: 0.74rem; color: #94a3b8; margin-top: 2px;">Enter your character Name and Surname to sync live Armory gear, talents, professions &amp; stats</div>
           </div>
         </div>
         <button type="button" onclick="closeArmoryImportModal()" style="background: transparent; border: none; color: #94a3b8; font-size: 1.2rem; cursor: pointer;">✕</button>
       </div>
 
       <!-- Modal Tabs -->
-      <div style="display: flex; gap: 6px; margin-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 8px; flex-wrap: wrap;">
-        <button type="button" id="armory-tab-btn-import" onclick="switchArmoryModalTab('import')" style="cursor: pointer; padding: 6px 12px; border-radius: 5px; font-size: 0.75rem; font-weight: 700; border: 1px solid #3b82f6; background: rgba(59,130,246,0.22); color: #fff;">📂 Drag &amp; Drop File / Paste Sync</button>
-        <button type="button" id="armory-tab-btn-inventory" onclick="switchArmoryModalTab('inventory')" style="cursor: pointer; padding: 6px 12px; border-radius: 5px; font-size: 0.75rem; font-weight: 700; border: 1px solid #334155; background: #1e293b; color: #94a3b8;">🎒 Bags &amp; Bank Inventory</button>
-        <button type="button" id="armory-tab-btn-builds" onclick="switchArmoryModalTab('builds')" style="cursor: pointer; padding: 6px 12px; border-radius: 5px; font-size: 0.75rem; font-weight: 700; border: 1px solid #334155; background: #1e293b; color: #94a3b8;">🗂️ Multi-Build Locker</button>
-        <button type="button" id="armory-tab-btn-limits" onclick="switchArmoryModalTab('limits')" style="cursor: pointer; padding: 6px 12px; border-radius: 5px; font-size: 0.75rem; font-weight: 700; border: 1px solid #334155; background: #1e293b; color: #94a3b8;">🛠️ Skills, Reps &amp; PvP Rank</button>
+      <div style="display: flex; gap: 6px; margin-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 8px; flex-wrap: wrap;">
+        <button type="button" id="armory-tab-btn-import" onclick="switchArmoryModalTab('import')" style="cursor: pointer; padding: 6px 12px; border-radius: 5px; font-size: 0.76rem; font-weight: 700; border: 1px solid #3b82f6; background: rgba(59,130,246,0.22); color: #fff;">⚡ Armory Import</button>
+        <button type="button" id="armory-tab-btn-builds" onclick="switchArmoryModalTab('builds')" style="cursor: pointer; padding: 6px 12px; border-radius: 5px; font-size: 0.76rem; font-weight: 700; border: 1px solid #334155; background: #1e293b; color: #94a3b8;">🗂️ Multi-Build Locker</button>
+        <button type="button" id="armory-tab-btn-limits" onclick="switchArmoryModalTab('limits')" style="cursor: pointer; padding: 6px 12px; border-radius: 5px; font-size: 0.76rem; font-weight: 700; border: 1px solid #334155; background: #1e293b; color: #94a3b8;">🛠️ Skills, Reps &amp; PvP Rank</button>
+        <button type="button" id="armory-tab-btn-inventory" onclick="switchArmoryModalTab('inventory')" style="display: none;">🎒 Bags &amp; Bank Inventory</button>
       </div>
 
-      <!-- TAB 1: DIRECT ARMORY FETCH, DRAG & DROP SAVEDVARIABLES, OR PASTE -->
+      <!-- TAB 1: SIMPLE DIRECT WOW FOREVER ARMORY IMPORT -->
       <div id="armory-tab-import">
-        <!-- DIRECT LIVE WOW FOREVER ARMORY IMPORT (CLOUDFLARE WORKER - NO F12 NEEDED!) -->
-        <div style="border: 1px solid rgba(59, 130, 246, 0.55); background: linear-gradient(135deg, rgba(30, 58, 138, 0.28), rgba(15, 23, 42, 0.92)); border-radius: 8px; padding: 12px 14px; margin-bottom: 12px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
-            <div style="font-size:0.86rem;font-weight:800;color:#93c5fd;display:flex;align-items:center;gap:6px;">
-              <span>⚡</span> Direct WoW Forever Armory Import <span style="font-size:0.68rem;font-weight:700;background:rgba(34,197,94,0.2);color:#4ade80;border:1px solid rgba(34,197,94,0.4);padding:1px 6px;border-radius:999px;">No F12 Needed</span>
-            </div>
-            <span style="font-size:0.68rem;color:#94a3b8;">Fetches Gear, Talents, Professions, PvP Rank &amp; Stats live</span>
+        <div style="display: grid; grid-template-columns: 1fr 1fr 92px; gap: 10px; margin-bottom: 14px;">
+          <div>
+            <label for="ws-direct-armory-name" style="display:block;font-size:0.74rem;color:#cbd5e1;margin-bottom:5px;font-weight:700;">Character Name</label>
+            <input id="ws-direct-armory-name" type="text" placeholder="e.g. Cotto" onkeydown="if(event.key==='Enter') wsFetchDirectArmoryCharacter()" style="width:100%;background:#0b0e14;border:1px solid #334155;color:#f8fafc;border-radius:6px;padding:9px 11px;font-size:0.86rem;outline:none;" />
           </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr 84px auto;gap:8px;align-items:end;">
-            <div>
-              <label for="ws-direct-armory-name" style="display:block;font-size:0.7rem;color:#94a3b8;margin-bottom:3px;font-weight:700;">Character Name</label>
-              <input id="ws-direct-armory-name" type="text" placeholder="e.g. Cotto" onkeydown="if(event.key==='Enter') wsFetchDirectArmoryCharacter()" style="width:100%;background:#0b0e14;border:1px solid #334155;color:#f8fafc;border-radius:5px;padding:6px 9px;font-size:0.78rem;outline:none;" />
-            </div>
-            <div>
-              <label for="ws-direct-armory-realm" style="display:block;font-size:0.7rem;color:#94a3b8;margin-bottom:3px;font-weight:700;">Surname</label>
-              <input id="ws-direct-armory-realm" type="text" value="Earthshaker" placeholder="e.g. Earthshaker" onkeydown="if(event.key==='Enter') wsFetchDirectArmoryCharacter()" style="width:100%;background:#0b0e14;border:1px solid #334155;color:#f8fafc;border-radius:5px;padding:6px 9px;font-size:0.78rem;outline:none;" />
-            </div>
-            <div>
-              <label for="ws-direct-armory-region" style="display:block;font-size:0.7rem;color:#94a3b8;margin-bottom:3px;font-weight:700;">Region</label>
-              <select id="ws-direct-armory-region" style="width:100%;background:#0b0e14;border:1px solid #334155;color:#f8fafc;border-radius:5px;padding:6px 6px;font-size:0.78rem;outline:none;">
-                <option value="us" selected>US</option>
-                <option value="eu">EU</option>
-                <option value="kr">KR</option>
-                <option value="tw">TW</option>
-              </select>
-            </div>
-            <button type="button" id="ws-btn-direct-armory-fetch" onclick="wsFetchDirectArmoryCharacter()" style="cursor:pointer;padding:7px 14px;border-radius:5px;font-size:0.78rem;font-weight:800;background:linear-gradient(135deg,#2563eb,#1d4ed8);border:1px solid #60a5fa;color:#fff;white-space:nowrap;">⚡ Fetch &amp; Sync</button>
+          <div>
+            <label for="ws-direct-armory-realm" style="display:block;font-size:0.74rem;color:#cbd5e1;margin-bottom:5px;font-weight:700;">Surname</label>
+            <input id="ws-direct-armory-realm" type="text" value="Earthshaker" placeholder="e.g. Earthshaker" onkeydown="if(event.key==='Enter') wsFetchDirectArmoryCharacter()" style="width:100%;background:#0b0e14;border:1px solid #334155;color:#f8fafc;border-radius:6px;padding:9px 11px;font-size:0.86rem;outline:none;" />
           </div>
-          <div id="ws-direct-armory-status" style="display:none;font-size:0.73rem;margin-top:7px;"></div>
-        </div>
-
-        <!-- MODE 2: DRAG & DROP SAVEDVARIABLES FILE (WoWSimLab.lua) -->
-        <div id="savedvars-dropzone" onclick="triggerSavedVarsFilePicker()" style="border: 2px dashed rgba(56, 189, 248, 0.55); background: linear-gradient(135deg, rgba(14, 116, 144, 0.16), rgba(15, 23, 42, 0.85)); border-radius: 8px; padding: 14px 16px; margin-bottom: 12px; text-align: center; cursor: pointer; transition: all 0.15s ease;">
-          <input type="file" id="savedvars-file-input" accept=".lua,.json,.txt" style="display: none;" onchange="if(this.files && this.files[0]) handleSavedVarsFileDrop(this.files[0]);" />
-          <div style="font-size: 1.35rem; margin-bottom: 4px;">📂 Drag &amp; Drop <code style="color:#67e8f9;">WoWSimLab.lua</code> Here (or Click to Browse)</div>
-          <div style="font-size: 0.73rem; color: #cbd5e1; margin-bottom: 6px;">
-            Syncs your <strong>Equipped Gear, All Bags (0–4), Cached Bank (-1 &amp; 5–10), Professions, Reputations, PvP Rank, Talents &amp; Live Attributes</strong> directly from your WoW folder:
-          </div>
-          <div style="font-size: 0.69rem; color: #93c5fd; font-family: monospace; background: rgba(2, 6, 23, 0.65); display: inline-block; padding: 3px 8px; border-radius: 4px; border: 1px solid rgba(59,130,246,0.3);">
-            World of Warcraft/_classic_era_/WTF/Account/&lt;YourAccount&gt;/SavedVariables/WoWSimLab.lua
-          </div>
-          <div style="display: flex; justify-content: center; gap: 8px; margin-top: 10px; flex-wrap: wrap;" onclick="event.stopPropagation();">
-            <button type="button" onclick="linkSavedVarsFileWithHandle()" style="cursor: pointer; padding: 5px 11px; border-radius: 5px; font-size: 0.72rem; font-weight: 700; background: rgba(34,211,238,0.2); border: 1px solid #22d3ee; color: #67e8f9;" title="Link WoWSimLab.lua once so you can click 'Re-Sync File' anytime after /reload in WoW!">🔗 Link WoWSimLab.lua for 1-Click Re-Sync</button>
-            <button type="button" id="modal-btn-resync-handle" onclick="resyncFromLinkedSavedVarsFile()" style="display: none; cursor: pointer; padding: 5px 11px; border-radius: 5px; font-size: 0.72rem; font-weight: 700; background: rgba(16,185,129,0.22); border: 1px solid #10b981; color: #34d399;">🔄 Re-Sync Linked File Now</button>
-          </div>
-          <div id="savedvars-char-picker-row" style="display: none; margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.1);" onclick="event.stopPropagation();">
-            <label style="font-size: 0.72rem; color: #fbbf24; font-weight: 700; margin-right: 6px;">Select Character in SavedVariables:</label>
-            <select id="savedvars-char-select" onchange="onSelectCharacterFromSavedVars(this.value)" style="background: #0b0e14; border: 1px solid #38bdf8; color: #fff; border-radius: 4px; padding: 3px 8px; font-size: 0.74rem;"></select>
+          <div>
+            <label for="ws-direct-armory-region" style="display:block;font-size:0.74rem;color:#cbd5e1;margin-bottom:5px;font-weight:700;">Region</label>
+            <select id="ws-direct-armory-region" style="width:100%;background:#0b0e14;border:1px solid #334155;color:#f8fafc;border-radius:6px;padding:9px 8px;font-size:0.86rem;outline:none;">
+              <option value="us" selected>US</option>
+              <option value="eu">EU</option>
+              <option value="kr">KR</option>
+              <option value="tw">TW</option>
+            </select>
           </div>
         </div>
 
-        <!-- MODE 1: IN-GAME /SIMSYNC ADDON COMMAND OR ARMORY CONSOLE SNIPPET -->
-        <div style="background: rgba(15, 23, 42, 0.8); border: 1px solid #1e293b; border-radius: 6px; padding: 10px 12px; margin-bottom: 10px;">
-          <div style="font-size: 0.74rem; font-weight: 700; color: #fbbf24; margin-bottom: 4px;">Two Ways to Sync (Both Supported):</div>
-          <ul style="margin: 0; padding-left: 18px; font-size: 0.71rem; color: #cbd5e1; line-height: 1.5;">
-            <li><strong style="color:#67e8f9;">In-Game Addon (`WoWSimLab`):</strong> Copy <code style="color:#93c5fd;">addon/WoWSimLab</code> to <code style="color:#93c5fd;">Interface/AddOns/WoWSimLab</code>. Open your Bank once in-game (auto-caches all Bank items!), then type <code style="color:#34d399;">/simsync</code> to copy JSON (<kbd>Ctrl+C</kbd>) <strong>OR</strong> type <code style="color:#67e8f9;">/reload</code> and drag-and-drop <code style="color:#67e8f9;">WoWSimLab.lua</code> above!</li>
-            <li><strong style="color:#93c5fd;">Web Armory F12 Console:</strong> Open your WoW Forever Armory page, press <strong>F12 → Console</strong>, paste the Armory Console Extractor, and paste the JSON below.</li>
-          </ul>
-          <div style="display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap;">
-            <button type="button" onclick="copyMobileBookmarklet()" style="cursor: pointer; padding: 5px 10px; border-radius: 5px; font-size: 0.72rem; font-weight: 700; background: rgba(168,85,247,0.22); border: 1px solid #a855f7; color: #e9d5ff;">📱 Copy Mobile Bookmarklet</button>
-            <button type="button" onclick="copyArmoryExtractorSnippet()" style="cursor: pointer; padding: 5px 10px; border-radius: 5px; font-size: 0.72rem; font-weight: 700; background: rgba(59,130,246,0.2); border: 1px solid #3b82f6; color: #93c5fd;">📋 Copy Web Armory F12 Extractor</button>
-            <button type="button" onclick="loadSampleArmoryJson()" style="cursor: pointer; padding: 5px 10px; border-radius: 5px; font-size: 0.72rem; font-weight: 700; background: rgba(16,185,129,0.16); border: 1px solid #10b981; color: #34d399;">⚡ Load Sample (Cotto-Earthshaker + Bags &amp; Bank)</button>
-          </div>
-          <div id="mobile-bookmarklet-box" style="display: none; margin-top: 10px; padding: 9px 10px; border-radius: 6px; background: rgba(88, 28, 135, 0.22); border: 1px solid rgba(168, 85, 247, 0.45);">
-            <div style="font-size: 0.73rem; font-weight: 700; color: #e9d5ff; margin-bottom: 4px;">📱 Mobile Bookmarklet Setup (1-Time):</div>
-            <ol style="margin: 0 0 6px 0; padding-left: 18px; font-size: 0.69rem; color: #cbd5e1; line-height: 1.45;">
-              <li>Bookmark any page, edit it, name it <strong>WoWSim Sync</strong>, and paste the code below as its <strong>URL</strong>.</li>
-              <li>Open your <strong>WoW Forever Armory</strong> character page on your phone.</li>
-              <li><strong>Android Chrome:</strong> Tap the address bar, type <strong>WoWSim Sync</strong>, and tap the <strong>★ bookmark</strong>. <strong>iPhone Safari:</strong> Tap Bookmarks → <strong>WoWSim Sync</strong>.</li>
-            </ol>
-            <div id="mobile-bookmarklet-status" style="display: none; font-size: 0.71rem; font-weight: 700; margin-bottom: 6px;"></div>
-            <div style="display: flex; gap: 6px; align-items: center;">
-              <input id="mobile-bookmarklet-code-input" type="text" readonly onclick="this.select()" style="flex: 1; min-width: 0; background: #0b0e14; border: 1px solid #7e22ce; color: #e9d5ff; border-radius: 4px; padding: 5px 8px; font-size: 0.68rem; font-family: monospace;" />
-              <button type="button" onclick="copyMobileBookmarklet()" style="cursor: pointer; padding: 5px 10px; border-radius: 4px; font-size: 0.7rem; font-weight: 700; background: #7e22ce; border: 1px solid #a855f7; color: #fff; flex-shrink: 0;">📋 Copy</button>
-            </div>
-          </div>
+        <div id="ws-direct-armory-status" style="display:none;font-size:0.78rem;margin-bottom:10px;padding:8px 10px;border-radius:6px;background:rgba(15,23,42,0.8);border:1px solid rgba(148,163,184,0.2);"></div>
+        <div id="armory-import-error" style="display: none; color: #f87171; font-size: 0.78rem; margin-bottom: 10px;"></div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px;">
+          <button type="button" onclick="closeArmoryImportModal()" style="cursor: pointer; padding: 8px 14px; border-radius: 6px; font-size: 0.8rem; background: #1e293b; border: 1px solid #475569; color: #cbd5e1;">Cancel</button>
+          <button type="button" id="ws-btn-direct-armory-fetch" onclick="wsFetchDirectArmoryCharacter()" style="cursor:pointer;padding:8px 18px;border-radius:6px;font-size:0.84rem;font-weight:800;background:linear-gradient(135deg,#2563eb,#1d4ed8);border:1px solid #60a5fa;color:#fff;">⚡ Fetch &amp; Sync</button>
         </div>
 
-        <div style="margin-bottom: 8px;">
-          <label style="font-size: 0.72rem; color: #94a3b8; display: block; margin-bottom: 4px;">Armory URL (Optional — saved for quick linking):</label>
-          <input id="armory-url-input" type="text" placeholder="https://worldofwarcraft.blizzard.com/en-us/forever/us/armory/character/cotto-earthshaker" style="width: 100%; background: #0b0e14; border: 1px solid #334155; color: #f8fafc; border-radius: 5px; padding: 6px 10px; font-size: 0.76rem;" />
-        </div>
-
-        <div style="margin-bottom: 10px;">
-          <label style="font-size: 0.72rem; color: #94a3b8; display: block; margin-bottom: 4px;">Paste <code style="color:#34d399;">/simsync</code> JSON, <code style="color:#67e8f9;">WoWSimLab.lua</code> content, or Armory JSON Payload:</label>
-          <textarea id="armory-json-input" rows="8" placeholder='Paste /simsync JSON, WoWSimLab.lua text, or Armory JSON here...' style="width: 100%; background: #0b0e14; border: 1px solid #334155; color: #e2e8f0; border-radius: 5px; padding: 8px 10px; font-size: 0.73rem; font-family: monospace;"></textarea>
-        </div>
-
-        <div id="armory-import-error" style="display: none; color: #f87171; font-size: 0.74rem; margin-bottom: 8px;"></div>
-
-        <div style="display: flex; justify-content: flex-end; gap: 8px;">
-          <button type="button" onclick="closeArmoryImportModal()" style="cursor: pointer; padding: 7px 14px; border-radius: 5px; font-size: 0.76rem; background: #1e293b; border: 1px solid #475569; color: #cbd5e1;">Cancel</button>
-          <button type="button" onclick="applyArmoryJsonImport()" style="cursor: pointer; padding: 7px 16px; border-radius: 5px; font-size: 0.78rem; font-weight: 700; background: linear-gradient(135deg, #2563eb, #1d4ed8); border: 1px solid #60a5fa; color: #fff;">✨ Sync Account &amp; Set Starting Baseline</button>
+        <!-- Hidden legacy Addon / File / Raw JSON inputs (kept hidden for internal import pipeline) -->
+        <div style="display:none;">
+          <div id="savedvars-dropzone"><input type="file" id="savedvars-file-input" accept=".lua,.json,.txt" onchange="if(this.files && this.files[0]) handleSavedVarsFileDrop(this.files[0]);" /></div>
+          <button type="button" id="modal-btn-resync-handle" onclick="resyncFromLinkedSavedVarsFile()"></button>
+          <div id="savedvars-char-picker-row"><select id="savedvars-char-select" onchange="onSelectCharacterFromSavedVars(this.value)"></select></div>
+          <input id="armory-url-input" type="text" />
+          <textarea id="armory-json-input"></textarea>
         </div>
       </div>
 
