@@ -12634,7 +12634,10 @@
           if (matchOpt) talStrat.value = matchOpt.value;
         }
       }
-      autoOptimizeTalentsForLevel();
+      const keepImported = Boolean(typeof importedCharacter !== 'undefined' && importedCharacter && importedCharacter.class === activeCharacterClass);
+      if (!keepImported) {
+        autoOptimizeTalentsForLevel();
+      }
 
       // Set appropriate class weapon imbue
       if (activeCharacterClass === 'shaman') {
@@ -12651,6 +12654,9 @@
       Object.assign(rotationPresets, lvlCandidates);
 
       let bestDefaultSteps = rotationPresets[dynKey];
+      if (activeCharacterClass === 'druid' && specKey === 'feral_tank' && ALL_CLASS_ROTATIONS.druid && ALL_CLASS_ROTATIONS.druid.feral_bear_tank) {
+        bestDefaultSteps = ALL_CLASS_ROTATIONS.druid.feral_bear_tank;
+      }
       if (!bestDefaultSteps || !bestDefaultSteps.length) {
         const candKeys = Object.keys(lvlCandidates);
         if (candKeys.length > 0) bestDefaultSteps = lvlCandidates[candKeys[0]];
@@ -12707,12 +12713,12 @@
 
       const bisTargetSel = document.getElementById('cfg-bis-target');
       if (bisTargetSel && buildBiSOnSwitch) {
-        if (specKey === 'tank' || specKey === 'protection') bisTargetSel.value = 'pve_dungeon_tank';
+        if (specKey === 'tank' || specKey === 'protection' || specKey === 'warden' || specKey === 'feral_tank') bisTargetSel.value = 'pve_dungeon_tank';
         else if (specKey === 'resto' || specKey === 'holy') bisTargetSel.value = 'pve_dungeon_healing';
         else bisTargetSel.value = 'all';
       }
 
-      if (buildBiSOnSwitch && !isInitializing) {
+      if (buildBiSOnSwitch && !isInitializing && !keepImported) {
         autoEquipLevelingBiS();
         autoEnchantAllSlots();
         autoOptimizeBiSConsumables();
@@ -12724,11 +12730,18 @@
         runOneStopSimulate();
         const specObj = (cDef.specs || []).find(s => s.id === specKey);
         const label = specObj ? specObj.name : specKey.toUpperCase();
-        showToastNotice(`🛡️ Switched to ${label}! Equipped Spec BiS Gear, Enchants, Talents & Consumables.`);
+        showToastNotice(`Switched to ${label}! Equipped Spec BiS Gear, Enchants, Talents & Consumables.`);
       } else {
         renderGearSlots();
         if (!isInitializing) {
+          onSettingChanged();
+          saveUserSettings();
           runSimulation();
+          if (keepImported && buildBiSOnSwitch) {
+            const specObj = (cDef.specs || []).find(s => s.id === specKey);
+            const label = specObj ? specObj.name : specKey.toUpperCase();
+            showToastNotice(`Switched to ${label} (kept imported gear & talents for ${importedCharacter.name}).`);
+          }
         }
       }
 
@@ -16858,7 +16871,10 @@
     }
 
     function onTalentStrategyChanged() {
-      autoOptimizeTalentsForLevel();
+      const keepImported = Boolean(typeof importedCharacter !== 'undefined' && importedCharacter && importedCharacter.class === activeCharacterClass);
+      if (!keepImported) {
+        autoOptimizeTalentsForLevel();
+      }
     }
 
     function applyTalentPreset(preset) {
