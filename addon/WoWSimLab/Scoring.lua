@@ -341,17 +341,19 @@ function Scoring:ParseItem(itemLink)
         local hol = ltxt:match("Holy spells and effects by up to (%d+)")
         if hol then stats.HolySP = math.max(stats.HolySP or 0, tonumber(hol) or 0) end
 
-        local critPct = ltxt:match("critical strike with .- by (%d+)%%") or ltxt:match("^%+(%d+)%% Critical Strike")
+        local critPct = ltxt:match("critical strike.- by ([%d%.]+)%%") or ltxt:match("^%+([%d%.]+)%% Critical Strike")
         if critPct then stats.Crit = math.max(stats.Crit or 0, tonumber(critPct) or 0) end
-        local hitPct = ltxt:match("chance to hit with .- by (%d+)%%") or ltxt:match("^%+(%d+)%% Hit")
+        local hitPct = ltxt:match("chance to hit.- by ([%d%.]+)%%") or ltxt:match("^%+([%d%.]+)%% Hit")
         if hitPct then stats.Hit = math.max(stats.Hit or 0, tonumber(hitPct) or 0) end
-        local dodgePct = ltxt:match("chance to dodge an attack by (%d+)%%")
+        local dodgePct = ltxt:match("chance to dodge.- by ([%d%.]+)%%") or ltxt:match("^%+([%d%.]+)%% Dodge")
         if dodgePct then stats.Dodge = math.max(stats.Dodge or 0, tonumber(dodgePct) or 0) end
-        local parryPct = ltxt:match("chance to parry an attack by (%d+)%%")
+        local parryPct = ltxt:match("chance to parry.- by ([%d%.]+)%%") or ltxt:match("^%+([%d%.]+)%% Parry")
         if parryPct then stats.Parry = math.max(stats.Parry or 0, tonumber(parryPct) or 0) end
-        local mp5 = ltxt:match("Restores (%d+) mana per 5 sec")
+        local blockPct = ltxt:match("chance to block.- by ([%d%.]+)%%") or ltxt:match("^%+([%d%.]+)%% Block")
+        if blockPct then stats.Block = math.max(stats.Block or 0, tonumber(blockPct) or 0) end
+        local mp5 = ltxt:match("Restores (%d+) mana per 5 sec") or ltxt:match("Restores %+ ?(%d+) mana per 5 sec")
         if mp5 then stats.MP5 = math.max(stats.MP5 or 0, tonumber(mp5) or 0) end
-        local ap = ltxt:match("%+(%d+) Attack Power")
+        local ap = ltxt:match("%+ ?(%d+) Attack Power")
         if ap then stats.AP = math.max(stats.AP or 0, tonumber(ap) or 0) end
 
         local rp = ltxt:match("^Requires ([A-Za-z ]+) %((%d+)%)")
