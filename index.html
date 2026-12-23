@@ -24549,32 +24549,39 @@
       const btn = document.getElementById('ws-btn-direct-armory-fetch');
       const statusEl = document.getElementById('ws-direct-armory-status');
 
-      const name = (nameEl?.value || '').trim();
-      const realm = (realmEl?.value || '').trim();
+      let name = (nameEl?.value || '').trim();
+      let surname = (realmEl?.value || '').trim();
       const region = (regEl?.value || 'us').trim().toLowerCase();
 
-      if (!name || !realm) {
+      // Convenience: if user typed "Cotto Earthshaker" into Name, split automatically!
+      if (name.includes(' ') && !surname) {
+        const parts = name.split(/\s+/);
+        name = parts[0];
+        surname = parts.slice(1).join('-');
+      }
+
+      if (!name || !surname) {
         if (statusEl) {
           statusEl.style.display = 'block';
           statusEl.style.color = '#f87171';
-          statusEl.textContent = 'Please enter both Character Name and Realm (e.g. Cotto / earthshaker).';
+          statusEl.textContent = 'Please enter both Character Name and Surname (e.g. Cotto / Earthshaker).';
         }
         return;
       }
 
       try {
-        localStorage.setItem('wowsim_last_direct_armory', JSON.stringify({ name, realm, region }));
+        localStorage.setItem('wowsim_last_direct_armory', JSON.stringify({ name, realm: surname, region }));
       } catch (e) {}
 
       if (btn) { btn.disabled = true; btn.textContent = '⏳ Fetching...'; }
       if (statusEl) {
         statusEl.style.display = 'block';
         statusEl.style.color = '#93c5fd';
-        statusEl.textContent = `Fetching ${name}-${realm} (${region.toUpperCase()}) from WoW Forever Armory...`;
+        statusEl.textContent = `Fetching ${name} ${surname} (${region.toUpperCase()}) from WoW Forever Armory...`;
       }
 
       try {
-        const endpoint = `${WS_ARMORY_WORKER_URL}/character?region=${encodeURIComponent(region)}&realm=${encodeURIComponent(realm)}&name=${encodeURIComponent(name)}`;
+        const endpoint = `${WS_ARMORY_WORKER_URL}/character?region=${encodeURIComponent(region)}&name=${encodeURIComponent(name)}&surname=${encodeURIComponent(surname)}`;
         const resp = await fetch(endpoint);
         const payload = await resp.json();
         if (!resp.ok || payload.error) {
@@ -27020,8 +27027,8 @@
               <input id="ws-direct-armory-name" type="text" placeholder="e.g. Cotto" onkeydown="if(event.key==='Enter') wsFetchDirectArmoryCharacter()" style="width:100%;background:#0b0e14;border:1px solid #334155;color:#f8fafc;border-radius:5px;padding:6px 9px;font-size:0.78rem;outline:none;" />
             </div>
             <div>
-              <label for="ws-direct-armory-realm" style="display:block;font-size:0.7rem;color:#94a3b8;margin-bottom:3px;font-weight:700;">Realm</label>
-              <input id="ws-direct-armory-realm" type="text" value="earthshaker" placeholder="e.g. earthshaker" onkeydown="if(event.key==='Enter') wsFetchDirectArmoryCharacter()" style="width:100%;background:#0b0e14;border:1px solid #334155;color:#f8fafc;border-radius:5px;padding:6px 9px;font-size:0.78rem;outline:none;" />
+              <label for="ws-direct-armory-realm" style="display:block;font-size:0.7rem;color:#94a3b8;margin-bottom:3px;font-weight:700;">Surname</label>
+              <input id="ws-direct-armory-realm" type="text" value="Earthshaker" placeholder="e.g. Earthshaker" onkeydown="if(event.key==='Enter') wsFetchDirectArmoryCharacter()" style="width:100%;background:#0b0e14;border:1px solid #334155;color:#f8fafc;border-radius:5px;padding:6px 9px;font-size:0.78rem;outline:none;" />
             </div>
             <div>
               <label for="ws-direct-armory-region" style="display:block;font-size:0.7rem;color:#94a3b8;margin-bottom:3px;font-weight:700;">Region</label>
