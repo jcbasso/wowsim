@@ -671,7 +671,8 @@ function Scoring:EvaluateItem(itemLink, isOwnedInBagOrBank)
             isBestOwnedForSet = true
         end
 
-        local baseline = (setIdx == activeIdx) and wornScore or bestOwnedScore
+        -- Always compare against the Best Owned item for this set (Equipped + Bags + Cached Bank)
+        local baseline = bestOwnedScore
         local delta = score - baseline
         local deltaPct = (baseline > 0) and ((delta / baseline) * 100) or (score > 0 and 100 or 0)
         local isUpgrade = ok and score > 0 and (delta > 0.05) and (deltaPct >= (WoWSimLab_Data.upgradeThresholdPct or 0.5))
