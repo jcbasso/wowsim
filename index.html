@@ -24540,7 +24540,78 @@
       if (typeof showToast === 'function') showToast(`💾 Saved Encounter: <strong>${name}</strong>`);
     }
 
+    const WS_ARMORY_WORKER_URL = 'https://wowsim-armory.jcbasso95.workers.dev';
+
+    async function wsFetchDirectArmoryCharacter() {
+      const nameEl = document.getElementById('ws-direct-armory-name');
+      const realmEl = document.getElementById('ws-direct-armory-realm');
+      const regEl = document.getElementById('ws-direct-armory-region');
+      const btn = document.getElementById('ws-btn-direct-armory-fetch');
+      const statusEl = document.getElementById('ws-direct-armory-status');
+
+      const name = (nameEl?.value || '').trim();
+      const realm = (realmEl?.value || '').trim();
+      const region = (regEl?.value || 'us').trim().toLowerCase();
+
+      if (!name || !realm) {
+        if (statusEl) {
+          statusEl.style.display = 'block';
+          statusEl.style.color = '#f87171';
+          statusEl.textContent = 'Please enter both Character Name and Realm (e.g. Cotto / earthshaker).';
+        }
+        return;
+      }
+
+      try {
+        localStorage.setItem('wowsim_last_direct_armory', JSON.stringify({ name, realm, region }));
+      } catch (e) {}
+
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ Fetching...'; }
+      if (statusEl) {
+        statusEl.style.display = 'block';
+        statusEl.style.color = '#93c5fd';
+        statusEl.textContent = `Fetching ${name}-${realm} (${region.toUpperCase()}) from WoW Forever Armory...`;
+      }
+
+      try {
+        const endpoint = `${WS_ARMORY_WORKER_URL}/character?region=${encodeURIComponent(region)}&realm=${encodeURIComponent(realm)}&name=${encodeURIComponent(name)}`;
+        const resp = await fetch(endpoint);
+        const payload = await resp.json();
+        if (!resp.ok || payload.error) {
+          throw new Error(payload.error || `HTTP ${resp.status}`);
+        }
+        const urlInput = document.getElementById('armory-url-input');
+        const jsonInput = document.getElementById('armory-json-input');
+        if (urlInput && payload.armoryUrl) urlInput.value = payload.armoryUrl;
+        if (jsonInput) jsonInput.value = JSON.stringify(payload);
+        if (statusEl) {
+          statusEl.style.color = '#4ade80';
+          statusEl.textContent = `✅ Loaded ${payload.name} (Lvl ${payload.level} ${payload.race} ${payload.class}) — ${Object.keys(payload.gear || {}).length} items, ${(payload.talents || []).length} talents!`;
+        }
+        await applyArmoryJsonImport();
+      } catch (err) {
+        if (statusEl) {
+          statusEl.style.display = 'block';
+          statusEl.style.color = '#f87171';
+          statusEl.textContent = '❌ Import failed: ' + err.message;
+        }
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '⚡ Fetch & Sync'; }
+      }
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const saved = JSON.parse(localStorage.getItem('wowsim_last_direct_armory') || 'null');
+        if (saved) {
+          const n = document.getElementById('ws-direct-armory-name');
+          const r = document.getElementById('ws-direct-armory-realm');
+          const g = document.getElementById('ws-direct-armory-region');
+          if (n && saved.name) n.value = saved.name;
+          if (r && saved.realm) r.value = saved.realm;
+          if (g && saved.region) g.value = saved.region;
+        }
+      } catch (e) {}
       setTimeout(wsRenderExtendedSettingsGrids, 120);
     });
 
@@ -26284,6 +26355,27 @@
         }
         currentEnchants = resetEnchants;
 
+        // Apply live Armory talents array ([{ tree, name, rank }]) if provided by WoW Forever Armory Worker
+        if (Array.isArray(data.talents) && data.talents.length > 0 && typeof talentTrees !== 'undefined' && Array.isArray(talentTrees)) {
+          const newTalents = {};
+          const byName = {};
+          data.talents.forEach(t => {
+            if (t && t.name && t.rank > 0) byName[String(t.name).trim().toLowerCase()] = Number(t.rank);
+          });
+          talentTrees.forEach(tree => {
+            (tree.talents || []).forEach(tal => {
+              const nm = String(tal.name || '').trim().toLowerCase();
+              if (byName[nm] !== undefined) {
+                newTalents[tal.id] = Math.min(tal.maxRank || 5, byName[nm]);
+              }
+            });
+          });
+          if (Object.keys(newTalents).length > 0) {
+            talentPoints = newTalents;
+            if (typeof renderTalentsUI === 'function') renderTalentsUI();
+          }
+        }
+
         // Clear active consumables/buffs so imported Armory characters start unbuffed!
         if (typeof activeBuffs !== 'undefined') activeBuffs = {};
         if (typeof saveActiveBuffs === 'function') saveActiveBuffs();
@@ -26912,8 +27004,39 @@
         <button type="button" id="armory-tab-btn-limits" onclick="switchArmoryModalTab('limits')" style="cursor: pointer; padding: 6px 12px; border-radius: 5px; font-size: 0.75rem; font-weight: 700; border: 1px solid #334155; background: #1e293b; color: #94a3b8;">🛠️ Skills, Reps &amp; PvP Rank</button>
       </div>
 
-      <!-- TAB 1: DRAG & DROP SAVEDVARIABLES FILE OR PASTE /SIMSYNC / ARMORY JSON -->
+      <!-- TAB 1: DIRECT ARMORY FETCH, DRAG & DROP SAVEDVARIABLES, OR PASTE -->
       <div id="armory-tab-import">
+        <!-- DIRECT LIVE WOW FOREVER ARMORY IMPORT (CLOUDFLARE WORKER - NO F12 NEEDED!) -->
+        <div style="border: 1px solid rgba(59, 130, 246, 0.55); background: linear-gradient(135deg, rgba(30, 58, 138, 0.28), rgba(15, 23, 42, 0.92)); border-radius: 8px; padding: 12px 14px; margin-bottom: 12px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+            <div style="font-size:0.86rem;font-weight:800;color:#93c5fd;display:flex;align-items:center;gap:6px;">
+              <span>⚡</span> Direct WoW Forever Armory Import <span style="font-size:0.68rem;font-weight:700;background:rgba(34,197,94,0.2);color:#4ade80;border:1px solid rgba(34,197,94,0.4);padding:1px 6px;border-radius:999px;">No F12 Needed</span>
+            </div>
+            <span style="font-size:0.68rem;color:#94a3b8;">Fetches Gear, Talents, Professions, PvP Rank &amp; Stats live</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 84px auto;gap:8px;align-items:end;">
+            <div>
+              <label for="ws-direct-armory-name" style="display:block;font-size:0.7rem;color:#94a3b8;margin-bottom:3px;font-weight:700;">Character Name</label>
+              <input id="ws-direct-armory-name" type="text" placeholder="e.g. Cotto" onkeydown="if(event.key==='Enter') wsFetchDirectArmoryCharacter()" style="width:100%;background:#0b0e14;border:1px solid #334155;color:#f8fafc;border-radius:5px;padding:6px 9px;font-size:0.78rem;outline:none;" />
+            </div>
+            <div>
+              <label for="ws-direct-armory-realm" style="display:block;font-size:0.7rem;color:#94a3b8;margin-bottom:3px;font-weight:700;">Realm</label>
+              <input id="ws-direct-armory-realm" type="text" value="earthshaker" placeholder="e.g. earthshaker" onkeydown="if(event.key==='Enter') wsFetchDirectArmoryCharacter()" style="width:100%;background:#0b0e14;border:1px solid #334155;color:#f8fafc;border-radius:5px;padding:6px 9px;font-size:0.78rem;outline:none;" />
+            </div>
+            <div>
+              <label for="ws-direct-armory-region" style="display:block;font-size:0.7rem;color:#94a3b8;margin-bottom:3px;font-weight:700;">Region</label>
+              <select id="ws-direct-armory-region" style="width:100%;background:#0b0e14;border:1px solid #334155;color:#f8fafc;border-radius:5px;padding:6px 6px;font-size:0.78rem;outline:none;">
+                <option value="us" selected>US</option>
+                <option value="eu">EU</option>
+                <option value="kr">KR</option>
+                <option value="tw">TW</option>
+              </select>
+            </div>
+            <button type="button" id="ws-btn-direct-armory-fetch" onclick="wsFetchDirectArmoryCharacter()" style="cursor:pointer;padding:7px 14px;border-radius:5px;font-size:0.78rem;font-weight:800;background:linear-gradient(135deg,#2563eb,#1d4ed8);border:1px solid #60a5fa;color:#fff;white-space:nowrap;">⚡ Fetch &amp; Sync</button>
+          </div>
+          <div id="ws-direct-armory-status" style="display:none;font-size:0.73rem;margin-top:7px;"></div>
+        </div>
+
         <!-- MODE 2: DRAG & DROP SAVEDVARIABLES FILE (WoWSimLab.lua) -->
         <div id="savedvars-dropzone" onclick="triggerSavedVarsFilePicker()" style="border: 2px dashed rgba(56, 189, 248, 0.55); background: linear-gradient(135deg, rgba(14, 116, 144, 0.16), rgba(15, 23, 42, 0.85)); border-radius: 8px; padding: 14px 16px; margin-bottom: 12px; text-align: center; cursor: pointer; transition: all 0.15s ease;">
           <input type="file" id="savedvars-file-input" accept=".lua,.json,.txt" style="display: none;" onchange="if(this.files && this.files[0]) handleSavedVarsFileDrop(this.files[0]);" />
