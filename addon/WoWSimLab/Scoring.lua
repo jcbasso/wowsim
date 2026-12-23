@@ -404,12 +404,23 @@ function Scoring:ParseItem(itemLink)
 end
 
 -- Check class armor / shield / profession eligibility (matches index.html)
-function Scoring:CheckEligibility(parsed, levelOverride)
+function Scoring:CheckEligibility(parsed, levelOverride, setDef)
     if not parsed then return false, "Not gear" end
     local _, classFile = UnitClass("player")
     classFile = (classFile or "SHAMAN"):upper()
     local lvl = levelOverride or UnitLevel("player") or 1
     local cfg = self:GetDB()
+
+    local specStr = ""
+    if setDef then
+        specStr = ((setDef.specKey or "") .. " " .. (setDef.role or "") .. " " .. (setDef.label or "") .. " " .. (setDef.name or "")):lower()
+    end
+    local isCasterOrHealer = (
+        specStr:find("elem") or specStr:find("resto") or specStr:find("heal") or
+        specStr:find("balance") or specStr:find("holy") or specStr:find("caster") or
+        specStr:find("disc") or specStr:find("shadow") or specStr:find("arcane") or
+        specStr:find("fire") or specStr:find("frost")
+    ) and true or false
 
     local rules = WoWSimLab_Data and WoWSimLab_Data.classArmorRules and WoWSimLab_Data.classArmorRules[classFile]
     if rules then
@@ -423,8 +434,8 @@ function Scoring:CheckEligibility(parsed, levelOverride)
             if itemRank > maxRank then
                 return false, "Cannot wear " .. parsed.itemSubType
             end
-            if cfg.primaryArmorOnly then
-                -- Allow 1 armor tier down for Mail/Plate (e.g. Mail+Leather for 40+ Shaman, Plate+Mail for 40+ Warrior) while always blocking Cloth on non-Cloth classes
+            if cfg.primaryArmorOnly and not isCasterOrHealer then
+                -- Allow 1 armor tier down for Mail/Plate melee/tanks, while Caster & Healer sets allow Cloth freely
                 local minRank = (maxRank >= 3) and (maxRank - 1) or maxRank
                 if itemRank < minRank then
                     return false, "Lower armor (" .. parsed.itemSubType .. ")"
@@ -446,7 +457,7 @@ end
 -- Deterministic item score for a given set definition (mirrors index.html calculateItemScore)
 function Scoring:ScoreParsedForSet(parsed, setDef, levelOverride)
     if not parsed or not setDef then return 0, false, "Invalid" end
-    local ok, reason = self:CheckEligibility(parsed, levelOverride)
+    local ok, reason = self:CheckEligibility(parsed, levelOverride, setDef)
     if not ok then return 0, false, reason end
 
     -- Weapon setup filtering per set

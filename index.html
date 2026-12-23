@@ -13532,9 +13532,11 @@
         } else {
           const primaryArmorOnlyEl = document.getElementById('src-filter-primary-armor');
           const primaryArmorOnly = primaryArmorOnlyEl ? primaryArmorOnlyEl.checked : true;
+          const activeSpecStr = ((currentCharacterSpec || '') + ' ' + (activeWeightProfile || '')).toLowerCase();
+          const isCasterOrHealer = /(elem|resto|restoration|balance|holy|disc|shadow|arcane|fire|frost|affliction|demonology|destruction|heal|caster)/i.test(activeSpecStr);
           const isNonCloakArmor = inv ? [1, 3, 5, 20, 6, 7, 8, 9, 10].includes(inv) : (!/back|cloak/i.test(item.slotName || '') && ['head', 'shoulders', 'chest', 'wrist', 'hands', 'waist', 'legs', 'feet'].includes(slotContext));
           const minAllowedRank = (armorHierarchy[maxArmorNow] >= 3) ? (armorHierarchy[maxArmorNow] - 1) : armorHierarchy[maxArmorNow];
-          if (primaryArmorOnly && isNonCloakArmor && armorHierarchy[item.armorType] < minAllowedRank) {
+          if (primaryArmorOnly && !isCasterOrHealer && isNonCloakArmor && armorHierarchy[item.armorType] < minAllowedRank) {
             return { score: 0, isOverlevel: false, isLowerArmorType: true, reqLvl: minEquipLvl, reason: `Lower armor (${item.armorType}; ${cDef.name} uses ${maxArmorNow})` };
           }
         }
