@@ -8896,6 +8896,54 @@
       },
 
       // --- DRUID ---
+      // Druid
+      maul: {
+        baseName: "Maul", icon: "ability_druid_maul", school: "Physical", minLvl: 10,
+        ranks: [
+          { rank: 1, minLvl: 10, rageCost: 15, bonusDmg: 18 },
+          { rank: 2, minLvl: 18, rageCost: 15, bonusDmg: 27 },
+          { rank: 3, minLvl: 26, rageCost: 15, bonusDmg: 37 },
+          { rank: 4, minLvl: 34, rageCost: 15, bonusDmg: 49 },
+          { rank: 5, minLvl: 42, rageCost: 15, bonusDmg: 71 },
+          { rank: 6, minLvl: 50, rageCost: 15, bonusDmg: 101 },
+          { rank: 7, minLvl: 58, rageCost: 15, bonusDmg: 128 }
+        ]
+      },
+      swipe: {
+        baseName: "Swipe", icon: "inv_misc_monsterclaw_03", school: "Physical", minLvl: 16,
+        ranks: [
+          { rank: 1, minLvl: 16, rageCost: 20, minD: 18, maxD: 22 },
+          { rank: 2, minLvl: 24, rageCost: 20, minD: 25, maxD: 30 },
+          { rank: 3, minLvl: 34, rageCost: 20, minD: 36, maxD: 44 },
+          { rank: 4, minLvl: 44, rageCost: 20, minD: 60, maxD: 72 },
+          { rank: 5, minLvl: 54, rageCost: 20, minD: 83, maxD: 96 }
+        ]
+      },
+      faerie_fire_feral: {
+        baseName: "Faerie Fire (Feral)", icon: "spell_nature_faeriefire", school: "Nature", minLvl: 30,
+        ranks: [
+          { rank: 1, minLvl: 30, rageCost: 0, armorShred: 175 },
+          { rank: 2, minLvl: 38, rageCost: 0, armorShred: 285 },
+          { rank: 3, minLvl: 46, rageCost: 0, armorShred: 395 },
+          { rank: 4, minLvl: 54, rageCost: 0, armorShred: 505 }
+        ]
+      },
+      demoralizing_roar: {
+        baseName: "Demoralizing Roar", icon: "ability_druid_demoralizingroar", school: "Physical", minLvl: 10,
+        ranks: [
+          { rank: 1, minLvl: 10, rageCost: 10 },
+          { rank: 2, minLvl: 20, rageCost: 10 },
+          { rank: 3, minLvl: 32, rageCost: 10 },
+          { rank: 4, minLvl: 42, rageCost: 10 },
+          { rank: 5, minLvl: 52, rageCost: 10 }
+        ]
+      },
+      enrage: {
+        baseName: "Enrage", icon: "ability_druid_enrage", school: "Physical", minLvl: 12,
+        ranks: [
+          { rank: 1, minLvl: 12, rageCost: 0 }
+        ]
+      },
       claw: {
         baseName: "Claw", icon: "ability_druid_rake", school: "Physical", minLvl: 20,
         ranks: [
@@ -9075,6 +9123,11 @@
       24275: 'hammer_of_wrath',
       20925: 'holy_shield',
       // Druid
+      9880: 'maul',
+      9908: 'swipe',
+      17392: 'faerie_fire_feral',
+      9898: 'demoralizing_roar',
+      5229: 'enrage',
       9881: 'claw',
       9830: 'shred',
       9827: 'rake',
@@ -9617,6 +9670,11 @@
         19943: { name: "Flash of Light", icon: "spell_holy_flashheal", school: "Holy (Heal)", defaultCondition: "continuous", conditions: [{ id: "continuous", label: "Sustained Holy Heal" }] }
       },
       druid: {
+        9880: { name: "Maul", icon: "ability_druid_maul", school: "Physical", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "Bear High-Threat Strike" }, { id: "rage_gt_30", label: "When Rage >= 30" }] },
+        9908: { name: "Swipe", icon: "inv_misc_monsterclaw_03", school: "Physical", defaultCondition: "rage_gt_30", conditions: [{ id: "rage_gt_30", label: "Bear Cleave / Rage Dump (>= 30 Rage)" }, { id: "on_cd", label: "Spam on Cooldown" }] },
+        17392: { name: "Faerie Fire (Feral)", icon: "spell_nature_faeriefire", school: "Nature", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "Armor Shred + Free Threat on CD" }] },
+        9898: { name: "Demoralizing Roar", icon: "ability_druid_demoralizingroar", school: "Physical", defaultCondition: "buff_not_active", conditions: [{ id: "buff_not_active", label: "Maintain Enemy AP Debuff" }] },
+        5229: { name: "Enrage", icon: "ability_druid_enrage", school: "Physical", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "Generate +20 Rage on CD" }] },
         9830: { name: "Shred", icon: "spell_shadow_vampiricaura", school: "Physical", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "Cat Backstab Strike" }] },
         9881: { name: "Claw", icon: "ability_druid_rake", school: "Physical", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "Cat Combo Builder" }] },
         9827: { name: "Rake", icon: "ability_druid_disembowel", school: "Physical", defaultCondition: "dot_not_active", conditions: [{ id: "dot_not_active", label: "Maintain Cat Bleed DoT" }] },
@@ -9758,6 +9816,13 @@
         ]
       },
       druid: {
+        feral_bear_tank: [
+          { spellId: 5229, condition: "on_cd", enabled: true },
+          { spellId: 17392, condition: "on_cd", enabled: true },
+          { spellId: 9880, condition: "on_cd", enabled: true },
+          { spellId: 9908, condition: "rage_gt_30", enabled: true },
+          { spellId: 9898, condition: "buff_not_active", enabled: true }
+        ],
         feral_cat: [
           { spellId: 9827, condition: "dot_not_active", enabled: true },
           { spellId: 1079, condition: "dot_not_active", enabled: true },
@@ -11500,9 +11565,9 @@
       if (lbl) lbl.innerText = `${dur}s • ${iters}`;
     }
 
-        function getActiveCharacterRoleMode() {
+    function getActiveCharacterRoleMode() {
       const cSpec = (currentCharacterSpec || '').toLowerCase();
-      if (cSpec === 'tank' || cSpec === 'protection' || cSpec === 'warden') return 'tank';
+      if (cSpec === 'tank' || cSpec === 'protection' || cSpec === 'warden' || cSpec === 'feral_tank' || cSpec === 'bear') return 'tank';
       if (cSpec === 'resto' || cSpec === 'restoration' || cSpec === 'holy') return 'healer';
       return 'dps';
     }
@@ -12087,7 +12152,8 @@
         maxArmorOver40: 'Leather',
         defaultSpec: 'feral',
         specs: [
-          { id: 'feral', name: 'Feral', icon: '🐾', wowIcon: 'ability_racial_bearform', roleTag: 'MELEE', role: 'melee', classSuffix: 'feral' },
+          { id: 'feral_tank', name: 'Feral Tank', icon: '🐻', wowIcon: 'ability_racial_bearform', roleTag: 'TANK', role: 'tank', classSuffix: 'bear' },
+          { id: 'feral', name: 'Feral DPS', icon: '🐾', wowIcon: 'ability_druid_catform', roleTag: 'DPS', role: 'melee', classSuffix: 'feral' },
           { id: 'balance', name: 'Balance', icon: '🌙', wowIcon: 'spell_nature_starfall', roleTag: 'CAST', role: 'caster', classSuffix: 'bal' },
           { id: 'resto', name: 'Restoration', icon: '🌿', wowIcon: 'spell_nature_healingtouch', roleTag: 'HEAL', role: 'healer', classSuffix: 'resto' }
         ],
@@ -12362,9 +12428,10 @@
         { value: 'warlock_demonology', label: '👿 Demonology (Soul Link)' }
       ],
       druid: [
-        { value: 'druid_feral', label: '🐾 Feral (Cat DPS / Bear Tank)' },
-        { value: 'druid_balance', label: '🌙 Balance (Moonkin / Wrath)' },
-        { value: 'druid_resto', label: '🌿 Restoration (Rejuvenation)' }
+        { value: 'druid_feral_tank', label: 'Feral Tank (Bear — Armor, Sta & Threat)' },
+        { value: 'druid_feral', label: 'Feral DPS (Cat — Str, Agi & Crit)' },
+        { value: 'druid_balance', label: 'Balance (Moonkin / Wrath)' },
+        { value: 'druid_resto', label: 'Restoration (Rejuvenation)' }
       ]
     };
 
@@ -12975,9 +13042,13 @@
         weights: { Sta: 1.2, SP: 1.1, Int: 0.9, ShadowSP: 1.1, Hit: 1.4, Crit: 0.8 }
       },
       // Druid
+      druid_feral_tank: {
+        name: "Druid Feral Tank (Bear)",
+        weights: { Sta: 3.8, Armor: 0.35, Agi: 2.6, Str: 2.0, AP: 0.9, Dodge: 18.0, Def: 4.5, Hit: 16.0, Crit: 14.0, dps: 0, speed: 0 }
+      },
       druid_feral: {
-        name: "Druid Feral",
-        weights: { Str: 2.2, Agi: 2.0, AP: 1.0, Crit: 14.0, Hit: 14.0, Sta: 0.8, Armor: 0.15 }
+        name: "Druid Feral DPS (Cat)",
+        weights: { Str: 2.2, Agi: 2.2, AP: 1.0, Crit: 18.0, Hit: 14.0, Sta: 0.5, Armor: 0.04, dps: 0, speed: 0 }
       },
       druid_balance: {
         name: "Druid Balance",
@@ -13100,6 +13171,9 @@
         if (pKey === 'resto' || sKey === 'resto' || sKey === 'restoration') return 'restoration';
         if (pKey === 'elemental' || sKey === 'elemental') return 'elemental';
         return 'enhancement';
+      }
+      if (clsUpper === 'DRUID' && (pKey === 'druid_feral_tank' || sKey === 'feral_tank' || sKey === 'bear')) {
+        return null; // Keep authentic Bear Tank weights (Sta, Armor, Agi, Dodge, Def, 0 Weapon DPS)
       }
       const clsTbl = FOREVER_TABLES.modelWeights[clsUpper];
       if (!clsTbl) return null;
@@ -14361,7 +14435,39 @@
       }
     }
 
+    function renderWeightsProfileChips() {
+      const box = document.getElementById('weights-profile-chips-container');
+      if (!box) return;
+      const cls = activeCharacterClass || 'shaman';
+      const meta = (typeof CLASS_META !== 'undefined' && CLASS_META[cls]) ? CLASS_META[cls] : null;
+      const specs = (meta && Array.isArray(meta.specs)) ? meta.specs : [];
+      box.innerHTML = '';
+      specs.forEach(sp => {
+        let pKey = `${cls}_${sp.id}`;
+        if (cls === 'shaman') {
+          if (sp.id === 'enhancement') pKey = 'enhancement';
+          else if (sp.id === 'warden') pKey = 'shaman_tank';
+          else if (sp.id === 'resto') pKey = 'resto';
+          else if (sp.id === 'elemental') pKey = 'elemental';
+        }
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chip' + (activeWeightProfile === pKey || currentCharacterSpec === sp.id ? ' active' : '');
+        btn.id = `btn-wprofile-${pKey}`;
+        const roleIcon = sp.role === 'tank' ? 'fa-shield-halved' : (sp.role === 'healer' ? 'fa-heart-pulse' : (sp.role === 'caster' ? 'fa-bolt' : 'fa-khanda'));
+        btn.innerHTML = `<i class="fa-solid ${roleIcon}" style="margin-right:5px;font-size:0.75rem;"></i>${sp.name} (${sp.roleTag || 'SPEC'})`;
+        btn.onclick = () => {
+          if (typeof selectCharacterSpec === 'function' && currentCharacterSpec !== sp.id) {
+            selectCharacterSpec(sp.id);
+          }
+          selectWeightProfile(pKey);
+        };
+        box.appendChild(btn);
+      });
+    }
+
     function openWeightsModal() {
+      renderWeightsProfileChips();
       renderWeightsModalInputs();
       document.getElementById('weights-config-modal').classList.add('open');
     }
@@ -18232,11 +18338,15 @@
         totalInt = Math.round(totalInt * 1.10);
         totalSpi = Math.round(totalSpi * 1.10);
       }
-      let totalArmor = (charClass === 'mage' || charClass === 'priest' || charClass === 'warlock' ? 40 : 120) + (totalAgi * 2) + gearStats.Armor;
+      const isBearTank = (charClass === 'druid' && (reqBody.spec === 'feral_tank' || reqBody.spec === 'bear' || rotationPreset === 'feral_bear_tank'));
+      const bearArmorMult = isBearTank ? (level >= 40 ? 4.60 : 2.80) : 1.0; // Dire Bear Form (+360% gear armor at 40+, +180% Bear Form)
+      let totalArmor = (charClass === 'mage' || charClass === 'priest' || charClass === 'warlock' ? 40 : 120) + (totalAgi * 2) + Math.round(gearStats.Armor * bearArmorMult);
       if (charRace === 'dwarf') totalArmor = Math.round(totalArmor * 1.10); // Dwarf Stoneform (+10% Armor)
 
       let totalAP = (totalStr * 2) + gearStats.AP;
-      if (charClass === 'rogue' || charClass === 'hunter' || charClass === 'druid') {
+      if (isBearTank) {
+        totalAP = (totalStr * 2) + gearStats.AP + (level * 3); // Dire Bear Form: 2 AP/Str + level AP
+      } else if (charClass === 'rogue' || charClass === 'hunter' || charClass === 'druid') {
         totalAP = totalStr + totalAgi + gearStats.AP;
       }
       let rangedAP = (totalAgi * 2) + (gearStats.RAP || gearStats.AP || 0);
@@ -18361,6 +18471,7 @@
       }
       let maxHP = Math.round(baseClassHP + staHpBonus);
       if (charRace === 'tauren') maxHP = Math.round(maxHP * 1.05); // Tauren Endurance (+5% Max HP)
+      if (isBearTank) maxHP = Math.round(maxHP * 1.25); // Bear / Dire Bear Form (+25% Health)
 
       let maxMana = 0;
       if (charClass !== 'warrior' && charClass !== 'rogue') {
@@ -18613,7 +18724,7 @@
         let firstOomAt = -1;
         let nextResourceTick = 2.0;
         let lastManaCastTime = -10.0;
-        let rage = (charClass === 'warrior') ? 15 : 0;
+        let rage = (charClass === 'warrior' || isBearTank) ? 20 : 0;
         let energy = 100;
         let comboPoints = 0;
 
@@ -18730,13 +18841,13 @@
                 recordAction('Moving', 'Physical', 'ability_rogue_sprint', 0, true, false, false, false);
               }
             }
-            if (charClass === 'warrior') {
+            if (charClass === 'warrior' || isBearTank) {
               // Periodic incoming/dodge rage & procs
-              if (hasShield) {
-                rage = Math.min(100, rage + 6);
-                revengeAvailableUntil = t + 4.0;
+              if (hasShield || isBearTank) {
+                rage = Math.min(100, rage + (isBearTank ? 9 : 6));
+                if (charClass === 'warrior') revengeAvailableUntil = t + 4.0;
               }
-              if (Math.random() < 0.35) overpowerAvailableUntil = t + 5.0;
+              if (charClass === 'warrior' && Math.random() < 0.35) overpowerAvailableUntil = t + 5.0;
             }
             if (charClass === 'shaman' && lsCharges > 0 && t >= nextLsProcTime) {
               // Reactive Lightning Shield orb discharge (does not consume Stormstrike debuff in WoW Forever)
@@ -18872,7 +18983,7 @@
                 iterDamage += mitigatedDmg;
                 recordAction(swingName, 'Physical', swingIcon, mitigatedDmg, true, true, isCrit, false);
                 rollShamanMeleeProcs(isCrit);
-                if (charClass === 'warrior') {
+                if (charClass === 'warrior' || isBearTank) {
                   rage = Math.min(100, rage + Math.round(Math.min(30, Math.max(6, (mitigatedDmg / Math.max(1, level)) * 7.8))));
                 }
               }
@@ -19693,6 +19804,32 @@
                 iterDamage += fbDmg;
                 comboPoints = 0;
                 recordAction(sInfo.name, 'Physical', sInfo.icon, fbDmg, true, true, isCrit, false);
+              } else if (sid === 9880) { // Bear Tank: Maul (High-Threat physical strike)
+                let maulDmg = ((wpnMin + Math.random() * (wpnMax - wpnMin) + (curAP / 14.0) * 2.5) + (rData.bonusDmg || (18 + level * 1.6))) * (1.0 - curArmorDR);
+                let isCrit = Math.random() < critChance;
+                if (isCrit) maulDmg *= 2.0;
+                iterDamage += maulDmg;
+                recordAction(sInfo.name, 'Physical', sInfo.icon, maulDmg, true, true, isCrit, false);
+              } else if (sid === 9908) { // Bear Tank: Swipe (up to 3 targets cleave)
+                const hitsT = Math.min(3, Math.max(1, Number(reqBody.num_targets || 1)));
+                let swBase = (rData.minD || (18 + level * 1.1)) + Math.random() * ((rData.maxD || (24 + level * 1.2)) - (rData.minD || (18 + level * 1.1)));
+                let swDmg = (swBase + curAP * 0.08) * (1.0 - curArmorDR) * hitsT;
+                let isCrit = Math.random() < critChance;
+                if (isCrit) swDmg *= 2.0;
+                iterDamage += swDmg;
+                recordAction(sInfo.name, 'Physical', sInfo.icon, swDmg, true, true, isCrit, false);
+              } else if (sid === 17392) { // Bear Tank: Faerie Fire (Feral)
+                cdUntil[sid] = t + 6.0;
+                sunderStacks = Math.max(sunderStacks, 1);
+                sunderArmorPerStack = Math.max(sunderArmorPerStack, rData.armorShred || 395);
+                recordAction(sInfo.name, 'Nature', sInfo.icon, 0, true, true, false, false);
+              } else if (sid === 9898) { // Bear Tank: Demoralizing Roar
+                cdUntil[sid] = t + 28.0;
+                recordAction(sInfo.name, 'Physical', sInfo.icon, 0, true, true, false, false);
+              } else if (sid === 5229) { // Bear Tank: Enrage (+20 Rage)
+                cdUntil[sid] = t + 60.0;
+                rage = Math.min(100, rage + 20);
+                recordAction(sInfo.name, 'Physical', sInfo.icon, 0, true, false, false, false);
               } else if (sid === 9830 || sid === 9881) { // Shred / Claw
                 let mult = (sid === 9830) ? 2.25 : 1.15;
                 let cDmg = ((wpnMin + Math.random() * (wpnMax - wpnMin) + (curAP / 14.0) * 1.0) * mult + (rData.bonusDmg || 27)) * (1.0 - curArmorDR);
