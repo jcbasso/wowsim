@@ -1,0 +1,22 @@
+{
+  "Arms Warrior": 1.11,
+  "Fury Warrior": 1.13,
+  "Protection Warrior": 1.04,
+  "Arcane Mage": 0.92,
+  "Fire Mage": 0.71,
+  "Frost Mage": 0.8,
+  "Destruction Warlock": 0.89,
+  "Affliction Warlock": 0.85,
+  "Demonology Warlock": 0.77,
+  "Combat Rogue": 0.87,
+  "Marksmanship Hunter": 0.81,
+  "Beast Mastery Hunter": 1,
+  "Balance Druid": 0.84,
+  "Feral Cat Druid": 0.76,
+  "Feral Bear Druid": 0.86,
+  "Shadow Priest": 0.95,
+  "Elemental Shaman": 0.82,
+  "Enhancement Shaman": 0.79,
+  "Retribution Paladin": 0.86,
+  "Protection Paladin": 0.68
+}

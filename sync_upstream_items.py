@@ -69,7 +69,7 @@ def stats_of(scaling):
 
 
 def source_of(it, zones, npcs, factions, professions, standings, min_lvl):
-    src = it['sources'][0]
+    src = (it.get('sources') or [{'none': {}}])[0]
     kind = next(iter(src))
     s = src[kind]
     bop = it.get('bindType') == 1
@@ -99,19 +99,16 @@ def source_of(it, zones, npcs, factions, professions, standings, min_lvl):
     return row
 
 
-def main():
-    root = sys.argv[1]
+def catalog_rows(root, wanted):
+    """Yield (slots, catalogue row) for every upstream item that `wanted` accepts."""
     db = json.load(open(os.path.join(root, 'assets/database/db.json'), encoding='utf8'))
     proto = open(os.path.join(root, 'proto/common.proto'), encoding='utf8').read()
     proto += open(os.path.join(root, 'proto/ui.proto'), encoding='utf8').read()
     enum = lambda name, prefix: {int(b): a for a, b in re.findall(prefix + r'(\w+)\s*= (\d+);', re.search(r'enum ' + name + r' \{(.*?)\n\}', proto, re.S)[1])}
     professions, standings = enum('Profession', ''), enum('RepLevel', 'RepLevel')
     zones, npcs, factions = ({x['id']: x['name'] for x in db[k]} for k in ('zones', 'npcs', 'factions'))
-    catalog = json.load(open(CATALOG, encoding='utf8'))
-    have = {i['id'] for rows in catalog.values() for i in rows}
-    added = 0
     for it in db['items']:
-        if it['id'] in have or it.get('phase') != 1 or not it.get('sources') or any('pvp' in s for s in it['sources']):
+        if not wanted(it):
             continue
         place = placement(it)
         if not place:
@@ -135,6 +132,15 @@ def main():
                    isUnique=bool(it.get('unique')), limitCategory=it.get('limitCategory'), notTank=False, isBoP=it.get('bindType') == 1,
                    isBoE=it.get('bindType') == 2, classAllowlist=it.get('classAllowlist'), raceMask=None, factionRestriction=it.get('factionRestriction'),
                    requiredProfessionName=None, requiredProfessionSkill=None, craftedProfession=src.get('prof'), craftedSkill=src.get('skill'))
+        yield slots, row
+
+
+def main():
+    catalog = json.load(open(CATALOG, encoding='utf8'))
+    have = {i['id'] for rows in catalog.values() for i in rows}
+    wanted = lambda it: it['id'] not in have and it.get('phase') == 1 and it.get('sources') and not any('pvp' in s for s in it['sources'])
+    added = 0
+    for slots, row in catalog_rows(sys.argv[1], wanted):
         for slot in slots:
             catalog[slot].append({**row, 'slot': slot})
         added += 1

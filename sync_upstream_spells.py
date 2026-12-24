@@ -50,12 +50,16 @@ def load_upstream(root):
             cd=max(num(head, 'CooldownMs'), num(head, 'CategoryCooldownMs')) / 1000,
             power=int(num(powers, 'Type')), cost=num(powers, 'Cost'), pct=num(powers, 'CostPct'),
             threat=num(head, 'FlatThreat'),
-            tick_crit=bool(attr8 and int(attr8[1], 16) & 0x200), effects=effects)
+            tick_crit=bool(attr8 and int(attr8[1], 16) & 0x200), effects=effects,
+            refs=[int(x) for x in (re.search(r'RefIDs: \[\]int32\{([^}]*)\}', head) or ['', ''])[1].split(',') if x.strip()])
+    # Ranks that only a book teaches. The books are not in the game yet, and upstream's rotations do without them
+    books = open(os.path.join(root, 'sim/core/spelldata/book_ranks.go'), encoding='utf8').read()
+    books = {int(x) for x in re.findall(r'^\t(\d+): true', books, re.M)}
     ladders = {}
     for f in glob.glob(os.path.join(root, 'sim/*/spell_data_auto_gen.go')):
         cls = os.path.basename(os.path.dirname(f))
         for m in re.finditer(r'^\t(\w+):\s+spelldata\.Ranked\(([^)]*)\)', open(f, encoding='utf8').read(), re.M):
-            ladders[cls + '.' + m[1]] = [int(x) for x in m[2].split(',') if x.strip()]
+            ladders[cls + '.' + m[1]] = [int(x) for x in m[2].split(',') if x.strip() and int(x) not in books]
     return spells, ladders
 
 
@@ -80,18 +84,22 @@ MAP = {
     'rogue': '''sinister_strike SinisterStrike weapon|backstab Backstab weapon|hemorrhage Hemorrhage weapon
         rupture Rupture dot|blade_flurry BladeFlurry util|eviscerate Eviscerate direct|slice_and_dice SliceAndDice haste''',
     'mage': '''frostbolt Frostbolt direct|fireball Fireball both|fire_blast FireBlast direct|scorch Scorch direct
-        cone_of_cold ConeOfCold direct|pyroblast Pyroblast both''',
+        cone_of_cold ConeOfCold direct|pyroblast Pyroblast both|arcane_missiles ArcaneMissiles missiles
+        arcane_blast ArcaneBlast direct|arcane_wrath ArcaneWrath direct|ice_lance IceLance direct''',
     'hunter': '''aimed_shot AimedShot weapon|multi_shot MultiShot weapon|rapid_fire RapidFire haste
         arcane_shot ArcaneShot direct|serpent_sting SerpentSting dot''',
     'warlock': '''shadow_bolt ShadowBolt direct|corruption Corruption dot|curse_of_agony BaneOfAgony dot
-        immolate Immolate both|shadowburn Shadowburn direct|siphon_life SiphonLife dot|conflagrate Conflagrate direct''',
+        immolate Immolate both|shadowburn Shadowburn direct|siphon_life SiphonLife dot|conflagrate Conflagrate direct
+        incinerate Incinerate direct|bane_of_doom BaneOfDoom dot|wrack Wrack dot''',
     'priest': '''shadow_word_pain ShadowWordPain dot|mind_blast MindBlast direct|mind_flay MindFlay dot
-        devouring_plague DevouringPlague dot|smite Smite direct''',
+        devouring_plague DevouringPlague dot|smite Smite direct|shadow_word_death ShadowWordDeath direct''',
     'paladin': '''seal_of_command SealOfCommand util|consecration Consecration consecration|judgement Judgement judgement
-        hammer_of_wrath HammerOfWrath direct|holy_shield HolyShield holyshield''',
+        hammer_of_wrath HammerOfWrath direct|holy_shield HolyShield holyshield
+        holy_strike HolyStrike weapon|seal_of_fury SealOfFury sealfury''',
     'druid': '''maul Maul weapon|swipe Swipe direct|faerie_fire_feral FaerieFire armor|demoralizing_roar DemoralizingRoar util
         enrage Enrage util|claw Claw weapon|shred Shred weapon|rake Rake both|rip Rip dot
-        ferocious_bite FerociousBite bite|moonfire Moonfire both|starfire Starfire direct|wrath Wrath direct''',
+        ferocious_bite FerociousBite bite|moonfire Moonfire both|starfire Starfire direct|wrath Wrath direct
+        insect_swarm InsectSwarm dot|lacerate Lacerate dot|primal_bite PrimalBite weapon''',
 }
 # Talent abilities whose data row states no useful level
 LEVEL = {'stormstrike': 25, 'blade_flurry': 30}
@@ -185,6 +193,15 @@ def build(key, cls, ladder, shape, spells, ladders):
                 row['wpnPct'] = r4(pct['bp'] / 100)
             if weapon and weapon['kind'] == 'NORMALIZED_WEAPON_DMG':
                 row['normalized'] = True
+            if key == 'holy_strike':
+                row['sp'] = r4(weapon['sp'])
+        elif shape == 'missiles':  # one missile a second, each a spell of its own
+            add_direct(row, find(spells[ladders[cls + '.' + ladder + 'Triggered'][n - 1]], *HIT))
+            row['dur'] = r4(s['dur'])
+        elif shape == 'sealfury':  # adds a Holy hit to every swing, and has its own Judgement
+            swing, judged = find(spells[s['refs'][0]], *HIT), find(spells[int(s['effects'][2]['bp'])], *HIT)
+            add_direct(row, judged)
+            row.update(swingDmg=r4(swing['bp']), swingSp=r4(swing['sp']))
         elif shape == 'execute':
             e = s['effects'][0]
             row.update(baseDmg=r4(e['bp']), perRage=r4(e['amp'] * 10))
@@ -310,7 +327,7 @@ HEALS = {
 STANCE_THREAT = {'defensive': (7376, 127), 'battle': (7381, 127), 'bear': (21178, 127), 'righteousFury': (25780, 127), 'righteousFuryHoly': (25780, 2)}
 # Damage that comes from a triggered spell carries that spell's class flags, not the button's
 TRIGGERED = {'searing_totem': 'SearingTotemTriggered', 'magma_totem': 'MagmaTotemTriggered', 'fire_nova_totem': 'FireNovaTriggered',
-             'lightning_shield': 'LightningShieldTriggered', 'consecration': 'ConsecrationTriggered'}
+             'lightning_shield': 'LightningShieldTriggered', 'consecration': 'ConsecrationTriggered', 'arcane_missiles': 'ArcaneMissilesTriggered'}
 
 
 def talents(root, ladders):
@@ -437,7 +454,7 @@ def creature_dps(root):
     return [0] + [r4(float(d)) for l, d in re.findall(r'^\t(\d+):\s+\{Health: [\d.]+, Armor: [\d.]+, AutoAttackDps: ([\d.]+)', block, re.M) if int(l) <= 60]
 
 
-def mana_recovery(spells, db):
+def mana_recovery(spells, db, ladders):
     items = {c['id']: c for c in db['consumables']}
     icons = {c['id']: c['icon'] for c in db['itemIcons']}
 
@@ -459,6 +476,9 @@ def mana_recovery(spells, db):
                  for n, i in enumerate((1454, 1455, 1456, 11687, 11688, 11689), 1)],
         evocation=dict(minLvl=evo['lvl'], id=12051, dur=r4(evo['dur']), cd=r4(evo['cd']), regen=regen(evo)),
         innervate=dict(minLvl=inn['lvl'], id=29166, dur=r4(inn['dur']), cd=r4(inn['cd']), regen=regen(inn), manaPct=r4(inn['pct'])),
+        manaTide=[dict(minLvl=max(40, spells[a]['lvl']), id=a, mana=r4(spells[a]['cost']), restored=r4(int(spells[a]['dur'] / find(spells[b], 'PERIODIC_ENERGIZE')['every']) * find(spells[b], 'PERIODIC_ENERGIZE')['bp']),
+                       cd=r4(spells[a]['cd'])) for a, b in zip(ladders['shaman.ManaTideTotem'], ladders['shaman.ManaTideTotemTriggered'])],
+        shieldSpecPct=r4(spells[1310925]['effects'][0]['bp']),
         mageArmor=dict(minLvl=armor['lvl'], casting=r4(find(armor, 'MOD_MANA_REGEN_INTERRUPT')['bp'] / 100)))
 
 
@@ -661,7 +681,7 @@ def main():
         f'      {c}: {{\n' + ',\n'.join('        ' + n + ': ' + json.dumps(r) for n, r in rows.items()) + '\n      }' for c, rows in talents(root, ladders).items()) + '\n    };\n'
     data += '    const MANA_RECOVERY = {\n' + ',\n'.join(
         f'      {k}: ' + ('[\n' + ',\n'.join('        ' + js(x) for x in v) + '\n      ]' if isinstance(v, list) else js(v))
-        for k, v in mana_recovery(spells, db).items()) + '\n    };\n    // </upstream-stats>\n'
+        for k, v in mana_recovery(spells, db, ladders).items()) + '\n    };\n    // </upstream-stats>\n'
     old = re.compile(r'    // <upstream-stats>.*?// </upstream-stats>\n', re.S)
     html = old.sub(lambda m: data, html) if old.search(html) else html.replace('    const SPELL_ID_TO_KEY = {', data + '\n    const SPELL_ID_TO_KEY = {', 1)
     open(INDEX, 'wb').write((html.replace('\n', '\r\n') if crlf else html).encode('utf8'))
