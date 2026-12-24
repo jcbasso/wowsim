@@ -14543,7 +14543,6 @@
         if (!item || UNAVAILABLE_ITEM_IDS.has(itemId) || scRes.isOverlevel || scRes.isUnobtainableForChar || scRes.isProfessionIneligible || scRes.score === 0 || isDupQuest) {
           const itemName = item ? item.name : `Item #${itemId}`;
           console.warn(`[TwinkSim] Purging illegal/conflicting gear: '${itemName}' in slot ${slot} (${isDupQuest ? 'Duplicate quest reward choice' : (scRes.profReason || scRes.reason || 'Not allowed')}). Auto-replacing with valid BiS item.`);
-          
           const bopToggleEl = document.getElementById('src-filter-bop');
           const allowBoP = bopToggleEl ? bopToggleEl.checked : true;
           const candidates = (catalog[rawSlot] || []).filter(it => {
@@ -16941,7 +16940,6 @@
               }
             }
           }
-          
           // Auto unequip offhand if picking 2H weapon, or unequip 2H mainhand if picking an offhand
           if (activeSlotPicking === 'mainhand' && item.is2H) {
             currentGear['offhand'] = 0;
@@ -22354,39 +22352,15 @@
           level: currentLvl,
           buffs: activeBuffs || {},
           talents: (typeof getSerializedTalents === 'function') ? getSerializedTalents() : "-05203-",
-          rotation: (typeof currentRotation !== 'undefined') ? currentRotation : [],
+          custom_rotation: (typeof currentRotation !== 'undefined') ? currentRotation : [],
           rotation_preset: (typeof activeRotationPresetKey !== 'undefined') ? activeRotationPresetKey : 'burst',
           imbue: (typeof currentImbue !== 'undefined') ? currentImbue : 'FlametongueWeapon',
           scenarios: activeScenarios
         };
 
-        let data = null;
-        const isStaticHost = window.location.hostname.includes('github.io') || window.location.protocol === 'file:';
-
-        if (!isStaticHost) {
-          try {
-            const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 2000);
-            const resp = await fetch('/api/scenarios/simulate-suite', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(payload),
-              signal: controller.signal
-            });
-            clearTimeout(timeoutId);
-            if (resp.ok) {
-              data = await resp.json();
-            }
-          } catch (e) {
-            // Fall back to client simulation
-          }
-        }
-
-        if (!data) {
-          const t0 = performance.now();
-          data = await simulateSuiteInBrowser(payload, catalog, enchantsCatalog, buffsCatalog, onProgress);
-          data.execution_time_ms = Math.max(1, Math.round(performance.now() - t0));
-        }
+        const t0 = performance.now();
+        const data = await simulateSuiteInBrowser(payload, catalog, enchantsCatalog, buffsCatalog, onProgress);
+        data.execution_time_ms = Math.max(1, Math.round(performance.now() - t0));
 
         suiteResultsData = data;
         try {
@@ -22425,38 +22399,13 @@
         level: currentLvl,
         buffs: activeBuffs || {},
         talents: (typeof getSerializedTalents === 'function') ? getSerializedTalents() : "-05203-",
-        rotation: (typeof currentRotation !== 'undefined') ? currentRotation : [],
+        custom_rotation: (typeof currentRotation !== 'undefined') ? currentRotation : [],
         rotation_preset: (typeof activeRotationPresetKey !== 'undefined') ? activeRotationPresetKey : 'burst',
         imbue: (typeof currentImbue !== 'undefined') ? currentImbue : 'FlametongueWeapon',
         scenarios: [target]
       };
 
-      let res = null;
-      const isStaticHost = window.location.hostname.includes('github.io') || window.location.protocol === 'file:';
-
-      if (!isStaticHost) {
-        try {
-          const controller = new AbortController();
-          const timeoutId = setTimeout(() => controller.abort(), 1500);
-          const resp = await fetch('/api/scenarios/simulate-suite', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload),
-            signal: controller.signal
-          });
-          clearTimeout(timeoutId);
-          if (resp.ok) {
-            const suite = await resp.json();
-            if (suite && suite.results && suite.results.length > 0) {
-              res = suite.results[0];
-            }
-          }
-        } catch (e) {}
-      }
-
-      if (!res) {
-        res = await simulateSingleScenarioInBrowser(target, payload, catalog, enchantsCatalog, buffsCatalog);
-      }
+      const res = await simulateSingleScenarioInBrowser(target, payload, catalog, enchantsCatalog, buffsCatalog);
 
       if (res) {
         if (!suiteResultsData) {

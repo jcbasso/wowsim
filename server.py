@@ -493,8 +493,20 @@ def build_bonus_stats_proto(bonus_dict):
     stats_arr[31] = float(bonus_dict.get("MP5", 0))
     return stats_arr
 
+# wowsimcli is wowsims/forever's engine. It only knows level 60 characters, and this server only fills in an
+# Enhancement Shaman, so anything else would come back as numbers for the wrong character.
+CLI_LEVEL = 60
+
+def require_supported_character(req):
+    if req.level != CLI_LEVEL:
+        raise HTTPException(status_code=422, detail=f"wowsimcli only simulates level {CLI_LEVEL}, not level {req.level}. Use the page's own simulator for other levels.")
+    if req.characterClass != "shaman" or req.spec != "enhancement":
+        raise HTTPException(status_code=422, detail="This endpoint only simulates Enhancement Shamans. Use the page's own simulator for other classes and specs.")
+
 class SimRequest(BaseModel):
-    level: int = 19
+    characterClass: str = "shaman"
+    spec: str = "enhancement"
+    level: int = CLI_LEVEL
     imbue: str = "FlametongueWeapon"  # "FlametongueWeapon", "RockbiterWeapon", "FrostbrandWeapon"
     talents: str = "-05203-"
     rotation_preset: str = "burst"    # "burst", "smart", "earth_only", "flame_only", "no_totem", "melee_only"
@@ -536,6 +548,7 @@ def get_scenarios(request: Request):
 
 @app.post("/api/simulate")
 def simulate(req: SimRequest):
+    require_supported_character(req)
     sim_cache_key = hashlib.md5(json.dumps(req.dict(), sort_keys=True).encode('utf-8')).hexdigest()
     if sim_cache_key in SIM_CACHE:
         return copy.deepcopy(SIM_CACHE[sim_cache_key])
@@ -1328,7 +1341,9 @@ def simulate(req: SimRequest):
 
 # --- MULTI-ENVIRONMENT & SCENARIO LAB RUNNER ---
 class ScenarioSuiteRequest(BaseModel):
-    level: int = 19
+    characterClass: str = "shaman"
+    spec: str = "enhancement"
+    level: int = CLI_LEVEL
     imbue: str = "FlametongueWeapon"
     talents: str = "-05203-"
     rotation_preset: str = "burst"
@@ -1631,6 +1646,7 @@ def run_single_scenario_sim(scenario: Dict[str, Any], req: ScenarioSuiteRequest)
 
 @app.post("/api/scenarios/simulate-suite")
 def simulate_suite(req: ScenarioSuiteRequest):
+    require_supported_character(req)
     start_t = time.time()
     suite_cache_key = hashlib.md5(json.dumps(req.dict(), sort_keys=True).encode('utf-8')).hexdigest()
     if suite_cache_key in SIM_CACHE:
