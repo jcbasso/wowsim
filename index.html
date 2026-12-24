@@ -8137,110 +8137,110 @@
       mortal_strike: {
         baseName: "Mortal Strike", icon: "ability_warrior_savageblow", school: "Physical", minLvl: 40,
         ranks: [
-          { rank: 1, minLvl: 40, bonusDmg: 85, rageCost: 30 },
-          { rank: 2, minLvl: 48, bonusDmg: 110, rageCost: 30 },
-          { rank: 3, minLvl: 56, bonusDmg: 135, rageCost: 30 },
-          { rank: 4, minLvl: 60, bonusDmg: 160, rageCost: 30 }
+          { rank: 1, minLvl: 40, id: 12294, rageCost: 30, cd: 6, bonusDmg: 85, wpnPct: 1.5, normalized: true },
+          { rank: 2, minLvl: 48, id: 21551, rageCost: 30, cd: 6, bonusDmg: 110, wpnPct: 1.5, normalized: true },
+          { rank: 3, minLvl: 54, id: 21552, rageCost: 30, cd: 6, bonusDmg: 135, wpnPct: 1.5, normalized: true },
+          { rank: 4, minLvl: 60, id: 21553, rageCost: 30, cd: 6, bonusDmg: 160, wpnPct: 1.5, normalized: true }
         ]
       },
       bloodthirst: {
         baseName: "Bloodthirst", icon: "spell_nature_bloodlust", school: "Physical", minLvl: 40,
         ranks: [
-          { rank: 1, minLvl: 40, apRatio: 0.45, rageCost: 30 },
-          { rank: 2, minLvl: 48, apRatio: 0.48, rageCost: 30 },
-          { rank: 3, minLvl: 54, apRatio: 0.50, rageCost: 30 },
-          { rank: 4, minLvl: 60, apRatio: 0.55, rageCost: 30 }
+          { rank: 1, minLvl: 40, id: 23881, rageCost: 30, cd: 6, minD: 30, maxD: 30, ap: 0.45 },
+          { rank: 2, minLvl: 48, id: 23892, rageCost: 30, cd: 6, minD: 37, maxD: 37, ap: 0.45 },
+          { rank: 3, minLvl: 54, id: 23893, rageCost: 30, cd: 6, minD: 43, maxD: 43, ap: 0.45 },
+          { rank: 4, minLvl: 60, id: 23894, rageCost: 30, cd: 6, minD: 48, maxD: 48, ap: 0.45 }
         ]
       },
       shield_slam: {
         baseName: "Shield Slam", icon: "inv_shield_05", school: "Physical", minLvl: 40,
         ranks: [
-          { rank: 1, minLvl: 40, baseDmg: 225, rageCost: 20 },
-          { rank: 2, minLvl: 48, baseDmg: 265, rageCost: 20 },
-          { rank: 3, minLvl: 54, baseDmg: 305, rageCost: 20 },
-          { rank: 4, minLvl: 60, baseDmg: 345, rageCost: 20 }
+          { rank: 1, minLvl: 40, id: 23922, rageCost: 20, cd: 6, minD: 420.6522, maxD: 439.3478 },
+          { rank: 2, minLvl: 48, id: 23923, rageCost: 20, cd: 6, minD: 493.7778, maxD: 516.2222 },
+          { rank: 3, minLvl: 54, id: 23924, rageCost: 20, cd: 6, minD: 566.9032, maxD: 593.0968 },
+          { rank: 4, minLvl: 60, id: 23925, rageCost: 20, cd: 6, minD: 640.0286, maxD: 669.9714 }
         ]
       },
       execute: {
         baseName: "Execute", icon: "inv_sword_48", school: "Physical", minLvl: 24,
         ranks: [
-          { rank: 1, minLvl: 24, baseDmg: 125, perRage: 3, rageCost: 15 },
-          { rank: 2, minLvl: 32, baseDmg: 200, perRage: 6, rageCost: 15 },
-          { rank: 3, minLvl: 40, baseDmg: 325, perRage: 9, rageCost: 15 },
-          { rank: 4, minLvl: 48, baseDmg: 450, perRage: 12, rageCost: 15 },
-          { rank: 5, minLvl: 56, baseDmg: 600, perRage: 15, rageCost: 15 }
+          { rank: 1, minLvl: 24, id: 5308, rageCost: 15, baseDmg: 125, perRage: 3 },
+          { rank: 2, minLvl: 32, id: 20658, rageCost: 15, baseDmg: 200, perRage: 6 },
+          { rank: 3, minLvl: 40, id: 20660, rageCost: 15, baseDmg: 325, perRage: 9 },
+          { rank: 4, minLvl: 48, id: 20661, rageCost: 15, baseDmg: 450, perRage: 12 },
+          { rank: 5, minLvl: 56, id: 20662, rageCost: 15, baseDmg: 600, perRage: 15 }
         ]
       },
       slam: {
-        baseName: "Slam", icon: "ability_warrior_decisivestrike", school: "Physical", minLvl: 30,
+        baseName: "Slam", icon: "ability_warrior_decisivestrike", school: "Physical", minLvl: 20,
         ranks: [
-          { rank: 1, minLvl: 30, bonusDmg: 32, rageCost: 15 },
-          { rank: 2, minLvl: 38, bonusDmg: 43, rageCost: 15 },
-          { rank: 3, minLvl: 46, bonusDmg: 68, rageCost: 15 },
-          { rank: 4, minLvl: 54, bonusDmg: 87, rageCost: 15 }
+          { rank: 1, minLvl: 20, id: 1240193, rageCost: 15, cast: 1.5, cd: 15, bonusDmg: 16 },
+          { rank: 2, minLvl: 30, id: 1464, rageCost: 15, cast: 1.5, cd: 15, bonusDmg: 32 },
+          { rank: 3, minLvl: 38, id: 8820, rageCost: 15, cast: 1.5, cd: 15, bonusDmg: 43 },
+          { rank: 4, minLvl: 46, id: 11604, rageCost: 15, cast: 1.5, cd: 15, bonusDmg: 68 },
+          { rank: 5, minLvl: 54, id: 11605, rageCost: 15, cast: 1.5, cd: 15, bonusDmg: 87 }
         ]
       },
       overpower: {
         baseName: "Overpower", icon: "ability_meleedamage", school: "Physical", minLvl: 12,
         ranks: [
-          { rank: 1, minLvl: 12, bonusDmg: 5, rageCost: 5 },
-          { rank: 2, minLvl: 20, bonusDmg: 15, rageCost: 5 },
-          { rank: 3, minLvl: 30, bonusDmg: 25, rageCost: 5 },
-          { rank: 4, minLvl: 44, bonusDmg: 35, rageCost: 5 }
+          { rank: 1, minLvl: 12, id: 7384, rageCost: 5, cd: 5, bonusDmg: 5, normalized: true },
+          { rank: 2, minLvl: 28, id: 7887, rageCost: 5, cd: 5, bonusDmg: 15, normalized: true },
+          { rank: 3, minLvl: 44, id: 11584, rageCost: 5, cd: 5, bonusDmg: 25, normalized: true },
+          { rank: 4, minLvl: 60, id: 11585, rageCost: 5, cd: 5, bonusDmg: 35, normalized: true }
         ]
       },
       heroic_strike: {
         baseName: "Heroic Strike", icon: "ability_rogue_ambush", school: "Physical", minLvl: 1,
         ranks: [
-          { rank: 1, minLvl: 1, bonusDmg: 11, rageCost: 15 },
-          { rank: 2, minLvl: 8, bonusDmg: 21, rageCost: 15 },
-          { rank: 3, minLvl: 16, bonusDmg: 32, rageCost: 15 },
-          { rank: 4, minLvl: 24, bonusDmg: 44, rageCost: 15 },
-          { rank: 5, minLvl: 32, bonusDmg: 58, rageCost: 15 },
-          { rank: 6, minLvl: 40, bonusDmg: 80, rageCost: 15 },
-          { rank: 7, minLvl: 48, bonusDmg: 110, rageCost: 15 },
-          { rank: 8, minLvl: 56, bonusDmg: 138, rageCost: 15 },
-          { rank: 9, minLvl: 60, bonusDmg: 157, rageCost: 15 }
+          { rank: 1, minLvl: 1, id: 78, rageCost: 15, bonusDmg: 11 },
+          { rank: 2, minLvl: 8, id: 284, rageCost: 15, bonusDmg: 21 },
+          { rank: 3, minLvl: 16, id: 285, rageCost: 15, bonusDmg: 32 },
+          { rank: 4, minLvl: 24, id: 1608, rageCost: 15, bonusDmg: 44 },
+          { rank: 5, minLvl: 32, id: 11564, rageCost: 15, bonusDmg: 58 },
+          { rank: 6, minLvl: 40, id: 11565, rageCost: 15, bonusDmg: 80 },
+          { rank: 7, minLvl: 48, id: 11566, rageCost: 15, bonusDmg: 111 },
+          { rank: 8, minLvl: 56, id: 11567, rageCost: 15, bonusDmg: 138 },
+          { rank: 9, minLvl: 60, id: 25286, rageCost: 15, bonusDmg: 157 }
         ]
       },
       rend: {
         baseName: "Rend", icon: "ability_gouge", school: "Physical", minLvl: 4,
         ranks: [
-          { rank: 1, minLvl: 4, dotDmg: 15, duration: 9 },
-          { rank: 2, minLvl: 10, dotDmg: 28, duration: 12 },
-          { rank: 3, minLvl: 18, dotDmg: 45, duration: 15 },
-          { rank: 4, minLvl: 26, dotDmg: 66, duration: 18 },
-          { rank: 5, minLvl: 34, dotDmg: 90, duration: 21 },
-          { rank: 6, minLvl: 42, dotDmg: 117, duration: 21 },
-          { rank: 7, minLvl: 50, dotDmg: 147, duration: 21 },
-          { rank: 8, minLvl: 58, dotDmg: 180, duration: 21 }
+          { rank: 1, minLvl: 4, id: 772, rageCost: 10, tick: 5, tickEvery: 3, dur: 9, tickAp: 0.02, tickCrit: true },
+          { rank: 2, minLvl: 10, id: 6546, rageCost: 10, tick: 7, tickEvery: 3, dur: 12, tickAp: 0.02, tickCrit: true },
+          { rank: 3, minLvl: 20, id: 6547, rageCost: 10, tick: 9, tickEvery: 3, dur: 15, tickAp: 0.02, tickCrit: true },
+          { rank: 4, minLvl: 30, id: 6548, rageCost: 10, tick: 11, tickEvery: 3, dur: 18, tickAp: 0.02, tickCrit: true },
+          { rank: 5, minLvl: 40, id: 11572, rageCost: 10, tick: 14, tickEvery: 3, dur: 21, tickAp: 0.02, tickCrit: true },
+          { rank: 6, minLvl: 50, id: 11573, rageCost: 10, tick: 18, tickEvery: 3, dur: 21, tickAp: 0.02, tickCrit: true },
+          { rank: 7, minLvl: 60, id: 11574, rageCost: 10, tick: 21, tickEvery: 3, dur: 21, tickAp: 0.02, tickCrit: true }
         ]
       },
       whirlwind: {
         baseName: "Whirlwind", icon: "ability_whirlwind", school: "Physical", minLvl: 36,
         ranks: [
-          { rank: 1, minLvl: 36, rageCost: 25 }
+          { rank: 1, minLvl: 36, id: 1680, rageCost: 25, cd: 10, bonusDmg: 0, normalized: true }
         ]
       },
       revenge: {
         baseName: "Revenge", icon: "ability_warrior_revenge", school: "Physical", minLvl: 14,
         ranks: [
-          { rank: 1, minLvl: 14, baseDmg: 12, rageCost: 5 },
-          { rank: 2, minLvl: 24, baseDmg: 22, rageCost: 5 },
-          { rank: 3, minLvl: 34, baseDmg: 38, rageCost: 5 },
-          { rank: 4, minLvl: 44, baseDmg: 58, rageCost: 5 },
-          { rank: 5, minLvl: 54, baseDmg: 80, rageCost: 5 },
-          { rank: 6, minLvl: 60, baseDmg: 95, rageCost: 5 }
+          { rank: 1, minLvl: 14, id: 6572, rageCost: 5, cd: 5, minD: 20.3077, maxD: 23.6923, ap: 0.25 },
+          { rank: 2, minLvl: 24, id: 6574, rageCost: 5, cd: 5, minD: 30.6, maxD: 37.4, ap: 0.25 },
+          { rank: 3, minLvl: 34, id: 7379, rageCost: 5, cd: 5, minD: 42.8571, maxD: 53.1429, ap: 0.25 },
+          { rank: 4, minLvl: 44, id: 11600, rageCost: 5, cd: 5, minD: 73.4583, maxD: 90.5417, ap: 0.25 },
+          { rank: 5, minLvl: 54, id: 11601, rageCost: 5, cd: 5, minD: 109.0704, maxD: 132.9296, ap: 0.25 },
+          { rank: 6, minLvl: 60, id: 25288, rageCost: 5, cd: 5, minD: 137.7, maxD: 168.3, ap: 0.25 }
         ]
       },
       sunder_armor: {
         baseName: "Sunder Armor", icon: "ability_warrior_sunder", school: "Physical", minLvl: 10,
         ranks: [
-          { rank: 1, minLvl: 10, armorRed: 90, rageCost: 15 },
-          { rank: 2, minLvl: 22, armorRed: 180, rageCost: 15 },
-          { rank: 3, minLvl: 34, armorRed: 270, rageCost: 15 },
-          { rank: 4, minLvl: 46, armorRed: 360, rageCost: 15 },
-          { rank: 5, minLvl: 58, armorRed: 450, rageCost: 15 }
+          { rank: 1, minLvl: 10, id: 7386, rageCost: 15, armorRed: 90 },
+          { rank: 2, minLvl: 22, id: 7405, rageCost: 15, armorRed: 180 },
+          { rank: 3, minLvl: 34, id: 8380, rageCost: 15, armorRed: 270 },
+          { rank: 4, minLvl: 46, id: 11596, rageCost: 15, armorRed: 360 },
+          { rank: 5, minLvl: 58, id: 11597, rageCost: 15, armorRed: 450 }
         ]
       },
 
@@ -8248,215 +8248,231 @@
       earth_shock: {
         baseName: "Earth Shock", icon: "spell_nature_earthshock", school: "Nature", minLvl: 4,
         ranks: [
-          { rank: 1, minLvl: 4, minD: 19, maxD: 22, mana: 30 },
-          { rank: 2, minLvl: 14, minD: 39, maxD: 43, mana: 50 },
-          { rank: 3, minLvl: 24, minD: 64, maxD: 69, mana: 70 },
-          { rank: 4, minLvl: 36, minD: 125, maxD: 132, mana: 90 },
-          { rank: 5, minLvl: 48, minD: 212, maxD: 224, mana: 115 },
-          { rank: 6, minLvl: 60, minD: 330, maxD: 350, mana: 145 },
-          { rank: 7, minLvl: 60, minD: 385, maxD: 408, mana: 165 }
+          { rank: 1, minLvl: 4, id: 8042, mana: 30, cd: 6, minD: 18.8889, maxD: 21.1111, sp: 0.386, grow: { minD: 0.5, maxD: 0.5 }, growFrom: 4, growTo: 9 },
+          { rank: 2, minLvl: 8, id: 8044, mana: 50, cd: 6, minD: 34.9091, maxD: 37.0909, sp: 0.386, grow: { minD: 0.7, maxD: 0.7 }, growFrom: 8, growTo: 13 },
+          { rank: 3, minLvl: 14, id: 8045, mana: 85, cd: 6, minD: 64.8387, maxD: 69.1613, sp: 0.386, grow: { minD: 0.9, maxD: 0.9 }, growFrom: 14, growTo: 19 },
+          { rank: 4, minLvl: 24, id: 8046, mana: 145, cd: 6, minD: 125.7724, maxD: 134.2276, sp: 0.386, grow: { minD: 1.1, maxD: 1.1 }, growFrom: 24, growTo: 29 },
+          { rank: 5, minLvl: 36, id: 10412, mana: 240, cd: 6, minD: 234.6983, maxD: 249.3017, sp: 0.386, grow: { minD: 1.3, maxD: 1.3 }, growFrom: 36, growTo: 41 },
+          { rank: 6, minLvl: 48, id: 10413, mana: 345, cd: 6, minD: 371.6135, maxD: 394.3865, sp: 0.386, grow: { minD: 1.6, maxD: 1.6 }, growFrom: 48, growTo: 53 },
+          { rank: 7, minLvl: 60, id: 10414, mana: 450, cd: 6, minD: 517, maxD: 545, sp: 0.386, grow: { minD: 3.4, maxD: 3.4 }, growFrom: 60, growTo: 65 }
         ]
       },
       flame_shock: {
         baseName: "Flame Shock", icon: "spell_fire_flameshock", school: "Fire", minLvl: 10,
         ranks: [
-          { rank: 1, minLvl: 10, directMin: 15, directMax: 18, dotTick: 4, mana: 45 },
-          { rank: 2, minLvl: 18, directMin: 25, directMax: 29, dotTick: 7, mana: 55 },
-          { rank: 3, minLvl: 28, directMin: 45, directMax: 51, dotTick: 12, mana: 85 },
-          { rank: 4, minLvl: 40, directMin: 80, directMax: 90, dotTick: 20, mana: 115 },
-          { rank: 5, minLvl: 52, directMin: 135, directMax: 149, dotTick: 32, mana: 160 },
-          { rank: 6, minLvl: 60, directMin: 205, directMax: 225, dotTick: 48, mana: 210 }
+          { rank: 1, minLvl: 10, id: 8050, mana: 55, cd: 6, minD: 25, maxD: 25, sp: 0.214, grow: { minD: 0.8, maxD: 0.8 }, growFrom: 10, growTo: 15, tick: 7, tickEvery: 3, dur: 12, tickSp: 0.1, tickCrit: true },
+          { rank: 2, minLvl: 18, id: 8052, mana: 95, cd: 6, minD: 51, maxD: 51, sp: 0.214, grow: { minD: 1, maxD: 1 }, growFrom: 18, growTo: 23, tick: 12, tickEvery: 3, dur: 12, tickSp: 0.1, tickCrit: true },
+          { rank: 3, minLvl: 28, id: 8053, mana: 160, cd: 6, minD: 95, maxD: 95, sp: 0.214, grow: { minD: 1.2, maxD: 1.2 }, growFrom: 28, growTo: 33, tick: 24, tickEvery: 3, dur: 12, tickSp: 0.1, tickCrit: true },
+          { rank: 4, minLvl: 40, id: 10447, mana: 250, cd: 6, minD: 164, maxD: 164, sp: 0.214, grow: { minD: 1.4, maxD: 1.4 }, growFrom: 40, growTo: 45, tick: 42, tickEvery: 3, dur: 12, tickSp: 0.1, tickCrit: true },
+          { rank: 5, minLvl: 52, id: 10448, mana: 345, cd: 6, minD: 245, maxD: 245, sp: 0.214, grow: { minD: 1.7, maxD: 1.7 }, growFrom: 52, growTo: 57, tick: 64, tickEvery: 3, dur: 12, tickSp: 0.1, tickCrit: true },
+          { rank: 6, minLvl: 60, id: 29228, mana: 410, cd: 6, minD: 292, maxD: 292, sp: 0.214, grow: { minD: 3.8, maxD: 3.8 }, growFrom: 60, growTo: 67, tick: 80, tickEvery: 3, dur: 12, tickSp: 0.1, tickCrit: true }
         ]
       },
       frost_shock: {
         baseName: "Frost Shock", icon: "spell_frost_frostshock", school: "Frost", minLvl: 20,
         ranks: [
-          { rank: 1, minLvl: 20, minD: 95, maxD: 103, mana: 115 },
-          { rank: 2, minLvl: 34, minD: 215, maxD: 230, mana: 225 },
-          { rank: 3, minLvl: 46, minD: 345, maxD: 368, mana: 325 },
-          { rank: 4, minLvl: 58, minD: 492, maxD: 520, mana: 430 }
+          { rank: 1, minLvl: 20, id: 8056, mana: 115, cd: 6, minD: 94.8043, maxD: 101.1957, sp: 0.386, grow: { minD: 0.9, maxD: 0.9 }, growFrom: 20, growTo: 25 },
+          { rank: 2, minLvl: 34, id: 8058, mana: 225, cd: 6, minD: 214.7042, maxD: 229.2958, sp: 0.386, grow: { minD: 1.3, maxD: 1.3 }, growFrom: 34, growTo: 39 },
+          { rank: 3, minLvl: 46, id: 10472, mana: 325, cd: 6, minD: 344.6501, maxD: 365.3499, sp: 0.386, grow: { minD: 1.5, maxD: 1.5 }, growFrom: 46, growTo: 51 },
+          { rank: 4, minLvl: 58, id: 10473, mana: 430, cd: 6, minD: 491.832, maxD: 520.168, sp: 0.386, grow: { minD: 1.8, maxD: 1.8 }, growFrom: 58, growTo: 63 }
         ]
       },
       chain_lightning: {
         baseName: "Chain Lightning", icon: "spell_nature_chainlightning", school: "Nature", minLvl: 32,
         ranks: [
-          { rank: 1, minLvl: 32, minD: 196, maxD: 222, mana: 280 },
-          { rank: 2, minLvl: 40, minD: 283, maxD: 320, mana: 380 },
-          { rank: 3, minLvl: 48, minD: 389, maxD: 438, mana: 490 },
-          { rank: 4, minLvl: 56, minD: 505, maxD: 569, mana: 605 }
+          { rank: 1, minLvl: 32, id: 421, mana: 245, cast: 2.5, cd: 6, minD: 201.299, maxD: 228.701, sp: 0.714, grow: { minD: 1.4, maxD: 1.4 }, growFrom: 32, growTo: 37 },
+          { rank: 2, minLvl: 40, id: 930, mana: 360, cast: 2.5, cd: 6, minD: 327.8776, maxD: 368.1224, sp: 0.714, grow: { minD: 2.2, maxD: 2.2 }, growFrom: 40, growTo: 45 },
+          { rank: 3, minLvl: 48, id: 2860, mana: 425, cast: 2.5, cd: 6, minD: 403.4514, maxD: 452.5486, sp: 0.714, grow: { minD: 2.7, maxD: 2.7 }, growFrom: 48, growTo: 53 },
+          { rank: 4, minLvl: 56, id: 10605, mana: 495, cast: 2.5, cd: 6, minD: 481.6667, maxD: 538.3333, sp: 0.714, grow: { minD: 3.3, maxD: 3.3 }, growFrom: 56, growTo: 61 }
         ]
       },
       lightning_bolt: {
         baseName: "Lightning Bolt", icon: "spell_nature_lightning", school: "Nature", minLvl: 1,
         ranks: [
-          { rank: 1, minLvl: 1, minD: 15, maxD: 18, mana: 15 },
-          { rank: 2, minLvl: 8, minD: 28, maxD: 33, mana: 30 },
-          { rank: 3, minLvl: 14, minD: 48, maxD: 57, mana: 45 },
-          { rank: 4, minLvl: 20, minD: 88, maxD: 100, mana: 75 },
-          { rank: 5, minLvl: 26, minD: 131, maxD: 149, mana: 105 },
-          { rank: 6, minLvl: 32, minD: 179, maxD: 202, mana: 135 },
-          { rank: 7, minLvl: 38, minD: 235, maxD: 265, mana: 165 },
-          { rank: 8, minLvl: 44, minD: 292, maxD: 329, mana: 195 },
-          { rank: 9, minLvl: 50, minD: 363, maxD: 409, mana: 230 },
-          { rank: 10, minLvl: 56, minD: 429, maxD: 481, mana: 265 }
+          { rank: 1, minLvl: 1, id: 403, mana: 15, cast: 1.5, minD: 14.8571, maxD: 17.1429, sp: 0.429, grow: { minD: 0.1, maxD: 0.1 }, growFrom: 1, growTo: 6 },
+          { rank: 2, minLvl: 8, id: 529, mana: 30, cast: 2, minD: 27.8571, maxD: 32.1429, sp: 0.571, grow: { minD: 0.1, maxD: 0.1 }, growFrom: 8, growTo: 13 },
+          { rank: 3, minLvl: 14, id: 548, mana: 45, cast: 2.5, minD: 47.7551, maxD: 56.2449, sp: 0.714, grow: { minD: 0.3, maxD: 0.3 }, growFrom: 14, growTo: 19 },
+          { rank: 4, minLvl: 20, id: 915, mana: 60, cast: 2.5, minD: 68.0787, maxD: 77.9213, sp: 0.714, grow: { minD: 0.5, maxD: 0.5 }, growFrom: 20, growTo: 25 },
+          { rank: 5, minLvl: 26, id: 943, mana: 85, cast: 2.5, minD: 101.6791, maxD: 116.3209, sp: 0.714, grow: { minD: 0.7, maxD: 0.7 }, growFrom: 26, growTo: 31 },
+          { rank: 6, minLvl: 32, id: 6041, mana: 110, cast: 2.5, minD: 139.1038, maxD: 156.8962, sp: 0.714, grow: { minD: 1, maxD: 1 }, growFrom: 32, growTo: 37 },
+          { rank: 7, minLvl: 38, id: 10391, mana: 135, cast: 2.5, minD: 182.7303, maxD: 205.2697, sp: 0.714, grow: { minD: 1, maxD: 1 }, growFrom: 38, growTo: 43 },
+          { rank: 8, minLvl: 44, id: 10392, mana: 160, cast: 2.5, minD: 226.3545, maxD: 253.6455, sp: 0.714, grow: { minD: 1.5, maxD: 1.5 }, growFrom: 44, growTo: 49 },
+          { rank: 9, minLvl: 50, id: 15207, mana: 190, cast: 2.5, minD: 278.1658, maxD: 311.8342, sp: 0.714, grow: { minD: 1.6, maxD: 1.6 }, growFrom: 50, growTo: 55 },
+          { rank: 10, minLvl: 56, id: 15208, mana: 220, cast: 2.5, minD: 333.8758, maxD: 372.1242, sp: 0.714, grow: { minD: 2.1, maxD: 2.1 }, growFrom: 56, growTo: 61 }
         ]
       },
       stormstrike: {
         baseName: "Stormstrike", icon: "ability_shaman_stormstrike", school: "Physical", minLvl: 25,
         ranks: [
-          { rank: 1, minLvl: 25, manaCost: 65 }
+          { rank: 1, minLvl: 25, id: 17364, manaPct: 8, cd: 8, bonusDmg: 0, wpnPct: 1, normalized: true }
         ]
       },
       searing_totem: {
         baseName: "Searing Totem", icon: "spell_fire_searingtotem", school: "Fire", minLvl: 10,
         ranks: [
-          { rank: 1, minLvl: 10, minD: 9, maxD: 11, mana: 40 },
-          { rank: 2, minLvl: 20, minD: 14, maxD: 18, mana: 60 },
-          { rank: 3, minLvl: 30, minD: 20, maxD: 26, mana: 90 },
-          { rank: 4, minLvl: 40, minD: 29, maxD: 37, mana: 120 },
-          { rank: 5, minLvl: 50, minD: 37, maxD: 49, mana: 150 },
-          { rank: 6, minLvl: 60, minD: 40, maxD: 54, mana: 170 }
+          { rank: 1, minLvl: 10, id: 3599, mana: 25, minD: 9, maxD: 11, sp: 0.017, dur: 30, tickEvery: 2.425 },
+          { rank: 2, minLvl: 20, id: 6363, mana: 45, minD: 13, maxD: 17, sp: 0.017, dur: 35, tickEvery: 2.425 },
+          { rank: 3, minLvl: 30, id: 6364, mana: 75, minD: 19, maxD: 25, sp: 0.017, dur: 40, tickEvery: 2.425 },
+          { rank: 4, minLvl: 40, id: 6365, mana: 110, minD: 26, maxD: 34, sp: 0.017, dur: 45, tickEvery: 2.425 },
+          { rank: 5, minLvl: 50, id: 10437, mana: 145, minD: 33, maxD: 45, sp: 0.017, dur: 50, tickEvery: 2.425 },
+          { rank: 6, minLvl: 60, id: 10438, mana: 170, minD: 40, maxD: 54, sp: 0.017, dur: 55, tickEvery: 2.425 }
         ]
       },
       fire_nova_totem: {
         baseName: "Fire Nova Totem", icon: "spell_fire_sealoffire", school: "Fire", minLvl: 12,
         ranks: [
-          { rank: 1, minLvl: 12, minD: 53, maxD: 62, mana: 75 },
-          { rank: 2, minLvl: 22, minD: 110, maxD: 126, mana: 140 },
-          { rank: 3, minLvl: 32, minD: 196, maxD: 222, mana: 230 },
-          { rank: 4, minLvl: 42, minD: 298, maxD: 336, mana: 325 },
-          { rank: 5, minLvl: 52, minD: 418, maxD: 468, mana: 430 }
+          { rank: 1, minLvl: 12, id: 408341, mana: 65, cd: 10, minD: 30.4615, maxD: 35.5385, sp: 0.143, grow: { minD: 0.4, maxD: 0.4 }, growFrom: 12, growTo: 17 },
+          { rank: 2, minLvl: 22, id: 408342, mana: 120, cd: 10, minD: 51.4679, maxD: 58.5321, sp: 0.143, grow: { minD: 0.6, maxD: 0.6 }, growFrom: 22, growTo: 27 },
+          { rank: 3, minLvl: 32, id: 408343, mana: 210, cd: 10, minD: 122.0408, maxD: 137.9592, sp: 0.143, grow: { minD: 0.9, maxD: 0.9 }, growFrom: 32, growTo: 37 },
+          { rank: 4, minLvl: 42, id: 408344, mana: 290, cd: 10, minD: 168.2241, maxD: 189.7759, sp: 0.143, grow: { minD: 1.1, maxD: 1.1 }, growFrom: 42, growTo: 47 },
+          { rank: 5, minLvl: 52, id: 408345, mana: 375, cd: 10, minD: 225.8807, maxD: 252.1193, sp: 0.143, grow: { minD: 1.3, maxD: 1.3 }, growFrom: 52, growTo: 57 }
         ]
       },
       magma_totem: {
         baseName: "Magma Totem", icon: "spell_fire_selfdestruct", school: "Fire", minLvl: 26,
         ranks: [
-          { rank: 1, minLvl: 26, pulseD: 22, mana: 140 },
-          { rank: 2, minLvl: 36, pulseD: 37, mana: 210 },
-          { rank: 3, minLvl: 46, pulseD: 54, mana: 295 },
-          { rank: 4, minLvl: 56, pulseD: 75, mana: 380 }
+          { rank: 1, minLvl: 26, id: 8190, mana: 230, minD: 20, maxD: 20, sp: 0.033, dur: 20, tickEvery: 2 },
+          { rank: 2, minLvl: 36, id: 10585, mana: 360, minD: 35, maxD: 35, sp: 0.033, dur: 20, tickEvery: 2 },
+          { rank: 3, minLvl: 46, id: 10586, mana: 500, minD: 52, maxD: 52, sp: 0.033, dur: 20, tickEvery: 2 },
+          { rank: 4, minLvl: 56, id: 10587, mana: 650, minD: 73, maxD: 73, sp: 0.033, dur: 20, tickEvery: 2 }
         ]
       },
       windfury_totem: {
         baseName: "Windfury Totem", icon: "spell_nature_windfury", school: "Nature", minLvl: 32,
         ranks: [
-          { rank: 1, minLvl: 32, apBonus: 122, mana: 115 },
-          { rank: 2, minLvl: 42, apBonus: 229, mana: 175 },
-          { rank: 3, minLvl: 52, apBonus: 315, mana: 250 }
+          { rank: 1, minLvl: 32, id: 8512, mana: 115, apBonus: 95 },
+          { rank: 2, minLvl: 42, id: 10613, mana: 175, apBonus: 179 },
+          { rank: 3, minLvl: 52, id: 10614, mana: 250, apBonus: 246 }
         ]
       },
       grace_of_air_totem: {
         baseName: "Grace of Air Totem", icon: "spell_nature_invisibilitytotem", school: "Nature", minLvl: 42,
         ranks: [
-          { rank: 1, minLvl: 42, agiBonus: 43, mana: 155 },
-          { rank: 2, minLvl: 54, agiBonus: 67, mana: 215 },
-          { rank: 3, minLvl: 60, agiBonus: 77, mana: 265 }
+          { rank: 1, minLvl: 42, id: 8835, mana: 155, agiBonus: 49 },
+          { rank: 2, minLvl: 56, id: 10627, mana: 250, agiBonus: 77 },
+          { rank: 3, minLvl: 60, id: 25359, mana: 310, agiBonus: 89 }
         ]
       },
       strength_of_earth_totem: {
         baseName: "Strength of Earth Totem", icon: "spell_nature_earthbindtotem", school: "Nature", minLvl: 10,
         ranks: [
-          { rank: 1, minLvl: 10, strBonus: 10, mana: 55 },
-          { rank: 2, minLvl: 24, strBonus: 20, mana: 95 },
-          { rank: 3, minLvl: 38, strBonus: 36, mana: 145 },
-          { rank: 4, minLvl: 52, strBonus: 61, mana: 210 },
-          { rank: 5, minLvl: 60, strBonus: 77, mana: 275 }
+          { rank: 1, minLvl: 10, id: 8075, mana: 25, strBonus: 7 },
+          { rank: 2, minLvl: 24, id: 8160, mana: 65, strBonus: 14 },
+          { rank: 3, minLvl: 38, id: 8161, mana: 125, strBonus: 25 },
+          { rank: 4, minLvl: 52, id: 10442, mana: 225, strBonus: 42 },
+          { rank: 5, minLvl: 60, id: 25361, mana: 275, strBonus: 53 }
         ]
       },
       stoneskin_totem: {
         baseName: "Stoneskin Totem", icon: "spell_nature_stoneskintotem", school: "Nature", minLvl: 4,
         ranks: [
-          { rank: 1, minLvl: 4, armorBonus: 30, mana: 30 },
-          { rank: 2, minLvl: 14, armorBonus: 60, mana: 55 },
-          { rank: 3, minLvl: 28, armorBonus: 115, mana: 90 },
-          { rank: 4, minLvl: 38, armorBonus: 170, mana: 130 },
-          { rank: 5, minLvl: 48, armorBonus: 240, mana: 175 },
-          { rank: 6, minLvl: 58, armorBonus: 315, mana: 225 }
+          { rank: 1, minLvl: 4, id: 8071, mana: 30 },
+          { rank: 2, minLvl: 14, id: 8154, mana: 60 },
+          { rank: 3, minLvl: 24, id: 8155, mana: 90 },
+          { rank: 4, minLvl: 34, id: 10406, mana: 115 },
+          { rank: 5, minLvl: 44, id: 10407, mana: 160 },
+          { rank: 6, minLvl: 54, id: 10408, mana: 210 }
         ]
       },
       mana_spring_totem: {
         baseName: "Mana Spring Totem", icon: "spell_nature_manaregentotem", school: "Nature", minLvl: 26,
         ranks: [
-          { rank: 1, minLvl: 26, mp2Gain: 4, mana: 40 },
-          { rank: 2, minLvl: 36, mp2Gain: 10, mana: 60 },
-          { rank: 3, minLvl: 46, mp2Gain: 15, mana: 80 },
-          { rank: 4, minLvl: 56, mp2Gain: 20, mana: 100 },
-          { rank: 5, minLvl: 58, mp2Gain: 25, mana: 120 }
+          { rank: 1, minLvl: 26, id: 5675, mana: 40, mp2Gain: 4 },
+          { rank: 2, minLvl: 36, id: 10495, mana: 60, mp2Gain: 6 },
+          { rank: 3, minLvl: 46, id: 10496, mana: 80, mp2Gain: 8 },
+          { rank: 4, minLvl: 56, id: 10497, mana: 100, mp2Gain: 10 }
         ]
       },
       flametongue_totem: {
         baseName: "Flametongue Totem", icon: "spell_nature_guardianward", school: "Fire", minLvl: 28,
         ranks: [
-          { rank: 1, minLvl: 28, baseDmg: 12, mana: 115 },
-          { rank: 2, minLvl: 38, baseDmg: 21, mana: 170 },
-          { rank: 3, minLvl: 48, baseDmg: 30, mana: 225 },
-          { rank: 4, minLvl: 58, baseDmg: 40, mana: 275 }
+          { rank: 1, minLvl: 28, id: 8227, mana: 90, perSpeed: 5.48 },
+          { rank: 2, minLvl: 38, id: 8249, mana: 140, perSpeed: 7.81 },
+          { rank: 3, minLvl: 48, id: 10526, mana: 200, perSpeed: 10.61 },
+          { rank: 4, minLvl: 58, id: 16387, mana: 275, perSpeed: 13.63 }
         ]
       },
       frost_resist_totem: {
         baseName: "Frost Resistance Totem", icon: "spell_frost_frostresistancetotem", school: "Frost", minLvl: 24,
         ranks: [
-          { rank: 1, minLvl: 24, res: 30, mana: 80 },
-          { rank: 2, minLvl: 38, res: 45, mana: 120 },
-          { rank: 3, minLvl: 54, res: 60, mana: 165 }
+          { rank: 1, minLvl: 24, id: 8181, mana: 75 },
+          { rank: 2, minLvl: 38, id: 10478, mana: 120 },
+          { rank: 3, minLvl: 54, id: 10479, mana: 180 }
         ]
       },
       fire_resist_totem: {
         baseName: "Fire Resistance Totem", icon: "spell_fireresistancetotem_01", school: "Fire", minLvl: 28,
         ranks: [
-          { rank: 1, minLvl: 28, res: 30, mana: 90 },
-          { rank: 2, minLvl: 42, res: 45, mana: 135 },
-          { rank: 3, minLvl: 58, res: 60, mana: 180 }
+          { rank: 1, minLvl: 28, id: 8184, mana: 75 },
+          { rank: 2, minLvl: 42, id: 10537, mana: 120 },
+          { rank: 3, minLvl: 58, id: 10538, mana: 180 }
         ]
       },
       nature_resist_totem: {
         baseName: "Nature Resistance Totem", icon: "spell_nature_natureresistancetotem", school: "Nature", minLvl: 30,
         ranks: [
-          { rank: 1, minLvl: 30, res: 30, mana: 95 },
-          { rank: 2, minLvl: 44, res: 45, mana: 140 },
-          { rank: 3, minLvl: 60, res: 60, mana: 190 }
+          { rank: 1, minLvl: 30, id: 10595, mana: 75 },
+          { rank: 2, minLvl: 44, id: 10600, mana: 120 },
+          { rank: 3, minLvl: 60, id: 10601, mana: 180 }
         ]
       },
       healing_stream_totem: {
         baseName: "Healing Stream Totem", icon: "inv_spear_04", school: "Nature", minLvl: 20,
         ranks: [
-          { rank: 1, minLvl: 20, hp2: 6, mana: 40 },
-          { rank: 2, minLvl: 30, hp2: 8, mana: 60 },
-          { rank: 3, minLvl: 40, hp2: 10, mana: 80 },
-          { rank: 4, minLvl: 50, hp2: 12, mana: 100 },
-          { rank: 5, minLvl: 60, hp2: 14, mana: 120 }
+          { rank: 1, minLvl: 20, id: 5394, mana: 40 },
+          { rank: 2, minLvl: 30, id: 6375, mana: 50 },
+          { rank: 3, minLvl: 40, id: 6377, mana: 60 },
+          { rank: 4, minLvl: 50, id: 10462, mana: 70 },
+          { rank: 5, minLvl: 60, id: 10463, mana: 80 }
         ]
       },
       poison_cleansing_totem: {
         baseName: "Poison Cleansing Totem", icon: "spell_nature_poisoncleansingtotem", school: "Nature", minLvl: 22,
-        ranks: [{ rank: 1, minLvl: 22, mana: 55 }]
+        ranks: [
+          { rank: 1, minLvl: 22, id: 8166, manaPct: 10 }
+        ]
       },
       disease_cleansing_totem: {
         baseName: "Disease Cleansing Totem", icon: "spell_nature_diseasecleansingtotem", school: "Nature", minLvl: 38,
-        ranks: [{ rank: 1, minLvl: 38, mana: 75 }]
+        ranks: [
+          { rank: 1, minLvl: 38, id: 8170, manaPct: 10 }
+        ]
       },
       tremor_totem: {
         baseName: "Tremor Totem", icon: "spell_nature_tremortotem", school: "Nature", minLvl: 18,
-        ranks: [{ rank: 1, minLvl: 18, mana: 60 }]
+        ranks: [
+          { rank: 1, minLvl: 18, id: 8143, mana: 60 }
+        ]
       },
       earthbind_totem: {
         baseName: "Earthbind Totem", icon: "spell_nature_strengthofearthtotem02", school: "Nature", minLvl: 6,
-        ranks: [{ rank: 1, minLvl: 6, mana: 40 }]
+        ranks: [
+          { rank: 1, minLvl: 6, id: 2484, manaPct: 6, cd: 15 }
+        ]
       },
       stoneclaw_totem: {
         baseName: "Stoneclaw Totem", icon: "spell_nature_stoneclawtotem", school: "Nature", minLvl: 8,
-        ranks: [{ rank: 1, minLvl: 8, mana: 45 }]
+        ranks: [
+          { rank: 1, minLvl: 8, id: 5730, mana: 15, cd: 30 },
+          { rank: 2, minLvl: 18, id: 6390, mana: 30, cd: 30 },
+          { rank: 3, minLvl: 28, id: 6391, mana: 55, cd: 30 },
+          { rank: 4, minLvl: 38, id: 6392, mana: 75, cd: 30 },
+          { rank: 5, minLvl: 48, id: 10427, mana: 105, cd: 30 },
+          { rank: 6, minLvl: 58, id: 10428, mana: 140, cd: 30 }
+        ]
       },
       grounding_totem: {
         baseName: "Grounding Totem", icon: "spell_nature_groundingtotem", school: "Nature", minLvl: 30,
-        ranks: [{ rank: 1, minLvl: 30, mana: 60 }]
+        ranks: [
+          { rank: 1, minLvl: 30, id: 8177, manaPct: 6, cd: 15 }
+        ]
       },
       windwall_totem: {
         baseName: "Windwall Totem", icon: "spell_nature_earthbind", school: "Nature", minLvl: 36,
         ranks: [
-          { rank: 1, minLvl: 36, mana: 115 },
-          { rank: 2, minLvl: 46, mana: 150 },
-          { rank: 3, minLvl: 56, mana: 185 }
+          { rank: 1, minLvl: 36, id: 15107, mana: 115 },
+          { rank: 2, minLvl: 46, id: 15111, mana: 170 },
+          { rank: 3, minLvl: 56, id: 15112, mana: 225 }
         ]
       },
       tranquil_air_totem: {
@@ -8466,28 +8482,28 @@
       lightning_shield: {
         baseName: "Lightning Shield", icon: "spell_nature_lightningshield", school: "Nature", minLvl: 8,
         ranks: [
-          { rank: 1, minLvl: 8, dmg: 13, mana: 45 },
-          { rank: 2, minLvl: 16, dmg: 29, mana: 70 },
-          { rank: 3, minLvl: 24, dmg: 51, mana: 105 },
-          { rank: 4, minLvl: 32, dmg: 80, mana: 150 },
-          { rank: 5, minLvl: 40, dmg: 114, mana: 195 },
-          { rank: 6, minLvl: 48, dmg: 154, mana: 245 },
-          { rank: 7, minLvl: 56, dmg: 198, mana: 300 }
+          { rank: 1, minLvl: 8, id: 324, mana: 45, minD: 13, maxD: 13, sp: 0.267 },
+          { rank: 2, minLvl: 16, id: 325, mana: 80, minD: 24, maxD: 24, sp: 0.267 },
+          { rank: 3, minLvl: 24, id: 905, mana: 125, minD: 40, maxD: 40, sp: 0.267 },
+          { rank: 4, minLvl: 32, id: 945, mana: 180, minD: 64, maxD: 64, sp: 0.267 },
+          { rank: 5, minLvl: 40, id: 8134, mana: 240, minD: 96, maxD: 96, sp: 0.267 },
+          { rank: 6, minLvl: 48, id: 10431, mana: 305, minD: 134, maxD: 134, sp: 0.267 },
+          { rank: 7, minLvl: 56, id: 10432, mana: 370, minD: 178, maxD: 178, sp: 0.267 }
         ]
       },
       healing_wave: {
         baseName: "Healing Wave", icon: "spell_nature_magicimmunity", school: "Nature (Heal)", minLvl: 1,
         ranks: [
-          { rank: 1, minLvl: 1, healMin: 34, healMax: 44, mana: 25 },
-          { rank: 2, minLvl: 6, healMin: 64, healMax: 78, mana: 45 },
-          { rank: 3, minLvl: 12, healMin: 129, healMax: 155, mana: 80 },
-          { rank: 4, minLvl: 18, healMin: 268, healMax: 316, mana: 155 },
-          { rank: 5, minLvl: 24, healMin: 376, healMax: 440, mana: 200 },
-          { rank: 6, minLvl: 30, healMin: 536, healMax: 622, mana: 265 },
-          { rank: 7, minLvl: 36, healMin: 740, healMax: 854, mana: 340 },
-          { rank: 8, minLvl: 42, healMin: 1017, healMax: 1167, mana: 440 },
-          { rank: 9, minLvl: 48, healMin: 1367, healMax: 1561, mana: 560 },
-          { rank: 10, minLvl: 54, healMin: 1620, healMax: 1850, mana: 650 }
+          { rank: 1, minLvl: 1, id: 331, mana: 25, cast: 1.5 },
+          { rank: 2, minLvl: 6, id: 332, mana: 45, cast: 2 },
+          { rank: 3, minLvl: 12, id: 547, mana: 80, cast: 2.5 },
+          { rank: 4, minLvl: 18, id: 913, mana: 155, cast: 3 },
+          { rank: 5, minLvl: 24, id: 939, mana: 200, cast: 3 },
+          { rank: 6, minLvl: 32, id: 959, mana: 265, cast: 3 },
+          { rank: 7, minLvl: 40, id: 8005, mana: 340, cast: 3 },
+          { rank: 8, minLvl: 48, id: 10395, mana: 440, cast: 3 },
+          { rank: 9, minLvl: 56, id: 10396, mana: 560, cast: 3 },
+          { rank: 10, minLvl: 60, id: 25357, mana: 620, cast: 3 }
         ]
       },
 
@@ -8495,73 +8511,72 @@
       sinister_strike: {
         baseName: "Sinister Strike", icon: "spell_shadow_ritualofsacrifice", school: "Physical", minLvl: 1,
         ranks: [
-          { rank: 1, minLvl: 1, bonusDmg: 3, energy: 40 },
-          { rank: 2, minLvl: 6, bonusDmg: 6, energy: 40 },
-          { rank: 3, minLvl: 14, bonusDmg: 10, energy: 40 },
-          { rank: 4, minLvl: 22, bonusDmg: 15, energy: 40 },
-          { rank: 5, minLvl: 30, bonusDmg: 22, energy: 40 },
-          { rank: 6, minLvl: 38, bonusDmg: 33, energy: 40 },
-          { rank: 7, minLvl: 46, bonusDmg: 52, energy: 40 },
-          { rank: 8, minLvl: 54, bonusDmg: 68, energy: 40 }
+          { rank: 1, minLvl: 1, id: 1752, energy: 45, bonusDmg: 3, normalized: true },
+          { rank: 2, minLvl: 6, id: 1757, energy: 45, bonusDmg: 6, normalized: true },
+          { rank: 3, minLvl: 14, id: 1758, energy: 45, bonusDmg: 10, normalized: true },
+          { rank: 4, minLvl: 22, id: 1759, energy: 45, bonusDmg: 15, normalized: true },
+          { rank: 5, minLvl: 30, id: 1760, energy: 45, bonusDmg: 22, normalized: true },
+          { rank: 6, minLvl: 38, id: 8621, energy: 45, bonusDmg: 33, normalized: true },
+          { rank: 7, minLvl: 46, id: 11293, energy: 45, bonusDmg: 52, normalized: true },
+          { rank: 8, minLvl: 54, id: 11294, energy: 45, bonusDmg: 68, normalized: true }
         ]
       },
       backstab: {
         baseName: "Backstab", icon: "ability_backstab", school: "Physical", minLvl: 4,
         ranks: [
-          { rank: 1, minLvl: 4, bonusDmg: 15, energy: 60 },
-          { rank: 2, minLvl: 12, bonusDmg: 30, energy: 60 },
-          { rank: 3, minLvl: 20, bonusDmg: 60, energy: 60 },
-          { rank: 4, minLvl: 28, bonusDmg: 90, energy: 60 },
-          { rank: 5, minLvl: 36, bonusDmg: 125, energy: 60 },
-          { rank: 6, minLvl: 44, bonusDmg: 165, energy: 60 },
-          { rank: 7, minLvl: 52, bonusDmg: 210, energy: 60 },
-          { rank: 8, minLvl: 60, bonusDmg: 255, energy: 60 }
+          { rank: 1, minLvl: 4, id: 53, energy: 60, bonusDmg: 10, wpnPct: 1.5, normalized: true },
+          { rank: 2, minLvl: 12, id: 2589, energy: 60, bonusDmg: 20, wpnPct: 1.5, normalized: true },
+          { rank: 3, minLvl: 20, id: 2590, energy: 60, bonusDmg: 32, wpnPct: 1.5, normalized: true },
+          { rank: 4, minLvl: 28, id: 2591, energy: 60, bonusDmg: 46, wpnPct: 1.5, normalized: true },
+          { rank: 5, minLvl: 36, id: 8721, energy: 60, bonusDmg: 60, wpnPct: 1.5, normalized: true },
+          { rank: 6, minLvl: 44, id: 11279, energy: 60, bonusDmg: 90, wpnPct: 1.5, normalized: true },
+          { rank: 7, minLvl: 52, id: 11280, energy: 60, bonusDmg: 110, wpnPct: 1.5, normalized: true },
+          { rank: 8, minLvl: 60, id: 11281, energy: 60, bonusDmg: 140, wpnPct: 1.5, normalized: true },
+          { rank: 9, minLvl: 60, id: 25300, energy: 60, bonusDmg: 150, wpnPct: 1.5, normalized: true }
         ]
       },
       hemorrhage: {
         baseName: "Hemorrhage", icon: "spell_shadow_lifedrain", school: "Physical", minLvl: 30,
         ranks: [
-          { rank: 1, minLvl: 30, bonusDmg: 15, energy: 35 },
-          { rank: 2, minLvl: 42, bonusDmg: 30, energy: 35 },
-          { rank: 3, minLvl: 54, bonusDmg: 50, energy: 35 }
+          { rank: 1, minLvl: 30, id: 16511, energy: 35, bonusDmg: 0, wpnPct: 1.45, normalized: true }
         ]
       },
       rupture: {
         baseName: "Rupture", icon: "ability_rogue_rupture", school: "Physical", minLvl: 20,
         ranks: [
-          { rank: 1, minLvl: 20, dotTick: 28, energy: 25 },
-          { rank: 2, minLvl: 28, dotTick: 45, energy: 25 },
-          { rank: 3, minLvl: 36, dotTick: 65, energy: 25 },
-          { rank: 4, minLvl: 44, dotTick: 92, energy: 25 },
-          { rank: 5, minLvl: 52, dotTick: 125, energy: 25 },
-          { rank: 6, minLvl: 60, dotTick: 162, energy: 25 }
+          { rank: 1, minLvl: 20, id: 1943, energy: 25, tick: 6, tickEvery: 2, dur: 6, tickPerCp: 1.39, tickCrit: true },
+          { rank: 2, minLvl: 28, id: 8639, energy: 25, tick: 8, tickEvery: 2, dur: 6, tickPerCp: 2.1, tickCrit: true },
+          { rank: 3, minLvl: 36, id: 8640, energy: 25, tick: 13, tickEvery: 2, dur: 6, tickPerCp: 2.8, tickCrit: true },
+          { rank: 4, minLvl: 44, id: 11273, energy: 25, tick: 19, tickEvery: 2, dur: 6, tickPerCp: 3.49, tickCrit: true },
+          { rank: 5, minLvl: 52, id: 11274, energy: 25, tick: 26, tickEvery: 2, dur: 6, tickPerCp: 4.89, tickCrit: true },
+          { rank: 6, minLvl: 60, id: 11275, energy: 25, tick: 41, tickEvery: 2, dur: 6, tickPerCp: 5.58, tickCrit: true }
         ]
       },
       blade_flurry: {
         baseName: "Blade Flurry", icon: "ability_warrior_punishingblow", school: "Physical", minLvl: 30,
         ranks: [
-          { rank: 1, minLvl: 30, haste: 0.20, energy: 25 }
+          { rank: 1, minLvl: 30, id: 13877, energy: 25, cd: 120 }
         ]
       },
       eviscerate: {
         baseName: "Eviscerate", icon: "ability_rogue_eviscerate", school: "Physical", minLvl: 1,
         ranks: [
-          { rank: 1, minLvl: 1, perCp: 7, energy: 35 },
-          { rank: 2, minLvl: 8, perCp: 15, energy: 35 },
-          { rank: 3, minLvl: 16, perCp: 28, energy: 35 },
-          { rank: 4, minLvl: 24, perCp: 44, energy: 35 },
-          { rank: 5, minLvl: 32, perCp: 68, energy: 35 },
-          { rank: 6, minLvl: 40, perCp: 96, energy: 35 },
-          { rank: 7, minLvl: 48, perCp: 135, energy: 35 },
-          { rank: 8, minLvl: 56, perCp: 175, energy: 35 },
-          { rank: 9, minLvl: 60, perCp: 205, energy: 35 }
+          { rank: 1, minLvl: 1, id: 2098, energy: 35, minD: 1, maxD: 5, perCp: 6, ap: 0.0323 },
+          { rank: 2, minLvl: 8, id: 6760, energy: 35, minD: 3.4286, maxD: 12.5714, perCp: 12, ap: 0.0323 },
+          { rank: 3, minLvl: 16, id: 6761, energy: 35, minD: 6.4615, maxD: 21.5385, perCp: 21, ap: 0.0323 },
+          { rank: 4, minLvl: 24, id: 6762, energy: 35, minD: 11, maxD: 33, perCp: 34, ap: 0.0323 },
+          { rank: 5, minLvl: 32, id: 8623, energy: 35, minD: 16.5, maxD: 49.5, perCp: 50, ap: 0.0323 },
+          { rank: 6, minLvl: 40, id: 8624, energy: 35, minD: 24.5, maxD: 73.5, perCp: 79, ap: 0.0323 },
+          { rank: 7, minLvl: 48, id: 11299, energy: 35, minD: 37.5, maxD: 112.5, perCp: 122, ap: 0.0323 },
+          { rank: 8, minLvl: 56, id: 11300, energy: 35, minD: 53.5, maxD: 160.5, perCp: 168, ap: 0.0323 },
+          { rank: 9, minLvl: 60, id: 31016, energy: 35, minD: 60, maxD: 180, perCp: 189, ap: 0.0323 }
         ]
       },
       slice_and_dice: {
         baseName: "Slice and Dice", icon: "ability_rogue_slicedice", school: "Physical", minLvl: 10,
         ranks: [
-          { rank: 1, minLvl: 10, haste: 0.20, energy: 25 },
-          { rank: 2, minLvl: 42, haste: 0.30, energy: 25 }
+          { rank: 1, minLvl: 10, id: 5171, energy: 25, haste: 0.2, dur: 6 },
+          { rank: 2, minLvl: 42, id: 6774, energy: 25, haste: 0.3, dur: 6 }
         ]
       },
 
@@ -8569,80 +8584,81 @@
       frostbolt: {
         baseName: "Frostbolt", icon: "spell_frost_frostbolt02", school: "Frost", minLvl: 4,
         ranks: [
-          { rank: 1, minLvl: 4, minD: 18, maxD: 20, mana: 25 },
-          { rank: 2, minLvl: 8, minD: 32, maxD: 36, mana: 35 },
-          { rank: 3, minLvl: 14, minD: 53, maxD: 59, mana: 50 },
-          { rank: 4, minLvl: 20, minD: 83, maxD: 91, mana: 65 },
-          { rank: 5, minLvl: 26, minD: 126, maxD: 138, mana: 85 },
-          { rank: 6, minLvl: 32, minD: 180, maxD: 196, mana: 110 },
-          { rank: 7, minLvl: 38, minD: 244, maxD: 266, mana: 140 },
-          { rank: 8, minLvl: 44, minD: 322, maxD: 348, mana: 175 },
-          { rank: 9, minLvl: 50, minD: 419, maxD: 453, mana: 215 },
-          { rank: 10, minLvl: 56, minD: 446, maxD: 482, mana: 245 },
-          { rank: 11, minLvl: 60, minD: 515, maxD: 555, mana: 290 }
+          { rank: 1, minLvl: 4, id: 116, mana: 25, cast: 1.5, minD: 18, maxD: 20, sp: 0.407, grow: { minD: 0.2, maxD: 0.2 }, growFrom: 4, growTo: 8 },
+          { rank: 2, minLvl: 8, id: 205, mana: 35, cast: 1.8, minD: 27.2424, maxD: 30.7576, sp: 0.489, grow: { minD: 0.3, maxD: 0.3 }, growFrom: 8, growTo: 12 },
+          { rank: 3, minLvl: 14, id: 837, mana: 50, cast: 2.2, minD: 43.4444, maxD: 48.5556, sp: 0.597, grow: { minD: 0.5, maxD: 0.5 }, growFrom: 14, growTo: 18 },
+          { rank: 4, minLvl: 20, id: 7322, mana: 65, cast: 2.6, minD: 66.4103, maxD: 73.5897, sp: 0.706, grow: { minD: 0.8, maxD: 0.8 }, growFrom: 20, growTo: 24 },
+          { rank: 5, minLvl: 26, id: 8406, mana: 100, cast: 3, minD: 99.2727, maxD: 108.7273, sp: 0.814, grow: { minD: 1.3, maxD: 1.3 }, growFrom: 26, growTo: 30 },
+          { rank: 6, minLvl: 32, id: 8407, mana: 130, cast: 3, minD: 128.1099, maxD: 139.8901, sp: 0.814, grow: { minD: 1.7, maxD: 1.7 }, growFrom: 32, growTo: 36 },
+          { rank: 7, minLvl: 38, id: 8408, mana: 160, cast: 3, minD: 173.3629, maxD: 188.6371, sp: 0.814, grow: { minD: 2, maxD: 2 }, growFrom: 38, growTo: 42 },
+          { rank: 8, minLvl: 44, id: 10179, mana: 195, cast: 3, minD: 234.3684, maxD: 253.6316, sp: 0.814, grow: { minD: 2.3, maxD: 2.3 }, growFrom: 44, growTo: 48 },
+          { rank: 9, minLvl: 50, id: 10180, mana: 225, cast: 3, minD: 295.4457, maxD: 320.5543, sp: 0.814, grow: { minD: 2.6, maxD: 2.6 }, growFrom: 50, growTo: 54 },
+          { rank: 10, minLvl: 56, id: 10181, mana: 260, cast: 3, minD: 371.287, maxD: 400.713, sp: 0.814, grow: { minD: 2.9, maxD: 2.9 }, growFrom: 56, growTo: 60 },
+          { rank: 11, minLvl: 60, id: 25304, mana: 290, cast: 3, minD: 457.243, maxD: 492.757, sp: 0.814, grow: { minD: 3.2, maxD: 3.2 }, growFrom: 60, growTo: 64 }
         ]
       },
       fireball: {
         baseName: "Fireball", icon: "spell_fire_flamebolt", school: "Fire", minLvl: 1,
         ranks: [
-          { rank: 1, minLvl: 1, minD: 16, maxD: 25, mana: 30 },
-          { rank: 2, minLvl: 6, minD: 34, maxD: 49, mana: 45 },
-          { rank: 3, minLvl: 12, minD: 58, maxD: 81, mana: 65 },
-          { rank: 4, minLvl: 18, minD: 89, maxD: 122, mana: 95 },
-          { rank: 5, minLvl: 24, minD: 140, maxD: 189, mana: 140 },
-          { rank: 6, minLvl: 30, minD: 208, maxD: 275, mana: 185 },
-          { rank: 7, minLvl: 36, minD: 290, maxD: 379, mana: 240 },
-          { rank: 8, minLvl: 42, minD: 387, maxD: 501, mana: 305 },
-          { rank: 9, minLvl: 48, minD: 494, maxD: 636, mana: 375 },
-          { rank: 10, minLvl: 54, minD: 561, maxD: 715, mana: 435 },
-          { rank: 11, minLvl: 60, minD: 596, maxD: 760, mana: 465 }
+          { rank: 1, minLvl: 1, id: 133, mana: 30, cast: 1.5, minD: 15.5556, maxD: 24.4444, sp: 0.429, grow: { minD: 0.2, maxD: 0.2 }, growFrom: 1, growTo: 5, tick: 1, tickEvery: 2, dur: 4, tickCrit: true },
+          { rank: 2, minLvl: 6, id: 143, mana: 45, cast: 2, minD: 29.3684, maxD: 42.6316, sp: 0.571, grow: { minD: 0.3, maxD: 0.3 }, growFrom: 6, growTo: 10, tick: 1, tickEvery: 2, dur: 6, tickCrit: true },
+          { rank: 3, minLvl: 12, id: 145, mana: 65, cast: 2.5, minD: 48.7937, maxD: 67.2063, sp: 0.714, grow: { minD: 0.7, maxD: 0.7 }, growFrom: 12, growTo: 16, tick: 2, tickEvery: 2, dur: 6, tickCrit: true },
+          { rank: 4, minLvl: 18, id: 3140, mana: 95, cast: 3, minD: 73.08, maxD: 100.92, sp: 0.857, grow: { minD: 1, maxD: 1 }, growFrom: 18, growTo: 22, tick: 3, tickEvery: 2, dur: 8, tickCrit: true },
+          { rank: 5, minLvl: 24, id: 8400, mana: 140, cast: 3.5, minD: 115.9755, maxD: 156.0245, sp: 1, grow: { minD: 1.6, maxD: 1.6 }, growFrom: 24, growTo: 28, tick: 4, tickEvery: 2, dur: 8, tickCrit: true },
+          { rank: 6, minLvl: 30, id: 8401, mana: 185, cast: 3.5, minD: 148.3922, maxD: 197.6078, sp: 1, grow: { minD: 2, maxD: 2 }, growFrom: 30, growTo: 34, tick: 6, tickEvery: 2, dur: 8, tickCrit: true },
+          { rank: 7, minLvl: 36, id: 8402, mana: 220, cast: 3.5, minD: 182.3898, maxD: 239.6102, sp: 1, grow: { minD: 2.6, maxD: 2.6 }, growFrom: 36, growTo: 40, tick: 6, tickEvery: 2, dur: 8, tickCrit: true },
+          { rank: 8, minLvl: 42, id: 10148, mana: 260, cast: 3.5, minD: 231.1148, maxD: 300.8852, sp: 1, grow: { minD: 2.5, maxD: 2.5 }, growFrom: 42, growTo: 46, tick: 8, tickEvery: 2, dur: 8, tickCrit: true },
+          { rank: 9, minLvl: 48, id: 10149, mana: 305, cast: 3.5, minD: 295.9644, maxD: 382.0356, sp: 1, grow: { minD: 2.7, maxD: 2.7 }, growFrom: 48, growTo: 52, tick: 10, tickEvery: 2, dur: 8, tickCrit: true },
+          { rank: 10, minLvl: 54, id: 10150, mana: 350, cast: 3.5, minD: 370.7103, maxD: 475.2897, sp: 1, grow: { minD: 3.1, maxD: 3.1 }, growFrom: 54, growTo: 58, tick: 12, tickEvery: 2, dur: 8, tickCrit: true },
+          { rank: 11, minLvl: 60, id: 10151, mana: 395, cast: 3.5, minD: 448.4483, maxD: 571.5517, sp: 1, grow: { minD: 3.4, maxD: 3.4 }, growFrom: 60, growTo: 64, tick: 14, tickEvery: 2, dur: 8, tickCrit: true },
+          { rank: 12, minLvl: 60, id: 25306, mana: 410, cast: 3.5, minD: 479.9646, maxD: 612.0354, sp: 1, grow: { minD: 3.4, maxD: 3.4 }, growFrom: 60, growTo: 64, tick: 15, tickEvery: 2, dur: 8, tickCrit: true }
         ]
       },
       fire_blast: {
         baseName: "Fire Blast", icon: "spell_fire_fireball", school: "Fire", minLvl: 6,
         ranks: [
-          { rank: 1, minLvl: 6, minD: 24, maxD: 32, mana: 40 },
-          { rank: 2, minLvl: 14, minD: 57, maxD: 71, mana: 75 },
-          { rank: 3, minLvl: 22, minD: 103, maxD: 127, mana: 115 },
-          { rank: 4, minLvl: 30, minD: 168, maxD: 202, mana: 165 },
-          { rank: 5, minLvl: 38, minD: 242, maxD: 290, mana: 220 },
-          { rank: 6, minLvl: 46, minD: 332, maxD: 394, mana: 280 },
-          { rank: 7, minLvl: 54, minD: 431, maxD: 509, mana: 340 }
+          { rank: 1, minLvl: 6, id: 2136, mana: 40, cd: 8, minD: 26.5714, maxD: 35.4286, sp: 0.429, grow: { minD: 0.7, maxD: 0.7 }, growFrom: 6, growTo: 11 },
+          { rank: 2, minLvl: 14, id: 2137, mana: 75, cd: 8, minD: 56.1094, maxD: 69.8906, sp: 0.429, grow: { minD: 1.1, maxD: 1.1 }, growFrom: 14, growTo: 19 },
+          { rank: 3, minLvl: 22, id: 2138, mana: 115, cd: 8, minD: 97.6261, maxD: 120.3739, sp: 0.429, grow: { minD: 1.5, maxD: 1.5 }, growFrom: 22, growTo: 27 },
+          { rank: 4, minLvl: 30, id: 8412, mana: 165, cd: 8, minD: 161.6432, maxD: 194.3568, sp: 0.429, grow: { minD: 2, maxD: 2 }, growFrom: 30, growTo: 35 },
+          { rank: 5, minLvl: 38, id: 8413, mana: 220, cd: 8, minD: 233.812, maxD: 280.188, sp: 0.429, grow: { minD: 2.4, maxD: 2.4 }, growFrom: 38, growTo: 43 },
+          { rank: 6, minLvl: 46, id: 10197, mana: 280, cd: 8, minD: 330.1708, maxD: 391.8292, sp: 0.429, grow: { minD: 2.8, maxD: 2.8 }, growFrom: 46, growTo: 51 },
+          { rank: 7, minLvl: 54, id: 10199, mana: 340, cd: 8, minD: 437.4191, maxD: 516.5809, sp: 0.429, grow: { minD: 3.3, maxD: 3.3 }, growFrom: 54, growTo: 59 }
         ]
       },
       scorch: {
         baseName: "Scorch", icon: "spell_fire_soulburn", school: "Fire", minLvl: 22,
         ranks: [
-          { rank: 1, minLvl: 22, minD: 53, maxD: 65, mana: 50 },
-          { rank: 2, minLvl: 28, minD: 77, maxD: 93, mana: 65 },
-          { rank: 3, minLvl: 34, minD: 100, maxD: 120, mana: 80 },
-          { rank: 4, minLvl: 40, minD: 133, maxD: 159, mana: 100 },
-          { rank: 5, minLvl: 46, minD: 162, maxD: 192, mana: 115 },
-          { rank: 6, minLvl: 52, minD: 200, maxD: 239, mana: 135 },
-          { rank: 7, minLvl: 58, minD: 233, maxD: 275, mana: 150 }
+          { rank: 1, minLvl: 22, id: 2948, mana: 50, cast: 1.5, minD: 39.5254, maxD: 48.4746, sp: 0.429, grow: { minD: 0.9, maxD: 0.9 }, growFrom: 22, growTo: 26 },
+          { rank: 2, minLvl: 28, id: 8444, mana: 65, cast: 1.5, minD: 56.1647, maxD: 67.8353, sp: 0.429, grow: { minD: 1.1, maxD: 1.1 }, growFrom: 28, growTo: 32 },
+          { rank: 3, minLvl: 34, id: 8445, mana: 80, cast: 1.5, minD: 70, maxD: 84, sp: 0.429, grow: { minD: 1.1, maxD: 1.1 }, growFrom: 34, growTo: 38 },
+          { rank: 4, minLvl: 40, id: 8446, mana: 100, cast: 1.5, minD: 94.7397, maxD: 113.2603, sp: 0.429, grow: { minD: 1.3, maxD: 1.3 }, growFrom: 40, growTo: 44 },
+          { rank: 5, minLvl: 46, id: 10205, mana: 115, cast: 1.5, minD: 118.9831, maxD: 141.0169, sp: 0.429, grow: { minD: 1.6, maxD: 1.6 }, growFrom: 46, growTo: 50 },
+          { rank: 6, minLvl: 52, id: 10206, mana: 135, cast: 1.5, minD: 153.0411, maxD: 182.9589, sp: 0.429, grow: { minD: 1.7, maxD: 1.7 }, growFrom: 52, growTo: 56 },
+          { rank: 7, minLvl: 58, id: 10207, mana: 150, cast: 1.5, minD: 182.5472, maxD: 215.4528, sp: 0.429, grow: { minD: 1.9, maxD: 1.9 }, growFrom: 58, growTo: 62 }
         ]
       },
       cone_of_cold: {
         baseName: "Cone of Cold", icon: "spell_frost_glacier", school: "Frost", minLvl: 26,
         ranks: [
-          { rank: 1, minLvl: 26, minD: 98, maxD: 108, mana: 210 },
-          { rank: 2, minLvl: 34, minD: 146, maxD: 160, mana: 290 },
-          { rank: 3, minLvl: 42, minD: 203, maxD: 223, mana: 380 },
-          { rank: 4, minLvl: 50, minD: 264, maxD: 290, mana: 465 },
-          { rank: 5, minLvl: 58, minD: 335, maxD: 365, mana: 555 }
+          { rank: 1, minLvl: 26, id: 120, mana: 210, cd: 10, minD: 92.2913, maxD: 101.7087, sp: 0.129, grow: { minD: 0.8, maxD: 0.8 }, growFrom: 26, growTo: 31 },
+          { rank: 2, minLvl: 34, id: 8492, mana: 290, cd: 10, minD: 137.4118, maxD: 150.5882, sp: 0.129, grow: { minD: 1, maxD: 1 }, growFrom: 34, growTo: 39 },
+          { rank: 3, minLvl: 42, id: 10159, mana: 380, cd: 10, minD: 194.4225, maxD: 213.5775, sp: 0.129, grow: { minD: 1.2, maxD: 1.2 }, growFrom: 42, growTo: 47 },
+          { rank: 4, minLvl: 50, id: 10160, mana: 465, cd: 10, minD: 254.4693, maxD: 279.5307, sp: 0.129, grow: { minD: 1.3, maxD: 1.3 }, growFrom: 50, growTo: 55 },
+          { rank: 5, minLvl: 58, id: 10161, mana: 555, cd: 10, minD: 325.4286, maxD: 354.5714, sp: 0.129, grow: { minD: 1.5, maxD: 1.5 }, growFrom: 58, growTo: 63 }
         ]
       },
       pyroblast: {
         baseName: "Pyroblast", icon: "spell_fire_fireball02", school: "Fire", minLvl: 20,
         ranks: [
-          { rank: 1, minLvl: 20, minD: 148, maxD: 195, mana: 125 },
-          { rank: 2, minLvl: 24, minD: 188, maxD: 243, mana: 150 },
-          { rank: 3, minLvl: 30, minD: 263, maxD: 337, mana: 195 },
-          { rank: 4, minLvl: 36, minD: 349, maxD: 442, mana: 240 },
-          { rank: 5, minLvl: 42, minD: 444, maxD: 557, mana: 295 },
-          { rank: 6, minLvl: 48, minD: 549, maxD: 686, mana: 355 },
-          { rank: 7, minLvl: 54, minD: 616, maxD: 768, mana: 405 },
-          { rank: 8, minLvl: 60, minD: 711, maxD: 884, mana: 440 }
+          { rank: 1, minLvl: 20, id: 11366, mana: 125, cast: 6, minD: 104.8902, maxD: 139.1098, sp: 1, grow: { minD: 1.7, maxD: 1.7 }, growFrom: 20, growTo: 24, tick: 11, tickEvery: 3, dur: 12, tickSp: 0.15, tickCrit: true },
+          { rank: 2, minLvl: 24, id: 12505, mana: 150, cast: 6, minD: 128.9423, maxD: 169.0577, sp: 1, grow: { minD: 1.9, maxD: 1.9 }, growFrom: 24, growTo: 30, tick: 14, tickEvery: 3, dur: 12, tickSp: 0.15, tickCrit: true },
+          { rank: 3, minLvl: 30, id: 12522, mana: 195, cast: 6, minD: 185.7732, maxD: 238.2268, sp: 1, grow: { minD: 2.3, maxD: 2.3 }, growFrom: 30, growTo: 36, tick: 19, tickEvery: 3, dur: 12, tickSp: 0.15, tickCrit: true },
+          { rank: 4, minLvl: 36, id: 12523, mana: 240, cast: 6, minD: 239.2727, maxD: 304.7273, sp: 1, grow: { minD: 2.7, maxD: 2.7 }, growFrom: 36, growTo: 42, tick: 25, tickEvery: 3, dur: 12, tickSp: 0.15, tickCrit: true },
+          { rank: 5, minLvl: 42, id: 12524, mana: 285, cast: 6, minD: 304.5879, maxD: 385.4121, sp: 1, grow: { minD: 3, maxD: 3 }, growFrom: 42, growTo: 48, tick: 31, tickEvery: 3, dur: 12, tickSp: 0.15, tickCrit: true },
+          { rank: 6, minLvl: 48, id: 12525, mana: 335, cast: 6, minD: 387.6737, maxD: 486.3263, sp: 1, grow: { minD: 3.3, maxD: 3.3 }, growFrom: 48, growTo: 54, tick: 38, tickEvery: 3, dur: 12, tickSp: 0.15, tickCrit: true },
+          { rank: 7, minLvl: 54, id: 12526, mana: 385, cast: 6, minD: 474.6667, maxD: 593.3333, sp: 1, grow: { minD: 3.8, maxD: 3.8 }, growFrom: 54, growTo: 60, tick: 46, tickEvery: 3, dur: 12, tickSp: 0.15, tickCrit: true },
+          { rank: 8, minLvl: 60, id: 18809, mana: 440, cast: 6, minD: 576.9016, maxD: 717.0984, sp: 1, grow: { minD: 5.1, maxD: 5.1 }, growFrom: 60, growTo: 66, tick: 53, tickEvery: 3, dur: 12, tickSp: 0.15, tickCrit: true }
         ]
       },
 
@@ -8650,54 +8666,51 @@
       aimed_shot: {
         baseName: "Aimed Shot", icon: "inv_spear_07", school: "Physical", minLvl: 20,
         ranks: [
-          { rank: 1, minLvl: 20, bonusDmg: 70, mana: 75 },
-          { rank: 2, minLvl: 28, bonusDmg: 125, mana: 115 },
-          { rank: 3, minLvl: 36, bonusDmg: 200, mana: 160 },
-          { rank: 4, minLvl: 44, bonusDmg: 330, mana: 210 },
-          { rank: 5, minLvl: 52, bonusDmg: 460, mana: 260 },
-          { rank: 6, minLvl: 60, bonusDmg: 600, mana: 310 }
+          { rank: 1, minLvl: 20, id: 19434, mana: 75, cast: 2, cd: 6, bonusDmg: 40, normalized: true },
+          { rank: 2, minLvl: 28, id: 20900, mana: 115, cast: 2, cd: 6, bonusDmg: 70, normalized: true },
+          { rank: 3, minLvl: 36, id: 20901, mana: 160, cast: 2, cd: 6, bonusDmg: 115, normalized: true },
+          { rank: 4, minLvl: 44, id: 20902, mana: 210, cast: 2, cd: 6, bonusDmg: 185, normalized: true },
+          { rank: 5, minLvl: 52, id: 20903, mana: 260, cast: 2, cd: 6, bonusDmg: 260, normalized: true },
+          { rank: 6, minLvl: 60, id: 20904, mana: 310, cast: 2, cd: 6, bonusDmg: 350, normalized: true }
         ]
       },
       multi_shot: {
         baseName: "Multi-Shot", icon: "ability_upgrademoonglaive", school: "Physical", minLvl: 18,
         ranks: [
-          { rank: 1, minLvl: 18, bonusDmg: 0, mana: 100 },
-          { rank: 2, minLvl: 30, bonusDmg: 40, mana: 140 },
-          { rank: 3, minLvl: 42, bonusDmg: 80, mana: 175 },
-          { rank: 4, minLvl: 54, bonusDmg: 120, mana: 210 }
+          { rank: 1, minLvl: 18, id: 2643, manaPct: 13.9, cd: 6, bonusDmg: 0, normalized: true }
         ]
       },
       rapid_fire: {
         baseName: "Rapid Fire", icon: "ability_hunter_runninghot", school: "Physical", minLvl: 26,
         ranks: [
-          { rank: 1, minLvl: 26, haste: 0.40, mana: 100 }
+          { rank: 1, minLvl: 26, id: 3045, mana: 100, cd: 300, haste: 0.4, dur: 15 }
         ]
       },
       arcane_shot: {
         baseName: "Arcane Shot", icon: "ability_impalingbolt", school: "Arcane", minLvl: 6,
         ranks: [
-          { rank: 1, minLvl: 6, dmg: 14, mana: 25 },
-          { rank: 2, minLvl: 16, dmg: 23, mana: 35 },
-          { rank: 3, minLvl: 24, dmg: 36, mana: 50 },
-          { rank: 4, minLvl: 32, dmg: 63, mana: 80 },
-          { rank: 5, minLvl: 40, dmg: 91, mana: 105 },
-          { rank: 6, minLvl: 48, dmg: 125, mana: 135 },
-          { rank: 7, minLvl: 56, dmg: 158, mana: 160 },
-          { rank: 8, minLvl: 60, dmg: 183, mana: 190 }
+          { rank: 1, minLvl: 6, id: 3044, manaPct: 11, cd: 6, minD: 18, maxD: 18, ap: 0.105 },
+          { rank: 2, minLvl: 12, id: 14281, manaPct: 11, cd: 6, minD: 25, maxD: 25, ap: 0.105 },
+          { rank: 3, minLvl: 20, id: 14282, manaPct: 11, cd: 6, minD: 35, maxD: 35, ap: 0.105 },
+          { rank: 4, minLvl: 28, id: 14283, manaPct: 11, cd: 6, minD: 60, maxD: 60, ap: 0.105 },
+          { rank: 5, minLvl: 36, id: 14284, manaPct: 11, cd: 6, minD: 84, maxD: 84, ap: 0.105 },
+          { rank: 6, minLvl: 44, id: 14285, manaPct: 11, cd: 6, minD: 122, maxD: 122, ap: 0.105 },
+          { rank: 7, minLvl: 52, id: 14286, manaPct: 11, cd: 6, minD: 154, maxD: 154, ap: 0.105 },
+          { rank: 8, minLvl: 60, id: 14287, manaPct: 11, cd: 6, minD: 196, maxD: 196, ap: 0.105 }
         ]
       },
       serpent_sting: {
         baseName: "Serpent Sting", icon: "ability_hunter_quickshot", school: "Nature", minLvl: 4,
         ranks: [
-          { rank: 1, minLvl: 4, dmg: 20, mana: 15 },
-          { rank: 2, minLvl: 10, dmg: 40, mana: 30 },
-          { rank: 3, minLvl: 18, dmg: 80, mana: 50 },
-          { rank: 4, minLvl: 26, dmg: 140, mana: 80 },
-          { rank: 5, minLvl: 34, dmg: 215, mana: 115 },
-          { rank: 6, minLvl: 42, dmg: 310, mana: 155 },
-          { rank: 7, minLvl: 50, dmg: 415, mana: 205 },
-          { rank: 8, minLvl: 58, dmg: 490, mana: 245 },
-          { rank: 9, minLvl: 60, dmg: 555, mana: 275 }
+          { rank: 1, minLvl: 4, id: 1978, mana: 15, tick: 3, tickEvery: 3, dur: 15, tickCrit: true, tickAp: 0.05 },
+          { rank: 2, minLvl: 10, id: 13549, mana: 30, tick: 7, tickEvery: 3, dur: 15, tickCrit: true, tickAp: 0.05 },
+          { rank: 3, minLvl: 18, id: 13550, mana: 50, tick: 14, tickEvery: 3, dur: 15, tickCrit: true, tickAp: 0.05 },
+          { rank: 4, minLvl: 26, id: 13551, mana: 80, tick: 26, tickEvery: 3, dur: 15, tickCrit: true, tickAp: 0.05 },
+          { rank: 5, minLvl: 34, id: 13552, mana: 115, tick: 40, tickEvery: 3, dur: 15, tickCrit: true, tickAp: 0.05 },
+          { rank: 6, minLvl: 42, id: 13553, mana: 150, tick: 58, tickEvery: 3, dur: 15, tickCrit: true, tickAp: 0.05 },
+          { rank: 7, minLvl: 50, id: 13554, mana: 190, tick: 75, tickEvery: 3, dur: 15, tickCrit: true, tickAp: 0.05 },
+          { rank: 8, minLvl: 58, id: 13555, mana: 230, tick: 100, tickEvery: 3, dur: 15, tickCrit: true, tickAp: 0.05 },
+          { rank: 9, minLvl: 60, id: 25295, mana: 250, tick: 135, tickEvery: 3, dur: 15, tickCrit: true, tickAp: 0.05 }
         ]
       },
 
@@ -8705,81 +8718,83 @@
       shadow_bolt: {
         baseName: "Shadow Bolt", icon: "spell_shadow_shadowbolt", school: "Shadow", minLvl: 1,
         ranks: [
-          { rank: 1, minLvl: 1, minD: 12, maxD: 16, mana: 25 },
-          { rank: 2, minLvl: 6, minD: 23, maxD: 29, mana: 40 },
-          { rank: 3, minLvl: 12, minD: 48, maxD: 56, mana: 70 },
-          { rank: 4, minLvl: 20, minD: 86, maxD: 98, mana: 110 },
-          { rank: 5, minLvl: 28, minD: 136, maxD: 153, mana: 160 },
-          { rank: 6, minLvl: 36, minD: 204, maxD: 230, mana: 210 },
-          { rank: 7, minLvl: 44, minD: 281, maxD: 315, mana: 265 },
-          { rank: 8, minLvl: 52, minD: 360, maxD: 402, mana: 315 },
-          { rank: 9, minLvl: 60, minD: 455, maxD: 507, mana: 370 },
-          { rank: 10, minLvl: 60, minD: 482, maxD: 538, mana: 380 }
+          { rank: 1, minLvl: 1, id: 686, mana: 25, cast: 1.7, minD: 11.1429, maxD: 14.8571, sp: 0.486, grow: { minD: 0.2, maxD: 0.2 }, growFrom: 1, growTo: 5 },
+          { rank: 2, minLvl: 6, id: 695, mana: 40, cast: 2.2, minD: 20.3462, maxD: 25.6538, sp: 0.629, grow: { minD: 0.3, maxD: 0.3 }, growFrom: 6, growTo: 11 },
+          { rank: 3, minLvl: 12, id: 705, mana: 70, cast: 2.8, minD: 36.9231, maxD: 43.0769, sp: 0.8, grow: { minD: 0.6, maxD: 0.6 }, growFrom: 12, growTo: 17 },
+          { rank: 4, minLvl: 20, id: 1088, mana: 110, cast: 3, minD: 54.2174, maxD: 61.7826, sp: 0.857, grow: { minD: 0.8, maxD: 0.8 }, growFrom: 20, growTo: 25 },
+          { rank: 5, minLvl: 28, id: 1106, mana: 160, cast: 3, minD: 72.8684, maxD: 83.1316, sp: 0.857, grow: { minD: 1.2, maxD: 1.2 }, growFrom: 28, growTo: 33 },
+          { rank: 6, minLvl: 36, id: 7641, mana: 210, cast: 3, minD: 94.9493, maxD: 107.0507, sp: 0.857, grow: { minD: 1.2, maxD: 1.2 }, growFrom: 36, growTo: 41 },
+          { rank: 7, minLvl: 44, id: 11659, mana: 265, cast: 3, minD: 132.9564, maxD: 149.0436, sp: 0.857, grow: { minD: 1.4, maxD: 1.4 }, growFrom: 44, growTo: 49 },
+          { rank: 8, minLvl: 52, id: 11660, mana: 315, cast: 3, minD: 180.4724, maxD: 201.5276, sp: 0.857, grow: { minD: 1.6, maxD: 1.6 }, growFrom: 52, growTo: 57 },
+          { rank: 9, minLvl: 60, id: 11661, mana: 370, cast: 3, minD: 237.4324, maxD: 264.5676, sp: 0.857, grow: { minD: 1.8, maxD: 1.8 }, growFrom: 60, growTo: 65 },
+          { rank: 10, minLvl: 60, id: 25307, mana: 380, cast: 3, minD: 253.2863, maxD: 282.7137, sp: 0.857, grow: { minD: 1.9, maxD: 1.9 }, growFrom: 60, growTo: 65 }
         ]
       },
       corruption: {
         baseName: "Corruption", icon: "spell_shadow_abominationexplosion", school: "Shadow", minLvl: 4,
         ranks: [
-          { rank: 1, minLvl: 4, dmg: 40, mana: 35 },
-          { rank: 2, minLvl: 14, dmg: 90, mana: 55 },
-          { rank: 3, minLvl: 24, dmg: 222, mana: 100 },
-          { rank: 4, minLvl: 34, dmg: 324, mana: 155 },
-          { rank: 5, minLvl: 44, dmg: 486, mana: 225 },
-          { rank: 6, minLvl: 54, dmg: 666, mana: 290 },
-          { rank: 7, minLvl: 60, dmg: 822, mana: 340 }
+          { rank: 1, minLvl: 4, id: 172, mana: 35, cast: 2, tick: 10, tickEvery: 3, dur: 12, tickSp: 0.2, tickCrit: true },
+          { rank: 2, minLvl: 14, id: 6222, mana: 55, cast: 2, tick: 13, tickEvery: 3, dur: 15, tickSp: 0.2, tickCrit: true },
+          { rank: 3, minLvl: 24, id: 6223, mana: 100, cast: 2, tick: 22, tickEvery: 3, dur: 18, tickSp: 0.2, tickCrit: true },
+          { rank: 4, minLvl: 34, id: 7648, mana: 160, cast: 2, tick: 28, tickEvery: 3, dur: 18, tickSp: 0.2, tickCrit: true },
+          { rank: 5, minLvl: 44, id: 11671, mana: 225, cast: 2, tick: 40, tickEvery: 3, dur: 18, tickSp: 0.2, tickCrit: true },
+          { rank: 6, minLvl: 54, id: 11672, mana: 290, cast: 2, tick: 57, tickEvery: 3, dur: 18, tickSp: 0.2, tickCrit: true },
+          { rank: 7, minLvl: 60, id: 25311, mana: 340, cast: 2, tick: 73, tickEvery: 3, dur: 18, tickSp: 0.2, tickCrit: true }
         ]
       },
       curse_of_agony: {
         baseName: "Curse of Agony", icon: "spell_shadow_curseofsargeras", school: "Shadow", minLvl: 8,
         ranks: [
-          { rank: 1, minLvl: 8, dmg: 84, mana: 25 },
-          { rank: 2, minLvl: 18, dmg: 180, mana: 50 },
-          { rank: 3, minLvl: 28, dmg: 324, mana: 90 },
-          { rank: 4, minLvl: 38, dmg: 504, mana: 130 },
-          { rank: 5, minLvl: 48, dmg: 780, mana: 170 },
-          { rank: 6, minLvl: 58, dmg: 1044, mana: 215 }
+          { rank: 1, minLvl: 8, id: 980, mana: 25, tick: 6, tickEvery: 2, dur: 24, tickSp: 0.133, tickCrit: true },
+          { rank: 2, minLvl: 18, id: 1014, mana: 50, tick: 10, tickEvery: 2, dur: 24, tickSp: 0.133, tickCrit: true },
+          { rank: 3, minLvl: 28, id: 6217, mana: 90, tick: 14, tickEvery: 2, dur: 24, tickSp: 0.133, tickCrit: true },
+          { rank: 4, minLvl: 38, id: 11711, mana: 130, tick: 21, tickEvery: 2, dur: 24, tickSp: 0.133, tickCrit: true },
+          { rank: 5, minLvl: 48, id: 11712, mana: 170, tick: 33, tickEvery: 2, dur: 24, tickSp: 0.133, tickCrit: true },
+          { rank: 6, minLvl: 58, id: 11713, mana: 215, tick: 46, tickEvery: 2, dur: 24, tickSp: 0.133, tickCrit: true }
         ]
       },
       immolate: {
         baseName: "Immolate", icon: "spell_fire_immolation", school: "Fire", minLvl: 1,
         ranks: [
-          { rank: 1, minLvl: 1, directD: 8, dotD: 20, mana: 25 },
-          { rank: 2, minLvl: 10, directD: 19, dotD: 40, mana: 45 },
-          { rank: 3, minLvl: 20, directD: 45, dotD: 90, mana: 90 },
-          { rank: 4, minLvl: 30, directD: 90, dotD: 165, mana: 155 },
-          { rank: 5, minLvl: 40, directD: 134, dotD: 255, mana: 220 },
-          { rank: 6, minLvl: 50, directD: 192, dotD: 365, mana: 295 },
-          { rank: 7, minLvl: 60, directD: 258, dotD: 485, mana: 370 },
-          { rank: 8, minLvl: 60, directD: 279, dotD: 510, mana: 380 }
+          { rank: 1, minLvl: 1, id: 348, mana: 25, cast: 2, minD: 8, maxD: 8, sp: 0.2, grow: { minD: 0.7, maxD: 0.7 }, growFrom: 1, growTo: 5, tick: 3, tickEvery: 3, dur: 15, tickSp: 0.13, tickCrit: true },
+          { rank: 2, minLvl: 10, id: 707, mana: 45, cast: 2, minD: 17, maxD: 17, sp: 0.2, grow: { minD: 0.8, maxD: 0.8 }, growFrom: 10, growTo: 15, tick: 6, tickEvery: 3, dur: 15, tickSp: 0.13, tickCrit: true },
+          { rank: 3, minLvl: 20, id: 1094, mana: 90, cast: 2, minD: 32, maxD: 32, sp: 0.2, grow: { minD: 1.2, maxD: 1.2 }, growFrom: 20, growTo: 25, tick: 12, tickEvery: 3, dur: 15, tickSp: 0.13, tickCrit: true },
+          { rank: 4, minLvl: 30, id: 2941, mana: 155, cast: 2, minD: 56, maxD: 56, sp: 0.2, grow: { minD: 1.5, maxD: 1.5 }, growFrom: 30, growTo: 35, tick: 19, tickEvery: 3, dur: 15, tickSp: 0.13, tickCrit: true },
+          { rank: 5, minLvl: 40, id: 11665, mana: 220, cast: 2, minD: 72, maxD: 72, sp: 0.2, grow: { minD: 1.6, maxD: 1.6 }, growFrom: 40, growTo: 45, tick: 25, tickEvery: 3, dur: 15, tickSp: 0.13, tickCrit: true },
+          { rank: 6, minLvl: 50, id: 11667, mana: 295, cast: 2, minD: 106, maxD: 106, sp: 0.2, grow: { minD: 1.9, maxD: 1.9 }, growFrom: 50, growTo: 55, tick: 38, tickEvery: 3, dur: 15, tickSp: 0.13, tickCrit: true },
+          { rank: 7, minLvl: 60, id: 11668, mana: 370, cast: 2, minD: 146, maxD: 146, sp: 0.2, grow: { minD: 2.3, maxD: 2.3 }, growFrom: 60, growTo: 65, tick: 52, tickEvery: 3, dur: 15, tickSp: 0.13, tickCrit: true },
+          { rank: 8, minLvl: 60, id: 25309, mana: 380, cast: 2, minD: 158, maxD: 158, sp: 0.2, grow: { minD: 2.3, maxD: 2.3 }, growFrom: 60, growTo: 65, tick: 55, tickEvery: 3, dur: 15, tickSp: 0.13, tickCrit: true }
         ]
       },
       shadowburn: {
         baseName: "Shadowburn", icon: "spell_shadow_scourgebuild", school: "Shadow", minLvl: 20,
         ranks: [
-          { rank: 1, minLvl: 20, minD: 85, maxD: 99, mana: 105 },
-          { rank: 2, minLvl: 24, minD: 115, maxD: 131, mana: 130 },
-          { rank: 3, minLvl: 32, minD: 186, maxD: 210, mana: 190 },
-          { rank: 4, minLvl: 40, minD: 261, maxD: 293, mana: 245 },
-          { rank: 5, minLvl: 48, minD: 350, maxD: 392, mana: 305 },
-          { rank: 6, minLvl: 56, minD: 450, maxD: 502, mana: 365 }
+          { rank: 1, minLvl: 20, id: 17877, cd: 15, minD: 61.7419, maxD: 70.2581, sp: 0.429, grow: { minD: 0.9, maxD: 0.9 }, growFrom: 20, growTo: 24 },
+          { rank: 2, minLvl: 24, id: 18867, cd: 15, minD: 74.7967, maxD: 85.2033, sp: 0.429, grow: { minD: 1, maxD: 1 }, growFrom: 24, growTo: 30 },
+          { rank: 3, minLvl: 32, id: 18868, cd: 15, minD: 110.8485, maxD: 125.1515, sp: 0.429, grow: { minD: 1.3, maxD: 1.3 }, growFrom: 32, growTo: 38 },
+          { rank: 4, minLvl: 40, id: 18869, cd: 15, minD: 139.4513, maxD: 156.5487, sp: 0.429, grow: { minD: 1.3, maxD: 1.3 }, growFrom: 40, growTo: 46 },
+          { rank: 5, minLvl: 48, id: 18870, cd: 15, minD: 191.5094, maxD: 214.4906, sp: 0.429, grow: { minD: 1.6, maxD: 1.6 }, growFrom: 48, growTo: 54 },
+          { rank: 6, minLvl: 56, id: 18871, cd: 15, minD: 251.4706, maxD: 280.5294, sp: 0.429, grow: { minD: 1.8, maxD: 1.8 }, growFrom: 56, growTo: 62 }
         ]
       },
       siphon_life: {
         baseName: "Siphon Life", icon: "spell_shadow_requiem", school: "Shadow", minLvl: 30,
         ranks: [
-          { rank: 1, minLvl: 30, dmg: 150, mana: 150 },
-          { rank: 2, minLvl: 38, dmg: 220, mana: 205 },
-          { rank: 3, minLvl: 48, dmg: 330, mana: 285 },
-          { rank: 4, minLvl: 58, dmg: 450, mana: 365 }
+          { rank: 1, minLvl: 30, id: 18265, mana: 150, tick: 11, tickEvery: 3, dur: 30, tickSp: 0.05, tickCrit: true },
+          { rank: 2, minLvl: 38, id: 18879, mana: 205, tick: 19, tickEvery: 3, dur: 30, tickSp: 0.05, tickCrit: true },
+          { rank: 3, minLvl: 48, id: 18880, mana: 285, tick: 29, tickEvery: 3, dur: 30, tickSp: 0.05, tickCrit: true },
+          { rank: 4, minLvl: 58, id: 18881, mana: 365, tick: 41, tickEvery: 3, dur: 30, tickSp: 0.05, tickCrit: true }
         ]
       },
       conflagrate: {
-        baseName: "Conflagrate", icon: "spell_fire_fireball", school: "Fire", minLvl: 40,
+        baseName: "Conflagrate", icon: "spell_fire_fireball", school: "Fire", minLvl: 25,
         ranks: [
-          { rank: 1, minLvl: 40, minD: 240, maxD: 306, mana: 165 },
-          { rank: 2, minLvl: 48, minD: 316, maxD: 396, mana: 200 },
-          { rank: 3, minLvl: 54, minD: 383, maxD: 479, mana: 230 },
-          { rank: 4, minLvl: 60, minD: 447, maxD: 557, mana: 255 }
+          { rank: 1, minLvl: 25, id: 1293817, mana: 100, cd: 10, minD: 83.5165, maxD: 106.4835, sp: 0.429, grow: { minD: 0.9, maxD: 0.9 }, growFrom: 25, growTo: 30 },
+          { rank: 2, minLvl: 32, id: 1293818, mana: 130, cd: 10, minD: 107.2527, maxD: 136.7473, sp: 0.429, grow: { minD: 0.9, maxD: 0.9 }, growFrom: 32, growTo: 38 },
+          { rank: 3, minLvl: 40, id: 17962, mana: 165, cd: 10, minD: 128.3516, maxD: 163.6484, sp: 0.429, grow: { minD: 1, maxD: 1 }, growFrom: 40, growTo: 46 },
+          { rank: 4, minLvl: 48, id: 18930, mana: 200, cd: 10, minD: 172.2022, maxD: 215.7978, sp: 0.429, grow: { minD: 1.1, maxD: 1.1 }, growFrom: 48, growTo: 54 },
+          { rank: 5, minLvl: 54, id: 18931, mana: 230, cd: 10, minD: 212.3828, maxD: 265.6172, sp: 0.429, grow: { minD: 1.2, maxD: 1.2 }, growFrom: 54, growTo: 60 },
+          { rank: 6, minLvl: 60, id: 18932, mana: 255, cd: 10, minD: 251.1036, maxD: 312.8964, sp: 0.429, grow: { minD: 1.3, maxD: 1.3 }, growFrom: 60, growTo: 66 }
         ]
       },
 
@@ -8787,63 +8802,63 @@
       shadow_word_pain: {
         baseName: "Shadow Word: Pain", icon: "spell_shadow_shadowwordpain", school: "Shadow", minLvl: 4,
         ranks: [
-          { rank: 1, minLvl: 4, dmg: 30, mana: 25 },
-          { rank: 2, minLvl: 10, dmg: 66, mana: 50 },
-          { rank: 3, minLvl: 18, dmg: 132, mana: 95 },
-          { rank: 4, minLvl: 26, dmg: 234, mana: 155 },
-          { rank: 5, minLvl: 34, dmg: 366, mana: 230 },
-          { rank: 6, minLvl: 42, dmg: 510, mana: 305 },
-          { rank: 7, minLvl: 50, dmg: 672, mana: 385 },
-          { rank: 8, minLvl: 58, dmg: 852, mana: 470 }
+          { rank: 1, minLvl: 4, id: 589, mana: 25, tick: 5, tickEvery: 3, dur: 18, tickSp: 0.2, tickCrit: true },
+          { rank: 2, minLvl: 10, id: 594, mana: 50, tick: 10, tickEvery: 3, dur: 18, tickSp: 0.2, tickCrit: true },
+          { rank: 3, minLvl: 18, id: 970, mana: 95, tick: 18, tickEvery: 3, dur: 18, tickSp: 0.2, tickCrit: true },
+          { rank: 4, minLvl: 26, id: 992, mana: 155, tick: 30, tickEvery: 3, dur: 18, tickSp: 0.2, tickCrit: true },
+          { rank: 5, minLvl: 34, id: 2767, mana: 230, tick: 48, tickEvery: 3, dur: 18, tickSp: 0.2, tickCrit: true },
+          { rank: 6, minLvl: 42, id: 10892, mana: 305, tick: 71, tickEvery: 3, dur: 18, tickSp: 0.2, tickCrit: true },
+          { rank: 7, minLvl: 50, id: 10893, mana: 385, tick: 97, tickEvery: 3, dur: 18, tickSp: 0.2, tickCrit: true },
+          { rank: 8, minLvl: 58, id: 10894, mana: 470, tick: 127, tickEvery: 3, dur: 18, tickSp: 0.2, tickCrit: true }
         ]
       },
       mind_blast: {
         baseName: "Mind Blast", icon: "spell_shadow_unholyfrenzy", school: "Shadow", minLvl: 10,
         ranks: [
-          { rank: 1, minLvl: 10, minD: 42, maxD: 46, mana: 50 },
-          { rank: 2, minLvl: 16, minD: 73, maxD: 79, mana: 75 },
-          { rank: 3, minLvl: 22, minD: 115, maxD: 124, mana: 110 },
-          { rank: 4, minLvl: 28, minD: 174, maxD: 187, mana: 150 },
-          { rank: 5, minLvl: 34, minD: 225, maxD: 239, mana: 185 },
-          { rank: 6, minLvl: 40, minD: 279, maxD: 297, mana: 225 },
-          { rank: 7, minLvl: 46, minD: 340, maxD: 362, mana: 265 },
-          { rank: 8, minLvl: 52, minD: 411, maxD: 437, mana: 310 },
-          { rank: 9, minLvl: 58, minD: 508, maxD: 538, mana: 350 }
+          { rank: 1, minLvl: 10, id: 8092, mana: 50, cast: 1.5, cd: 8, minD: 37.0976, maxD: 40.9024, sp: 0.429, grow: { minD: 0.6, maxD: 0.6 }, growFrom: 10, growTo: 15 },
+          { rank: 2, minLvl: 16, id: 8102, mana: 80, cast: 1.5, cd: 8, minD: 65.28, maxD: 70.72, sp: 0.429, grow: { minD: 0.9, maxD: 0.9 }, growFrom: 16, growTo: 21 },
+          { rank: 3, minLvl: 22, id: 8103, mana: 110, cast: 1.5, cd: 8, minD: 97.5172, maxD: 104.4828, sp: 0.429, grow: { minD: 1.1, maxD: 1.1 }, growFrom: 22, growTo: 27 },
+          { rank: 4, minLvl: 28, id: 8104, mana: 150, cast: 1.5, cd: 8, minD: 146.6105, maxD: 155.3895, sp: 0.429, grow: { minD: 1.4, maxD: 1.4 }, growFrom: 28, growTo: 33 },
+          { rank: 5, minLvl: 34, id: 8105, mana: 185, cast: 1.5, cd: 8, minD: 189.875, maxD: 202.125, sp: 0.429, grow: { minD: 1.6, maxD: 1.6 }, growFrom: 34, growTo: 39 },
+          { rank: 6, minLvl: 40, id: 8106, mana: 225, cast: 1.5, cd: 8, minD: 249.9375, maxD: 266.0625, sp: 0.429, grow: { minD: 1.9, maxD: 1.9 }, growFrom: 40, growTo: 45 },
+          { rank: 7, minLvl: 46, id: 10945, mana: 265, cast: 1.5, cd: 8, minD: 314.8989, maxD: 333.1011, sp: 0.429, grow: { minD: 2.1, maxD: 2.1 }, growFrom: 46, growTo: 51 },
+          { rank: 8, minLvl: 52, id: 10946, mana: 310, cast: 1.5, cd: 8, minD: 393.8787, maxD: 416.1213, sp: 0.429, grow: { minD: 2.4, maxD: 2.4 }, growFrom: 52, growTo: 57 },
+          { rank: 9, minLvl: 58, id: 10947, mana: 350, cast: 1.5, cd: 8, minD: 471.8665, maxD: 498.1335, sp: 0.429, grow: { minD: 2.6, maxD: 2.6 }, growFrom: 58, growTo: 63 }
         ]
       },
       mind_flay: {
         baseName: "Mind Flay", icon: "spell_shadow_siphonmana", school: "Shadow", minLvl: 20,
         ranks: [
-          { rank: 1, minLvl: 20, totalD: 75, mana: 45 },
-          { rank: 2, minLvl: 28, totalD: 126, mana: 70 },
-          { rank: 3, minLvl: 36, totalD: 186, mana: 100 },
-          { rank: 4, minLvl: 44, totalD: 261, mana: 135 },
-          { rank: 5, minLvl: 52, totalD: 330, mana: 165 },
-          { rank: 6, minLvl: 60, totalD: 426, mana: 205 }
+          { rank: 1, minLvl: 20, id: 15407, mana: 45, tick: 21, tickEvery: 1, dur: 3, tickSp: 0.167, tickCrit: true },
+          { rank: 2, minLvl: 28, id: 17311, mana: 70, tick: 34, tickEvery: 1, dur: 3, tickSp: 0.167, tickCrit: true },
+          { rank: 3, minLvl: 36, id: 17312, mana: 100, tick: 51, tickEvery: 1, dur: 3, tickSp: 0.167, tickCrit: true },
+          { rank: 4, minLvl: 44, id: 17313, mana: 135, tick: 75, tickEvery: 1, dur: 3, tickSp: 0.167, tickCrit: true },
+          { rank: 5, minLvl: 52, id: 17314, mana: 165, tick: 98, tickEvery: 1, dur: 3, tickSp: 0.167, tickCrit: true },
+          { rank: 6, minLvl: 60, id: 18807, mana: 205, tick: 130, tickEvery: 1, dur: 3, tickSp: 0.167, tickCrit: true }
         ]
       },
       devouring_plague: {
         baseName: "Devouring Plague", icon: "spell_shadow_blackplague", school: "Shadow", minLvl: 20,
         ranks: [
-          { rank: 1, minLvl: 20, dmg: 152, mana: 215 },
-          { rank: 2, minLvl: 28, dmg: 272, mana: 350 },
-          { rank: 3, minLvl: 36, dmg: 400, mana: 495 },
-          { rank: 4, minLvl: 44, dmg: 544, mana: 645 },
-          { rank: 5, minLvl: 52, dmg: 712, mana: 810 },
-          { rank: 6, minLvl: 60, dmg: 904, mana: 985 }
+          { rank: 1, minLvl: 20, id: 2944, mana: 215, cd: 24, tick: 16, tickEvery: 3, dur: 24, tickSp: 0.1, tickCrit: true },
+          { rank: 2, minLvl: 28, id: 19276, mana: 350, cd: 24, tick: 29, tickEvery: 3, dur: 24, tickSp: 0.1, tickCrit: true },
+          { rank: 3, minLvl: 36, id: 19277, mana: 495, cd: 24, tick: 43, tickEvery: 3, dur: 24, tickSp: 0.1, tickCrit: true },
+          { rank: 4, minLvl: 44, id: 19278, mana: 645, cd: 24, tick: 61, tickEvery: 3, dur: 24, tickSp: 0.1, tickCrit: true },
+          { rank: 5, minLvl: 52, id: 19279, mana: 810, cd: 24, tick: 82, tickEvery: 3, dur: 24, tickSp: 0.1, tickCrit: true },
+          { rank: 6, minLvl: 60, id: 19280, mana: 985, cd: 24, tick: 106, tickEvery: 3, dur: 24, tickSp: 0.1, tickCrit: true }
         ]
       },
       smite: {
         baseName: "Smite", icon: "spell_holy_holysmite", school: "Holy", minLvl: 1,
         ranks: [
-          { rank: 1, minLvl: 1, minD: 15, maxD: 20, mana: 20 },
-          { rank: 2, minLvl: 6, minD: 28, maxD: 34, mana: 30 },
-          { rank: 3, minLvl: 14, minD: 58, maxD: 67, mana: 60 },
-          { rank: 4, minLvl: 22, minD: 97, maxD: 112, mana: 95 },
-          { rank: 5, minLvl: 30, minD: 158, maxD: 178, mana: 140 },
-          { rank: 6, minLvl: 38, minD: 222, maxD: 250, mana: 185 },
-          { rank: 7, minLvl: 46, minD: 298, maxD: 335, mana: 230 },
-          { rank: 8, minLvl: 54, minD: 384, maxD: 429, mana: 280 }
+          { rank: 1, minLvl: 1, id: 585, mana: 20, cast: 1.5, minD: 13, maxD: 17, sp: 0.429, grow: { minD: 0.1, maxD: 0.1 }, growFrom: 1, growTo: 6 },
+          { rank: 2, minLvl: 6, id: 591, mana: 30, cast: 2, minD: 24.1071, maxD: 29.8929, sp: 0.571, grow: { minD: 0.3, maxD: 0.3 }, growFrom: 6, growTo: 11 },
+          { rank: 3, minLvl: 14, id: 598, mana: 60, cast: 2.5, minD: 41.8966, maxD: 48.1034, sp: 0.714, grow: { minD: 0.5, maxD: 0.5 }, growFrom: 14, growTo: 19 },
+          { rank: 4, minLvl: 22, id: 984, mana: 95, cast: 2.5, minD: 55.7143, maxD: 64.2857, sp: 0.714, grow: { minD: 0.7, maxD: 0.7 }, growFrom: 22, growTo: 27 },
+          { rank: 5, minLvl: 30, id: 1004, mana: 140, cast: 2.5, minD: 75.9375, maxD: 86.0625, sp: 0.714, grow: { minD: 1, maxD: 1 }, growFrom: 30, growTo: 35 },
+          { rank: 6, minLvl: 38, id: 6060, mana: 185, cast: 2.5, minD: 88.177, maxD: 99.823, sp: 0.714, grow: { minD: 1.1, maxD: 1.1 }, growFrom: 38, growTo: 43 },
+          { rank: 7, minLvl: 46, id: 10933, mana: 230, cast: 2.5, minD: 118.5639, maxD: 133.4361, sp: 0.714, grow: { minD: 1.1, maxD: 1.1 }, growFrom: 46, growTo: 51 },
+          { rank: 8, minLvl: 54, id: 10934, mana: 280, cast: 2.5, minD: 160.4835, maxD: 179.5165, sp: 0.714, grow: { minD: 1.3, maxD: 1.3 }, growFrom: 54, growTo: 59 }
         ]
       },
 
@@ -8851,47 +8866,51 @@
       seal_of_command: {
         baseName: "Seal of Command", icon: "ability_warrior_innerrage", school: "Holy", minLvl: 20,
         ranks: [
-          { rank: 1, minLvl: 20, mana: 65 },
-          { rank: 2, minLvl: 30, mana: 110 },
-          { rank: 3, minLvl: 40, mana: 140 },
-          { rank: 4, minLvl: 50, mana: 180 },
-          { rank: 5, minLvl: 60, mana: 210 }
+          { rank: 1, minLvl: 20, id: 20375, mana: 65 },
+          { rank: 2, minLvl: 30, id: 20915, mana: 110 },
+          { rank: 3, minLvl: 40, id: 20918, mana: 140 },
+          { rank: 4, minLvl: 50, id: 20919, mana: 180 },
+          { rank: 5, minLvl: 60, id: 20920, mana: 210 }
         ]
       },
       consecration: {
         baseName: "Consecration", icon: "spell_holy_innerfire", school: "Holy", minLvl: 20,
         ranks: [
-          { rank: 1, minLvl: 20, dmg: 64, mana: 135 },
-          { rank: 2, minLvl: 30, dmg: 120, mana: 235 },
-          { rank: 3, minLvl: 40, dmg: 192, mana: 320 },
-          { rank: 4, minLvl: 50, dmg: 280, mana: 435 },
-          { rank: 5, minLvl: 60, dmg: 384, mana: 565 }
+          { rank: 1, minLvl: 20, id: 26573, mana: 135, cd: 8, tick: 6, tickSp: 0.042, tickEvery: 1, dur: 8 },
+          { rank: 2, minLvl: 30, id: 20116, mana: 235, cd: 8, tick: 10, tickSp: 0.042, tickEvery: 1, dur: 8 },
+          { rank: 3, minLvl: 40, id: 20922, mana: 320, cd: 8, tick: 17, tickSp: 0.042, tickEvery: 1, dur: 8 },
+          { rank: 4, minLvl: 50, id: 20923, mana: 435, cd: 8, tick: 28, tickSp: 0.042, tickEvery: 1, dur: 8 },
+          { rank: 5, minLvl: 60, id: 20924, mana: 565, cd: 8, tick: 39, tickSp: 0.042, tickEvery: 1, dur: 8 }
         ]
       },
       judgement: {
         baseName: "Judgement", icon: "spell_holy_righteousfury", school: "Holy", minLvl: 4,
         ranks: [
-          { rank: 1, minLvl: 4, dmg: 25, mana: 20 },
-          { rank: 2, minLvl: 18, dmg: 65, mana: 30 },
-          { rank: 3, minLvl: 30, dmg: 115, mana: 40 },
-          { rank: 4, minLvl: 42, dmg: 175, mana: 50 },
-          { rank: 5, minLvl: 54, dmg: 245, mana: 60 }
+          { rank: 1, minLvl: 4, id: 20187, manaPct: 6, cd: 10, minD: 14.4225, maxD: 15.5775, sp: 0.429, grow: { minD: 1.8, maxD: 1.8 }, growFrom: 1, growTo: 7 },
+          { rank: 2, minLvl: 10, id: 20280, manaPct: 6, cd: 10, minD: 25, maxD: 27, sp: 0.429, grow: { minD: 1.9, maxD: 1.9 }, growFrom: 10, growTo: 16 },
+          { rank: 3, minLvl: 18, id: 20281, manaPct: 6, cd: 10, minD: 39, maxD: 43, sp: 0.429, grow: { minD: 2.4, maxD: 2.4 }, growFrom: 18, growTo: 24 },
+          { rank: 4, minLvl: 20, id: 20467, manaPct: 6, cd: 10, minD: 46.5, maxD: 50.5, sp: 0.429, grow: { minD: 2.8, maxD: 2.8 }, growFrom: 20, growTo: 28 },
+          { rank: 5, minLvl: 30, id: 20963, manaPct: 6, cd: 10, minD: 73, maxD: 80, sp: 0.429, grow: { minD: 3.05, maxD: 3.05 }, growFrom: 30, growTo: 38 },
+          { rank: 6, minLvl: 40, id: 20964, manaPct: 6, cd: 10, minD: 102, maxD: 112, sp: 0.429, grow: { minD: 2.8, maxD: 2.8 }, growFrom: 40, growTo: 48 },
+          { rank: 7, minLvl: 50, id: 20965, manaPct: 6, cd: 10, minD: 130.5, maxD: 143.5, sp: 0.429, grow: { minD: 3.05, maxD: 3.05 }, growFrom: 50, growTo: 58 },
+          { rank: 8, minLvl: 60, id: 20966, manaPct: 6, cd: 10, minD: 169.5, maxD: 186.5, sp: 0.429, grow: { minD: 3.05, maxD: 3.05 }, growFrom: 60, growTo: 68 }
         ]
       },
       hammer_of_wrath: {
         baseName: "Hammer of Wrath", icon: "ability_thunderclap", school: "Holy", minLvl: 44,
         ranks: [
-          { rank: 1, minLvl: 44, minD: 304, maxD: 336, mana: 295 },
-          { rank: 2, minLvl: 52, minD: 399, maxD: 441, mana: 360 },
-          { rank: 3, minLvl: 60, minD: 504, maxD: 556, mana: 425 }
+          { rank: 1, minLvl: 44, id: 24275, mana: 295, cast: 1, cd: 6, minD: 273.6, maxD: 302.4, sp: 0.429, grow: { minD: 2.4, maxD: 2.4 }, growFrom: 44, growTo: 49 },
+          { rank: 2, minLvl: 52, id: 24274, mana: 360, cast: 1, cd: 6, minD: 368.6, maxD: 407.4, sp: 0.429, grow: { minD: 2.7, maxD: 2.7 }, growFrom: 52, growTo: 57 },
+          { rank: 3, minLvl: 60, id: 24239, mana: 425, cast: 1, cd: 6, minD: 473.5698, maxD: 522.4302, sp: 0.429, grow: { minD: 3.1, maxD: 3.1 }, growFrom: 60, growTo: 65 }
         ]
       },
       holy_shield: {
-        baseName: "Holy Shield", icon: "spell_holy_blessingofprotection", school: "Holy", minLvl: 40,
+        baseName: "Holy Shield", icon: "spell_holy_blessingofprotection", school: "Holy", minLvl: 30,
         ranks: [
-          { rank: 1, minLvl: 40, blockDmg: 65, mana: 150 },
-          { rank: 2, minLvl: 50, blockDmg: 95, mana: 195 },
-          { rank: 3, minLvl: 60, blockDmg: 130, mana: 240 }
+          { rank: 1, minLvl: 30, id: 20925, mana: 100, cd: 10, blockDmg: 62, sp: 0.065, dur: 10 },
+          { rank: 2, minLvl: 40, id: 20927, mana: 150, cd: 10, blockDmg: 90, sp: 0.065, dur: 10 },
+          { rank: 3, minLvl: 50, id: 20928, mana: 195, cd: 10, blockDmg: 125, sp: 0.065, dur: 10 },
+          { rank: 4, minLvl: 60, id: 1239570, mana: 240, cd: 10, blockDmg: 181, sp: 0.065, dur: 10 }
         ]
       },
 
@@ -8900,140 +8919,178 @@
       maul: {
         baseName: "Maul", icon: "ability_druid_maul", school: "Physical", minLvl: 10,
         ranks: [
-          { rank: 1, minLvl: 10, rageCost: 15, bonusDmg: 18 },
-          { rank: 2, minLvl: 18, rageCost: 15, bonusDmg: 27 },
-          { rank: 3, minLvl: 26, rageCost: 15, bonusDmg: 37 },
-          { rank: 4, minLvl: 34, rageCost: 15, bonusDmg: 49 },
-          { rank: 5, minLvl: 42, rageCost: 15, bonusDmg: 71 },
-          { rank: 6, minLvl: 50, rageCost: 15, bonusDmg: 101 },
-          { rank: 7, minLvl: 58, rageCost: 15, bonusDmg: 128 }
+          { rank: 1, minLvl: 10, id: 6807, rageCost: 15, bonusDmg: 18 },
+          { rank: 2, minLvl: 18, id: 6808, rageCost: 15, bonusDmg: 27 },
+          { rank: 3, minLvl: 26, id: 6809, rageCost: 15, bonusDmg: 37 },
+          { rank: 4, minLvl: 34, id: 8972, rageCost: 15, bonusDmg: 49 },
+          { rank: 5, minLvl: 42, id: 9745, rageCost: 15, bonusDmg: 71 },
+          { rank: 6, minLvl: 50, id: 9880, rageCost: 15, bonusDmg: 101 },
+          { rank: 7, minLvl: 58, id: 9881, rageCost: 15, bonusDmg: 128 }
         ]
       },
       swipe: {
         baseName: "Swipe", icon: "inv_misc_monsterclaw_03", school: "Physical", minLvl: 16,
         ranks: [
-          { rank: 1, minLvl: 16, rageCost: 20, minD: 18, maxD: 22 },
-          { rank: 2, minLvl: 24, rageCost: 20, minD: 25, maxD: 30 },
-          { rank: 3, minLvl: 34, rageCost: 20, minD: 36, maxD: 44 },
-          { rank: 4, minLvl: 44, rageCost: 20, minD: 60, maxD: 72 },
-          { rank: 5, minLvl: 54, rageCost: 20, minD: 83, maxD: 96 }
+          { rank: 1, minLvl: 16, id: 779, rageCost: 20, minD: 18, maxD: 18, ap: 0.03 },
+          { rank: 2, minLvl: 24, id: 780, rageCost: 20, minD: 25, maxD: 25, ap: 0.03 },
+          { rank: 3, minLvl: 34, id: 769, rageCost: 20, minD: 36, maxD: 36, ap: 0.03 },
+          { rank: 4, minLvl: 44, id: 9754, rageCost: 20, minD: 60, maxD: 60, ap: 0.03 },
+          { rank: 5, minLvl: 54, id: 9908, rageCost: 20, minD: 83, maxD: 83, ap: 0.03 }
         ]
       },
       faerie_fire_feral: {
-        baseName: "Faerie Fire (Feral)", icon: "spell_nature_faeriefire", school: "Nature", minLvl: 30,
+        baseName: "Faerie Fire (Feral)", icon: "spell_nature_faeriefire", school: "Nature", minLvl: 18,
         ranks: [
-          { rank: 1, minLvl: 30, rageCost: 0, armorShred: 175 },
-          { rank: 2, minLvl: 38, rageCost: 0, armorShred: 285 },
-          { rank: 3, minLvl: 46, rageCost: 0, armorShred: 395 },
-          { rank: 4, minLvl: 54, rageCost: 0, armorShred: 505 }
+          { rank: 1, minLvl: 18, id: 770, mana: 55, armorRed: 175 },
+          { rank: 2, minLvl: 30, id: 778, mana: 75, armorRed: 285 },
+          { rank: 3, minLvl: 42, id: 9749, mana: 95, armorRed: 395 },
+          { rank: 4, minLvl: 54, id: 9907, mana: 115, armorRed: 505 }
         ]
       },
       demoralizing_roar: {
         baseName: "Demoralizing Roar", icon: "ability_druid_demoralizingroar", school: "Physical", minLvl: 10,
         ranks: [
-          { rank: 1, minLvl: 10, rageCost: 10 },
-          { rank: 2, minLvl: 20, rageCost: 10 },
-          { rank: 3, minLvl: 32, rageCost: 10 },
-          { rank: 4, minLvl: 42, rageCost: 10 },
-          { rank: 5, minLvl: 52, rageCost: 10 }
+          { rank: 1, minLvl: 10, id: 99, rageCost: 10 },
+          { rank: 2, minLvl: 20, id: 1735, rageCost: 10 },
+          { rank: 3, minLvl: 32, id: 9490, rageCost: 10 },
+          { rank: 4, minLvl: 42, id: 9747, rageCost: 10 },
+          { rank: 5, minLvl: 52, id: 9898, rageCost: 10 }
         ]
       },
       enrage: {
         baseName: "Enrage", icon: "ability_druid_enrage", school: "Physical", minLvl: 12,
         ranks: [
-          { rank: 1, minLvl: 12, rageCost: 0 }
+          { rank: 1, minLvl: 12, id: 5229, cd: 60 }
         ]
       },
       claw: {
         baseName: "Claw", icon: "ability_druid_rake", school: "Physical", minLvl: 20,
         ranks: [
-          { rank: 1, minLvl: 20, bonusDmg: 27, energy: 40 },
-          { rank: 2, minLvl: 28, bonusDmg: 39, energy: 40 },
-          { rank: 3, minLvl: 38, bonusDmg: 57, energy: 40 },
-          { rank: 4, minLvl: 48, bonusDmg: 88, energy: 40 },
-          { rank: 5, minLvl: 58, bonusDmg: 115, energy: 40 }
+          { rank: 1, minLvl: 20, id: 1082, energy: 45, bonusDmg: 27, wpnPct: 1.4 },
+          { rank: 2, minLvl: 28, id: 3029, energy: 45, bonusDmg: 39, wpnPct: 1.4 },
+          { rank: 3, minLvl: 38, id: 5201, energy: 45, bonusDmg: 57, wpnPct: 1.4 },
+          { rank: 4, minLvl: 48, id: 9849, energy: 45, bonusDmg: 88, wpnPct: 1.4 },
+          { rank: 5, minLvl: 58, id: 9850, energy: 45, bonusDmg: 115, wpnPct: 1.4 }
         ]
       },
       shred: {
-        baseName: "Shred", icon: "spell_shadow_vampiricaura", school: "Physical", minLvl: 22,
+        baseName: "Shred", icon: "spell_shadow_vampiricaura", school: "Physical", minLvl: 20,
         ranks: [
-          { rank: 1, minLvl: 22, bonusDmg: 54, energy: 48 },
-          { rank: 2, minLvl: 30, bonusDmg: 72, energy: 48 },
-          { rank: 3, minLvl: 38, bonusDmg: 99, energy: 48 },
-          { rank: 4, minLvl: 46, bonusDmg: 144, energy: 48 },
-          { rank: 5, minLvl: 54, bonusDmg: 180, energy: 48 }
+          { rank: 1, minLvl: 20, id: 5221, energy: 60, bonusDmg: 22, wpnPct: 2 },
+          { rank: 2, minLvl: 30, id: 6800, energy: 60, bonusDmg: 32, wpnPct: 2 },
+          { rank: 3, minLvl: 38, id: 8992, energy: 60, bonusDmg: 44, wpnPct: 2 },
+          { rank: 4, minLvl: 46, id: 9829, energy: 60, bonusDmg: 64, wpnPct: 2 },
+          { rank: 5, minLvl: 54, id: 9830, energy: 60, bonusDmg: 80, wpnPct: 2 }
         ]
       },
       rake: {
         baseName: "Rake", icon: "ability_druid_disembowel", school: "Physical", minLvl: 24,
         ranks: [
-          { rank: 1, minLvl: 24, directD: 19, dotTick: 13, energy: 35 },
-          { rank: 2, minLvl: 34, directD: 28, dotTick: 19, energy: 35 },
-          { rank: 3, minLvl: 44, directD: 43, dotTick: 25, energy: 35 },
-          { rank: 4, minLvl: 54, directD: 58, dotTick: 32, energy: 35 }
+          { rank: 1, minLvl: 24, id: 1822, energy: 40, minD: 27, maxD: 27, ap: 0.065, tick: 20, tickEvery: 3, dur: 9, tickAp: 0.065, tickCrit: true },
+          { rank: 2, minLvl: 34, id: 1823, energy: 40, minD: 39, maxD: 39, ap: 0.065, tick: 26, tickEvery: 3, dur: 9, tickAp: 0.065, tickCrit: true },
+          { rank: 3, minLvl: 44, id: 1824, energy: 40, minD: 56, maxD: 56, ap: 0.065, tick: 32, tickEvery: 3, dur: 9, tickAp: 0.065, tickCrit: true },
+          { rank: 4, minLvl: 54, id: 9904, energy: 40, minD: 76, maxD: 76, ap: 0.065, tick: 42, tickEvery: 3, dur: 9, tickAp: 0.065, tickCrit: true }
         ]
       },
       rip: {
         baseName: "Rip", icon: "ability_ghoulfrenzy", school: "Physical", minLvl: 20,
         ranks: [
-          { rank: 1, minLvl: 20, dotTick: 24, energy: 30 },
-          { rank: 2, minLvl: 28, dotTick: 38, energy: 30 },
-          { rank: 3, minLvl: 36, dotTick: 54, energy: 30 },
-          { rank: 4, minLvl: 44, dotTick: 75, energy: 30 },
-          { rank: 5, minLvl: 52, dotTick: 98, energy: 30 },
-          { rank: 6, minLvl: 60, dotTick: 126, energy: 30 }
+          { rank: 1, minLvl: 20, id: 1079, energy: 30, tick: 4, tickEvery: 2, dur: 12, tickAp: 0.0114, tickPerCp: 5.5, tickCrit: true },
+          { rank: 2, minLvl: 28, id: 9492, energy: 30, tick: 5, tickEvery: 2, dur: 12, tickAp: 0.0114, tickPerCp: 9, tickCrit: true },
+          { rank: 3, minLvl: 36, id: 9493, energy: 30, tick: 8, tickEvery: 2, dur: 12, tickAp: 0.0114, tickPerCp: 10.5, tickCrit: true },
+          { rank: 4, minLvl: 44, id: 9752, energy: 30, tick: 10, tickEvery: 2, dur: 12, tickAp: 0.0114, tickPerCp: 15.8, tickCrit: true },
+          { rank: 5, minLvl: 52, id: 9894, energy: 30, tick: 14, tickEvery: 2, dur: 12, tickAp: 0.0114, tickPerCp: 22.5, tickCrit: true },
+          { rank: 6, minLvl: 60, id: 9896, energy: 30, tick: 19, tickEvery: 2, dur: 12, tickAp: 0.0114, tickPerCp: 31.9, tickCrit: true }
         ]
       },
       ferocious_bite: {
-        baseName: "Ferocious Bite", icon: "ability_druid_ferociousbite", school: "Physical", minLvl: 32,
+        baseName: "Ferocious Bite", icon: "ability_druid_ferociousbite", school: "Physical", minLvl: 24,
         ranks: [
-          { rank: 1, minLvl: 32, perCp: 44, energy: 35 },
-          { rank: 2, minLvl: 40, perCp: 67, energy: 35 },
-          { rank: 3, minLvl: 48, perCp: 99, energy: 35 },
-          { rank: 4, minLvl: 56, perCp: 142, energy: 35 },
-          { rank: 5, minLvl: 60, perCp: 168, energy: 35 }
+          { rank: 1, minLvl: 24, id: 1328618, energy: 35, minD: 10.9286, maxD: 23.0714, ap: 0.037, perCp: 30, perEnergy: 0.7 },
+          { rank: 2, minLvl: 32, id: 22568, energy: 35, minD: 17.1818, maxD: 36.8182, ap: 0.037, perCp: 45, perEnergy: 1.2 },
+          { rank: 3, minLvl: 40, id: 22827, energy: 35, minD: 25, maxD: 55, ap: 0.037, perCp: 74, perEnergy: 1.8 },
+          { rank: 4, minLvl: 48, id: 22828, energy: 35, minD: 37.2, maxD: 86.8, ap: 0.037, perCp: 115, perEnergy: 2.5 },
+          { rank: 5, minLvl: 56, id: 22829, energy: 35, minD: 55.9286, maxD: 118.0714, ap: 0.037, perCp: 160, perEnergy: 3.1 },
+          { rank: 6, minLvl: 60, id: 31018, energy: 35, minD: 64.6829, maxD: 139.3171, ap: 0.037, perCp: 181, perEnergy: 3.3 }
         ]
       },
       moonfire: {
         baseName: "Moonfire", icon: "spell_nature_starfall", school: "Arcane", minLvl: 4,
         ranks: [
-          { rank: 1, minLvl: 4, directD: 9, dotD: 12, mana: 25 },
-          { rank: 2, minLvl: 10, directD: 17, dotD: 32, mana: 50 },
-          { rank: 3, minLvl: 16, directD: 30, dotD: 52, mana: 75 },
-          { rank: 4, minLvl: 22, directD: 47, dotD: 80, mana: 105 },
-          { rank: 5, minLvl: 28, directD: 70, dotD: 124, mana: 150 },
-          { rank: 6, minLvl: 34, directD: 97, dotD: 172, mana: 195 },
-          { rank: 7, minLvl: 40, directD: 130, dotD: 232, mana: 245 },
-          { rank: 8, minLvl: 46, directD: 168, dotD: 300, mana: 305 },
-          { rank: 9, minLvl: 52, directD: 211, dotD: 384, mana: 375 },
-          { rank: 10, minLvl: 58, directD: 260, dotD: 476, mana: 450 }
+          { rank: 1, minLvl: 4, id: 8921, mana: 25, minD: 7, maxD: 9, sp: 0.15, grow: { minD: 0.5, maxD: 0.5 }, growFrom: 4, growTo: 9, tick: 4, tickEvery: 3, dur: 9, tickSp: 0.13, tickCrit: true },
+          { rank: 2, minLvl: 10, id: 8924, mana: 50, minD: 11.2667, maxD: 14.7333, sp: 0.15, grow: { minD: 0.8, maxD: 0.8 }, growFrom: 10, growTo: 15, tick: 6, tickEvery: 3, dur: 12, tickSp: 0.13, tickCrit: true },
+          { rank: 3, minLvl: 16, id: 8925, mana: 75, minD: 19.6429, maxD: 24.3571, sp: 0.15, grow: { minD: 1, maxD: 1 }, growFrom: 16, growTo: 21, tick: 9, tickEvery: 3, dur: 12, tickSp: 0.13, tickCrit: true },
+          { rank: 4, minLvl: 22, id: 8926, mana: 105, minD: 29.0909, maxD: 34.9091, sp: 0.15, grow: { minD: 1.5, maxD: 1.5 }, growFrom: 22, growTo: 27, tick: 13, tickEvery: 3, dur: 12, tickSp: 0.13, tickCrit: true },
+          { rank: 5, minLvl: 28, id: 8927, mana: 150, minD: 42.791, maxD: 51.209, sp: 0.15, grow: { minD: 1.5, maxD: 1.5 }, growFrom: 28, growTo: 33, tick: 19, tickEvery: 3, dur: 12, tickSp: 0.13, tickCrit: true },
+          { rank: 6, minLvl: 34, id: 8928, mana: 190, minD: 53.6966, maxD: 64.3034, sp: 0.15, grow: { minD: 1.6, maxD: 1.6 }, growFrom: 34, growTo: 39, tick: 23, tickEvery: 3, dur: 12, tickSp: 0.13, tickCrit: true },
+          { rank: 7, minLvl: 40, id: 8929, mana: 235, minD: 66.6522, maxD: 79.3478, sp: 0.15, grow: { minD: 1.7, maxD: 1.7 }, growFrom: 40, growTo: 45, tick: 31, tickEvery: 3, dur: 12, tickSp: 0.13, tickCrit: true },
+          { rank: 8, minLvl: 46, id: 9833, mana: 280, minD: 83.3099, maxD: 98.6901, sp: 0.15, grow: { minD: 2.7, maxD: 2.7 }, growFrom: 46, growTo: 51, tick: 39, tickEvery: 3, dur: 12, tickSp: 0.13, tickCrit: true },
+          { rank: 9, minLvl: 52, id: 9834, mana: 325, minD: 101.9123, maxD: 120.0877, sp: 0.15, grow: { minD: 2.1, maxD: 2.1 }, growFrom: 52, growTo: 57, tick: 49, tickEvery: 3, dur: 12, tickSp: 0.13, tickCrit: true },
+          { rank: 10, minLvl: 58, id: 9835, mana: 375, minD: 124.4634, maxD: 145.5366, sp: 0.15, grow: { minD: 2.3, maxD: 2.3 }, growFrom: 58, growTo: 63, tick: 60, tickEvery: 3, dur: 12, tickSp: 0.13, tickCrit: true }
         ]
       },
       starfire: {
         baseName: "Starfire", icon: "spell_arcane_starfire", school: "Arcane", minLvl: 20,
         ranks: [
-          { rank: 1, minLvl: 20, minD: 95, maxD: 115, mana: 95 },
-          { rank: 2, minLvl: 26, minD: 146, maxD: 174, mana: 135 },
-          { rank: 3, minLvl: 34, minD: 212, maxD: 250, mana: 180 },
-          { rank: 4, minLvl: 42, minD: 293, maxD: 345, mana: 230 },
-          { rank: 5, minLvl: 50, minD: 378, maxD: 442, mana: 275 },
-          { rank: 6, minLvl: 58, minD: 463, maxD: 543, mana: 315 }
+          { rank: 1, minLvl: 20, id: 2912, mana: 95, cast: 3.5, minD: 101.5859, maxD: 124.4141, sp: 1, grow: { minD: 1.8, maxD: 1.8 }, growFrom: 20, growTo: 25 },
+          { rank: 2, minLvl: 26, id: 8949, mana: 135, cast: 3.5, minD: 138.8026, maxD: 169.1974, sp: 1, grow: { minD: 2.1, maxD: 2.1 }, growFrom: 26, growTo: 32 },
+          { rank: 3, minLvl: 34, id: 8950, mana: 180, cast: 3.5, minD: 182.81, maxD: 219.19, sp: 1, grow: { minD: 2.2, maxD: 2.2 }, growFrom: 34, growTo: 40 },
+          { rank: 4, minLvl: 42, id: 8951, mana: 230, cast: 3.5, minD: 252.6384, maxD: 301.3616, sp: 1, grow: { minD: 2.5, maxD: 2.5 }, growFrom: 42, growTo: 48 },
+          { rank: 5, minLvl: 50, id: 9875, mana: 275, cast: 3.5, minD: 340.9215, maxD: 403.0785, sp: 1, grow: { minD: 3, maxD: 3 }, growFrom: 50, growTo: 56 },
+          { rank: 6, minLvl: 58, id: 9876, mana: 315, cast: 3.5, minD: 432.1546, maxD: 509.8454, sp: 1, grow: { minD: 3.2, maxD: 3.2 }, growFrom: 58, growTo: 64 },
+          { rank: 7, minLvl: 60, id: 25298, mana: 340, cast: 3.5, minD: 489.5704, maxD: 576.4296, sp: 1, grow: { minD: 3.4, maxD: 3.4 }, growFrom: 60, growTo: 66 }
         ]
       },
       wrath: {
         baseName: "Wrath", icon: "spell_nature_abolishmagic", school: "Nature", minLvl: 1,
         ranks: [
-          { rank: 1, minLvl: 1, minD: 13, maxD: 16, mana: 20 },
-          { rank: 2, minLvl: 6, minD: 28, maxD: 33, mana: 35 },
-          { rank: 3, minLvl: 14, minD: 48, maxD: 57, mana: 55 },
-          { rank: 4, minLvl: 22, minD: 69, maxD: 79, mana: 70 },
-          { rank: 5, minLvl: 30, minD: 108, maxD: 123, mana: 100 },
-          { rank: 6, minLvl: 38, minD: 148, maxD: 167, mana: 125 },
-          { rank: 7, minLvl: 46, minD: 198, maxD: 221, mana: 155 },
-          { rank: 8, minLvl: 54, minD: 248, maxD: 277, mana: 180 }
+          { rank: 1, minLvl: 1, id: 5176, mana: 10, cast: 1.5, minD: 13.8462, maxD: 16.1538, sp: 0.429, grow: { minD: 0.2, maxD: 0.2 }, growFrom: 1, growTo: 5 },
+          { rank: 2, minLvl: 6, id: 5177, mana: 20, cast: 1.7, minD: 19.4444, maxD: 22.5556, sp: 0.486, grow: { minD: 0.3, maxD: 0.3 }, growFrom: 6, growTo: 12 },
+          { rank: 3, minLvl: 14, id: 5178, mana: 40, cast: 2, minD: 27.5, maxD: 32.5, sp: 0.571, grow: { minD: 0.5, maxD: 0.5 }, growFrom: 14, growTo: 20 },
+          { rank: 4, minLvl: 22, id: 5179, mana: 50, cast: 2, minD: 34.2794, maxD: 39.7206, sp: 0.571, grow: { minD: 0.6, maxD: 0.6 }, growFrom: 22, growTo: 28 },
+          { rank: 5, minLvl: 30, id: 5180, mana: 70, cast: 2, minD: 42.0833, maxD: 47.9167, sp: 0.571, grow: { minD: 0.7, maxD: 0.7 }, growFrom: 30, growTo: 36 },
+          { rank: 6, minLvl: 38, id: 6780, mana: 80, cast: 2, minD: 50.7162, maxD: 57.2838, sp: 0.571, grow: { minD: 0.9, maxD: 0.9 }, growFrom: 38, growTo: 44 },
+          { rank: 7, minLvl: 46, id: 8905, mana: 100, cast: 2, minD: 64.2412, maxD: 71.7588, sp: 0.571, grow: { minD: 0.9, maxD: 0.9 }, growFrom: 46, growTo: 52 },
+          { rank: 8, minLvl: 54, id: 9912, mana: 120, cast: 2, minD: 85.904, maxD: 96.096, sp: 0.571, grow: { minD: 1, maxD: 1 }, growFrom: 54, growTo: 60 }
         ]
       }
     };
+
+    // <upstream-stats> generated by sync_upstream_spells.py, do not edit by hand
+    const IMBUE_RANK_TABLE = {
+      WindfuryWeapon: [
+        { rank: 1, minLvl: 30, ap: 46, grow: { ap: 7.2 }, growFrom: 30, growTo: 38 },
+        { rank: 2, minLvl: 40, ap: 119, grow: { ap: 12.8 }, growFrom: 40, growTo: 48 },
+        { rank: 3, minLvl: 50, ap: 249, grow: { ap: 8.3 }, growFrom: 50, growTo: 58 },
+        { rank: 4, minLvl: 60, ap: 333, grow: { ap: 12.5 }, growFrom: 60, growTo: 68 }
+      ],
+      RockbiterWeapon: [
+        { rank: 1, minLvl: 1, ap: 29, grow: { ap: 4.1 }, growFrom: 1, growTo: 6 },
+        { rank: 2, minLvl: 8, ap: 58, grow: { ap: 3.5 }, growFrom: 8, growTo: 14 },
+        { rank: 3, minLvl: 16, ap: 88, grow: { ap: 5 }, growFrom: 16, growTo: 22 },
+        { rank: 4, minLvl: 24, ap: 129, grow: { ap: 8.1 }, growFrom: 24, growTo: 32 },
+        { rank: 5, minLvl: 34, ap: 211, grow: { ap: 18 }, growFrom: 34, growTo: 42 },
+        { rank: 6, minLvl: 44, ap: 393, grow: { ap: 16.1 }, growFrom: 44, growTo: 52 },
+        { rank: 7, minLvl: 54, ap: 554, grow: { ap: 16.5 }, growFrom: 54, growTo: 62 }
+      ],
+      FlametongueWeapon: [
+        { rank: 1, minLvl: 10, perSpeed: 3.26, grow: { perSpeed: 0.19 }, growFrom: 10, growTo: 16 },
+        { rank: 2, minLvl: 18, perSpeed: 4.79, grow: { perSpeed: 0.29 }, growFrom: 18, growTo: 24 },
+        { rank: 3, minLvl: 26, perSpeed: 7.16, grow: { perSpeed: 0.42 }, growFrom: 26, growTo: 34 },
+        { rank: 4, minLvl: 36, perSpeed: 11.44, grow: { perSpeed: 0.73 }, growFrom: 36, growTo: 44 },
+        { rank: 5, minLvl: 46, perSpeed: 18.76, grow: { perSpeed: 0.62 }, growFrom: 46, growTo: 54 },
+        { rank: 6, minLvl: 56, perSpeed: 24.98, grow: { perSpeed: 0.78 }, growFrom: 56, growTo: 64 }
+      ],
+      FrostbrandWeapon: [
+        { rank: 1, minLvl: 20, dmg: 32, grow: { dmg: 2.1 }, growFrom: 20, growTo: 26, sp: 0.1 },
+        { rank: 2, minLvl: 28, dmg: 48, grow: { dmg: 3 }, growFrom: 28, growTo: 36, sp: 0.1 },
+        { rank: 3, minLvl: 38, dmg: 77, grow: { dmg: 5 }, growFrom: 38, growTo: 46, sp: 0.1 },
+        { rank: 4, minLvl: 48, dmg: 127, grow: { dmg: 4 }, growFrom: 48, growTo: 56, sp: 0.1 },
+        { rank: 5, minLvl: 58, dmg: 158, grow: { dmg: 5.6 }, growFrom: 58, growTo: 66, sp: 0.1 }
+      ]
+    };
+    const CREATURE_ARMOR_BY_LEVEL = [0, 20, 21, 46, 82, 126, 180, 245, 322, 412, 518, 545, 580, 615, 650, 685, 721, 756, 791, 826, 861, 897, 932, 967, 1002, 1037, 1072, 1108, 1142, 1177, 1212, 1247, 1283, 1317, 1353, 1387, 1494, 1607, 1724, 1849, 1980, 2117, 2262, 2414, 2574, 2742, 2798, 2853, 2907, 2963, 3018, 3072, 3128, 3183, 3237, 3292, 3348, 3402, 3457, 3512, 3566, 3622, 3677, 3731];
+    // </upstream-stats>
 
     const SPELL_ID_TO_KEY = {
       // Warrior
@@ -9138,16 +9195,118 @@
       9756: 'wrath'
     };
 
+    // Adds a rank's per-level growth, so callers read final values for the player's level
+    function resolveRankForLevel(row, playerLvl) {
+      if (!row || !row.grow) return row;
+      const levels = Math.max(0, Math.min(playerLvl, row.growTo || playerLvl) - row.growFrom);
+      const out = { ...row };
+      for (const f in row.grow) out[f] = row[f] + row.grow[f] * levels;
+      return out;
+    }
+
     function getHighestSpellRank(spellKey, playerLvl) {
       const def = SPELL_RANK_TABLE[spellKey];
       if (!def || !def.ranks || def.ranks.length === 0) return null;
-      const availableRanks = def.ranks.filter(r => playerLvl >= r.minLvl);
-      if (availableRanks.length === 0) {
-        const lowest = def.ranks[0];
-        return { ...lowest, isUnlocked: false, reqLvl: def.minLvl, baseName: def.baseName, icon: def.icon, school: def.school };
+      const meta = { reqLvl: def.minLvl, baseName: def.baseName, icon: def.icon, school: def.school };
+      const available = def.ranks.filter(r => playerLvl >= r.minLvl);
+      if (available.length === 0) return { ...def.ranks[0], isUnlocked: false, ...meta };
+      return { ...resolveRankForLevel(available[available.length - 1], playerLvl), isUnlocked: true, ...meta };
+    }
+
+    function getImbueRank(imbueKey, playerLvl) {
+      const available = (IMBUE_RANK_TABLE[imbueKey] || []).filter(r => playerLvl >= r.minLvl);
+      return available.length ? resolveRankForLevel(available[available.length - 1], playerLvl) : null;
+    }
+
+    // Talents that change a spell's cast time (s), cooldown (s), cost or crit chance (%).
+    // [tree, talent index, { field: value at rank 1, 2, 3... }]. Percentages of one spell add up.
+    const byRank = (step, n = 5) => Array.from({ length: n }, (_, i) => step * (i + 1));
+    const MOONGLOW = [0, 2, { manaPct: [8, 17, 25] }];
+    const EFFICIENCY = [1, 4, { manaPct: byRank(3) }];
+    const FROST_CHANNELING = [2, 7, { manaPct: byRank(5) }];
+    const CATACLYSM = [2, 4, { manaPct: [3, 7, 10] }];
+    const BANE = [2, 2, { cast: byRank(0.1) }];
+    const MENTAL_AGILITY = [0, 7, { manaPct: [3, 7, 10] }];
+    const SHADOWFORM = [2, 16, { manaPct: [50] }];
+    const HOLY_CONDUIT = [0, 8, { manaPct: byRank(20) }];
+    const BENEDICTION = [2, 1, { manaPct: byRank(2) }];
+    const FOCUSED_RAGE = [2, 15, { rage: byRank(1) }];
+    const ELEMENTAL_ALACRITY = [0, 4, { cast: [0.17, 0.33, 0.5] }];
+    const EFFICIENT_STRIKES = [1, 1, { energy: [3, 5] }];
+    const SPELL_TALENT_MODS = {
+      mortal_strike: [FOCUSED_RAGE], bloodthirst: [FOCUSED_RAGE], shield_slam: [FOCUSED_RAGE],
+      heroic_strike: [FOCUSED_RAGE], rend: [FOCUSED_RAGE], revenge: [FOCUSED_RAGE],
+      execute: [FOCUSED_RAGE, [1, 10, { rage: [3, 5] }]],
+      slam: [FOCUSED_RAGE, [0, 14, { cast: byRank(0.25), cd: byRank(2.5) }]],
+      overpower: [FOCUSED_RAGE, [0, 5, { crit: byRank(25) }]],
+      whirlwind: [FOCUSED_RAGE, [1, 15, { cd: byRank(1) }]],
+      sunder_armor: [FOCUSED_RAGE, [2, 10, { rage: byRank(1) }]],
+      lightning_bolt: [ELEMENTAL_ALACRITY], chain_lightning: [ELEMENTAL_ALACRITY],
+      healing_wave: [[2, 0, { cast: byRank(0.1) }]],
+      sinister_strike: [EFFICIENT_STRIKES], hemorrhage: [EFFICIENT_STRIKES],
+      backstab: [[1, 3, { crit: byRank(10) }]],
+      eviscerate: [[1, 11, { energy: [15] }]],
+      frostbolt: [FROST_CHANNELING, [2, 1, { cast: byRank(0.1) }]], cone_of_cold: [FROST_CHANNELING],
+      fireball: [[1, 1, { cast: byRank(0.1) }]], fire_blast: [[1, 8, { cd: byRank(1) }]],
+      aimed_shot: [EFFICIENCY], multi_shot: [EFFICIENCY], serpent_sting: [EFFICIENCY],
+      arcane_shot: [EFFICIENCY, [1, 7, { cd: byRank(0.3) }]],
+      shadow_bolt: [BANE, CATACLYSM], immolate: [BANE, CATACLYSM], conflagrate: [CATACLYSM],
+      corruption: [[0, 2, { cast: byRank(0.4) }]],
+      shadow_word_pain: [MENTAL_AGILITY, SHADOWFORM], mind_flay: [SHADOWFORM],
+      mind_blast: [SHADOWFORM, [2, 3, { cd: byRank(0.5) }]],
+      devouring_plague: [MENTAL_AGILITY, SHADOWFORM, [2, 13, { manaPct: byRank(25) }]],
+      smite: [MENTAL_AGILITY, [1, 4, { cast: byRank(0.1) }]],
+      seal_of_command: [BENEDICTION], holy_shield: [BENEDICTION], consecration: [BENEDICTION, HOLY_CONDUIT],
+      judgement: [BENEDICTION, [2, 2, { cd: byRank(1) }]],
+      hammer_of_wrath: [HOLY_CONDUIT, [2, 15, { cast: byRank(0.2) }]],
+      shred: [[1, 6, { energy: byRank(6) }]],
+      moonfire: [MOONGLOW],
+      starfire: [MOONGLOW, [0, 0, { cast: byRank(0.1) }]],
+      wrath: [MOONGLOW, [0, 0, { cast: byRank(0.1), manaPct: byRank(10) }]]
+    };
+
+    function getSpellTalentMods(spellKey, talentRank) {
+      const mods = { cast: 0, cd: 0, rage: 0, energy: 0, manaPct: 0, crit: 0 };
+      for (const [tree, index, fields] of (SPELL_TALENT_MODS[spellKey] || [])) {
+        const rank = talentRank(tree, index);
+        if (rank > 0) for (const f in fields) mods[f] += fields[f][Math.min(rank, fields[f].length) - 1];
       }
-      const highest = availableRanks[availableRanks.length - 1];
-      return { ...highest, isUnlocked: true, reqLvl: def.minLvl, baseName: def.baseName, icon: def.icon, school: def.school };
+      return mods;
+    }
+
+    // Unbuffed class stats before race. `at60` and the crit columns are wowsims/forever's level 60 values
+    // (sim/core/base_stats.go). Upstream has none for levels 1-59: those are an ESTIMATE, a curve from the
+    // level 1 values that was checked against the naked level 20 and 30 warlock sheets in upstream's notes.
+    // agiPerCrit / intPerCrit: points per 1% crit at 60. apPerLevel: flat attack power gained per level.
+    const CLASS_BASE_STATS = {
+      warrior: { at1: { str: 23, agi: 20, sta: 22, int: 20, spi: 20 }, at60: { str: 120, agi: 80, sta: 110, int: 30, spi: 45 }, hp: 1689, mana: 0, ap: 160, apPerLevel: 3, melee: 0, spell: 0, agiPerCrit: 20, intPerCrit: 0 },
+      paladin: { at1: { str: 22, agi: 20, sta: 22, int: 20, spi: 21 }, at60: { str: 105, agi: 65, sta: 100, int: 70, spi: 75 }, hp: 1381, mana: 1512, ap: 160, apPerLevel: 3, melee: 0.7, spell: 3.5, agiPerCrit: 19.76, intPerCrit: 59.9 },
+      hunter: { at1: { str: 20, agi: 23, sta: 21, int: 20, spi: 21 }, at60: { str: 55, agi: 125, sta: 90, int: 65, spi: 70 }, hp: 1467, mana: 1720, ap: 100, rap: 110, apPerLevel: 2, melee: 0, spell: 3.6, agiPerCrit: 52.9, intPerCrit: 60.6 },
+      rogue: { at1: { str: 21, agi: 23, sta: 21, int: 20, spi: 20 }, at60: { str: 80, agi: 130, sta: 75, int: 35, spi: 50 }, hp: 1523, mana: 0, ap: 100, apPerLevel: 2, melee: 0, spell: 0, agiPerCrit: 29, intPerCrit: 0 },
+      priest: { at1: { str: 20, agi: 20, sta: 20, int: 22, spi: 23 }, at60: { str: 35, agi: 40, sta: 50, int: 120, spi: 125 }, hp: 1397, mana: 1376, ap: -10, apPerLevel: 0, melee: 3.0, spell: 0.8, agiPerCrit: 20, intPerCrit: 59.5 },
+      shaman: { at1: { str: 21, agi: 20, sta: 21, int: 21, spi: 22 }, at60: { str: 88, agi: 52, sta: 95, int: 87, spi: 100 }, hp: 1280, mana: 1520, ap: 100, apPerLevel: 2, melee: 1.7, spell: 2.3, agiPerCrit: 19.69, intPerCrit: 59.2 },
+      mage: { at1: { str: 20, agi: 20, sta: 20, int: 23, spi: 22 }, at60: { str: 30, agi: 35, sta: 45, int: 125, spi: 120 }, hp: 1370, mana: 1213, ap: -10, apPerLevel: 0, melee: 3.2, spell: 0.2, agiPerCrit: 19.46, intPerCrit: 59.5 },
+      warlock: { at1: { str: 20, agi: 20, sta: 21, int: 22, spi: 22 }, at60: { str: 45, agi: 50, sta: 65, int: 110, spi: 115 }, hp: 1414, mana: 1373, ap: -10, apPerLevel: 0, melee: 2.0, spell: 1.7, agiPerCrit: 20, intPerCrit: 60.6 },
+      druid: { at1: { str: 21, agi: 20, sta: 20, int: 22, spi: 22 }, at60: { str: 65, agi: 60, sta: 70, int: 100, spi: 110 }, hp: 1483, mana: 1244, ap: -20, apPerLevel: 0, melee: 0.9, spell: 1.8, agiPerCrit: 20, intPerCrit: 59.9 }
+    };
+
+    function getClassBaseStats(classKey, level) {
+      const c = CLASS_BASE_STATS[classKey] || CLASS_BASE_STATS.shaman;
+      const x = Math.max(0, Math.min(1, (level - 1) / 59));
+      const curve = (from, to, power) => Math.round(from + (to - from) * Math.pow(x, power));
+      const out = {};
+      for (const s of ['str', 'agi', 'sta', 'int', 'spi']) out[s] = curve(c.at1[s], c.at60[s], 1.15);
+      const below60 = Math.max(0, 60 - level);
+      out.hp = curve(30, c.hp, 1.7);
+      out.mana = c.mana ? curve(80, c.mana, 1.15) : 0;
+      out.ap = c.ap - c.apPerLevel * below60;
+      out.rap = (c.rap || 0) - 2 * below60;
+      out.meleeCrit = c.melee;
+      out.spellCrit = c.spell;
+      // Fewer Agility points are needed per 1% crit at lower levels
+      out.agiPerCrit = c.agiPerCrit * (['rogue', 'hunter'].includes(classKey) ? (10 + level * 0.30) / 28 : (10 + level * 0.16) / 19.6);
+      out.intPerCrit = c.intPerCrit;
+      return out;
     }
 
     function getSpellDisplayInfo(spellId, currentLvl = getCurrentPlayerLevel()) {
@@ -9197,8 +9356,9 @@
       const wfCard = document.getElementById('card-imbue-WindfuryWeapon');
       if (wfCard) {
         wfCard.style.display = (lvl >= 30) ? 'flex' : 'none';
-        const wfRank = lvl >= 60 ? 4 : (lvl >= 50 ? 3 : (lvl >= 40 ? 2 : 1));
-        const wfAP = lvl >= 60 ? 445 : (lvl >= 50 ? 333 : (lvl >= 40 ? 229 : 106));
+        const wfData = getImbueRank('WindfuryWeapon', Math.max(30, lvl));
+        const wfRank = wfData.rank;
+        const wfAP = Math.round(wfData.ap);
         const wfTitle = document.getElementById('imbue-title-WindfuryWeapon');
         const wfDesc = document.getElementById('imbue-desc-WindfuryWeapon');
         if (wfTitle) wfTitle.innerText = "Windfury Weapon (Rank " + wfRank + ")";
@@ -9426,7 +9586,6 @@
         const builder = (specKey === 'assassination') ? 11286 : ((specKey === 'subtlety' && lvl >= 30) ? 16511 : 11294);
         const r1 = [];
         if (lvl >= 30) r1.push({ spellId: 13877, condition: "on_cd", enabled: true }); // Blade Flurry
-        if (lvl >= 10) r1.push({ spellId: 6774, condition: "buff_not_active", enabled: true }); // Slice and Dice
         if (lvl >= 20) r1.push({ spellId: 1943, condition: "dot_not_active", enabled: true }); // Rupture
         r1.push({ spellId: 11305, condition: "cp_gt_4", enabled: true }); // Eviscerate
         r1.push({ spellId: builder, condition: "on_cd", enabled: true });
@@ -9437,7 +9596,8 @@
         if (lvl >= 10) r2.push({ spellId: 6774, condition: "buff_not_active", enabled: true });
         r2.push({ spellId: 11305, condition: "cp_gt_4", enabled: true });
         r2.push({ spellId: builder, condition: "on_cd", enabled: true });
-        pool['rogue_pure_eviscerate'] = r2;
+        pool['rogue_slice_and_dice'] = r2;
+        pool['rogue_pure_eviscerate'] = r2.filter(s => s.spellId !== 6774);
         return pool;
       }
 
@@ -9582,7 +9742,7 @@
         8045: { name: "Earth Shock", icon: "spell_nature_earthshock", school: "Nature", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "Cast on cooldown" }] },
         8052: { name: "Flame Shock", icon: "spell_fire_flameshock", school: "Fire", defaultCondition: "dot_not_active", conditions: [{ id: "dot_not_active", label: "Maintain Flame Shock DoT" }, { id: "on_cd", label: "Cast on cooldown" }] },
         8056: { name: "Frost Shock", icon: "spell_frost_frostshock", school: "Frost", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "Cast on cooldown" }] },
-        1535: { name: "Fire Nova Totem", icon: "spell_fire_sealoffire", school: "Fire", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "Detonate on 15s Cooldown" }] },
+        1535: { name: "Fire Nova Totem", icon: "spell_fire_sealoffire", school: "Fire", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "Detonate standing fire totem (10s Cooldown)" }] },
         8190: { name: "Magma Totem", icon: "spell_fire_selfdestruct", school: "Fire", defaultCondition: "totem_le_1s", conditions: [{ id: "totem_le_1s", label: "Drop on pull & refresh when expiring (≤1s)" }] },
         3599: { name: "Searing Totem", icon: "spell_fire_searingtotem", school: "Fire", defaultCondition: "totem_le_1s", conditions: [{ id: "totem_le_1s", label: "Drop on pull & refresh when expiring (≤1s)" }, { id: "on_cd", label: "Always keep active" }] },
         8512: { name: "Windfury Totem", icon: "spell_nature_windfury", school: "Nature", defaultCondition: "totem_le_1s", conditions: [{ id: "totem_le_1s", label: "Drop on pull & refresh when expiring (≤1s)" }] },
@@ -9749,13 +9909,11 @@
       rogue: {
         combat_pve: [
           { spellId: 13877, condition: "on_cd", enabled: true },
-          { spellId: 6774, condition: "buff_not_active", enabled: true },
           { spellId: 1943, condition: "dot_not_active", enabled: true },
           { spellId: 11305, condition: "cp_gt_4", enabled: true },
           { spellId: 11294, condition: "on_cd", enabled: true }
         ],
         dagger_pve: [
-          { spellId: 6774, condition: "buff_not_active", enabled: true },
           { spellId: 11305, condition: "cp_gt_4", enabled: true },
           { spellId: 11286, condition: "on_cd", enabled: true }
         ]
@@ -17473,6 +17631,12 @@
       fire: 'magma_totem'
     };
 
+    function describeTotemRank(key, lvl, describe) {
+      const r = getHighestSpellRank(key, lvl);
+      if (!r.isUnlocked) return { rank: 0, available: false, desc: 'Requires Level ' + r.reqLvl };
+      return { rank: r.rank, available: true, ...describe(r) };
+    }
+
     const TOTEM_DEFINITIONS = {
       air: {
         name: "Air Totem",
@@ -17484,24 +17648,14 @@
             name: "Windfury Totem",
             icon: "spell_nature_windfury",
             minLvl: 32,
-            getRanks: (lvl) => {
-              if (lvl < 32) return { rank: 0, available: false, desc: "Requires Level 32" };
-              if (lvl >= 52) return { rank: 3, available: true, apBonus: 315, desc: "20% extra attack chance with +315 AP (Stacks with WF Imbue!)" };
-              if (lvl >= 42) return { rank: 2, available: true, apBonus: 229, desc: "20% extra attack chance with +229 AP (Stacks with WF Imbue!)" };
-              return { rank: 1, available: true, apBonus: 122, desc: "20% extra attack chance with +122 AP (Stacks with WF Imbue!)" };
-            }
+            getRanks: (lvl) => describeTotemRank('windfury_totem', lvl, r => ({ apBonus: r.apBonus, desc: `20% extra attack chance with +${r.apBonus} AP (Stacks with WF Imbue!)` }))
           },
           {
             key: "grace_of_air_totem",
             name: "Grace of Air Totem",
             icon: "spell_nature_invisibilitytotem",
             minLvl: 42,
-            getRanks: (lvl) => {
-              if (lvl < 42) return { rank: 0, available: false, desc: "Requires Level 42" };
-              if (lvl >= 60) return { rank: 3, available: true, agiBonus: 77, desc: "+77 Agility to party (+3.95% Melee Crit & Armor)" };
-              if (lvl >= 54) return { rank: 2, available: true, agiBonus: 67, desc: "+67 Agility to party (+3.44% Melee Crit & Armor)" };
-              return { rank: 1, available: true, agiBonus: 43, desc: "+43 Agility to party (+2.21% Melee Crit & Armor)" };
-            }
+            getRanks: (lvl) => describeTotemRank('grace_of_air_totem', lvl, r => ({ agiBonus: r.agiBonus, desc: `+${r.agiBonus} Agility to party (Melee Crit & Armor)` }))
           },
           {
             key: "grounding_totem",
@@ -17559,14 +17713,7 @@
             name: "Strength of Earth Totem",
             icon: "spell_nature_earthbindtotem",
             minLvl: 10,
-            getRanks: (lvl) => {
-              if (lvl < 10) return { rank: 0, available: false, desc: "Requires Level 10" };
-              if (lvl >= 60) return { rank: 5, available: true, strBonus: 77, desc: "+77 Strength to party (+154 AP!)" };
-              if (lvl >= 52) return { rank: 4, available: true, strBonus: 61, desc: "+61 Strength to party (+122 AP!)" };
-              if (lvl >= 38) return { rank: 3, available: true, strBonus: 36, desc: "+36 Strength to party (+72 AP!)" };
-              if (lvl >= 24) return { rank: 2, available: true, strBonus: 20, desc: "+20 Strength to party (+40 AP!)" };
-              return { rank: 1, available: true, strBonus: 10, desc: "+10 Strength to party (+20 AP!)" };
-            }
+            getRanks: (lvl) => describeTotemRank('strength_of_earth_totem', lvl, r => ({ strBonus: r.strBonus, desc: `+${r.strBonus} Strength to party (+${r.strBonus * 2} AP!)` }))
           },
           {
             key: "stoneskin_totem",
@@ -18224,62 +18371,8 @@
       const hasShield = Boolean(ohItem && (ohItem.isShield || (ohItem.armor && ohItem.armor > 80)));
 
       // Character Attributes based on active class
-      let baseStr = 20, baseAgi = 20, baseSta = 20, baseInt = 20, baseSpi = 20;
-      if (charClass === 'warrior') {
-        baseStr = 28 + Math.floor(level * 1.8);
-        baseAgi = 18 + Math.floor(level * 1.1);
-        baseSta = 26 + Math.floor(level * 1.8);
-        baseInt = 10 + Math.floor(level * 0.4);
-        baseSpi = 15 + Math.floor(level * 0.6);
-      } else if (charClass === 'rogue') {
-        baseStr = 20 + Math.floor(level * 1.0);
-        baseAgi = 26 + Math.floor(level * 1.9);
-        baseSta = 20 + Math.floor(level * 1.2);
-        baseInt = 12 + Math.floor(level * 0.5);
-        baseSpi = 15 + Math.floor(level * 0.6);
-      } else if (charClass === 'hunter') {
-        baseStr = 18 + Math.floor(level * 0.8);
-        baseAgi = 26 + Math.floor(level * 1.8);
-        baseSta = 21 + Math.floor(level * 1.3);
-        baseInt = 16 + Math.floor(level * 1.0);
-        baseSpi = 19 + Math.floor(level * 0.8);
-      } else if (charClass === 'mage') {
-        baseStr = 12 + Math.floor(level * 0.3);
-        baseAgi = 14 + Math.floor(level * 0.4);
-        baseSta = 18 + Math.floor(level * 1.0);
-        baseInt = 28 + Math.floor(level * 1.9);
-        baseSpi = 26 + Math.floor(level * 1.5);
-      } else if (charClass === 'priest') {
-        baseStr = 14 + Math.floor(level * 0.4);
-        baseAgi = 14 + Math.floor(level * 0.4);
-        baseSta = 18 + Math.floor(level * 1.0);
-        baseInt = 26 + Math.floor(level * 1.8);
-        baseSpi = 28 + Math.floor(level * 1.8);
-      } else if (charClass === 'warlock') {
-        baseStr = 16 + Math.floor(level * 0.5);
-        baseAgi = 14 + Math.floor(level * 0.4);
-        baseSta = 22 + Math.floor(level * 1.4);
-        baseInt = 26 + Math.floor(level * 1.7);
-        baseSpi = 24 + Math.floor(level * 1.5);
-      } else if (charClass === 'paladin') {
-        baseStr = 25 + Math.floor(level * 1.5);
-        baseAgi = 16 + Math.floor(level * 0.9);
-        baseSta = 24 + Math.floor(level * 1.6);
-        baseInt = 20 + Math.floor(level * 1.2);
-        baseSpi = 20 + Math.floor(level * 1.0);
-      } else if (charClass === 'druid') {
-        baseStr = 20 + Math.floor(level * 1.2);
-        baseAgi = 18 + Math.floor(level * 1.2);
-        baseSta = 22 + Math.floor(level * 1.4);
-        baseInt = 22 + Math.floor(level * 1.3);
-        baseSpi = 24 + Math.floor(level * 1.4);
-      } else { // shaman
-        baseStr = 18 + Math.round(level * 1.0);
-        baseAgi = 16 + Math.round(level * 0.55);
-        baseSta = 19 + Math.round(level * 1.06);
-        baseInt = 17 + Math.round(level * 1.06);
-        baseSpi = 20 + Math.round(level * 1.1);
-      }
+      const classBase = getClassBaseStats(charClass, level);
+      let baseStr = classBase.str, baseAgi = classBase.agi, baseSta = classBase.sta, baseInt = classBase.int, baseSpi = classBase.spi;
 
       // Apply Racial base attribute modifiers
       const raceDef = (typeof WOW_RACES !== 'undefined' && WOW_RACES[charRace]) ? WOW_RACES[charRace] : null;
@@ -18324,7 +18417,7 @@
           baseSta = Math.max(1, Math.round(armoryRef.sta / staMult) - baseGearSt.Sta);
         }
         if (typeof armoryRef.spi === 'number') {
-          const spiMult = (charRace === 'human') ? 1.05 : 1.0;
+          const spiMult = (charRace === 'human') ? 1.10 : 1.0;
           baseSpi = Math.max(1, Math.round(armoryRef.spi / spiMult) - baseGearSt.Spi);
         }
         if (typeof armoryRef.int === 'number') {
@@ -18344,7 +18437,7 @@
       if (charClass === 'shaman' && ancKnowRank > 0) totalInt = Math.round(totalInt * (1 + 0.02 * ancKnowRank));
       if (charRace === 'gnome') totalInt = Math.round(totalInt * 1.05); // Gnome Expansive Mind (+5% Int)
       let totalSpi = baseSpi + gearStats.Spi;
-      if (charRace === 'human') totalSpi = Math.round(totalSpi * 1.05); // Human Spirit (+5% Spi)
+      if (charRace === 'human') totalSpi = Math.round(totalSpi * 1.10); // The Human Spirit (+10% Spi)
       if (buffs && buffs['buff_kings']) {
         totalStr = Math.round(totalStr * 1.10);
         totalAgi = Math.round(totalAgi * 1.10);
@@ -18357,23 +18450,19 @@
       let totalArmor = (charClass === 'mage' || charClass === 'priest' || charClass === 'warlock' ? 40 : 120) + (totalAgi * 2) + Math.round(gearStats.Armor * bearArmorMult);
       if (charRace === 'dwarf') totalArmor = Math.round(totalArmor * 1.10); // Dwarf Stoneform (+10% Armor)
 
-      let totalAP = (totalStr * 2) + gearStats.AP;
-      if (isBearTank) {
-        totalAP = (totalStr * 2) + gearStats.AP + (level * 3); // Dire Bear Form: 2 AP/Str + level AP
-      } else if (charClass === 'rogue' || charClass === 'hunter' || charClass === 'druid') {
-        totalAP = totalStr + totalAgi + gearStats.AP;
-      }
-      let rangedAP = (totalAgi * 2) + (gearStats.RAP || gearStats.AP || 0);
+      // Cat paws swing every 1.0s and bear paws every 2.5s, dealing the weapon's DPS
+      const isCat = charClass === 'druid' && !isBearTank && level >= 20 && !['balance', 'restoration', 'resto'].includes(reqBody.spec);
+      const apPerStr = ['rogue', 'hunter', 'mage', 'priest', 'warlock'].includes(charClass) ? 1 : 2;
+      const apPerAgi = (charClass === 'rogue' || charClass === 'hunter' || isCat) ? 1 : 0;
+      let formAP = 0;
+      if (isBearTank) formAP = level >= 40 ? 120 + 3 * (level - 40) : 30 + 3 * Math.max(0, level - 10);
+      else if (isCat) formAP = 12 + 2 * (level - 6);
+      let totalAP = Math.max(0, totalStr * apPerStr + totalAgi * apPerAgi + classBase.ap + formAP + gearStats.AP);
+      let rangedAP = Math.max(0, (totalAgi * 2) + classBase.rap + (gearStats.RAP || gearStats.AP || 0));
 
       let rockbiterBonusAP = 0;
       if (charClass === 'shaman' && imbue === 'RockbiterWeapon') {
-        if (level < 8) rockbiterBonusAP = 50;
-        else if (level < 16) rockbiterBonusAP = 81;
-        else if (level < 24) rockbiterBonusAP = 122;
-        else if (level < 34) rockbiterBonusAP = 173;
-        else if (level < 44) rockbiterBonusAP = 244;
-        else if (level < 54) rockbiterBonusAP = 335;
-        else rockbiterBonusAP = 446;
+        rockbiterBonusAP = getImbueRank('RockbiterWeapon', level).ap;
         const rbElemMult = [1.0, 1.07, 1.13, 1.20][Math.min(3, elemWpnRank)] || 1.0;
         rockbiterBonusAP = Math.round(rockbiterBonusAP * rbElemMult);
       }
@@ -18459,8 +18548,8 @@
       gearStats.Parry = (gearStats.Parry || 0) + talentParryBonus;
       gearStats.Block = (gearStats.Block || 0) + talentBlockBonus;
 
-      const agiPerCrit = (charClass === 'rogue' || charClass === 'hunter') ? (10.0 + level * 0.30) : (10.0 + level * 0.16);
-      let meleeCritPct = 2.2 + (totalAgi / agiPerCrit) + (charClass === 'shaman' ? thunderingStrikesRank * 1.0 : 0) + talentCritBonus + (gearStats.Crit || 0);
+      const agiPerCrit = classBase.agiPerCrit;
+      let meleeCritPct = classBase.meleeCrit + (totalAgi / agiPerCrit) + (charClass === 'shaman' ? thunderingStrikesRank * 1.0 : 0) + talentCritBonus + (gearStats.Crit || 0);
       let meleeHitPct = (gearStats.Hit || 0) + talentHitBonus;
       if (talentArmorBonusPct > 0) totalArmor = Math.round(totalArmor * (1 + talentArmorBonusPct));
       // WoW Forever: Mental Quickness grants 15%/30% of INTELLECT as Spell Power & Healing
@@ -18470,13 +18559,15 @@
       let frostSP = spellPower + (gearStats.FrostSP || 0);
       let shadowSP = spellPower + (gearStats.ShadowSP || 0);
       let holySP = spellPower + (gearStats.HolySP || 0);
+      let arcaneSP = spellPower + (gearStats.ArcaneSP || 0);
+      const SCHOOL_SP = { Fire: fireSP, Nature: natureSP, Frost: frostSP, Shadow: shadowSP, Holy: holySP, Arcane: arcaneSP, Physical: 0 };
       let healPower = spellPower + (gearStats.Healing || 0);
       // WoW Forever: Thundering Strikes grants +1%/rank crit to ALL spells and attacks
-      let spellCritPct = 2.5 + (totalInt / 59.5) + (charClass === 'shaman' ? thunderingStrikesRank * 1.0 : 0) + (gearStats.Crit || 0);
+      let spellCritPct = classBase.spellCrit + (classBase.intPerCrit ? totalInt / classBase.intPerCrit : 0) + (charClass === 'shaman' ? thunderingStrikesRank * 1.0 : 0) + (gearStats.Crit || 0);
 
       // WoW Forever Dec 1, 2026 Hotfix: first 20 Sta/Int give 1 HP/Mana per point, remaining give 15 HP (up from 10) / 15 Mana
       const staHpBonus = totalSta <= 20 ? totalSta : 20 + (totalSta - 20) * 15;
-      let baseClassHP = Math.round(45 + level * 9.75);
+      let baseClassHP = classBase.hp;
       if (armoryRef && typeof armoryRef.health === 'number' && armoryRef.health > 0) {
         const baseStaForArmory = armoryRef.sta || totalSta;
         const baseStaHp = baseStaForArmory <= 20 ? baseStaForArmory : 20 + (baseStaForArmory - 20) * 15;
@@ -18485,12 +18576,12 @@
       }
       let maxHP = Math.round(baseClassHP + staHpBonus);
       if (charRace === 'tauren') maxHP = Math.round(maxHP * 1.05); // Tauren Endurance (+5% Max HP)
-      if (isBearTank) maxHP = Math.round(maxHP * 1.25); // Bear / Dire Bear Form (+25% Health)
+      if (isBearTank) maxHP += level >= 40 ? 600 + 32 * (level - 40) : 20 + 18 * Math.max(0, level - 10); // Bear / Dire Bear Form health
 
       let maxMana = 0;
       if (charClass !== 'warrior' && charClass !== 'rogue') {
         const intManaBonus = totalInt <= 20 ? totalInt : 20 + (totalInt - 20) * 15;
-        let baseClassMana = Math.round(110 + level * 19.0);
+        let baseClassMana = classBase.mana;
         if (armoryRef && typeof armoryRef.mana === 'number' && armoryRef.mana > 0) {
           const baseIntForArmory = armoryRef.int || totalInt;
           const baseIntMana = baseIntForArmory <= 20 ? baseIntForArmory : 20 + (baseIntForArmory - 20) * 15;
@@ -18505,6 +18596,14 @@
       let wpnMin = mhItem && mhItem.dmgMin > 0 ? mhItem.dmgMin : (charClass === 'mage' || charClass === 'priest' || charClass === 'warlock' ? 1 : 2);
       let wpnMax = mhItem && mhItem.dmgMax > 0 ? mhItem.dmgMax : (wpnMin + 2);
       let is2H = mhItem ? Boolean(mhItem.is2H) : false;
+      if (isCat || isBearTank) {
+        wpnSpeed = isCat ? 1.0 : 2.5;
+        const pawDmg = (mhItem && mhItem.dps > 0 ? mhItem.dps : 1) * wpnSpeed;
+        wpnMin = Math.max(1, Math.floor(pawDmg * 0.8));
+        wpnMax = Math.max(1, Math.round(pawDmg * 1.2));
+      }
+      // Attack power on normalized strikes uses a fixed speed per weapon type
+      const normSpeed = (isCat || isBearTank) ? wpnSpeed : (is2H ? 3.3 : (mhItem && mhItem.subclass === 15 ? 1.7 : 2.4));
       let rangedSpeed = rangedItem && rangedItem.speed > 0 ? rangedItem.speed : 2.6;
       let rangedMin = rangedItem && rangedItem.dmgMin > 0 ? rangedItem.dmgMin : Math.round(5 + level * 1.5);
       let rangedMax = rangedItem && rangedItem.dmgMax > 0 ? rangedItem.dmgMax : Math.round(10 + level * 2.2);
@@ -18516,7 +18615,7 @@
       let targetLvl = level + Math.max(0, Math.min(3, Number(reqBody.target_level_offset) || 0));
       let baseTargetArmor = (reqBody.target_armor_override && reqBody.target_armor_override !== 'auto')
         ? Math.max(0, Number(reqBody.target_armor_override) || 0)
-        : (200 + targetLvl * 65);
+        : CREATURE_ARMOR_BY_LEVEL[Math.max(1, Math.min(CREATURE_ARMOR_BY_LEVEL.length - 1, targetLvl))];
       if (reqDebuffs.major_armor) baseTargetArmor = Math.max(0, baseTargetArmor - 2250);
       if (reqDebuffs.minor_armor) baseTargetArmor = Math.max(0, baseTargetArmor - 505);
       if (reqDebuffs.curse_recklessness) baseTargetArmor = Math.max(0, baseTargetArmor - 640);
@@ -18719,6 +18818,34 @@
       const hsStep = aplSteps.find(s => Number(s.spellId) === 25289);
       const hsRageThreshold = hsStep ? (hsStep.condition === 'rage_gt_30' ? 30 : (hsStep.condition === 'on_cd' ? 15 : 40)) : 999;
 
+      // Spell rank, talent changes and final costs do not change during the fight, so resolve them once
+      const spellInfoCache = {};
+      const getSpellInfoCached = (sid) => {
+        if (spellInfoCache[sid]) return spellInfoCache[sid];
+        const info = getSpellDisplayInfo(sid, level);
+        const d = info.data || {};
+        const mods = getSpellTalentMods(info.spellKey, (tree, idx) => getTal([t0, t1, t2][tree], idx));
+        const mana = (d.mana || (d.manaPct || 0) / 100 * classBase.mana) * Math.max(0, 1 - mods.manaPct / 100);
+        return (spellInfoCache[sid] = {
+          ...info,
+          mana,
+          rage: Math.max(0, (d.rageCost || 0) - mods.rage),
+          energy: Math.max(0, (d.energy || 0) - mods.energy),
+          cast: Math.max(0, (d.cast || 0) - mods.cast),
+          cd: Math.max(0, (d.cd || 0) - mods.cd),
+          crit: mods.crit / 100
+        });
+      };
+      const hsInfo = getSpellInfoCached(25289);
+      const socChance = Math.min(1, 7 * wpnSpeed / 60); // Seal of Command: 7 procs per minute
+      const wfImbue = getImbueRank('WindfuryWeapon', level);
+      const ftImbue = getImbueRank('FlametongueWeapon', level);
+      const fbImbue = getImbueRank('FrostbrandWeapon', level);
+      // Weapon strike: (weapon roll + attack power + flat bonus) x the ability's weapon percent
+      const rollStrike = (d, ap, flat = 0) => (wpnMin + Math.random() * (wpnMax - wpnMin) + (ap / 14.0) * (d.normalized ? normSpeed : wpnSpeed) + (d.bonusDmg || 0) + flat) * (d.wpnPct || 1);
+      const rollRanged = (d, ap, flat = 0) => rangedMin + Math.random() * (rangedMax - rangedMin) + (ap / 14.0) * 2.8 + (d.bonusDmg || 0) + flat;
+      const rollHit = (d) => (d.minD || 0) + Math.random() * ((d.maxD || 0) - (d.minD || 0));
+
       // Monte Carlo loop
       const batchSize = Math.max(4, Math.ceil(iterations / 35));
       let totalOomDurationSum = 0;
@@ -18756,11 +18883,11 @@
         let activeWaterMp2 = 0;
         let nextTotemBoltTime = -1;
         let totemPulseInterval = 2.0;
-        let totemMinD = stMin, totemMaxD = stMax;
+        let totemMinD = stMin, totemMaxD = stMax, totemSpCoef = 0;
         let totemSpellName = 'Searing Totem (Rank ' + stRank + ')';
         let totemIcon = 'spell_fire_searingtotem';
         let fireNovaExplodeAt = -1;
-        let fireNovaMin = 0, fireNovaMax = 0, fireNovaName = '';
+        let fireNovaMin = 0, fireNovaMax = 0, fireNovaSp = 0, fireNovaName = '';
 
         let crusaderActiveUntil = -1;
         let iterDamage = 0;
@@ -18800,7 +18927,7 @@
         let scorchStacks = 0;
         let sunderStacks = 0;
         let sunderArmorPerStack = 0;
-        let sealCommandUntil = (charClass === 'paladin') ? 30.0 : -1;
+        let sealCommandUntil = (charClass === 'paladin' && level >= 20) ? 30.0 : -1;
         let holyShieldUntil = -1;
         let overpowerAvailableUntil = 4.0;
         let revengeAvailableUntil = hasShield ? 5.0 : -1;
@@ -18857,7 +18984,7 @@
             }
             if (maxMana > 0) {
               let mp5Gain = (gearStats.MP5 || 0) * 0.4;
-              let fullSpiTick = totalSpi * 0.22 + 5;
+              let fullSpiTick = 2 * (0.25 * Math.min(totalSpi, 50) + 0.125 * Math.max(0, totalSpi - 50));
               let spiGain = (t - lastManaCastTime >= 5.0) ? fullSpiTick : ((charClass === 'shaman' && t <= impSsRegenUntil) ? fullSpiTick * 0.50 : 0);
               let manaSpringTick = (charClass === 'shaman' && t <= waterTotemUntil && activeWaterTotem === 'mana_spring_totem') ? activeWaterMp2 : (reqPartyBuffs.mana_spring_ext ? Math.round(4 + level * 0.12) : 0);
               let manaTideTick = reqPartyBuffs.mana_tide_ext ? Math.round(maxMana * 0.008) : 0;
@@ -18918,8 +19045,8 @@
               let tickDmg = d.tickDmg;
               let isCrit = false;
               if (d.canCrit) {
-                isCrit = Math.random() < spellCritChance;
-                if (isCrit) tickDmg *= 1.5;
+                isCrit = Math.random() < (d.school === 'Physical' ? critChance : spellCritChance);
+                if (isCrit) tickDmg *= (d.school === 'Physical' ? 2.0 : 1.5);
               }
               if (d.school === 'Fire' && scorchStacks > 0) {
                 tickDmg *= (1.0 + scorchStacks * 0.03);
@@ -18933,7 +19060,7 @@
 
           // 1B. Process Fire Nova Totem Detonation
           if (fireNovaExplodeAt > 0 && t >= fireNovaExplodeAt) {
-            let fnDmg = fireNovaMin + Math.random() * (fireNovaMax - fireNovaMin) + (fireSP * 0.21);
+            let fnDmg = fireNovaMin + Math.random() * (fireNovaMax - fireNovaMin) + (fireSP * fireNovaSp);
             let isMiss = Math.random() < spellMissChance;
             let isCrit = !isMiss && Math.random() < spellCritChance;
             if (isCrit) fnDmg *= 1.5;
@@ -18945,7 +19072,7 @@
 
           // 2. Process Fire Totem (Searing / Magma) Bolt/Pulse
           if (charClass === 'shaman' && nextTotemBoltTime > 0 && t >= nextTotemBoltTime && t <= totemActiveUntil) {
-            let boltDmg = totemMinD + Math.random() * (totemMaxD - totemMinD) + (fireSP * 0.10);
+            let boltDmg = totemMinD + Math.random() * (totemMaxD - totemMinD) + (fireSP * totemSpCoef);
             let isMiss = Math.random() < spellMissChance;
             let isCrit = !isMiss && Math.random() < spellCritChance;
             if (isCrit) boltDmg *= 1.5;
@@ -18968,7 +19095,7 @@
 
           // 4. Process Weapon Auto-Attack (Melee / Hunter Auto Shot)
           let dynamicEarthAP = (charClass === 'shaman' && t <= earthTotemUntil && activeEarthTotem === 'strength_of_earth_totem') ? (activeEarthStr * 2) : 0;
-          let dynamicAirCrit = (charClass === 'shaman' && t <= airTotemUntil && activeAirTotem === 'grace_of_air_totem') ? (activeAirAgi / 1950.0) : 0;
+          let dynamicAirCrit = (charClass === 'shaman' && t <= airTotemUntil && activeAirTotem === 'grace_of_air_totem') ? (activeAirAgi / (agiPerCrit * 100)) : 0;
           let effCritChance = Math.min(1.0, critChance + dynamicAirCrit);
           let hasActiveWfTotem = (charClass === 'shaman' && t <= airTotemUntil && activeAirTotem === 'windfury_totem');
           let curAP = (charClass === 'hunter' ? rangedAP : totalAP) + (t <= crusaderActiveUntil ? 200 : 0) + dynamicEarthAP;
@@ -19027,12 +19154,11 @@
 
               // Warrior Heroic Strike on swing if enabled in APL and rage >= threshold
               if (charClass === 'warrior' && hsStep && rage >= hsRageThreshold) {
-                const hsInfo = getSpellDisplayInfo(25289, level);
-                const hsBonus = (hsInfo.data && hsInfo.data.bonusDmg) ? hsInfo.data.bonusDmg : (15 + level * 2.5);
+                const hsBonus = (hsInfo.data && hsInfo.data.bonusDmg) || 0;
                 let hsDmg = (baseDmg + hsBonus) * (1.0 - curArmorDR) * talentDmgBonus;
                 if (isCrit) hsDmg *= 2.0;
                 iterDamage += hsDmg;
-                rage -= 15;
+                rage -= hsInfo.rage;
                 recordAction(hsInfo.name, 'Physical', 'ability_rogue_ambush', hsDmg, true, true, isCrit, false);
               } else {
                 iterDamage += mitigatedDmg;
@@ -19044,10 +19170,10 @@
               }
 
               // Paladin Seal of Command proc
-              if (charClass === 'paladin' && t <= sealCommandUntil && Math.random() < 0.35) {
-                let socDmg = baseDmg * 0.70;
-                let socCrit = Math.random() < spellCritChance;
-                if (socCrit) socDmg *= 1.5;
+              if (charClass === 'paladin' && t <= sealCommandUntil && Math.random() < socChance) {
+                let socDmg = (baseDmg + holySP * 0.29) * 0.70;
+                let socCrit = Math.random() < effCritChance;
+                if (socCrit) socDmg *= 2.0;
                 iterDamage += socDmg;
                 const socInfo = getSpellDisplayInfo(20375, level);
                 recordAction(socInfo.name, 'Holy', 'ability_warrior_innerrage', socDmg, false, true, socCrit, false);
@@ -19055,7 +19181,7 @@
 
               // Shaman Flametongue Totem on-hit Fire damage (Fire Totem - stacks with Weapon Imbue in WoW Forever!)
               if (charClass === 'shaman' && t <= totemActiveUntil && activeFireTotem === 'flametongue_totem') {
-                let ftTotemDmg = (activeFtTotemDmg * (wpnSpeed / 2.6)) + (fireSP * 0.10 * (wpnSpeed / 2.6));
+                let ftTotemDmg = (activeFtTotemDmg * wpnSpeed) + (fireSP * 0.10 * (wpnSpeed / 2.6));
                 let ftTotemCrit = Math.random() < spellCritChance;
                 if (ftTotemCrit) ftTotemDmg *= 1.5;
                 iterDamage += ftTotemDmg;
@@ -19077,9 +19203,9 @@
               // Shaman Weapon Imbue procs (Windfury = 2 extra physical attacks w/ 2.0x crit, Elemental Weapons +13/27/40% WF & +5/10/15% FT/FB)
               if (charClass === 'shaman' && imbue === 'WindfuryWeapon' && level >= 30) {
                 if (Math.random() < 0.20) {
-                  let wfBonusAP = level >= 60 ? 445 : (level >= 50 ? 333 : (level >= 40 ? 229 : 106));
+                  let wfBonusAP = wfImbue.ap;
                   let wfElemMult = [1.0, 1.13, 1.27, 1.40][Math.min(3, elemWpnRank)] || 1.0;
-                  const wfRank = level >= 60 ? 4 : (level >= 50 ? 3 : (level >= 40 ? 2 : 1));
+                  const wfRank = wfImbue.rank;
                   for (let wfHit = 0; wfHit < 2; wfHit++) {
                     let wfSwingDmg = (minD + Math.random() * (maxD - minD) + ((curAP + wfBonusAP * wfElemMult) / 14.0) * wpnSpeed) * (1.0 - curArmorDR) * talentDmgBonus;
                     let wfCrit = Math.random() < effCritChance;
@@ -19091,7 +19217,7 @@
                 }
               } else if (charClass === 'shaman' && imbue === 'FlametongueWeapon' && level >= 10) {
                 let ftElemMult = [1.0, 1.05, 1.10, 1.15][Math.min(3, elemWpnRank)] || 1.0;
-                let ftBase = (12 + level * 1.6) * (wpnSpeed / 2.0) + (fireSP * 0.10 * (wpnSpeed / 2.6));
+                let ftBase = ftImbue.perSpeed * wpnSpeed + fireSP * 0.10;
                 let ftDmg = ftBase * ftElemMult;
                 let ftCrit = Math.random() < spellCritChance;
                 if (ftCrit) ftDmg *= 1.5;
@@ -19101,7 +19227,7 @@
               } else if (charClass === 'shaman' && imbue === 'FrostbrandWeapon' && level >= 20) {
                 if (Math.random() < 0.20) {
                   let fbElemMult = [1.0, 1.05, 1.10, 1.15][Math.min(3, elemWpnRank)] || 1.0;
-                  let fbDmg = ((45 + level * 2.2) + frostSP * 0.15) * fbElemMult;
+                  let fbDmg = (fbImbue.dmg + frostSP * fbImbue.sp) * fbElemMult;
                   let fbCrit = Math.random() < spellCritChance;
                   if (fbCrit) fbDmg *= 1.5;
                   iterDamage += fbDmg;
@@ -19201,7 +19327,7 @@
               const sid = Number(step.spellId);
               if (sid === 25289) continue; // Heroic Strike is queued on next melee swing
 
-              const sInfo = getSpellDisplayInfo(sid, level);
+              const sInfo = getSpellInfoCached(sid);
               if (!sInfo || !sInfo.isUnlocked) continue; // Locked at current player level
 
               // Check cooldown
@@ -19285,6 +19411,8 @@
                 if (!evalCondNode(step.condTree)) continue;
               } else {
                 const cond = step.condition || 'on_cd';
+                if ((sid === 1943 || sid === 1079) && !cond.startsWith('cp_') && comboPoints < 4) continue; // Rupture and Rip grow with combo points
+                if (sid === 10199 && cond === 'on_cd' && t > 0) continue; // Pyroblast has no cooldown: its "Opener" setting casts it once
                 if (cond === 'dot_not_active') {
                   const overlapSec = Math.max(0, (Number(step.overlapMs) || 0) / 1000.0);
                   if (activeDots[sid] && (activeDots[sid].until - t) > overlapSec) continue;
@@ -19324,7 +19452,7 @@
               }
 
               const rData = sInfo.data || {};
-              let rawMana = rData.mana || rData.manaCost || 0;
+              let rawMana = sInfo.mana;
               if (charClass === 'shaman' && shamFocusRank > 0 && (isShock || sid === 324)) {
                 rawMana = rawMana * 0.55; // Shamanistic Focus: -45% Shock & Lightning Shield mana cost
               }
@@ -19332,8 +19460,15 @@
                 rawMana = rawMana * Math.max(0, 1.0 - 0.20 * maelstromStacks); // Maelstrom Weapon: -20% LB mana per stack
               }
               const manaCost = Math.round(rawMana * (1.0 - (charClass === 'shaman' ? tidalFocusRank * 0.01 : 0)));
-              const rageCost = rData.rageCost || 0;
-              const energyCost = rData.energy || 0;
+              const rageCost = sInfo.rage;
+              const energyCost = sInfo.energy;
+
+              // Lightning Bolt loses 20% cast time per Maelstrom Weapon stack
+              const castTime = sInfo.cast * (sid === 403 ? Math.max(0, 1.0 - 0.20 * maelstromStacks) : 1.0);
+              if (castTime > 0 && t + castTime / hasteFactor > duration) continue; // Would not finish before the fight ends
+              if (comboPoints < 1 && [6774, 1943, 11305, 1079, 22829].includes(sid)) continue; // Finishers need a combo point
+              if (sid === 5308 && t < duration * 0.80) continue; // Execute needs a target below 20% health
+              if (sid === 1535 && t > totemActiveUntil) continue; // Fire Nova detonates from a standing fire totem
 
               if (manaCost > 0 && curMana < manaCost) {
                 if (firstOomAt < 0 && maxMana > 0) firstOomAt = t;
@@ -19350,32 +19485,62 @@
               if (rageCost > 0) rage -= rageCost;
               if (energyCost > 0) energy -= energyCost;
 
-              let gcdAdvance = (charClass === 'rogue' || (charClass === 'druid' && rData.energy)) ? 1.0 : 1.5;
+              const isTotem = Boolean(sInfo.spellKey && sInfo.spellKey.endsWith('_totem') && sid !== 1535);
+              let gcdAdvance = Math.max(castTime, (charClass === 'rogue' || isTotem || (charClass === 'druid' && rData.energy)) ? 1.0 : 1.5);
+              if (sid === 1464) gcdAdvance = 1.5 - (rData.cast - sInfo.cast); // Improved Slam also shortens its global cooldown
 
               const spellMissed = SPELL_HIT_ROLL_IDS.has(sid) && Math.random() < spellMissChance;
               const preCast = spellMissed ? { iterDamage, dot: activeDots[sid], stormstrikeNatureCharges, scorchStacks } : null;
               suppressRecord = spellMissed;
 
+              // Shared shapes. Values come from SPELL_RANK_TABLE, already resolved for the player's level.
+              const schoolSP = SCHOOL_SP[sInfo.school] || 0;
+              const armorMult = 1.0 - curArmorDR;
+              if (sInfo.cd > 0) cdUntil[sid] = t + sInfo.cd;
+              const startDot = (tickDmg, dur = rData.dur) => {
+                activeDots[sid] = {
+                  until: t + dur + 0.001, nextTick: t + rData.tickEvery, interval: rData.tickEvery, tickDmg,
+                  name: sInfo.name, school: sInfo.school, icon: sInfo.icon, canCrit: Boolean(rData.tickCrit)
+                };
+              };
+              const spellTick = () => rData.tick + schoolSP * (rData.tickSp || 0);
+              const castNoDamage = () => recordAction(sInfo.name, sInfo.school, sInfo.icon, 0, true, true, false, false);
+              const dealSpell = (mult = 1.0, bonusCrit = 0) => {
+                let dmg = (rollHit(rData) + schoolSP * (rData.sp || 0)) * mult;
+                const isCrit = Math.random() < spellCritChance + sInfo.crit + bonusCrit;
+                if (isCrit) dmg *= 1.5;
+                iterDamage += dmg;
+                recordAction(sInfo.name, sInfo.school, sInfo.icon, dmg, true, true, isCrit, false);
+              };
+              const dealPhysical = (raw, chance = critChance) => {
+                let dmg = raw;
+                const isCrit = Math.random() < Math.min(1.0, chance + sInfo.crit);
+                if (isCrit) dmg *= 2.0;
+                iterDamage += dmg;
+                recordAction(sInfo.name, sInfo.school, sInfo.icon, dmg, true, true, isCrit, false);
+                return isCrit;
+              };
+              const placeTotem = () => recordAction(sInfo.name, sInfo.school, sInfo.icon, 0, true, false, false, false);
+              const natureChargeMult = () => {
+                if (stormstrikeNatureCharges <= 0) return 1.0;
+                stormstrikeNatureCharges -= 1;
+                return 1.20;
+              };
+
               // SHAMAN SPELLS
-              if (sid === 17364) { // Stormstrike (WoW Forever: 100% weapon dmg, +20% next LB/CL/ES, 10s CD)
+              if (sid === 17364) { // Stormstrike (100% normalized weapon damage, +20% on the next LB/CL/ES)
                 const hasRageOfTheStorm = Boolean(mhItem && mhItem.id === 280604); // Rage of the Storm: +10% Stormstrike damage
-                let ssDmg = (wpnMin + Math.random() * (wpnMax - wpnMin) + (curAP / 14.0) * wpnSpeed) * 1.0 * (hasRageOfTheStorm ? 1.10 : 1.0) * (1.0 - curArmorDR) * talentDmgBonus;
-                let isCrit = Math.random() < effCritChance;
-                if (isCrit) ssDmg *= 2.0;
-                iterDamage += ssDmg;
+                const isCrit = dealPhysical(rollStrike(rData, curAP) * (hasRageOfTheStorm ? 1.10 : 1.0) * armorMult * talentDmgBonus, effCritChance);
                 rollShamanMeleeProcs(isCrit);
                 stormstrikeNatureCharges = 1; // +20% Nature dmg to next LB, CL, or Earth Shock!
                 if (impSsRank > 0 && Math.random() < (0.50 * impSsRank)) {
                   impSsRegenUntil = t + 15.0; // 50% mana regeneration while casting for 15s
                 }
-                cdUntil[sid] = t + 10.0;
-                recordAction(sInfo.name, 'Physical', sInfo.icon, ssDmg, true, true, isCrit, false);
-
                 // Stormstrike weapon hit can independently proc Windfury Weapon Imbue (2 extra physical swings, 2.0x crit)
                 if (charClass === 'shaman' && imbue === 'WindfuryWeapon' && level >= 30 && Math.random() < 0.20) {
-                  let wfBonusAP = level >= 60 ? 445 : (level >= 50 ? 333 : (level >= 40 ? 229 : 106));
+                  let wfBonusAP = wfImbue.ap;
                   let wfElemMult = [1.0, 1.13, 1.27, 1.40][Math.min(3, elemWpnRank)] || 1.0;
-                  const wfRank = level >= 60 ? 4 : (level >= 50 ? 3 : (level >= 40 ? 2 : 1));
+                  const wfRank = wfImbue.rank;
                   for (let wfHit = 0; wfHit < 2; wfHit++) {
                     let wfSwingDmg = (wpnMin + Math.random() * (wpnMax - wpnMin) + ((curAP + wfBonusAP * wfElemMult) / 14.0) * wpnSpeed) * (1.0 - curArmorDR) * talentDmgBonus;
                     let wfCrit = Math.random() < effCritChance;
@@ -19388,7 +19553,7 @@
 
                 // Stormstrike weapon hit also triggers Flametongue Totem if active
                 if (charClass === 'shaman' && t <= totemActiveUntil && activeFireTotem === 'flametongue_totem') {
-                  let ftTotemDmg = (activeFtTotemDmg * (wpnSpeed / 2.6)) + (fireSP * 0.10 * (wpnSpeed / 2.6));
+                  let ftTotemDmg = (activeFtTotemDmg * wpnSpeed) + (fireSP * 0.10 * (wpnSpeed / 2.6));
                   let ftTotemCrit = Math.random() < spellCritChance;
                   if (ftTotemCrit) ftTotemDmg *= 1.5;
                   iterDamage += ftTotemDmg;
@@ -19405,567 +19570,270 @@
                   recordAction(`Windfury Totem (Rank ${activeAirWfRank})`, 'Physical', 'spell_nature_windfury', wfTotemSwingDmg, false, true, wfTotemCrit, false);
                 }
               } else if (sid === 421) { // Chain Lightning
-                let clBase = (rData.minD || 196) + Math.random() * ((rData.maxD || 222) - (rData.minD || 196));
-                let clDmg = (clBase + (natureSP * 0.714));
-                if (stormstrikeNatureCharges > 0) { clDmg *= 1.20; stormstrikeNatureCharges -= 1; }
-                let isCrit = Math.random() < spellCritChance;
-                if (isCrit) clDmg *= 1.5;
-                iterDamage += clDmg;
-                cdUntil[sid] = t + 6.0;
-                gcdAdvance = 2.0;
-                recordAction(sInfo.name, 'Nature', sInfo.icon, clDmg, true, true, isCrit, false);
+                dealSpell(natureChargeMult());
               } else if (sid === 8045) { // Earth Shock
-                let esBase = (rData.minD || 64) + Math.random() * ((rData.maxD || 69) - (rData.minD || 64));
-                let esDmg = esBase + (natureSP * 0.386);
-                if (stormstrikeNatureCharges > 0) { esDmg *= 1.20; stormstrikeNatureCharges -= 1; }
-                let isCrit = Math.random() < spellCritChance;
-                if (isCrit) esDmg *= 1.5;
-                iterDamage += esDmg;
-                shockCdUntil = t + 6.0;
-                cdUntil[sid] = t + 6.0;
-                recordAction(sInfo.name, 'Nature', sInfo.icon, esDmg, true, true, isCrit, false);
+                dealSpell(natureChargeMult());
+                shockCdUntil = t + sInfo.cd;
               } else if (sid === 8056) { // Frost Shock
-                let frsBase = (rData.minD || 95) + Math.random() * ((rData.maxD || 103) - (rData.minD || 95));
-                let frsDmg = frsBase + (frostSP * 0.386);
-                let isCrit = Math.random() < spellCritChance;
-                if (isCrit) frsDmg *= 1.5;
-                iterDamage += frsDmg;
-                shockCdUntil = t + 6.0;
-                cdUntil[sid] = t + 6.0;
-                recordAction(sInfo.name, 'Frost', sInfo.icon, frsDmg, true, true, isCrit, false);
+                dealSpell();
+                shockCdUntil = t + sInfo.cd;
               } else if (sid === 8052) { // Flame Shock
-                let fsBase = (rData.directMin || 25) + Math.random() * ((rData.directMax || 29) - (rData.directMin || 25));
-                let directDmg = fsBase + (fireSP * 0.214);
-                let isCrit = Math.random() < spellCritChance;
-                if (isCrit) directDmg *= 1.5;
-                iterDamage += directDmg;
-                shockCdUntil = t + 6.0;
-                cdUntil[sid] = t + 6.0;
-                activeDots[sid] = {
-                  until: t + 12.0, nextTick: t + 3.0, interval: 3.0,
-                  tickDmg: (rData.dotTick || 7) + (fireSP * 0.10),
-                  name: sInfo.name, school: 'Fire', icon: sInfo.icon, canCrit: false
-                };
-                recordAction(sInfo.name, 'Fire', sInfo.icon, directDmg, true, true, isCrit, false);
-              } else if (sid === 1535) { // Fire Nova Totem
-                fireNovaExplodeAt = t + 4.0;
-                fireNovaMin = rData.minD || 53;
-                fireNovaMax = rData.maxD || 62;
+                dealSpell();
+                shockCdUntil = t + sInfo.cd;
+                startDot(spellTick());
+              } else if (sid === 1535) { // Fire Nova: the standing fire totem explodes at once
+                fireNovaExplodeAt = t + 0.01;
+                fireNovaMin = rData.minD;
+                fireNovaMax = rData.maxD;
+                fireNovaSp = rData.sp;
                 fireNovaName = sInfo.name;
-                cdUntil[sid] = t + 15.0;
-                recordAction(sInfo.name, 'Fire', sInfo.icon, 0, true, true, false, false);
-              } else if (sid === 8190) { // Magma Totem
-                activeFireTotem = 'magma_totem';
-                totemActiveUntil = t + 20.0;
-                nextTotemBoltTime = t + 2.0;
-                totemPulseInterval = 2.0;
-                totemMinD = rData.pulseD || 22;
-                totemMaxD = (rData.pulseD || 22) * 1.1;
+                castNoDamage();
+              } else if (sid === 8190 || sid === 3599) { // Magma Totem / Searing Totem
+                activeFireTotem = sInfo.spellKey;
+                totemActiveUntil = t + rData.dur;
+                totemPulseInterval = rData.tickEvery;
+                nextTotemBoltTime = t + (sid === 3599 ? 2.2 : rData.tickEvery);
+                totemMinD = rData.minD;
+                totemMaxD = rData.maxD;
+                totemSpCoef = rData.sp;
                 totemSpellName = sInfo.name;
                 totemIcon = sInfo.icon;
-                recordAction(sInfo.name, 'Fire', sInfo.icon, 0, true, true, false, false);
-              } else if (sid === 3599) { // Searing Totem
-                activeFireTotem = 'searing_totem';
-                totemActiveUntil = t + 35.0;
-                nextTotemBoltTime = t + 2.0;
-                totemPulseInterval = 2.2;
-                totemMinD = rData.minD || 9;
-                totemMaxD = rData.maxD || 11;
-                totemSpellName = sInfo.name;
-                totemIcon = sInfo.icon;
-                recordAction(sInfo.name, 'Fire', sInfo.icon, 0, true, true, false, false);
+                castNoDamage();
               } else if (sid === 8512) { // Windfury Totem (Air)
-                airTotemUntil = t + 120.0;
+                airTotemUntil = t + 300.0;
                 activeAirTotem = 'windfury_totem';
-                activeAirWfAP = rData.apBonus || 122;
+                activeAirWfAP = rData.apBonus;
                 activeAirWfRank = sInfo.rank || 1;
-                recordAction(sInfo.name, 'Nature', sInfo.icon, 0, true, false, false, false);
+                placeTotem();
               } else if (sid === 8835) { // Grace of Air Totem (Air)
-                airTotemUntil = t + 120.0;
+                airTotemUntil = t + 300.0;
                 activeAirTotem = 'grace_of_air_totem';
-                activeAirAgi = rData.agiBonus || 43;
-                recordAction(sInfo.name, 'Nature', sInfo.icon, 0, true, false, false, false);
+                activeAirAgi = rData.agiBonus;
+                placeTotem();
               } else if (sid === 8075) { // Strength of Earth Totem (Earth)
-                earthTotemUntil = t + 120.0;
+                earthTotemUntil = t + 300.0;
                 activeEarthTotem = 'strength_of_earth_totem';
-                activeEarthStr = rData.strBonus || 10;
-                recordAction(sInfo.name, 'Nature', sInfo.icon, 0, true, false, false, false);
+                activeEarthStr = rData.strBonus;
+                placeTotem();
               } else if (sid === 8071) { // Stoneskin Totem (Earth)
-                earthTotemUntil = t + 120.0;
+                earthTotemUntil = t + 300.0;
                 activeEarthTotem = 'stoneskin_totem';
-                recordAction(sInfo.name, 'Nature', sInfo.icon, 0, true, false, false, false);
+                placeTotem();
               } else if (sid === 5675) { // Mana Spring Totem (Water)
-                waterTotemUntil = t + 60.0;
+                waterTotemUntil = t + 300.0;
                 activeWaterTotem = 'mana_spring_totem';
-                activeWaterMp2 = rData.mp2Gain || 4;
-                recordAction(sInfo.name, 'Nature', sInfo.icon, 0, true, false, false, false);
+                activeWaterMp2 = rData.mp2Gain;
+                placeTotem();
               } else if (sid === 8227) { // Flametongue Totem (Fire)
                 activeFireTotem = 'flametongue_totem';
-                totemActiveUntil = t + 120.0;
+                totemActiveUntil = t + 300.0;
                 nextTotemBoltTime = -1;
-                activeFtTotemDmg = rData.baseDmg || 12;
+                activeFtTotemDmg = rData.perSpeed;
                 activeFtTotemRank = sInfo.rank || 1;
-                recordAction(sInfo.name, 'Fire', sInfo.icon, 0, true, false, false, false);
+                placeTotem();
               } else if (sid === 8181) { // Frost Resistance Totem (Fire)
                 activeFireTotem = 'frost_resist_totem';
-                totemActiveUntil = t + 120.0;
+                totemActiveUntil = t + 300.0;
                 nextTotemBoltTime = -1;
-                recordAction(sInfo.name, 'Frost', sInfo.icon, 0, true, false, false, false);
+                placeTotem();
               } else if (sid === 8177 || sid === 15107 || sid === 25908 || sid === 10595) { // Air utility totems
-                airTotemUntil = t + (sid === 8177 ? 45.0 : 120.0);
-                activeAirTotem = SPELL_ID_TO_KEY[sid];
-                if (sid === 8177) cdUntil[sid] = t + 15.0;
-                recordAction(sInfo.name, 'Nature', sInfo.icon, 0, true, false, false, false);
+                airTotemUntil = t + (sid === 8177 ? 45.0 : 300.0);
+                activeAirTotem = sInfo.spellKey;
+                placeTotem();
               } else if (sid === 8143 || sid === 2484 || sid === 5730) { // Earth utility totems
-                earthTotemUntil = t + (sid === 2484 ? 45.0 : (sid === 5730 ? 15.0 : 120.0));
-                activeEarthTotem = SPELL_ID_TO_KEY[sid];
-                if (sid === 2484) cdUntil[sid] = t + 15.0;
-                if (sid === 5730) cdUntil[sid] = t + 30.0;
-                recordAction(sInfo.name, 'Nature', sInfo.icon, 0, true, false, false, false);
+                earthTotemUntil = t + (sid === 2484 ? 45.0 : (sid === 5730 ? 15.0 : 300.0));
+                activeEarthTotem = sInfo.spellKey;
+                placeTotem();
               } else if (sid === 5394 || sid === 8166 || sid === 8184 || sid === 8170) { // Water utility totems
-                waterTotemUntil = t + (sid === 5394 ? 60.0 : 120.0);
-                activeWaterTotem = SPELL_ID_TO_KEY[sid];
-                recordAction(sInfo.name, 'Nature', sInfo.icon, 0, true, false, false, false);
+                waterTotemUntil = t + 300.0;
+                activeWaterTotem = sInfo.spellKey;
+                placeTotem();
               } else if (sid === 324) { // Lightning Shield
                 lsCharges = 3;
-                lsOrbDmg = (rData.dmg || 29) + (natureSP * 0.26);
+                lsOrbDmg = rData.minD + natureSP * rData.sp;
                 lsOrbName = sInfo.name;
-                recordAction(sInfo.name, 'Nature', sInfo.icon, 0, true, true, false, false);
-              } else if (sid === 403) { // Lightning Bolt (consumes Maelstrom Weapon stacks for -20% cast time & mana per stack)
-                let lbBase = (rData.minD || 15) + Math.random() * ((rData.maxD || 18) - (rData.minD || 15));
-                let lbDmg = lbBase + (natureSP * 0.714);
-                if (stormstrikeNatureCharges > 0) { lbDmg *= 1.20; stormstrikeNatureCharges -= 1; }
+                castNoDamage();
+              } else if (sid === 403) { // Lightning Bolt (spends Maelstrom Weapon stacks)
                 const hasLightningsGrasp = Boolean(mhItem && mhItem.id === 280607); // Lightning's Grasp: +1% Lightning Bolt crit
-                let isCrit = Math.random() < (spellCritChance + (hasLightningsGrasp ? 0.01 : 0));
-                if (isCrit) lbDmg *= 1.5;
-                iterDamage += lbDmg;
-                const mwCastTime = Math.max(1.5, 2.0 * Math.max(0, 1.0 - 0.20 * maelstromStacks));
-                const lbLabel = (maelstromStacks >= 5) ? (sInfo.name + ' (Maelstrom)') : sInfo.name;
+                const plainName = sInfo.name;
+                if (maelstromStacks >= 5) sInfo.name = plainName + ' (Maelstrom)';
+                dealSpell(natureChargeMult(), hasLightningsGrasp ? 0.01 : 0);
+                sInfo.name = plainName;
                 maelstromStacks = 0;
-                gcdAdvance = mwCastTime;
-                recordAction(lbLabel, 'Nature', sInfo.icon, lbDmg, true, true, isCrit, false);
               } else if (sid === 913 || sid === 547 || sid === 332 || sid === 331) { // Healing Wave
-                gcdAdvance = 2.5;
-                recordAction(sInfo.name, 'Nature', sInfo.icon, 0, true, true, false, false);
+                castNoDamage();
               }
 
               // WARRIOR SPELLS
-              else if (sid === 12294) { // Mortal Strike
-                let msBonus = rData.bonusDmg || 85;
-                let msDmg = (wpnMin + Math.random() * (wpnMax - wpnMin) + (curAP / 14.0) * 3.3 + msBonus) * (1.0 - curArmorDR) * talentDmgBonus;
-                let isCrit = Math.random() < critChance;
-                if (isCrit) msDmg *= 2.0;
-                iterDamage += msDmg;
-                cdUntil[sid] = t + 6.0;
-                recordAction(sInfo.name, 'Physical', sInfo.icon, msDmg, true, true, isCrit, false);
+              else if (sid === 12294 || sid === 1680 || sid === 7384) { // Mortal Strike / Whirlwind / Overpower
+                dealPhysical(rollStrike(rData, curAP) * armorMult * talentDmgBonus);
+                if (sid === 7384) overpowerAvailableUntil = -1;
               } else if (sid === 23881) { // Bloodthirst
-                let btRatio = rData.apRatio || 0.45;
-                let btDmg = (curAP * btRatio + 40) * (1.0 - curArmorDR) * talentDmgBonus;
-                let isCrit = Math.random() < critChance;
-                if (isCrit) btDmg *= 2.0;
-                iterDamage += btDmg;
-                cdUntil[sid] = t + 6.0;
-                recordAction(sInfo.name, 'Physical', sInfo.icon, btDmg, true, true, isCrit, false);
+                dealPhysical((rollHit(rData) + curAP * rData.ap) * armorMult * talentDmgBonus);
               } else if (sid === 23925) { // Shield Slam
-                let ssBase = rData.baseDmg || 225;
-                let ssDmg = (ssBase + blockVal * 1.5) * (1.0 - curArmorDR);
-                let isCrit = Math.random() < critChance;
-                if (isCrit) ssDmg *= 2.0;
-                iterDamage += ssDmg;
-                cdUntil[sid] = t + 6.0;
-                recordAction(sInfo.name, 'Physical', sInfo.icon, ssDmg, true, true, isCrit, false);
-              } else if (sid === 1680) { // Whirlwind
-                let wwDmg = (wpnMin + Math.random() * (wpnMax - wpnMin) + (curAP / 14.0) * 2.4) * (1.0 - curArmorDR) * talentDmgBonus;
-                let isCrit = Math.random() < critChance;
-                if (isCrit) wwDmg *= 2.0;
-                iterDamage += wwDmg;
-                cdUntil[sid] = t + 10.0;
-                recordAction(sInfo.name, 'Physical', sInfo.icon, wwDmg, true, true, isCrit, false);
-              } else if (sid === 5308) { // Execute
-                let extraRage = Math.min(35, rage);
-                rage -= extraRage;
-                let exDmg = ((rData.baseDmg || 125) + extraRage * (rData.perRage || 3)) * (1.0 - curArmorDR) * talentDmgBonus;
-                let isCrit = Math.random() < critChance;
-                if (isCrit) exDmg *= 2.0;
-                iterDamage += exDmg;
-                recordAction(sInfo.name, 'Physical', sInfo.icon, exDmg, true, true, isCrit, false);
+                dealPhysical((rollHit(rData) + blockVal * 2.0) * armorMult);
+              } else if (sid === 5308) { // Execute (spends all remaining rage)
+                dealPhysical((rData.baseDmg + rage * rData.perRage) * armorMult * talentDmgBonus);
+                rage = 0;
               } else if (sid === 1464) { // Slam
-                let slBonus = rData.bonusDmg || 32;
-                let slDmg = (wpnMin + Math.random() * (wpnMax - wpnMin) + (curAP / 14.0) * wpnSpeed + slBonus) * (1.0 - curArmorDR) * talentDmgBonus;
-                let isCrit = Math.random() < critChance;
-                if (isCrit) slDmg *= 2.0;
-                iterDamage += slDmg;
-                nextSwingTime = Math.max(nextSwingTime, t + 1.5);
-                if (nextOhSwingTime >= 0) nextOhSwingTime = Math.max(nextOhSwingTime, t + 1.5);
-                recordAction(sInfo.name, 'Physical', sInfo.icon, slDmg, true, true, isCrit, false);
-              } else if (sid === 7384) { // Overpower
-                let opBonus = rData.bonusDmg || 15;
-                let opDmg = (wpnMin + Math.random() * (wpnMax - wpnMin) + (curAP / 14.0) * wpnSpeed + opBonus) * (1.0 - curArmorDR) * talentDmgBonus;
-                let isCrit = Math.random() < Math.min(1.0, critChance + 0.50); // +50% crit from Improved Overpower
-                if (isCrit) opDmg *= 2.0;
-                iterDamage += opDmg;
-                overpowerAvailableUntil = -1;
-                cdUntil[sid] = t + 5.0;
-                recordAction(sInfo.name, 'Physical', sInfo.icon, opDmg, true, true, isCrit, false);
+                dealPhysical(rollStrike(rData, curAP) * armorMult * talentDmgBonus);
+                if (getTal(t0, 14) === 0) { // Improved Slam no longer delays swings
+                  nextSwingTime = Math.max(nextSwingTime, t + castTime);
+                  if (nextOhSwingTime >= 0) nextOhSwingTime = Math.max(nextOhSwingTime, t + castTime);
+                }
               } else if (sid === 11574) { // Rend
-                let rendDur = rData.duration || 15;
-                let ticks = Math.max(3, Math.round(rendDur / 3));
-                let tickD = ((rData.dotDmg || 45) / ticks) * (1.0 + (getTal(t0, 2) * 0.12));
-                activeDots[sid] = {
-                  until: t + rendDur, nextTick: t + 3.0, interval: 3.0,
-                  tickDmg: tickD, name: sInfo.name, school: 'Physical', icon: sInfo.icon, canCrit: false
-                };
-                recordAction(sInfo.name, 'Physical', sInfo.icon, 0, true, true, false, false);
+                startDot((rData.tick + curAP * rData.tickAp) * (1.0 + [0, 0.12, 0.24, 0.35][Math.min(3, getTal(t0, 2))]));
+                castNoDamage();
               } else if (sid === 11597) { // Sunder Armor
                 sunderStacks = Math.min(5, sunderStacks + 1);
-                sunderArmorPerStack = rData.armorRed || 180;
-                recordAction(sInfo.name, 'Physical', sInfo.icon, 0, true, true, false, false);
+                sunderArmorPerStack = rData.armorRed;
+                castNoDamage();
               } else if (sid === 11601) { // Revenge
-                let revDmg = ((rData.baseDmg || 22) + (curAP * 0.10)) * (1.0 - curArmorDR);
-                let isCrit = Math.random() < critChance;
-                if (isCrit) revDmg *= 2.0;
-                iterDamage += revDmg;
+                dealPhysical((rollHit(rData) + curAP * rData.ap) * armorMult);
                 revengeAvailableUntil = -1;
-                cdUntil[sid] = t + 5.0;
-                recordAction(sInfo.name, 'Physical', sInfo.icon, revDmg, true, true, isCrit, false);
               }
 
               // ROGUE SPELLS
               else if (sid === 13877) { // Blade Flurry
                 bladeFlurryActiveUntil = t + 15.0;
-                cdUntil[sid] = t + 120.0;
-                recordAction(sInfo.name, 'Physical', sInfo.icon, 0, true, true, false, false);
+                castNoDamage();
               } else if (sid === 6774) { // Slice and Dice
-                let cpUsed = Math.max(1, comboPoints);
-                sliceDiceActiveUntil = t + (6.0 + cpUsed * 3.0);
-                sliceDiceHaste = rData.haste || 0.20;
+                sliceDiceActiveUntil = t + rData.dur + Math.max(1, comboPoints) * 3.0;
+                sliceDiceHaste = rData.haste;
                 comboPoints = 0;
-                recordAction(sInfo.name, 'Physical', sInfo.icon, 0, true, true, false, false);
-              } else if (sid === 1943) { // Rupture
-                let cpUsed = Math.max(1, comboPoints);
-                let rupDur = 6.0 + cpUsed * 2.0;
-                activeDots[sid] = {
-                  until: t + rupDur, nextTick: t + 2.0, interval: 2.0,
-                  tickDmg: (rData.dotTick || 28) + (curAP * 0.04),
-                  name: sInfo.name, school: 'Physical', icon: sInfo.icon, canCrit: false
-                };
+                castNoDamage();
+              } else if (sid === 1943) { // Rupture (one more tick per combo point)
+                const cpUsed = Math.max(1, comboPoints);
+                const apShare = [0, 0.01, 0.02, 0.03, 0.03, 0.03][cpUsed] * 1.175;
+                startDot(rData.tick + rData.tickPerCp * cpUsed + curAP * apShare, rData.dur + cpUsed * rData.tickEvery);
                 comboPoints = 0;
-                recordAction(sInfo.name, 'Physical', sInfo.icon, 0, true, true, false, false);
+                castNoDamage();
               } else if (sid === 11305) { // Eviscerate
-                let cpUsed = Math.max(1, comboPoints);
-                let eviDmg = (cpUsed * (rData.perCp || 44) + curAP * 0.15 * cpUsed) * (1.0 - curArmorDR) * talentDmgBonus;
-                let isCrit = Math.random() < critChance;
-                if (isCrit) eviDmg *= 2.0;
-                iterDamage += eviDmg;
+                const cpUsed = Math.max(1, comboPoints);
+                dealPhysical((rollHit(rData) + (rData.perCp + curAP * rData.ap) * cpUsed) * armorMult * talentDmgBonus);
                 comboPoints = 0;
-                recordAction(sInfo.name, 'Physical', sInfo.icon, eviDmg, true, true, isCrit, false);
               } else if (sid === 11294 || sid === 16511 || sid === 11286) { // Sinister Strike / Hemorrhage / Backstab
-                let bMult = (sid === 11286) ? 1.5 : 1.0;
-                let ssDmg = ((wpnMin + Math.random() * (wpnMax - wpnMin) + (curAP / 14.0) * 2.4) * bMult + (rData.bonusDmg || 15)) * (1.0 - curArmorDR) * talentDmgBonus;
-                let isCrit = Math.random() < (sid === 11286 ? Math.min(1.0, critChance + 0.20) : critChance);
-                if (isCrit) ssDmg *= 2.0;
-                iterDamage += ssDmg;
+                dealPhysical(rollStrike(rData, curAP) * armorMult * talentDmgBonus);
                 comboPoints = Math.min(5, comboPoints + 1);
-                recordAction(sInfo.name, 'Physical', sInfo.icon, ssDmg, true, true, isCrit, false);
               }
 
               // MAGE SPELLS
-              else if (sid === 10199) { // Pyroblast
-                let pBase = (rData.minD || 148) + Math.random() * ((rData.maxD || 195) - (rData.minD || 148));
-                let pDmg = (pBase + fireSP * 1.0) * (1.0 + scorchStacks * 0.03);
-                let isCrit = Math.random() < spellCritChance;
-                if (isCrit) pDmg *= 1.5;
-                iterDamage += pDmg;
-                cdUntil[sid] = t + 18.0;
-                gcdAdvance = 2.5;
-                recordAction(sInfo.name, 'Fire', sInfo.icon, pDmg, true, true, isCrit, false);
+              else if (sid === 10199 || sid === 10151) { // Pyroblast / Fireball
+                dealSpell(1.0 + scorchStacks * 0.03);
+                startDot(spellTick());
               } else if (sid === 2948) { // Scorch
-                let scBase = (rData.minD || 53) + Math.random() * ((rData.maxD || 65) - (rData.minD || 53));
                 scorchStacks = Math.min(5, scorchStacks + 1);
-                let scDmg = (scBase + fireSP * 0.429) * (1.0 + scorchStacks * 0.03);
-                let isCrit = Math.random() < spellCritChance;
-                if (isCrit) scDmg *= 1.5;
-                iterDamage += scDmg;
-                gcdAdvance = 1.5;
-                recordAction(sInfo.name, 'Fire', sInfo.icon, scDmg, true, true, isCrit, false);
+                dealSpell(1.0 + scorchStacks * 0.03);
               } else if (sid === 2136) { // Fire Blast
-                let fbBase = (rData.minD || 24) + Math.random() * ((rData.maxD || 32) - (rData.minD || 24));
-                let fbDmg = (fbBase + fireSP * 0.429) * (1.0 + scorchStacks * 0.03);
-                let isCrit = Math.random() < spellCritChance;
-                if (isCrit) fbDmg *= 1.5;
-                iterDamage += fbDmg;
-                cdUntil[sid] = t + 8.0;
-                gcdAdvance = 1.5;
-                recordAction(sInfo.name, 'Fire', sInfo.icon, fbDmg, true, true, isCrit, false);
-              } else if (sid === 120) { // Cone of Cold
-                let cocBase = (rData.minD || 98) + Math.random() * ((rData.maxD || 108) - (rData.minD || 98));
-                let cocDmg = cocBase + frostSP * 0.429;
-                let isCrit = Math.random() < spellCritChance;
-                if (isCrit) cocDmg *= 1.5;
-                iterDamage += cocDmg;
-                cdUntil[sid] = t + 10.0;
-                gcdAdvance = 1.5;
-                recordAction(sInfo.name, 'Frost', sInfo.icon, cocDmg, true, true, isCrit, false);
-              } else if (sid === 10151) { // Fireball
-                let fBase = (rData.minD || 140) + Math.random() * ((rData.maxD || 189) - (rData.minD || 140));
-                let fDmg = (fBase + fireSP * 0.857) * (1.0 + scorchStacks * 0.03);
-                let isCrit = Math.random() < spellCritChance;
-                if (isCrit) fDmg *= 1.5;
-                iterDamage += fDmg;
-                gcdAdvance = 2.5;
-                recordAction(sInfo.name, 'Fire', sInfo.icon, fDmg, true, true, isCrit, false);
-              } else if (sid === 10181) { // Frostbolt
-                let frBase = (rData.minD || 126) + Math.random() * ((rData.maxD || 138) - (rData.minD || 126));
-                let frDmg = frBase + frostSP * 0.814;
-                let isCrit = Math.random() < spellCritChance;
-                if (isCrit) frDmg *= 1.5;
-                iterDamage += frDmg;
-                gcdAdvance = 2.0;
-                recordAction(sInfo.name, 'Frost', sInfo.icon, frDmg, true, true, isCrit, false);
+                dealSpell(1.0 + scorchStacks * 0.03);
+              } else if (sid === 120 || sid === 10181) { // Cone of Cold / Frostbolt
+                dealSpell();
               }
 
               // HUNTER SPELLS
-              else if (sid === 3045) { // Rapid Fire
-                rapidFireActiveUntil = t + 15.0;
-                cdUntil[sid] = t + 180.0;
-                recordAction(sInfo.name, 'Physical', sInfo.icon, 0, true, true, false, false);
-              } else if (sid === 20904) { // Aimed Shot
-                let aimDmg = (rangedMin + Math.random() * (rangedMax - rangedMin) + (rangedAP / 14.0) * rangedSpeed + (rData.bonusDmg || 125)) * (1.0 - curArmorDR);
-                let isCrit = Math.random() < critChance;
-                if (isCrit) aimDmg *= 2.0;
-                iterDamage += aimDmg;
-                cdUntil[sid] = t + 6.0;
-                gcdAdvance = 2.0;
-                recordAction(sInfo.name, 'Physical', sInfo.icon, aimDmg, true, true, isCrit, false);
-              } else if (sid === 2643) { // Multi-Shot
-                let msDmg = (rangedMin + Math.random() * (rangedMax - rangedMin) + (rangedAP / 14.0) * 2.8 + (rData.bonusDmg || 40)) * (1.0 - curArmorDR);
-                let isCrit = Math.random() < critChance;
-                if (isCrit) msDmg *= 2.0;
-                iterDamage += msDmg;
-                cdUntil[sid] = t + 10.0;
-                recordAction(sInfo.name, 'Physical', sInfo.icon, msDmg, true, true, isCrit, false);
+              else if (sid === 3045) { // Rapid Fire (off the global cooldown)
+                rapidFireActiveUntil = t + rData.dur;
+                gcdAdvance = 0;
+                castNoDamage();
+              } else if (sid === 20904 || sid === 2643) { // Aimed Shot / Multi-Shot
+                dealPhysical(rollRanged(rData, rangedAP, 9) * armorMult);
               } else if (sid === 20900) { // Arcane Shot
-                let arcDmg = (rData.dmg || 36) + (rangedAP * 0.15);
-                let isCrit = Math.random() < critChance;
-                if (isCrit) arcDmg *= 2.0;
-                iterDamage += arcDmg;
-                cdUntil[sid] = t + 6.0;
-                recordAction(sInfo.name, 'Arcane', sInfo.icon, arcDmg, true, true, isCrit, false);
+                dealPhysical(rollHit(rData) + rangedAP * rData.ap);
               } else if (sid === 13555) { // Serpent Sting
-                activeDots[sid] = {
-                  until: t + 15.0, nextTick: t + 3.0, interval: 3.0,
-                  tickDmg: ((rData.dmg || 80) / 5.0) + (rangedAP * 0.04),
-                  name: sInfo.name, school: 'Nature', icon: sInfo.icon, canCrit: false
-                };
-                recordAction(sInfo.name, 'Nature', sInfo.icon, 0, true, true, false, false);
+                startDot(rData.tick + rangedAP * rData.tickAp);
+                castNoDamage();
               }
 
               // WARLOCK SPELLS
-              else if (sid === 17962) { // Conflagrate
-                let cfBase = (rData.minD || 240) + Math.random() * ((rData.maxD || 306) - (rData.minD || 240));
-                let cfDmg = cfBase + fireSP * 0.429;
-                let isCrit = Math.random() < spellCritChance;
-                if (isCrit) cfDmg *= 1.5;
-                iterDamage += cfDmg;
-                cdUntil[sid] = t + 10.0;
-                recordAction(sInfo.name, 'Fire', sInfo.icon, cfDmg, true, true, isCrit, false);
-              } else if (sid === 17877) { // Shadowburn
-                let sbBase = (rData.minD || 85) + Math.random() * ((rData.maxD || 99) - (rData.minD || 85));
-                let sbDmg = sbBase + shadowSP * 0.429;
-                let isCrit = Math.random() < spellCritChance;
-                if (isCrit) sbDmg *= 1.5;
-                iterDamage += sbDmg;
-                cdUntil[sid] = t + 15.0;
-                recordAction(sInfo.name, 'Shadow', sInfo.icon, sbDmg, true, true, isCrit, false);
-              } else if (sid === 18265 || sid === 11713 || sid === 11675) { // Siphon Life / CoA / Corruption
-                activeDots[sid] = {
-                  until: t + 18.0, nextTick: t + 3.0, interval: 3.0,
-                  tickDmg: ((rData.dmg || 150) / 6.0) + (shadowSP * 0.16),
-                  name: sInfo.name, school: 'Shadow', icon: sInfo.icon, canCrit: false
-                };
-                recordAction(sInfo.name, 'Shadow', sInfo.icon, 0, true, true, false, false);
+              else if (sid === 17962 || sid === 17877 || sid === 11661) { // Conflagrate / Shadowburn / Shadow Bolt
+                dealSpell();
+              } else if (sid === 18265 || sid === 11713 || sid === 11675) { // Siphon Life / Bane of Agony / Corruption
+                startDot(spellTick());
+                castNoDamage();
               } else if (sid === 11668) { // Immolate
-                let imDirect = (rData.directD || 45) + (fireSP * 0.20);
-                let isCrit = Math.random() < spellCritChance;
-                if (isCrit) imDirect *= 1.5;
-                iterDamage += imDirect;
-                activeDots[sid] = {
-                  until: t + 15.0, nextTick: t + 3.0, interval: 3.0,
-                  tickDmg: ((rData.dotD || 90) / 5.0) + (fireSP * 0.13),
-                  name: sInfo.name, school: 'Fire', icon: sInfo.icon, canCrit: false
-                };
-                recordAction(sInfo.name, 'Fire', sInfo.icon, imDirect, true, true, isCrit, false);
-              } else if (sid === 11661) { // Shadow Bolt
-                let sbBase = (rData.minD || 86) + Math.random() * ((rData.maxD || 98) - (rData.minD || 86));
-                let sbDmg = sbBase + shadowSP * 0.857;
-                let isCrit = Math.random() < spellCritChance;
-                if (isCrit) sbDmg *= 1.5;
-                iterDamage += sbDmg;
-                gcdAdvance = 2.5;
-                recordAction(sInfo.name, 'Shadow', sInfo.icon, sbDmg, true, true, isCrit, false);
+                dealSpell();
+                startDot(spellTick());
               }
 
               // PRIEST SPELLS
               else if (sid === 2944 || sid === 10894) { // Devouring Plague / SW: Pain
-                activeDots[sid] = {
-                  until: t + 18.0, nextTick: t + 3.0, interval: 3.0,
-                  tickDmg: ((rData.dmg || 150) / 6.0) + (shadowSP * 0.16),
-                  name: sInfo.name, school: 'Shadow', icon: sInfo.icon, canCrit: false
-                };
-                if (sid === 2944) cdUntil[sid] = t + 180.0;
-                recordAction(sInfo.name, 'Shadow', sInfo.icon, 0, true, true, false, false);
-              } else if (sid === 10947) { // Mind Blast
-                let mbBase = (rData.minD || 115) + Math.random() * ((rData.maxD || 124) - (rData.minD || 115));
-                let mbDmg = mbBase + shadowSP * 0.429;
-                let isCrit = Math.random() < spellCritChance;
-                if (isCrit) mbDmg *= 1.5;
-                iterDamage += mbDmg;
-                cdUntil[sid] = t + 8.0;
-                recordAction(sInfo.name, 'Shadow', sInfo.icon, mbDmg, true, true, isCrit, false);
-              } else if (sid === 18807) { // Mind Flay
-                let mfDmg = (rData.totalD || 126) + shadowSP * 0.45;
+                startDot(spellTick());
+                castNoDamage();
+              } else if (sid === 10947 || sid === 10938) { // Mind Blast / Smite
+                dealSpell();
+              } else if (sid === 18807) { // Mind Flay (3s channel, shown as one cast)
+                let mfDmg = 0;
+                for (let tick = 0; tick < 3; tick++) mfDmg += spellTick() * (rData.tickCrit && Math.random() < spellCritChance ? 1.5 : 1.0);
                 iterDamage += mfDmg;
                 gcdAdvance = 3.0;
-                recordAction(sInfo.name, 'Shadow', sInfo.icon, mfDmg, true, true, false, false);
-              } else if (sid === 10938) { // Smite
-                let smBase = (rData.minD || 58) + Math.random() * ((rData.maxD || 67) - (rData.minD || 58));
-                let smDmg = smBase + holySP * 0.714;
-                let isCrit = Math.random() < spellCritChance;
-                if (isCrit) smDmg *= 1.5;
-                iterDamage += smDmg;
-                gcdAdvance = 2.0;
-                recordAction(sInfo.name, 'Holy', sInfo.icon, smDmg, true, true, isCrit, false);
+                recordAction(sInfo.name, sInfo.school, sInfo.icon, mfDmg, true, true, false, false);
               }
 
               // PALADIN SPELLS
-              else if (sid === 20925) { // Holy Shield
-                holyShieldUntil = t + 10.0;
-                let hsRefDmg = (rData.blockDmg || 65) * 2.0 + holySP * 0.20;
+              else if (sid === 20925) { // Holy Shield (assumes two blocks per cast)
+                holyShieldUntil = t + rData.dur;
+                const hsRefDmg = (rData.blockDmg + holySP * rData.sp) * 2.0;
                 iterDamage += hsRefDmg;
-                cdUntil[sid] = t + 10.0;
                 recordAction(sInfo.name, 'Holy', sInfo.icon, hsRefDmg, true, true, false, false);
               } else if (sid === 24275) { // Hammer of Wrath
-                let hwBase = (rData.minD || 304) + Math.random() * ((rData.maxD || 336) - (rData.minD || 304));
-                let hwDmg = hwBase + holySP * 0.429;
-                let isCrit = Math.random() < spellCritChance;
-                if (isCrit) hwDmg *= 1.5;
-                iterDamage += hwDmg;
-                cdUntil[sid] = t + 6.0;
-                recordAction(sInfo.name, 'Holy', sInfo.icon, hwDmg, true, true, isCrit, false);
+                dealSpell();
               } else if (sid === 20375) { // Seal of Command
                 sealCommandUntil = t + 30.0;
-                recordAction(sInfo.name, 'Holy', sInfo.icon, 0, true, true, false, false);
-              } else if (sid === 20271) { // Judgement (WoW Forever Nov 13-14: Judgement of Command counts as melee attack & triggers on-hit effects)
-                let jDmg = (rData.dmg || 65) + holySP * 0.43 + (curAP * 0.20);
-                let isCrit = Math.random() < critChance;
-                if (isCrit) jDmg *= 2.0;
-                iterDamage += jDmg;
-                cdUntil[sid] = t + 10.0;
-                recordAction(sInfo.name, 'Holy', sInfo.icon, jDmg, true, true, isCrit, false);
-                if (t <= sealCommandUntil && Math.random() < 0.35) {
-                  let socProc = (wpnMin + Math.random() * (wpnMax - wpnMin) + (curAP / 14.0) * wpnSpeed) * 0.70 + (holySP * 0.20);
+                castNoDamage();
+              } else if (sid === 20271) { // Judgement (off the global cooldown; Judgement of Command counts as a melee attack)
+                dealPhysical(rollHit(rData) + holySP * rData.sp);
+                gcdAdvance = 0;
+                if (t <= sealCommandUntil && Math.random() < socChance) {
+                  let socProc = (rollStrike({}, curAP) + holySP * 0.29) * 0.70;
                   let socCrit = Math.random() < critChance;
                   if (socCrit) socProc *= 2.0;
                   iterDamage += socProc;
                   recordAction('Seal of Command (JoC Melee Proc)', 'Holy', 'ability_warrior_innerrage', socProc, false, true, socCrit, false);
                 }
               } else if (sid === 20924) { // Consecration
-                let cDmg = (rData.dmg || 64) + holySP * 0.33;
-                iterDamage += cDmg;
-                cdUntil[sid] = t + 8.0;
-                recordAction(sInfo.name, 'Holy', sInfo.icon, cDmg, true, true, false, false);
+                startDot(spellTick());
+                castNoDamage();
               }
 
               // DRUID SPELLS
-              else if (sid === 9827) { // Rake
-                let rkDirect = (rData.directD || 19) + (curAP * 0.06);
-                iterDamage += rkDirect;
-                activeDots[sid] = {
-                  until: t + 9.0, nextTick: t + 3.0, interval: 3.0,
-                  tickDmg: (rData.dotTick || 13) + (curAP * 0.06),
-                  name: sInfo.name, school: 'Physical', icon: sInfo.icon, canCrit: false
-                };
+              else if (sid === 9827) { // Rake (the hit ignores armor)
+                dealPhysical(rollHit(rData) + curAP * rData.ap);
+                startDot(rData.tick + curAP * rData.tickAp);
                 comboPoints = Math.min(5, comboPoints + 1);
-                recordAction(sInfo.name, 'Physical', sInfo.icon, rkDirect, true, true, false, false);
               } else if (sid === 1079) { // Rip
-                let cpUsed = Math.max(1, comboPoints);
-                activeDots[sid] = {
-                  until: t + 12.0, nextTick: t + 2.0, interval: 2.0,
-                  tickDmg: ((rData.dotTick || 24) * (0.5 + cpUsed * 0.25)) + (curAP * 0.05),
-                  name: sInfo.name, school: 'Physical', icon: sInfo.icon, canCrit: false
-                };
+                const cpUsed = Math.max(1, comboPoints);
+                startDot(rData.tick + rData.tickPerCp * cpUsed + curAP * rData.tickAp * Math.min(4, cpUsed));
                 comboPoints = 0;
-                recordAction(sInfo.name, 'Physical', sInfo.icon, 0, true, true, false, false);
-              } else if (sid === 22829) { // Ferocious Bite
-                let cpUsed = Math.max(1, comboPoints);
-                let fbDmg = (cpUsed * (rData.perCp || 44) + curAP * 0.15 * cpUsed) * (1.0 - curArmorDR);
-                let isCrit = Math.random() < critChance;
-                if (isCrit) fbDmg *= 2.0;
-                iterDamage += fbDmg;
+                castNoDamage();
+              } else if (sid === 22829) { // Ferocious Bite (spends all remaining energy)
+                const cpUsed = Math.max(1, comboPoints);
+                dealPhysical((rollHit(rData) + (rData.perCp + curAP * rData.ap) * cpUsed + energy * rData.perEnergy) * armorMult);
+                energy = 0;
                 comboPoints = 0;
-                recordAction(sInfo.name, 'Physical', sInfo.icon, fbDmg, true, true, isCrit, false);
               } else if (sid === 9880) { // Bear Tank: Maul (High-Threat physical strike)
-                let maulDmg = ((wpnMin + Math.random() * (wpnMax - wpnMin) + (curAP / 14.0) * 2.5) + (rData.bonusDmg || (18 + level * 1.6))) * (1.0 - curArmorDR);
-                let isCrit = Math.random() < critChance;
-                if (isCrit) maulDmg *= 2.0;
-                iterDamage += maulDmg;
-                recordAction(sInfo.name, 'Physical', sInfo.icon, maulDmg, true, true, isCrit, false);
+                dealPhysical(rollStrike(rData, curAP) * armorMult);
               } else if (sid === 9908) { // Bear Tank: Swipe (up to 3 targets cleave)
                 const hitsT = Math.min(3, Math.max(1, Number(reqBody.num_targets || 1)));
-                let swBase = (rData.minD || (18 + level * 1.1)) + Math.random() * ((rData.maxD || (24 + level * 1.2)) - (rData.minD || (18 + level * 1.1)));
-                let swDmg = (swBase + curAP * 0.08) * (1.0 - curArmorDR) * hitsT;
-                let isCrit = Math.random() < critChance;
-                if (isCrit) swDmg *= 2.0;
-                iterDamage += swDmg;
-                recordAction(sInfo.name, 'Physical', sInfo.icon, swDmg, true, true, isCrit, false);
+                dealPhysical((rollHit(rData) + curAP * rData.ap) * armorMult * hitsT);
               } else if (sid === 17392) { // Bear Tank: Faerie Fire (Feral)
                 cdUntil[sid] = t + 6.0;
                 sunderStacks = Math.max(sunderStacks, 1);
-                sunderArmorPerStack = Math.max(sunderArmorPerStack, rData.armorShred || 395);
-                recordAction(sInfo.name, 'Nature', sInfo.icon, 0, true, true, false, false);
+                sunderArmorPerStack = Math.max(sunderArmorPerStack, rData.armorRed);
+                castNoDamage();
               } else if (sid === 9898) { // Bear Tank: Demoralizing Roar
                 cdUntil[sid] = t + 28.0;
-                recordAction(sInfo.name, 'Physical', sInfo.icon, 0, true, true, false, false);
+                castNoDamage();
               } else if (sid === 5229) { // Bear Tank: Enrage (+20 Rage)
-                cdUntil[sid] = t + 60.0;
                 rage = Math.min(100, rage + 20);
                 recordAction(sInfo.name, 'Physical', sInfo.icon, 0, true, false, false, false);
               } else if (sid === 9830 || sid === 9881) { // Shred / Claw
-                let mult = (sid === 9830) ? 2.25 : 1.15;
-                let cDmg = ((wpnMin + Math.random() * (wpnMax - wpnMin) + (curAP / 14.0) * 1.0) * mult + (rData.bonusDmg || 27)) * (1.0 - curArmorDR);
-                let isCrit = Math.random() < critChance;
-                if (isCrit) cDmg *= 2.0;
-                iterDamage += cDmg;
+                dealPhysical(rollStrike(rData, curAP) * armorMult);
                 comboPoints = Math.min(5, comboPoints + 1);
-                recordAction(sInfo.name, 'Physical', sInfo.icon, cDmg, true, true, isCrit, false);
               } else if (sid === 9835) { // Moonfire
-                let mfDirect = (rData.directD || 30) + natureSP * 0.15;
-                let isCrit = Math.random() < spellCritChance;
-                if (isCrit) mfDirect *= 1.5;
-                iterDamage += mfDirect;
-                activeDots[sid] = {
-                  until: t + 12.0, nextTick: t + 3.0, interval: 3.0,
-                  tickDmg: ((rData.dotD || 60) / 4.0) + natureSP * 0.13,
-                  name: sInfo.name, school: 'Arcane', icon: sInfo.icon, canCrit: false
-                };
-                recordAction(sInfo.name, 'Arcane', sInfo.icon, mfDirect, true, true, isCrit, false);
-              } else if (sid === 2912) { // Starfire
-                let sfBase = (rData.minD || 95) + Math.random() * ((rData.maxD || 115) - (rData.minD || 95));
-                let sfDmg = sfBase + natureSP * 1.0;
-                let isCrit = Math.random() < spellCritChance;
-                if (isCrit) sfDmg *= 1.5;
-                iterDamage += sfDmg;
-                cdUntil[sid] = t + 6.0;
-                gcdAdvance = 3.0;
-                recordAction(sInfo.name, 'Arcane', sInfo.icon, sfDmg, true, true, isCrit, false);
-              } else if (sid === 9756) { // Wrath
-                let wrBase = (rData.minD || 48) + Math.random() * ((rData.maxD || 57) - (rData.minD || 48));
-                let wrDmg = wrBase + natureSP * 0.571;
-                let isCrit = Math.random() < spellCritChance;
-                if (isCrit) wrDmg *= 1.5;
-                iterDamage += wrDmg;
-                gcdAdvance = 1.5;
-                recordAction(sInfo.name, 'Nature', sInfo.icon, wrDmg, true, true, isCrit, false);
+                dealSpell();
+                startDot(spellTick());
+              } else if (sid === 2912 || sid === 9756) { // Starfire / Wrath
+                dealSpell();
               } else {
                 // Generic fallback spell
                 recordAction(sInfo.name, sInfo.school || 'Magic', sInfo.icon, 25 + level * 2, true, true, false, false);
@@ -19983,7 +19851,7 @@
               }
 
               // Haste shortens casts and the spell GCD (1s floor). Physical abilities keep their GCD.
-              if (hasteFactor > 1.0 && sInfo.school && sInfo.school !== 'Physical') gcdAdvance = Math.max(1.0, gcdAdvance / hasteFactor);
+              if (hasteFactor > 1.0 && gcdAdvance > 0 && sInfo.school && sInfo.school !== 'Physical') gcdAdvance = Math.max(1.0, gcdAdvance / hasteFactor);
               nextGcdTime = t + gcdAdvance;
               actionCast = true;
               break; // Only 1 GCD action can fire per GCD tick!
