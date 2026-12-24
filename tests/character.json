@@ -1,0 +1,149 @@
+{
+ "armoryUrl": "https://worldofwarcraft.blizzard.com/en-us/forever/us/armory/character/cotto-earthshaker",
+ "name": "Cotto Earthshaker",
+ "firstName": "Cotto",
+ "surname": "Earthshaker",
+ "region": "us",
+ "level": 51,
+ "class": "shaman",
+ "race": "tauren",
+ "faction": "horde",
+ "pvpRank": 3,
+ "professions": [
+  {
+   "id": "tailoring",
+   "name": "Tailoring",
+   "skill": 240,
+   "max": 300
+  },
+  {
+   "id": "leatherworking",
+   "name": "Leatherworking",
+   "skill": 252,
+   "max": 300
+  }
+ ],
+ "gear": {
+  "back": 274613,
+  "chest": 274639,
+  "feet": 252545,
+  "hands": 888,
+  "head": 7720,
+  "ring1": 9447,
+  "trinket1": 270225,
+  "legs": 274657,
+  "neck": 10769,
+  "relic": 263412,
+  "ring2": 279845,
+  "trinket2": 274152,
+  "shoulders": 19507,
+  "waist": 274605,
+  "mainhand": 17710,
+  "wrist": 13119
+ },
+ "enchants": {},
+ "talents": [
+  {
+   "tree": "Enhancement",
+   "name": "Thundering Strikes",
+   "rank": 5,
+   "id": 134214
+  },
+  {
+   "tree": "Enhancement",
+   "name": "Ancestral Knowledge",
+   "rank": 5,
+   "id": 134217
+  },
+  {
+   "tree": "Restoration",
+   "name": "Improved Healing Wave",
+   "rank": 5,
+   "id": 134200
+  },
+  {
+   "tree": "Restoration",
+   "name": "Tidal Focus",
+   "rank": 5,
+   "id": 134190
+  },
+  {
+   "tree": "Restoration",
+   "name": "Mindfulness",
+   "rank": 3,
+   "id": 134195
+  },
+  {
+   "tree": "Restoration",
+   "name": "Totemic Focus",
+   "rank": 2,
+   "id": 134196
+  },
+  {
+   "tree": "Restoration",
+   "name": "Ancestral Healing",
+   "rank": 1,
+   "id": 134192
+  },
+  {
+   "tree": "Restoration",
+   "name": "Healing Focus",
+   "rank": 3,
+   "id": 134194
+  },
+  {
+   "tree": "Restoration",
+   "name": "Water Shield",
+   "rank": 1,
+   "id": 134193
+  },
+  {
+   "tree": "Restoration",
+   "name": "Tidal Mastery",
+   "rank": 5,
+   "id": 134199
+  },
+  {
+   "tree": "Restoration",
+   "name": "Mana Tide Totem",
+   "rank": 1,
+   "id": 134189
+  },
+  {
+   "tree": "Restoration",
+   "name": "Healing Way",
+   "rank": 3,
+   "id": 134188
+  },
+  {
+   "tree": "Restoration",
+   "name": "Nature's Swiftness",
+   "rank": 1,
+   "id": 134187
+  },
+  {
+   "tree": "Restoration",
+   "name": "Purification",
+   "rank": 5,
+   "id": 134186
+  },
+  {
+   "tree": "Restoration",
+   "name": "Riptide",
+   "rank": 1,
+   "id": 134185
+  }
+ ],
+ "armoryStats": {
+  "health": 2464,
+  "mana": 3364,
+  "str": 83,
+  "agi": 40,
+  "int": 157,
+  "sta": 114,
+  "armor": 1965,
+  "spi": 170
+ },
+ "wornOffhand": 17508,
+ "note": "wornOffhand is on the armory page, but the armory service leaves it out"
+}

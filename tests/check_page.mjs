@@ -143,6 +143,25 @@ const features = [
     await p.run(`document.querySelector('#pd-slot-mainhand .ws-slot-clear-btn').click()`); await settle(p); must(await p.run(`document.getElementById('ws-ref-delta-line').checkVisibility()`), 'no comparison is shown');
     await p.click('#btn-set-reference');
   }],
+  ['import a character: class, race, spec, talents, professions, gear and stats', async () => {
+    // A real character, as the armory service returned it. The service itself is asked only on the published site:
+    // it refuses other addresses.
+    const saved = JSON.parse(fs.readFileSync(new URL('./character.json', import.meta.url))), p = await visit({}); let c = saved;
+    if (/github\.io/.test(site.url)) c = await p.run(async (d) => (await fetch(`${WS_ARMORY_WORKER_URL}/character?region=${d.region}&name=${d.firstName}&surname=${d.surname}`)).json(), saved);
+    else await p.run((d) => { const real = window.fetch; window.fetch = (u, ...rest) => String(u).includes('/character?') ? Promise.resolve(new Response(JSON.stringify(d))) : real(u, ...rest); }, saved);
+    must(c.level > 0, `the armory service answered ${JSON.stringify(c).slice(0, 200)}`);
+    await p.run('openArmoryImportModal()'); await p.run((d) => { document.getElementById('ws-direct-armory-name').value = d.firstName; document.getElementById('ws-direct-armory-realm').value = d.surname; }, c);
+    await p.click('#ws-btn-direct-armory-fetch'); await p.until('!!importedCharacter', 20000).catch(() => {}); await settle(p);
+    const got = await p.run(() => ({ message: document.getElementById('ws-direct-armory-status').innerText, class: activeCharacterClass, race: activeCharacterRace, level: getCurrentPlayerLevel(), faction: activeCharacterFaction.toLowerCase(), points: talentPoints.flat().reduce((a, b) => a + b, 0), gear: currentGear, professions: Object.values(activeCharacterProfessions), str: +document.getElementById('ws-sb-str').innerText.replace(/,/g, '') }));
+    const wrong = ['class', 'race', 'level', 'faction'].filter(k => got[k] !== c[k]).map(k => `${k}: ${got[k]}, not ${c[k]}`);
+    for (const slot in c.gear) if (got.gear[slot] !== c.gear[slot]) wrong.push(`${slot}: ${got.gear[slot]}, not ${c.gear[slot]}`);
+    if (got.gear.offhand !== saved.wornOffhand && c.level === saved.level) wrong.push(`the shield was not worked out from the armor: ${got.gear.offhand}`);
+    const points = c.talents.reduce((n, t) => n + t.rank, 0); if (got.points !== points) wrong.push(`${got.points} talent points, not ${points}`);
+    for (const x of c.professions) if (!got.professions.includes(x.id)) wrong.push(`${x.id} is missing`);
+    if (got.str !== c.armoryStats.str) wrong.push(`strength ${got.str}, not ${c.armoryStats.str}`);
+    none(wrong, `differences (${got.message})`); noErrors(p); await p.close();
+    return `level ${c.level} ${c.class}`;
+  }],
   ['gear set and character survive a reload', async () => {
     const p = main; await autoBuild(p); await p.run(`document.getElementById('ws-gear-set-name').value = 'Check Set'`); await p.click(`[onclick^="wsSaveCurrentGearSet"]`);
     const state = `JSON.stringify([activeCharacterClass, currentCharacterSpec, getCurrentPlayerLevel(), currentGear])`, before = await p.run(state);
@@ -226,15 +245,22 @@ const speed = Object.entries({
   'Auto-Build BiS': async () => { const t = performance.now(); await autoBuild(main); return performance.now() - t; }
 }).map(([name, measure]) => [`${name} within ${BUDGET[name]} s`, async () => { const s = await measure() / 1000; must(s <= BUDGET[name], `took ${s.toFixed(1)} s`); return s.toFixed(1) + ' s'; }]);
 
+// --only <text>: just the feature steps whose name contains the text, for use while building
+const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1].toLowerCase() : '';
+if (!only) {
 job('desktop', () => inspect(1440, 900)); job('phone', () => inspect(390, 844, true)); job('tablet', () => inspect(768, 1024));
 job('class 1', () => classes([['warrior', 60], ['mage', 60], ['rogue', 19]])); job('class 2', () => classes([['paladin', 60], ['priest', 60], ['hunter', 35]])); job('class 3', () => classes([['shaman', 60], ['warlock', 60], ['druid', 45]]));
+}
 let failed = 0;
 try {
   startJobs();
+  if (only) failed += await runChecks('ONLY ' + only, fresh([features[0], ...features.slice(1).filter(([name]) => name.toLowerCase().includes(only))]));
+  else {
   failed += await runChecks('FEATURES  ' + site.url, fresh(features));
   failed += await runChecks('LOOK', look);
   failed += await runChecks('USABILITY', fresh(ux));
   failed += await runChecks('SPEED', fresh(speed));
+  }
 } finally { await browser.close(); site.close(); }
 console.log(failed ? `\n${failed} page check(s) failed` : '\nAll page checks passed');
 process.exitCode = failed ? 1 : 0;

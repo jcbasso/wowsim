@@ -102,6 +102,13 @@ if (!isMainThread) {
       if (bad && good) { const [a, b] = [await dps({ ...rotation('warrior', 'arms', 60), gear: { mainhand: bad.id } }), await dps({ ...rotation('warrior', 'arms', 60), gear: { mainhand: good.id } })]; if (!(b > a)) problems.push(`${good.name} (${b.toFixed(0)}) is not better than ${bad.name} (${a.toFixed(0)})`); }
       none(problems, 'results in the wrong order');
     }],
+    ['a real level 51 character has the same stats as on the armory', async () => {
+      // Calculated from class, race, level, gear and talents alone
+      const c = json('tests/character.json'), trees = json('talents_data.json')[c.class], plain = (t) => t.toLowerCase().replace(/[^a-z]/g, '');
+      const talents = trees.map(t => t.talents.map(x => c.talents.find(y => plain(y.name) === plain(x.fancyName))?.rank || 0).join('')).join('-');
+      const s = (await best({ ...rotation('shaman', 'resto', c.level), characterRace: c.race, talents, gear: { ...c.gear, offhand: c.wornOffhand }, iterations: 2 })).stats, a = c.armoryStats;
+      none([['str', s.str, 0], ['agi', s.agi, 0], ['sta', s.sta, 0], ['int', s.int, 0], ['spi', s.spi, 0], ['armor', s.armor, 0], ['health', s.maxHP, 5], ['mana', s.maxMana, 5]].filter(([k, v, slack]) => Math.abs(v - a[k]) > slack).map(([k, v]) => `${k}: ${v}, armory ${a[k]}`), 'stats differ');
+    }],
     ['every combat stat and an off-hand weapon raise DPS', async () => {
       // Made-up trinkets with a lot of one stat, so that a stat the simulator ignores stands out. Two are worn, against a
       // boss 3 levels higher. Percentages stay within what real items have: the simulator reads crit and hit from 5 up as ratings.

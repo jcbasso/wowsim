@@ -7921,6 +7921,12 @@
     let customScenariosList = [];
     let suiteResultsData = null;
     let activeScenarioCategoryFilter = 'all';
+    // One point per level from 10. An imported character can have earned more, so its own number counts at its level.
+    function talentPointsAtLevel(lvl) {
+      const imp = (typeof importedCharacter !== 'undefined') ? importedCharacter : null;
+      const own = imp && imp.class === activeCharacterClass && imp.level === lvl && Array.isArray(imp.baselineTalents) ? imp.baselineTalents.flat().reduce((a, b) => a + b, 0) : 0;
+      return Math.max(0, lvl - 9, own);
+    }
     let talentPoints = [[], [], []];
     let currentImbue = "FlametongueWeapon";
     let previousDps = null;
@@ -9934,8 +9940,8 @@
     };
 
     // Unbuffed class stats before race. `at60` and the crit columns are wowsims/forever's level 60 values
-    // (sim/core/base_stats.go). Upstream has none for levels 1-59: those are an ESTIMATE, a curve from the
-    // level 1 values that was checked against the naked level 20 and 30 warlock sheets in upstream's notes.
+    // (sim/core/base_stats.go). Upstream has none for levels 1-59: those are an ESTIMATE, a curve from the level 1
+    // values. Its shape is fitted to a real level 51 shaman (tests/character.json): all five attributes, health and mana.
     // agiPerCrit / intPerCrit: points per 1% crit at 60. apPerLevel: flat attack power gained per level.
     const CLASS_BASE_STATS = {
       warrior: { at1: { str: 23, agi: 20, sta: 22, int: 20, spi: 20 }, at60: { str: 120, agi: 80, sta: 110, int: 30, spi: 45 }, hp: 1689, mana: 0, ap: 160, apPerLevel: 3, melee: 0, spell: 0, agiPerCrit: 20, intPerCrit: 0 },
@@ -9954,10 +9960,10 @@
       const x = Math.max(0, Math.min(1, (level - 1) / 59));
       const curve = (from, to, power) => Math.round(from + (to - from) * Math.pow(x, power));
       const out = {};
-      for (const s of ['str', 'agi', 'sta', 'int', 'spi']) out[s] = curve(c.at1[s], c.at60[s], 1.15);
+      for (const s of ['str', 'agi', 'sta', 'int', 'spi']) out[s] = curve(c.at1[s], c.at60[s], 1.4);
       const below60 = Math.max(0, 60 - level);
-      out.hp = curve(30, c.hp, 1.7);
-      out.mana = c.mana ? curve(80, c.mana, 1.15) : 0;
+      out.hp = curve(30, c.hp, 2.08);
+      out.mana = c.mana ? curve(80, c.mana, 1.06) : 0;
       out.ap = c.ap - c.apPerLevel * below60;
       out.rap = (c.rap || 0) - 2 * below60;
       out.meleeCrit = c.melee;
@@ -12085,7 +12091,7 @@
           const lvl = parseInt(cfg.level) || 1;
           const lvlEl = document.getElementById('cfg-level');
           if (lvlEl) lvlEl.value = lvl;
-          maxTalentPoints = Math.max(0, lvl - 9);
+          maxTalentPoints = talentPointsAtLevel(lvl);
           const maxPtsEl = document.getElementById('calc-max-points');
           if (maxPtsEl) maxPtsEl.innerText = maxTalentPoints;
           document.querySelectorAll('.cur-lvl-label').forEach(el => el.innerText = lvl);
@@ -12287,7 +12293,7 @@
         validateAndSanitizeEquippedGear();
 
         const lvl = parseInt(document.getElementById('cfg-level').value) || 1;
-        maxTalentPoints = Math.max(0, lvl - 9);
+        maxTalentPoints = talentPointsAtLevel(lvl);
         const maxPtsEl = document.getElementById('calc-max-points');
         if (maxPtsEl) maxPtsEl.innerText = maxTalentPoints;
         document.querySelectorAll('.cur-lvl-label').forEach(el => el.innerText = lvl);
@@ -13703,7 +13709,7 @@
       // Show the level that is used. A box being typed in may be empty for a moment.
       const levelBox = document.getElementById('cfg-level');
       if (levelBox && (Number(levelBox.value) > 60 || (document.activeElement !== levelBox && levelBox.value !== String(lvl)))) levelBox.value = lvl;
-      maxTalentPoints = Math.max(0, lvl - 9);
+      maxTalentPoints = talentPointsAtLevel(lvl);
       const calcMax = document.getElementById('calc-max-points');
       if (calcMax) calcMax.innerText = maxTalentPoints;
       
@@ -17647,7 +17653,7 @@
 
     function autoOptimizeTalentsForLevel(preserveCurrentWeights = false) {
       const lvl = getCurrentPlayerLevel();
-      maxTalentPoints = Math.max(0, lvl - 9);
+      maxTalentPoints = talentPointsAtLevel(lvl);
       const stratSelect = document.getElementById('tal-strategy-select');
       const stratKey = stratSelect ? stratSelect.value : (activeCharacterClass === 'shaman' ? 'enhancement_pve' : `${activeCharacterClass}_${currentCharacterSpec}`);
 
@@ -19249,7 +19255,7 @@
         totalSpi = Math.round(totalSpi * 1.10);
       }
       const bearArmorMult = isBearTank ? (level >= 40 ? 4.60 : 2.80) : 1.0; // Dire Bear Form (+360% gear armor at 40+, +180% Bear Form)
-      let totalArmor = (charClass === 'mage' || charClass === 'priest' || charClass === 'warlock' ? 40 : 120) + (totalAgi * 2) + Math.round((gearStats.Armor * passive.armorPct + (inFeralForm || inMoonkinForm ? level * tv('thickHide', 1) : 0)) * (inMoonkinForm ? 4.60 : bearArmorMult));
+      let totalArmor = (totalAgi * 2) + Math.round((gearStats.Armor * passive.armorPct + (inFeralForm || inMoonkinForm ? level * tv('thickHide', 1) : 0)) * (inMoonkinForm ? 4.60 : bearArmorMult));
       for (const [kind, stat, share] of fromStat) if (kind === 'armorFromStat') totalArmor += Math.round((stat === 'spi' ? totalSpi : totalInt) * share);
       if (charRace === 'dwarf') totalArmor = Math.round(totalArmor * 1.10); // Dwarf Stoneform (+10% Armor)
 
@@ -27738,7 +27744,7 @@
       const cSub = (data.character && typeof data.character === 'object') ? data.character : {};
       const charName = data.name || cSub.name || (urlVal.split('/character/')[1] || 'Imported Hero').split(/[?#]/)[0];
       const cls = (data.class || cSub.class || activeCharacterClass || 'shaman').toLowerCase();
-      const faction = data.faction || cSub.faction || activeCharacterFaction || 'Horde';
+      let faction = data.faction || cSub.faction || activeCharacterFaction || 'Horde';
       const race = (data.race || cSub.race || activeCharacterRace || 'tauren').toLowerCase().replace(/\s+/g, '_');
       const lvl = Math.max(1, Math.min(60, parseInt(data.level || cSub.level) || getCurrentPlayerLevel()));
       const profs = Array.isArray(data.professions) ? data.professions : [];
@@ -27765,6 +27771,8 @@
         faction = String(faction).toLowerCase() === 'alliance' ? 'Alliance' : 'Horde';
       }
       // Apply Faction, Class, Race, Level, Professions to simulator UI
+      let talentsImported = false;
+      const unknownItems = [], importNotes = [];
       isInitializing = true;
       try {
         const fEl = document.getElementById('cfg-active-faction');
@@ -27779,7 +27787,7 @@
         const lEl = document.getElementById('cfg-level');
         if (lEl) {
           lEl.value = lvl;
-          maxTalentPoints = Math.max(0, lvl - 9);
+          maxTalentPoints = talentPointsAtLevel(lvl);
           document.querySelectorAll('.cur-lvl-label').forEach(el => el.innerText = lvl);
         }
         const p1El = document.getElementById('cfg-prof1');
@@ -27806,10 +27814,23 @@
             const rawSlotVal = data.gear[slot];
             if (rawSlotVal !== undefined && rawSlotVal !== null && rawSlotVal !== 0 && rawSlotVal !== '') {
               const id = resolveItemIdFromCatalog(slot, rawSlotVal);
-              if (id > 0) resolvedGear[slot] = id;
+              if (id > 0) resolvedGear[slot] = id; else unknownItems.push(`${slot} (${typeof rawSlotVal === 'object' ? rawSlotVal.name : rawSlotVal})`);
             }
           }
         }
+        // The armory service leaves out the off-hand. A shield shows in the armor value: find the one that accounts for it.
+        const wornItem = (slot) => (catalog[getCatalogSlotName(slot)] || []).find(i => i.id === resolvedGear[slot]);
+        if (!resolvedGear.offhand && resolvedArmoryStats && resolvedArmoryStats.armor && ['shaman', 'paladin', 'warrior'].includes(cls) && !(wornItem('mainhand') || {}).is2H) {
+          const worn = Object.keys(resolvedGear).map(wornItem).filter(Boolean);
+          const total = (key) => worn.reduce((n, i) => n + ((i.parsedStats || {})[key] || 0), 0);
+          const gap = resolvedArmoryStats.armor - worn.reduce((n, i) => n + (i.armor || 0), 0) - total('BonusArmor') - 2 * (resolvedArmoryStats.agi || 0);
+          const base = getClassBaseStats(cls, lvl), racial = (WOW_RACES[race] || {}).stats || {};
+          const off = (shield) => ['Str', 'Sta', 'Spi'].reduce((n, k) => { const key = k.toLowerCase(); return n + Math.abs(base[key] + (racial[key] || 0) + total(k) + ((shield.parsedStats || {})[k] || 0) - resolvedArmoryStats[key]); }, 0);
+          const fits = (catalog.offhand || []).filter(i => i.isShield && i.reqLvl <= lvl && Math.abs(i.armor + ((i.parsedStats || {}).BonusArmor || 0) - gap) <= 2).sort((a, b) => off(a) - off(b));
+          if (fits.length) { resolvedGear.offhand = fits[0].id; importNotes.push(`Shield worked out from your armor: ${fits[0].name}`); }
+          else if (gap > 100) importNotes.push('You seem to wear a shield the armory service did not send. Please pick it yourself');
+        }
+        if (!resolvedGear.offhand && !importNotes.length && !(wornItem('mainhand') || {}).is2H) importNotes.push('No off-hand was sent. If you use one, please pick it yourself');
         currentGear = Object.assign({}, resolvedGear);
 
         // Reset enchants so unenchanted Armory items don't inherit old BiS enchants,
@@ -27828,25 +27849,18 @@
         }
         currentEnchants = resetEnchants;
 
-        // Apply live Armory talents array ([{ tree, name, rank }]) if provided by WoW Forever Armory Worker
-        if (Array.isArray(data.talents) && data.talents.length > 0 && typeof talentTrees !== 'undefined' && Array.isArray(talentTrees)) {
-          const newTalents = {};
-          const byName = {};
-          data.talents.forEach(t => {
-            if (t && t.name && t.rank > 0) byName[String(t.name).trim().toLowerCase()] = Number(t.rank);
-          });
-          talentTrees.forEach(tree => {
-            (tree.talents || []).forEach(tal => {
-              const nm = String(tal.name || '').trim().toLowerCase();
-              if (byName[nm] !== undefined) {
-                newTalents[tal.id] = Math.min(tal.maxRank || 5, byName[nm]);
-              }
-            });
-          });
-          if (Object.keys(newTalents).length > 0) {
-            talentPoints = newTalents;
-            if (typeof renderTalentsUI === 'function') renderTalentsUI();
-          }
+        // Talents ([{ tree, name, rank }]): choose the spec with the most points, then set every talent
+        const plain = (t) => String(t || '').toLowerCase().replace(/[^a-z]/g, '');
+        const ranks = {};
+        (Array.isArray(data.talents) ? data.talents : []).forEach(t => { if (t && t.name && t.rank > 0) ranks[plain(t.name)] = Number(t.rank); });
+        const imported = talentTrees.map(tree => tree.talents.map(t => Math.min(t.maxPoints || 5, ranks[plain(t.fancyName)] || ranks[plain(t.fieldName)] || 0)));
+        const perTree = imported.map(tree => tree.reduce((a, b) => a + b, 0));
+        if (perTree.some(Boolean)) {
+          const treeName = plain(talentTrees[perTree.indexOf(Math.max(...perTree))].name).slice(0, 4);
+          const spec = WOW_CLASSES[cls].specs.find(sp => plain(sp.name).startsWith(treeName) || plain(sp.id).startsWith(treeName));
+          if (spec) selectCharacterSpec(spec.id, false);
+          talentPoints = imported;
+          talentsImported = true;
         }
 
         // Clear active consumables/buffs so imported Armory characters start unbuffed!
@@ -27893,7 +27907,7 @@
       closeArmoryImportModal();
 
       if (typeof syncSpellRanksForLevel === 'function') syncSpellRanksForLevel(lvl);
-      if (typeof autoOptimizeTalentsForLevel === 'function') autoOptimizeTalentsForLevel(true);
+      if (!talentsImported) autoOptimizeTalentsForLevel(true);
       if (typeof renderGearSlots === 'function') renderGearSlots();
       if (typeof renderTalentTrees === 'function') renderTalentTrees();
       renderImportedCharacterBanner();
@@ -27906,7 +27920,7 @@
       }
       if (typeof showToastNotice === 'function') {
         const invMsg = hasInventory ? ` (${bagItems.length} Bag items, ${bankItems.length} Bank items synced!)` : '';
-        showToastNotice(`🔄 Synced ${charName} (Lvl ${lvl})${invMsg}`);
+        showToastNotice(`🔄 Synced ${charName} (Lvl ${lvl})${invMsg}${unknownItems.length ? `. Not in the item list: ${unknownItems.join(', ')}` : ''}${importNotes.map(n => '. ' + n).join('')}`);
       }
     }
 
