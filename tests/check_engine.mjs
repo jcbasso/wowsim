@@ -164,6 +164,29 @@ if (!isMainThread) {
       const wrong = bear.actions.filter(a => /Shred|Rip|Rake|Ferocious/.test(a.name) && a.casts_per_sim > 0); if (wrong.length) problems.push(`a bear casts ${wrong.map(a => a.name)}`);
       none(problems, 'missing effects');
     }],
+    ['mechanics taken over from wowsims: debuffs, procs, stances, mana and pets', async () => {
+      const { cases, items } = json('tests/upstream_level60.json'), lab = loadEngine(items), problems = [];
+      const run = async (name, rotationName, change = {}) => { const c = cases.find(x => x.name === name), pool = lab.generateCandidateRotationsForLevel(c.characterClass, c.spec, 60);
+        must(pool[rotationName], `${name} has no rotation ${rotationName}`);
+        return lab.simulate({ ...base, characterClass: c.characterClass, characterRace: c.race, spec: c.spec, level: 60, talents: c.talents, gear: c.gear, duration: 180, iterations: 150, target_level_offset: 3, custom_rotation: pool[rotationName], rotation_preset: rotationName, ...change, enchants: { ...c.enchants, ...change.enchants }, ...(change.gear ? { gear: { ...c.gear, ...change.gear } } : {}) }); };
+      const uses = (r, name) => r.actions.filter(a => a.name.startsWith(name)).reduce((n, a) => n + a.casts_per_sim + a.hits_per_sim, 0);
+      const more = (what, a, b, by) => { if (!(a.dps.avg > b.dps.avg * by)) problems.push(`${what}: ${b.dps.avg} -> ${a.dps.avg} DPS`); };
+      const wants = async (name, rotationName, ...actions) => { const r = await run(name, rotationName); for (const a of actions) if (!uses(r, a)) problems.push(`${name} never uses ${a}`); return r; };
+      const fury = await wants('Fury Warrior', 'war_overpower_rend', 'Bloodrage', 'Overpower');
+      await wants('Demonology Warlock', 'demo_brand', 'Curse of the Elements', 'Searing Pain');
+      await wants('Combat Rogue', 'rogue_slice_and_dice', 'Shank', 'Instant Poison');
+      await wants('Fire Mage', 'fire_arcane_charge', 'Sudden Insight', 'Robe of the Archmage');
+      await wants('Feral Cat Druid', 'feral_bleed_shred', 'Innervate', 'Faerie Fire');
+      await wants('Balance Druid', 'balance_starfire_weave', 'Prism of Duality');
+      if (uses(await run('Combat Rogue', 'rogue_slice_and_dice', { no_poison: true }), 'Instant Poison')) problems.push('no_poison leaves the poison on');
+      if (uses(fury, 'Rend') && !uses(fury, 'Whirlwind')) problems.push('Fury never goes back to Berserker Stance');
+      const naked = (await engine.simulate({ ...base, ...rotation('warrior', 'fury', 60), talents: '' })).stats; // 160 + 2 per Strength, + 116 from their own Battle Shout
+      if (Math.abs(naked.ap - 160 - 2 * naked.str - 116) > 2) problems.push(`a naked Warrior has ${naked.ap} attack power with ${naked.str} Strength; Battle Shout should add 116`);
+      more('Judgement of the Crusader', await run('Protection Paladin', 'paladin_holy_strike_crusader'), await run('Protection Paladin', 'paladin_holy_strike'), 1.05);
+      more('Revelation', await run('Elemental Shaman', 'ele_mana_spring'), await run('Elemental Shaman', 'ele_mana_spring', { enchants: { mainhand: 0 } }), 1.01);
+      more('Totem of the Storm', await run('Elemental Shaman', 'ele_mana_spring'), await run('Elemental Shaman', 'ele_mana_spring', { gear: { relic: 0 } }), 1.01);
+      none(problems, 'mechanics missing');
+    }],
     ['every combat stat and an off-hand weapon raise DPS', async () => {
       // Made-up trinkets with a lot of one stat, so that a stat the simulator ignores stands out. Two are worn, against a
       // boss 3 levels higher. Percentages stay within what real items have: the simulator reads crit and hit from 5 up as ratings.

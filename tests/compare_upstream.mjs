@@ -25,6 +25,7 @@ if (!isMainThread) {
     for (const name in pool) {
       const r = await engine.simulate({
         characterClass: c.characterClass, characterRace: c.race, spec: c.spec, level: 60, talents: c.talents, gear: c.gear, enchants: c.enchants,
+        no_poison: true, // wowsims' test Rogue carries none
         buffs: {}, misc_consumables: {}, imbue: c.spec === 'enhancement' ? 'WindfuryWeapon' : 'None',
         duration: 180, iterations: 150, seed: 7, target_level_offset: 3, custom_rotation: pool[name], rotation_preset: name, fastMode: true
       });

@@ -85,7 +85,7 @@ This needs Node 22 or newer and Chrome or Edge, and no packages. It covers:
 node tests/compare_upstream.mjs
 ```
 
-This runs 20 of wowsims/forever's own level 60 test characters through this simulator and compares the DPS with the result their engine recorded. It reports any spec that has moved away from the ratio saved in `tests/expected_ratios.json`. A ratio of 1.00 means both simulators agree; several specs do not yet.
+This runs 20 of wowsims/forever's own level 60 test characters through this simulator and compares the DPS with 3,000 fights of the same characters in their engine. It reports any spec that has moved away from the ratio saved in `tests/expected_ratios.json`. A ratio of 1.00 means both simulators agree; most specs are within 5%, and all within 10%.
 
 - `node tests/compare_upstream.mjs --update` accepts the current results.
 - `python tests/make_upstream_cases.py <wowsims/forever checkout>` rebuilds the test characters.

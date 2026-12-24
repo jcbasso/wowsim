@@ -53,6 +53,7 @@ async function classes(names) {
       must(now.gear >= (level >= 20 ? 12 : 6), `Auto-Build equipped only ${now.gear} items`);
       must(!now.over.length, `Auto-Build equipped items above level ${level} in ${now.over}`);
       must(now.scenarios === 12, `${now.scenarios} of 12 scenarios have a result`);
+      const profile = await p.run('activeWeightProfile'); must(name === 'shaman' || profile === `${name}_${specs[name][0]}`, `Auto-Build scored gear with the weights of ${profile}`);
       must(!now.bad, `a scenario result contains ${now.bad}`);
       for (const target of name === 'warrior' ? await p.run(`[...document.getElementById('cfg-bis-target').options].map(o => o.value)`) : []) { await choose(p, 'cfg-bis-target', target); await settle(p); }
       must(now.spent === Math.max(0, level - 9), `${now.spent} talent points spent at level ${level}`);
@@ -121,8 +122,8 @@ const features = [
   ['buffs change stats and can be switched off', async () => {
     const p = main; await tab(p, 'buffs'); const ap = () => p.run(`parseFloat(document.getElementById('ws-sb-ap').innerText.replace(/,/g, ''))`);
     await p.run(`Object.keys(activeBuffs).filter(k => activeBuffs[k]).forEach(k => toggleBuff(k))`); await settle(p); const none_ = await ap();
-    const id = await p.run(`Object.values(buffsCatalog).flat().find(b => /battle shout/i.test(b.name || '')).id`);
-    await p.run((id) => toggleBuff(id), id); await settle(p); const on = await ap(); must(on > none_, `Battle Shout left attack power at ${on}`);
+    const id = await p.run(`Object.values(buffsCatalog).flat().find(b => /blessing of might/i.test(b.name || '')).id`);
+    await p.run((id) => toggleBuff(id), id); await settle(p); const on = await ap(); must(on > none_, `Blessing of Might left attack power at ${on}`);
     await p.run((id) => toggleBuff(id), id); await settle(p); must(await ap() === none_, 'switching it off did not restore attack power');
     return `+${on - none_} attack power`;
   }],

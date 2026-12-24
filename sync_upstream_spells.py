@@ -49,7 +49,8 @@ def load_upstream(root):
             dur=num(head, 'DurationMs') / 1000, gcd=num(head, 'GCDMs') / 1000,
             cd=max(num(head, 'CooldownMs'), num(head, 'CategoryCooldownMs')) / 1000,
             power=int(num(powers, 'Type')), cost=num(powers, 'Cost'), pct=num(powers, 'CostPct'),
-            threat=num(head, 'FlatThreat'),
+            threat=num(head, 'FlatThreat'), school=int(num(head, 'School')), chance=num(head, 'ProcChance'), icd=num(head, 'ICDMs') / 1000,
+            flags=int((re.search(r'ProcFlags: \[2\]uint32\{0: (0x[0-9a-f]+)', head) or ['', '0'])[1], 16), name=m[2],
             tick_crit=bool(attr8 and int(attr8[1], 16) & 0x200), effects=effects,
             refs=[int(x) for x in (re.search(r'RefIDs: \[\]int32\{([^}]*)\}', head) or ['', ''])[1].split(',') if x.strip()])
     # Ranks that only a book teaches. The books are not in the game yet, and upstream's rotations do without them
@@ -68,7 +69,8 @@ def load_upstream(root):
 MAP = {
     'warrior': '''mortal_strike MortalStrike weapon|bloodthirst Bloodthirst direct|shield_slam ShieldSlam direct
         execute Execute execute|slam Slam weapon|overpower Overpower weapon|heroic_strike HeroicStrike weapon
-        rend Rend dot|whirlwind Whirlwind weapon|revenge Revenge direct|sunder_armor SunderArmor armor''',
+        rend Rend dot|whirlwind Whirlwind weapon|revenge Revenge direct|sunder_armor SunderArmor armor
+        spearing_strike SpearingStrike weapon''',
     'shaman': '''earth_shock EarthShock direct|flame_shock FlameShock both|frost_shock FrostShock direct
         chain_lightning ChainLightning direct|lightning_bolt LightningBolt direct|stormstrike Stormstrike weapon
         searing_totem SearingTotem searing|fire_nova_totem FireNova firenova|magma_totem MagmaTotem magma
@@ -81,28 +83,30 @@ MAP = {
         tremor_totem TremorTotem util|earthbind_totem EarthbindTotem util|stoneclaw_totem StoneclawTotem util
         grounding_totem GroundingTotem util|windwall_totem WindwallTotem util
         lightning_shield LightningShield lshield|healing_wave HealingWave util''',
-    'rogue': '''sinister_strike SinisterStrike weapon|backstab Backstab weapon|hemorrhage Hemorrhage weapon
+    'rogue': '''sinister_strike SinisterStrike weapon|shank Shank weapon|backstab Backstab weapon|hemorrhage Hemorrhage weapon
         rupture Rupture dot|blade_flurry BladeFlurry util|eviscerate Eviscerate direct|slice_and_dice SliceAndDice haste''',
     'mage': '''frostbolt Frostbolt direct|fireball Fireball both|fire_blast FireBlast direct|scorch Scorch direct
         cone_of_cold ConeOfCold direct|pyroblast Pyroblast both|arcane_missiles ArcaneMissiles missiles
         arcane_blast ArcaneBlast direct|arcane_wrath ArcaneWrath direct|ice_lance IceLance direct''',
     'hunter': '''aimed_shot AimedShot weapon|multi_shot MultiShot weapon|rapid_fire RapidFire haste
-        arcane_shot ArcaneShot direct|serpent_sting SerpentSting dot''',
+        arcane_shot ArcaneShot direct|serpent_sting SerpentSting dot|sniper_shot SniperShot weapon''',
     'warlock': '''shadow_bolt ShadowBolt direct|corruption Corruption dot|curse_of_agony BaneOfAgony dot
         immolate Immolate both|shadowburn Shadowburn direct|siphon_life SiphonLife dot|conflagrate Conflagrate direct
-        incinerate Incinerate direct|bane_of_doom BaneOfDoom dot|wrack Wrack dot''',
+        incinerate Incinerate direct|bane_of_doom BaneOfDoom dot|wrack Wrack dot
+        searing_pain SearingPain direct|curse_of_the_elements CurseOfTheElements taken''',
     'priest': '''shadow_word_pain ShadowWordPain dot|mind_blast MindBlast direct|mind_flay MindFlay dot
         devouring_plague DevouringPlague dot|smite Smite direct|shadow_word_death ShadowWordDeath direct''',
     'paladin': '''seal_of_command SealOfCommand util|consecration Consecration consecration|judgement Judgement judgement
         hammer_of_wrath HammerOfWrath direct|holy_shield HolyShield holyshield
-        holy_strike HolyStrike weapon|seal_of_fury SealOfFury sealfury''',
+        holy_strike HolyStrike weapon|seal_of_fury SealOfFury sealfury
+        seal_of_the_crusader SealOfTheCrusader crusader''',
     'druid': '''maul Maul weapon|swipe Swipe direct|faerie_fire_feral FaerieFire armor|demoralizing_roar DemoralizingRoar util
         enrage Enrage util|claw Claw weapon|shred Shred weapon|rake Rake both|rip Rip dot
         ferocious_bite FerociousBite bite|moonfire Moonfire both|starfire Starfire direct|wrath Wrath direct
         insect_swarm InsectSwarm dot|lacerate Lacerate dot|primal_bite PrimalBite weapon''',
 }
 # Talent abilities whose data row states no useful level
-LEVEL = {'stormstrike': 25, 'blade_flurry': 30}
+LEVEL = {'spearing_strike': 25, 'stormstrike': 25, 'blade_flurry': 30}
 # Attack power shares that upstream keeps in code rather than in the spell data (per combo point for Eviscerate)
 CODE_AP = {'arcane_shot': {'ap': 0.105}, 'serpent_sting': {'tickAp': 0.05}, 'eviscerate': {'ap': 0.0323}}
 
@@ -202,6 +206,10 @@ def build(key, cls, ladder, shape, spells, ladders):
             swing, judged = find(spells[s['refs'][0]], *HIT), find(spells[int(s['effects'][2]['bp'])], *HIT)
             add_direct(row, judged)
             row.update(swingDmg=r4(swing['bp']), swingSp=r4(swing['sp']))
+        elif shape == 'taken':  # the target takes this much more magic damage, in percent
+            row['taken'] = r4(find(s, 'MOD_DAMAGE_PERCENT_TAKEN')['bp'])
+        elif shape == 'crusader':  # its Judgement: flat Holy damage taken
+            row['taken'] = r4(find(spells[ladders[cls + '.SealOfTheCrusaderTriggered'][n - 1]], 'MOD_DAMAGE_TAKEN')['bp'])
         elif shape == 'execute':
             e = s['effects'][0]
             row.update(baseDmg=r4(e['bp']), perRage=r4(e['amp'] * 10))
@@ -419,7 +427,15 @@ SCHOOL_STATS = {2: 'HolySP', 4: 'FireSP', 8: 'NatureSP', 16: 'FrostSP', 32: 'Sha
 RESISTANCES = {4: 'FireResist', 8: 'NatureResist', 16: 'FrostResist', 32: 'ShadowResist', 64: 'ArcaneResist'}
 
 
-def set_bonuses(root, ladders, db):
+# Set bonuses that restore a resource: {set: (pieces, [(listens to, proc spell, restoring spell, key)])}. From items_sets.go.
+SUDDEN_INSIGHT = [('s', 450527, 450554, 'mana')]
+AUTO_INSIGHT = [('m', 450577, 450554, 'mana'), ('r', 450577, 450554, 'mana')]
+WILDHEART = [('s', 450608, 27782, 'mana'), ('m', 450608, 27784, 'energy')]
+SET_PROCS = {181: (5, SUDDEN_INSIGHT), 1671: (4, SUDDEN_INSIGHT), 182: (5, SUDDEN_INSIGHT), 1675: (4, SUDDEN_INSIGHT),
+             186: (5, AUTO_INSIGHT), 1669: (4, AUTO_INSIGHT), 185: (5, WILDHEART), 1667: (4, WILDHEART)}
+
+
+def set_bonuses(root, ladders, db, spells):
     """Item sets: {id: {name, bonuses: {pieces: {stats, versus, mods}}}}. Bonuses that are procs are left out."""
     raw = {int(m[1]): m[2] for m in RAW.finditer(open(os.path.join(root, 'sim/core/spelldata/spells_auto_gen.go'), encoding='utf8').read())}
     abilities = {}
@@ -490,13 +506,21 @@ def set_bonuses(root, ladders, db):
             st.pop('Healing')
         return bonus
 
+    def proc_row(on, trigger, restores, key):
+        text, rate = raw[restores], raw[trigger].split('Effects:')[0]
+        ticks = num(text, 'DurationMs') / num(text, 'PeriodMs') if 'PeriodMs' in text else 1
+        row = dict(on=on, name=spells[restores]['name'])
+        row[key] = r4(num(text, 'BasePoints') * ticks)
+        row.update(ppm=r4(num(rate, 'RPPM')) if 'RPPM' in rate else None, pct=None if 'RPPM' in rate else r4(num(rate, 'ProcChance')))
+        return {k: v for k, v in row.items() if v is not None}
+
     used = {i['setId']: i['setName'] for i in db['items'] if i.get('setId')}
     out = {}
     for folder in {os.path.dirname(f) for f in glob.glob(os.path.join(root, 'sim/*/*.go')) + glob.glob(os.path.join(root, 'sim/common/*/*.go'))}:
         code = '\n'.join(re.sub(r'^\s*//.*$', '', open(f, encoding='utf8').read(), flags=re.M) for f in glob.glob(os.path.join(folder, '*.go')) if not f.endswith('_test.go'))
         named = {m[1]: int(m[2]) for m in re.finditer(r'\b(\w+)\s*=\s*spelldata\.MustFind\((\d+)\)', code)}
         blocks = [(int(m[1] or m[2]), m[3]) for m in re.finditer(
-            r'(?:NewItemSet\(core\.ItemSet\{\s*ID:\s*(\d+),|New\w*ItemSet\((\d+), )(.*?)(?=^\}\)|^\t\}\))', code, re.S | re.M)]
+            r'(?:NewItemSet\(core\.ItemSet\{\s*(?:Name:[^\n]*\n\s*)?ID:\s*(\d+),|New\w*ItemSet\((\d+), )(.*?)(?=^\}\)|^\t\}\))', code, re.S | re.M)]
         for m in re.finditer(r'^func (\w+)\(id int32, name string\) \*core\.ItemSet \{(.*?)^\}', code, re.S | re.M):
             body = re.sub(r'^\t', '', m[2], flags=re.M)
             blocks += [(int(i), body) for i in re.findall(m[1] + r'\((\d+), "', code)]
@@ -508,11 +532,18 @@ def set_bonuses(root, ladders, db):
                 bonus = {k: v for k, v in bonus.items() if v}
                 if bonus and sid in used:
                     out.setdefault(sid, dict(name=used[sid], bonuses={}))['bonuses'][int(pieces)] = bonus
+    for sid, (pieces, rows) in SET_PROCS.items():
+        if sid in used:
+            out.setdefault(sid, dict(name=used[sid], bonuses={}))['bonuses'].setdefault(pieces, {})['procs'] = [proc_row(*r) for r in rows]
     print(f'{len(out)} of {len(used)} item sets have bonuses the simulator can apply, {procs[0]} set procs left out')
     # Equipment that changes named abilities: idols, librams, totems and a few others
     items = {}
     for i in db['items']:
         mods = bonus_of([e['buffId'] for e in i.get('itemEffects', []) if e.get('buffId') and 'onUse' not in e and 'proc' not in e])['mods']
+        for e in i.get('itemEffects', []): # Totem of the Storm: flat damage on named spells
+            for line in (raw.get(e.get('buffId')) or '').split('\n'):
+                if 'A_OVERRIDE_CLASS_SCRIPTS' in line and 'Misc: 4554' in line:
+                    mods.append(['dmgFlat', num(line, 'BasePoints'), ['lightning_bolt', 'chain_lightning']])
         if mods:
             items[i['id']] = mods
     return dict(sorted(out.items())), dict(sorted(items.items()))
@@ -535,6 +566,7 @@ def talent_ranks(spells, ladders):
         petClaw=rows('hunter.ClawTriggered', hit), petBite=rows('hunter.BiteTriggered', hit),
         firebolt=rows('warlock.Firebolt', hit), lashOfPain=rows('warlock.LashOfPain', hit),
         instantPoison=rows('rogue.InstantPoison', hit),
+        battleShout=[r for r in rows('warrior.BattleShout', lambda s: dict(ap=r4(find(s, 'MOD_ATTACK_POWER')['bp']), grow=r4(find(s, 'MOD_ATTACK_POWER')['ppl'])))],
         iceBarrier=rows('mage.IceBarrier', lambda s: dict(mana=r4(s['cost']), manaPct=r4(s['pct']))))
 
 
@@ -601,13 +633,13 @@ def mana_recovery(spells, db, ladders):
 
 STAT_KEYS = dict(Strength='Str', Agility='Agi', Stamina='Sta', Intellect='Int', Spirit='Spi', HealingPower='Healing',
                  SpellDamage='SP', ArcaneDamage='ArcaneSP', FireDamage='FireSP', FrostDamage='FrostSP', HolyDamage='HolySP',
-                 NatureDamage='NatureSP', ShadowDamage='ShadowSP', AttackPower='AP', Armor='Armor', ArmorNoMods='Armor', BonusArmor='Armor',
+                 NatureDamage='NatureSP', ShadowDamage='ShadowSP', SpellPiercing='SpellPen', AttackPower='AP', Armor='Armor', ArmorNoMods='Armor', BonusArmor='Armor',
                  DefenseRating='Def', BlockValue='BlockValue',
                  Health='HP', Mana='Mana', MP5='MP5', HP5='HP5', HitRating='Hit', CritRating='Crit')
 STAT_NAMES = dict(Str='Strength', Agi='Agility', Sta='Stamina', Int='Intellect', Spi='Spirit', SP='Spell Damage', AP='Attack Power',
                   Crit='% Critical Strike', Hit='% Hit', MP5='Mana every 5 sec', HP5='Health every 5 sec', HP='Health',
                   Healing='Healing', RAP='Ranged Attack Power', Armor='Armor', ArcaneSP='Arcane Damage', FireSP='Fire Damage', FrostSP='Frost Damage', HolySP='Holy Damage',
-                  NatureSP='Nature Damage', ShadowSP='Shadow Damage')
+                  NatureSP='Nature Damage', ShadowSP='Shadow Damage', SpellPen='Spell Piercing')
 RATING = {'Hit': 10, 'Crit': 14}
 CLASSES = {1: 'warrior', 2: 'paladin', 3: 'hunter', 4: 'rogue', 5: 'priest', 7: 'shaman', 8: 'mage', 9: 'warlock', 11: 'druid'}
 
@@ -762,6 +794,92 @@ def enchants(root, db):
     return len(rows)
 
 
+PROC_SCHOOL = {1: 'Physical', 2: 'Holy', 4: 'Fire', 8: 'Nature', 16: 'Frost', 32: 'Shadow', 64: 'Arcane'}
+
+
+def item_effects(root, db, spells):
+    """Equipment effects: damage procs, buff procs and on-use buffs. on: w = hits with that weapon, a = melee and ranged
+    hits, m = melee hits, r = ranged hits, s = harmful spells, t = being hit. Rates: ppm or pct."""
+    src = open(os.path.join(root, 'sim/common/forever/stat_bonus_procs_auto_gen.go'), encoding='utf8').read()
+    names, out = stat_names(root), {}
+    listed = {}
+    for call, args, body in re.findall(r'^\tshared\.NewSpellData(DamageProc|Proc)\(shared\.SpellDataProc\{([^\n]*)\},\n(.*?)^\t\t\}\)', src, re.S | re.M):
+        trigger = re.search(r'TriggerSpellID: (\d+)', args)
+        buff = re.search(r'BuffSpellID: (\d+)', args)
+        for item in re.findall(r'ItemID: (\d+)', body):
+            listed.setdefault(int(item), []).append((call, int(trigger[1]), int((buff or trigger)[1])))
+
+    def listener(flags):
+        if flags & 0x222A8:
+            return 't'
+        if flags & 0x10000 and not flags & 0x154:
+            return 's'
+        return 'a' if flags & 0x140 and flags & 0x14 else 'r' if flags & 0x140 else 'm' if flags & 0x14 else ''
+
+    def stats(raw):
+        res = {}
+        for k, v in raw.items():
+            name = names.get(int(k))
+            key = 'Haste' if name == 'HasteRating' else 'RAP' if name == 'RangedAttackPower' else STAT_KEYS.get(name)
+            if key in ('Str', 'Agi', 'Int', 'Spi', 'SP', 'AP', 'RAP', 'Hit', 'Crit', 'Haste') or (key or '').endswith('SP'):
+                res[key] = r4(v / {'Hit': 10, 'Crit': 14, 'Haste': 10}.get(key, 1))
+        return res
+
+    for item in db['items']:
+        rows, rate = [], item.get('procRate') or {}
+        for e in item.get('itemEffects', []):
+            buff = spells.get(e.get('buffId'))
+            raw = (e.get('scalingOptions') or {}).get('0', {}).get('stats', {})
+            st = stats(raw)
+            if 'onUse' in e and e.get('effectDurationMs', 0) > 0:
+                if not raw and buff:
+                    crit = find(buff, 'MOD_CRIT_PCT', 'MOD_SPELL_CRIT_CHANCE')
+                    st = {'Crit': r4(crit['bp'])} if crit and crit['bp'] > 0 else {}
+                if st and e['onUse'].get('cooldownMs'):
+                    rows.append(dict(use=1, stats=st, dur=e['effectDurationMs'] / 1000, cd=e['onUse']['cooldownMs'] / 1000))
+            elif 'onUse' in e and buff and find(buff, 'ENERGIZE') and e['onUse'].get('cooldownMs') and find(buff, 'ENERGIZE').get('misc', 0) == 0:
+                rows.append(dict(use=1, mana=r4(find(buff, 'ENERGIZE')['bp']), cd=e['onUse']['cooldownMs'] / 1000))
+            elif 'proc' in e and st:
+                trig = re.search(r'\((\d+)\)$', e.get('buffName', ''))
+                spell = spells.get(int(trig[1])) if trig else None
+                on = listener(spell['flags']) if spell else ''
+                weapon = item.get('type') in (13, 14)
+                row = dict(on=on or ('w' if weapon else ''), stats=st, dur=e.get('effectDurationMs', 0) / 1000)
+                if rate.get('rate'):
+                    row['ppm' if rate['kind'] == 1 else 'pct'] = r4(rate['rate'])
+                elif e['proc'].get('ppm'):
+                    row['ppm'] = r4(e['proc']['ppm'])
+                elif e['proc'].get('procChance'):
+                    row['pct'] = r4(e['proc']['procChance'] * 100)
+                if e['proc'].get('icdMs'):
+                    row['icd'] = e['proc']['icdMs'] / 1000
+                if row['on'] and row['dur'] > 0 and ('ppm' in row or 'pct' in row):
+                    rows.append(row)
+        for call, trig, buff in listed.get(item['id'], []):
+            hit = find(spells[buff], *HIT) if buff in spells else None
+            if call != 'DamageProc' or not hit or not hit['bp']:
+                continue
+            spell = spells[trig]
+            row = dict(on=listener(spell['flags']) or 'w', name=spells[buff]['name'], school=PROC_SCHOOL.get(spells[buff]['school'], 'Physical'),
+                       dmg=r4(hit['bp']), vary=r4(hit['var']))
+            if rate.get('rate'):
+                row['ppm' if rate['kind'] == 1 else 'pct'] = r4(rate['rate'])
+            elif row['on'] != 'w' and spell['chance']:
+                row['pct'] = r4(min(100, spell['chance']))
+            else:
+                continue
+            if spell['icd']:
+                row['icd'] = spell['icd']
+            rows.append(row)
+        if item['id'] == 278304: # Prism of Duality: one arcane and one nature hit at the same rate, written by hand in items_trinkets.go
+            for e in (1308131, 1308132):
+                hit = find(spells[e], *HIT)
+                rows.append(dict(on='s', name=spells[e]['name'], school=PROC_SCHOOL.get(spells[e]['school'], 'Arcane'), dmg=r4(hit['bp']), vary=r4(hit['var']), ppm=1.3))
+        if rows:
+            out[item['id']] = rows
+    return out
+
+
 def main():
     root = sys.argv[1]
     spells, ladders = load_upstream(root)
@@ -797,10 +915,14 @@ def main():
     data += '    const TALENT_EFFECTS = {\n' + ',\n'.join(
         f'      {c}: {{\n' + ',\n'.join('        ' + n + ': ' + json.dumps(r) for n, r in rows.items()) + '\n      }' for c, rows in talents(root, ladders).items()) + '\n    };\n'
     data += '    // Item sets: bonuses = { pieces: { stats, versus: [creature types and stats], mods: [field, value, abilities] } }\n'
-    sets, item_mods = set_bonuses(root, ladders, db)
+    sets, item_mods = set_bonuses(root, ladders, db, spells)
     data += '    const SET_BONUSES = {\n' + ',\n'.join(f'      {k}: ' + json.dumps(v) for k, v in sets.items()) + '\n    };\n'
     data += '    // Equipment that changes named abilities, in the same form\n'
     data += '    const ITEM_SPELL_MODS = {\n' + ',\n'.join(f'      {k}: ' + json.dumps(v) for k, v in item_mods.items()) + '\n    };\n'
+    procs = item_effects(root, db, spells)
+    print(f'{len(procs)} items with procs or on-use effects')
+    data += '    // Equipment procs and on-use buffs, see item_effects() in the sync script\n'
+    data += '    const ITEM_EFFECTS = {\n' + ',\n'.join(f'      {k}: ' + json.dumps(v) for k, v in procs.items()) + '\n    };\n'
     data += '    const MANA_RECOVERY = {\n' + ',\n'.join(
         f'      {k}: ' + ('[\n' + ',\n'.join('        ' + js(x) for x in v) + '\n      ]' if isinstance(v, list) else js(v))
         for k, v in mana_recovery(spells, db, ladders).items()) + '\n    };\n    // </upstream-stats>\n'
