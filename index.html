@@ -9090,6 +9090,36 @@
       ]
     };
     const CREATURE_ARMOR_BY_LEVEL = [0, 20, 21, 46, 82, 126, 180, 245, 322, 412, 518, 545, 580, 615, 650, 685, 721, 756, 791, 826, 861, 897, 932, 967, 1002, 1037, 1072, 1108, 1142, 1177, 1212, 1247, 1283, 1317, 1353, 1387, 1494, 1607, 1724, 1849, 1980, 2117, 2262, 2414, 2574, 2742, 2798, 2853, 2907, 2963, 3018, 3072, 3128, 3183, 3237, 3292, 3348, 3402, 3457, 3512, 3566, 3622, 3677, 3731];
+    const MANA_RECOVERY = {
+      potion: [
+        { minLvl: 5, id: 2455, name: "Minor Mana Potion", icon: "inv_potion_70", min: 140, max: 180 },
+        { minLvl: 14, id: 3385, name: "Lesser Mana Potion", icon: "inv_potion_71", min: 280, max: 360 },
+        { minLvl: 22, id: 3827, name: "Mana Potion", icon: "inv_potion_72", min: 455, max: 585 },
+        { minLvl: 31, id: 6149, name: "Greater Mana Potion", icon: "inv_potion_73", min: 700, max: 900 },
+        { minLvl: 41, id: 13443, name: "Superior Mana Potion", icon: "inv_potion_74", min: 900, max: 1500 },
+        { minLvl: 49, id: 13444, name: "Major Mana Potion", icon: "inv_potion_76", min: 1350, max: 2250 }
+      ],
+      rune: [
+        { minLvl: 50, id: 12662, name: "Demonic Rune", icon: "inv_misc_rune_04", min: 900, max: 1500 }
+      ],
+      gem: [
+        { minLvl: 28, id: 5514, name: "Mana Agate", icon: "inv_misc_gem_emerald_01", min: 375, max: 425 },
+        { minLvl: 38, id: 5513, name: "Mana Jade", icon: "inv_misc_gem_emerald_02", min: 550, max: 650 },
+        { minLvl: 48, id: 8007, name: "Mana Citrine", icon: "inv_misc_gem_opal_01", min: 775, max: 925 },
+        { minLvl: 58, id: 8008, name: "Mana Ruby", icon: "inv_misc_gem_ruby_01", min: 1000, max: 1200 }
+      ],
+      lifeTap: [
+        { rank: 1, minLvl: 6, id: 1454, health: 20, grow: 1, growTo: 16 },
+        { rank: 2, minLvl: 16, id: 1455, health: 65, grow: 1, growTo: 26 },
+        { rank: 3, minLvl: 26, id: 1456, health: 130, grow: 1, growTo: 36 },
+        { rank: 4, minLvl: 36, id: 11687, health: 210, grow: 1, growTo: 46 },
+        { rank: 5, minLvl: 46, id: 11688, health: 300, grow: 1, growTo: 56 },
+        { rank: 6, minLvl: 56, id: 11689, health: 420, grow: 1, growTo: 66 }
+      ],
+      evocation: { minLvl: 20, id: 12051, dur: 8, cd: 480, regen: 15 },
+      innervate: { minLvl: 40, id: 29166, dur: 20, cd: 360, regen: 4, manaPct: 5 },
+      mageArmor: { minLvl: 34, casting: 0.5 }
+    };
     // </upstream-stats>
 
     const SPELL_ID_TO_KEY = {
@@ -9224,6 +9254,8 @@
     const MOONGLOW = [0, 2, { manaPct: [8, 17, 25] }];
     const EFFICIENCY = [1, 4, { manaPct: byRank(3) }];
     const FROST_CHANNELING = [2, 7, { manaPct: byRank(5) }];
+    const CONVECTION = [0, 0, { manaPct: byRank(2) }];
+    const TOTEMIC_FOCUS = [2, 4, { manaPct: byRank(5) }];
     const CATACLYSM = [2, 4, { manaPct: [3, 7, 10] }];
     const BANE = [2, 2, { cast: byRank(0.1) }];
     const MENTAL_AGILITY = [0, 7, { manaPct: [3, 7, 10] }];
@@ -9241,7 +9273,8 @@
       overpower: [FOCUSED_RAGE, [0, 5, { crit: byRank(25) }]],
       whirlwind: [FOCUSED_RAGE, [1, 15, { cd: byRank(1) }]],
       sunder_armor: [FOCUSED_RAGE, [2, 10, { rage: byRank(1) }]],
-      lightning_bolt: [ELEMENTAL_ALACRITY], chain_lightning: [ELEMENTAL_ALACRITY],
+      lightning_bolt: [ELEMENTAL_ALACRITY, CONVECTION], chain_lightning: [ELEMENTAL_ALACRITY, CONVECTION],
+      earth_shock: [CONVECTION], flame_shock: [CONVECTION], frost_shock: [CONVECTION],
       healing_wave: [[2, 0, { cast: byRank(0.1) }]],
       sinister_strike: [EFFICIENT_STRIKES], hemorrhage: [EFFICIENT_STRIKES],
       backstab: [[1, 3, { crit: byRank(10) }]],
@@ -9267,7 +9300,8 @@
 
     function getSpellTalentMods(spellKey, talentRank) {
       const mods = { cast: 0, cd: 0, rage: 0, energy: 0, manaPct: 0, crit: 0 };
-      for (const [tree, index, fields] of (SPELL_TALENT_MODS[spellKey] || [])) {
+      const list = SPELL_TALENT_MODS[spellKey] || (/_totem$/.test(spellKey || '') ? [TOTEMIC_FOCUS] : []);
+      for (const [tree, index, fields] of list) {
         const rank = talentRank(tree, index);
         if (rank > 0) for (const f in fields) mods[f] += fields[f][Math.min(rank, fields[f].length) - 1];
       }
@@ -18239,8 +18273,10 @@
         Str: 0, Agi: 0, Sta: 0, Int: 0, Spi: 0,
         AP: 0, Crit: 0, Hit: 0, Armor: 0,
         Healing: 0, SP: 0, FireSP: 0, NatureSP: 0, FrostSP: 0, ShadowSP: 0, HolySP: 0,
-        Def: 0, Dodge: 0, Parry: 0, Block: 0, MP5: 0, HP5: 0, Haste: 0
+        Def: 0, Dodge: 0, Parry: 0, Block: 0, MP5: 0, HP5: 0, Haste: 0,
+        ArcaneSP: 0, HP: 0, Mana: 0
       };
+      let damageOnlySP = 0; // Consumables that raise spell damage but not healing
 
       const simWeights = (typeof getEffectiveStatWeights === 'function') ? getEffectiveStatWeights(level) : currentStatWeights;
       for (const slot in gear) {
@@ -18331,26 +18367,20 @@
       // Buffs stats
       const targetBuffCat = buffCat || buffsCatalog || {};
       if (buffs && targetBuffCat) {
+        const usedGroups = new Set();
         for (const bId in buffs) {
-          if (buffs[bId]) {
-            if (targetBuffCat[bId] && targetBuffCat[bId].stats) {
-              for (const k in targetBuffCat[bId].stats) {
-                if (gearStats[k] !== undefined) gearStats[k] += targetBuffCat[bId].stats[k];
-              }
-            } else {
-              for (const bCat in targetBuffCat) {
-                const bList = targetBuffCat[bCat];
-                if (Array.isArray(bList)) {
-                  const bObj = bList.find(b => b.id === bId);
-                  if (bObj && bObj.stats) {
-                    for (const k in bObj.stats) {
-                      if (gearStats[k] !== undefined) gearStats[k] += bObj.stats[k];
-                    }
-                  }
-                }
-              }
-            }
+          if (!buffs[bId]) continue;
+          const bObj = targetBuffCat[bId];
+          if (!bObj || !bObj.stats) continue;
+          if (bObj.classes && !bObj.classes.includes(charClass)) continue;
+          if (bObj.group) { // Only one consumable per group counts
+            if (usedGroups.has(bObj.group)) continue;
+            usedGroups.add(bObj.group);
           }
+          for (const k in bObj.stats) {
+            if (gearStats[k] !== undefined) gearStats[k] += bObj.stats[k];
+          }
+          if (bObj.damageOnly) damageOnlySP += bObj.stats.SP || 0;
         }
       }
 
@@ -18495,6 +18525,8 @@
         talentParryBonus += deflection * 1.0;
         talentBlockBonus += shieldSpec * 1.0;
         talentDefBonus += (anticipation * 2.0) + (masterOfDefense * 5.0);
+      } else if (charClass === 'shaman') {
+        talentHitBonus += tidalFocusRank * 1.0;
       } else if (charClass === 'rogue') {
         const malice = getTal(t0, 2);
         const lightningReflexes = getTal(t1, 2);
@@ -18561,7 +18593,7 @@
       let holySP = spellPower + (gearStats.HolySP || 0);
       let arcaneSP = spellPower + (gearStats.ArcaneSP || 0);
       const SCHOOL_SP = { Fire: fireSP, Nature: natureSP, Frost: frostSP, Shadow: shadowSP, Holy: holySP, Arcane: arcaneSP, Physical: 0 };
-      let healPower = spellPower + (gearStats.Healing || 0);
+      let healPower = spellPower - damageOnlySP + (gearStats.Healing || 0);
       // WoW Forever: Thundering Strikes grants +1%/rank crit to ALL spells and attacks
       let spellCritPct = classBase.spellCrit + (classBase.intPerCrit ? totalInt / classBase.intPerCrit : 0) + (charClass === 'shaman' ? thunderingStrikesRank * 1.0 : 0) + (gearStats.Crit || 0);
 
@@ -18574,7 +18606,7 @@
         const unenduredHP = (charRace === 'tauren') ? (armoryRef.health / 1.05) : armoryRef.health;
         baseClassHP = Math.round(unenduredHP - baseStaHp);
       }
-      let maxHP = Math.round(baseClassHP + staHpBonus);
+      let maxHP = Math.round(baseClassHP + staHpBonus + gearStats.HP);
       if (charRace === 'tauren') maxHP = Math.round(maxHP * 1.05); // Tauren Endurance (+5% Max HP)
       if (isBearTank) maxHP += level >= 40 ? 600 + 32 * (level - 40) : 20 + 18 * Math.max(0, level - 10); // Bear / Dire Bear Form health
 
@@ -18587,7 +18619,8 @@
           const baseIntMana = baseIntForArmory <= 20 ? baseIntForArmory : 20 + (baseIntForArmory - 20) * 15;
           baseClassMana = Math.round(armoryRef.mana - baseIntMana);
         }
-        maxMana = Math.max(0, Math.round(baseClassMana + intManaBonus));
+        maxMana = Math.max(0, Math.round(baseClassMana + intManaBonus + gearStats.Mana));
+        if (charClass === 'warlock') maxMana = Math.round(maxMana * (1 + 0.05 * getTal(t1, 6))); // Fel Vitality
       }
 
       // Weapon specs
@@ -18837,6 +18870,29 @@
         });
       };
       const hsInfo = getSpellInfoCached(25289);
+
+      // Mana recovery. Amounts come from MANA_RECOVERY (upstream data); the rules for when to use each follow upstream too.
+      const bestFor = (list) => list.filter(x => x.minLvl <= level).pop() || null;
+      const manaPotion = reqMiscCons.major_mana_pot ? bestFor(MANA_RECOVERY.potion) : null;
+      const manaRune = reqMiscCons.demonic_rune ? bestFor(MANA_RECOVERY.rune) : null;
+      const manaGems = charClass === 'mage' ? MANA_RECOVERY.gem.filter(g => g.minLvl <= level).reverse() : [];
+      const lifeTap = charClass === 'warlock' ? bestFor(MANA_RECOVERY.lifeTap) : null;
+      const lifeTapHealth = lifeTap ? lifeTap.health + lifeTap.grow * (Math.min(level, lifeTap.growTo) - lifeTap.minLvl) + totalSpi : 0;
+      const lifeTapMana = lifeTapHealth * (1 + 0.10 * getTal(t0, 0)); // Improved Life Tap
+      // Nobody heals a solo warlock, so stop tapping at 30% health. Against a boss (+3) a healer is assumed, as upstream does.
+      const lifeTapFloor = targetLvl - level >= 3 ? 0 : maxHP * 0.30;
+      const hasEvocation = charClass === 'mage' && level >= MANA_RECOVERY.evocation.minLvl;
+      const hasInnervate = charClass === 'druid' && level >= MANA_RECOVERY.innervate.minLvl && !isCat && !isBearTank;
+      const innervateCost = classBase.mana * MANA_RECOVERY.innervate.manaPct / 100;
+      // Share of Spirit regeneration that continues within 5 sec of spending mana
+      const regenTalentRank = { mage: getTal(t0, 12), priest: getTal(t0, 10), druid: getTal(t2, 3), shaman: getTal(t2, 2) }[charClass] || 0;
+      const castingRegen = [0, 0.17, 0.33, 0.50][Math.min(3, regenTalentRank)]
+        + (charClass === 'paladin' ? 0.15 * getTal(t0, 3) : 0) + (charClass === 'hunter' ? 0.25 * getTal(t0, 13) : 0)
+        + (charClass === 'mage' && level >= MANA_RECOVERY.mageArmor.minLvl ? MANA_RECOVERY.mageArmor.casting : 0);
+      const clearcastChance = charClass === 'mage' ? 0.02 * getTal(t0, 5) : (charClass === 'shaman' ? 0.10 * getTal(t0, 6) : 0);
+      const critManaRefund = charClass === 'mage' ? 0.10 * getTal(t1, 12) : 0; // Master of Elements
+      const sealRefund = charClass === 'paladin' ? [0, 0.33 * 0.20, 0.66 * 0.40, 0.60][Math.min(3, getTal(t2, 4))] * getSpellInfoCached(20375).mana : 0; // Sanctified Judgement, averaged
+      const dearestSpell = Math.max(0, ...aplSteps.map(s => getSpellInfoCached(Number(s.spellId))).map(i => (i && i.isUnlocked ? i.mana : 0)));
       const socChance = Math.min(1, 7 * wpnSpeed / 60); // Seal of Command: 7 procs per minute
       const wfImbue = getImbueRank('WindfuryWeapon', level);
       const ftImbue = getImbueRank('FlametongueWeapon', level);
@@ -18895,6 +18951,10 @@
         let firstOomAt = -1;
         let nextResourceTick = 2.0;
         let lastManaCastTime = -10.0;
+        let health = maxHP;
+        let evocationUntil = -1, innervateUntil = -1;
+        let clearcasting = false;
+        let gemsLeft = manaGems.slice();
         let rage = (charClass === 'warrior' || isBearTank) ? 20 : 0;
         let energy = 100;
         let comboPoints = 0;
@@ -18983,25 +19043,28 @@
               energy = Math.min(100, energy + 20);
             }
             if (maxMana > 0) {
+              const evocating = t <= evocationUntil + 0.001;
+              const innervated = t <= innervateUntil + 0.001;
               let mp5Gain = (gearStats.MP5 || 0) * 0.4;
               let fullSpiTick = 2 * (0.25 * Math.min(totalSpi, 50) + 0.125 * Math.max(0, totalSpi - 50));
-              let spiGain = (t - lastManaCastTime >= 5.0) ? fullSpiTick : ((charClass === 'shaman' && t <= impSsRegenUntil) ? fullSpiTick * 0.50 : 0);
+              const spiShare = (evocating || innervated || t - lastManaCastTime >= 5.0) ? 1.0
+                : Math.min(1.0, castingRegen + (charClass === 'shaman' && t <= impSsRegenUntil ? 0.50 : 0));
+              let spiGain = fullSpiTick * spiShare * (evocating ? 1 + MANA_RECOVERY.evocation.regen : 1);
+              if (innervated) { spiGain *= 1 + MANA_RECOVERY.innervate.regen; mp5Gain *= 1 + MANA_RECOVERY.innervate.regen; }
               let manaSpringTick = (charClass === 'shaman' && t <= waterTotemUntil && activeWaterTotem === 'mana_spring_totem') ? activeWaterMp2 : (reqPartyBuffs.mana_spring_ext ? Math.round(4 + level * 0.12) : 0);
               let manaTideTick = reqPartyBuffs.mana_tide_ext ? Math.round(maxMana * 0.008) : 0;
               curMana = Math.min(maxMana, curMana + mp5Gain + spiGain + manaSpringTick + manaTideTick);
-              // Auto Mana Potion / Demonic Rune consumables when below 30% Mana
-              if (reqMiscCons.major_mana_pot && t >= (cdUntil['mana_pot'] || 0) && curMana < maxMana * 0.35) {
-                const potGain = Math.min(maxMana - curMana, Math.round(450 + level * 22));
-                curMana += potGain;
-                cdUntil['mana_pot'] = t + 120.0;
-                recordAction('Major Mana Potion', 'Arcane', 'inv_potion_76', 0, true, false, false, false);
-              }
-              if (reqMiscCons.demonic_rune && t >= (cdUntil['demonic_rune'] || 0) && curMana < maxMana * 0.40) {
-                const runeGain = Math.min(maxMana - curMana, Math.round(350 + level * 14));
-                curMana += runeGain;
-                cdUntil['demonic_rune'] = t + 120.0;
-                recordAction('Demonic Rune', 'Shadow', 'inv_misc_rune_04', 0, true, false, false, false);
-              }
+
+              // Potions, mana gems and runes go as soon as none of their mana would be wasted. Gems and runes share a cooldown.
+              const restoreMana = (item, cdKey, school) => {
+                curMana = Math.min(maxMana, curMana + item.min + Math.random() * (item.max - item.min));
+                cdUntil[cdKey] = t + 120.0;
+                recordAction(item.name, school, item.icon, 0, true, false, false, false);
+              };
+              const fits = (item, cdKey) => item && t >= (cdUntil[cdKey] || 0) && curMana + item.max <= maxMana;
+              if (fits(manaPotion, 'mana_pot')) restoreMana(manaPotion, 'mana_pot', 'Arcane');
+              if (fits(gemsLeft[0], 'conjured')) restoreMana(gemsLeft.shift(), 'conjured', 'Arcane');
+              else if (!gemsLeft.length && fits(manaRune, 'conjured')) restoreMana(manaRune, 'conjured', 'Shadow');
               if (reqMiscCons.dynamite && t >= (cdUntil['dynamite'] || 0)) {
                 const dynDmg = Math.round((140 + level * 5.5) * coeFireMult);
                 iterDamage += dynDmg;
@@ -19322,7 +19385,33 @@
           if (t >= nextGcdTime && t <= duration) {
             let actionCast = false;
 
-            for (let sIdx = 0; sIdx < aplSteps.length; sIdx++) {
+            // Mana abilities take the global cooldown before the rotation does
+            if (maxMana > 0 && !clearcasting) {
+              const left = duration - t;
+              const nearlyEmpty = curMana < Math.max(maxMana * 0.10, dearestSpell);
+              if (hasEvocation && nearlyEmpty && left > MANA_RECOVERY.evocation.dur + 3 && t >= (cdUntil.evocation || 0)) {
+                evocationUntil = t + MANA_RECOVERY.evocation.dur;
+                cdUntil.evocation = t + MANA_RECOVERY.evocation.cd;
+                nextGcdTime = evocationUntil;
+                recordAction('Evocation', 'Arcane', 'spell_nature_purge', 0, true, false, false, false);
+                actionCast = true;
+              } else if (hasInnervate && curMana < maxMana * 0.50 && curMana >= innervateCost && left > 10 && t >= (cdUntil.innervate || 0)) {
+                curMana -= innervateCost;
+                innervateUntil = t + MANA_RECOVERY.innervate.dur;
+                cdUntil.innervate = t + MANA_RECOVERY.innervate.cd;
+                nextGcdTime = t + 1.5;
+                recordAction('Innervate', 'Nature', 'spell_nature_lightning', 0, true, false, false, false);
+                actionCast = true;
+              } else if (lifeTap && health - lifeTapHealth > lifeTapFloor && ((curMana < maxMana * 0.35 && left > 60) || (curMana < dearestSpell && left > 4))) {
+                if (lifeTapFloor > 0) health -= lifeTapHealth;
+                curMana = Math.min(maxMana, curMana + lifeTapMana);
+                nextGcdTime = t + 1.5;
+                recordAction(`Life Tap (Rank ${lifeTap.rank})`, 'Shadow', 'spell_shadow_burningspirit', 0, true, false, false, false);
+                actionCast = true;
+              }
+            }
+
+            for (let sIdx = 0; !actionCast && sIdx < aplSteps.length; sIdx++) {
               const step = aplSteps[sIdx];
               const sid = Number(step.spellId);
               if (sid === 25289) continue; // Heroic Strike is queued on next melee swing
@@ -19459,7 +19548,7 @@
               if (charClass === 'shaman' && sid === 403 && maelstromStacks > 0) {
                 rawMana = rawMana * Math.max(0, 1.0 - 0.20 * maelstromStacks); // Maelstrom Weapon: -20% LB mana per stack
               }
-              const manaCost = Math.round(rawMana * (1.0 - (charClass === 'shaman' ? tidalFocusRank * 0.01 : 0)));
+              const manaCost = clearcasting ? 0 : Math.round(rawMana * (1.0 - (sInfo.spellKey === 'healing_wave' ? tidalFocusRank * 0.01 : 0)));
               const rageCost = sInfo.rage;
               const energyCost = sInfo.energy;
 
@@ -19480,7 +19569,7 @@
               // --- EXECUTE SPELL ---
               if (manaCost > 0) {
                 curMana -= manaCost;
-                lastManaCastTime = t;
+                lastManaCastTime = t + castTime / hasteFactor; // Mana is spent as the cast completes
               }
               if (rageCost > 0) rage -= rageCost;
               if (energyCost > 0) energy -= energyCost;
@@ -19490,6 +19579,8 @@
               if (sid === 1464) gcdAdvance = 1.5 - (rData.cast - sInfo.cast); // Improved Slam also shortens its global cooldown
 
               const spellMissed = SPELL_HIT_ROLL_IDS.has(sid) && Math.random() < spellMissChance;
+              const damageBefore = iterDamage;
+              let spellCrit = false;
               const preCast = spellMissed ? { iterDamage, dot: activeDots[sid], stormstrikeNatureCharges, scorchStacks } : null;
               suppressRecord = spellMissed;
 
@@ -19509,6 +19600,7 @@
                 let dmg = (rollHit(rData) + schoolSP * (rData.sp || 0)) * mult;
                 const isCrit = Math.random() < spellCritChance + sInfo.crit + bonusCrit;
                 if (isCrit) dmg *= 1.5;
+                spellCrit = isCrit;
                 iterDamage += dmg;
                 recordAction(sInfo.name, sInfo.school, sInfo.icon, dmg, true, true, isCrit, false);
               };
@@ -19848,6 +19940,19 @@
                 else delete activeDots[sid];
                 suppressRecord = false;
                 recordAction(sInfo.name, sInfo.school || 'Magic', sInfo.icon, 0, true, false, false, true);
+              }
+
+              if (maxMana > 0) {
+                const landed = !spellMissed && iterDamage > damageBefore;
+                if (clearcasting && rawMana > 0 && (landed || spellMissed)) clearcasting = false;
+                if (landed && clearcastChance > 0 && sInfo.school !== 'Physical' && Math.random() < clearcastChance) clearcasting = true;
+                if (landed && spellCrit && critManaRefund > 0 && (sInfo.school === 'Fire' || sInfo.school === 'Frost')) {
+                  curMana = Math.min(maxMana, curMana + (rData.mana || 0) * critManaRefund);
+                }
+                if (sid === 20271 && sealRefund > 0) curMana = Math.min(maxMana, curMana + sealRefund);
+                if (landed && reqDebuffs.judgement_wisdom && Math.random() < 0.50) {
+                  curMana = Math.min(maxMana, curMana + Math.round(15 + level * 0.75));
+                }
               }
 
               // Haste shortens casts and the spell GCD (1s floor). Physical abilities keep their GCD.
@@ -21910,6 +22015,12 @@
             }
           });
         }
+        // Only one elixir, flask, scroll or oil of the same group can be active
+        if (bObj && bObj.group) {
+          Object.keys(activeBuffs).forEach(k => {
+            if (buffsCatalog[k] && buffsCatalog[k].group === bObj.group) delete activeBuffs[k];
+          });
+        }
         // Campfire buffs & parallel Class/Raid buffs do not stack in WoW Forever
         if (bObj && Array.isArray(bObj.conflictsWith)) {
           bObj.conflictsWith.forEach(cId => {
@@ -21948,10 +22059,19 @@
         if (stat === 'Healing' && roleMode !== 'healer') {
           continue; // Healing Power gives 0 DPS for melee/caster DPS specs
         }
+        if (stat === 'SP' && food.damageOnly && roleMode === 'healer') continue; // Raises damage, not healing
+        if (stat === 'HP' || stat === 'Mana') { // 15 health per Stamina, 15 mana per Intellect
+          score += val / 15 * (w[stat === 'HP' ? 'Sta' : 'Int'] || 0);
+          continue;
+        }
         if (w[stat] !== undefined) {
           score += val * w[stat];
-        } else if (stat === 'FireSP' && w['SP'] !== undefined) {
-          score += val * (w['SP'] * 0.65);
+        } else if (/^(Fire|Frost|Shadow|Arcane|Nature|Holy)SP$/.test(stat)) {
+          // One school only helps specs that cast it
+          const share = { fire: { FireSP: 1 }, frost: { FrostSP: 1 }, arcane: { ArcaneSP: 1 }, shadow: { ShadowSP: 1 },
+            affliction: { ShadowSP: 1 }, demonology: { ShadowSP: 0.8, FireSP: 0.2 }, destruction: { ShadowSP: 0.5, FireSP: 0.5 },
+            elemental: { NatureSP: 0.8, FireSP: 0.2 }, balance: { ArcaneSP: 0.6, NatureSP: 0.4 }, retribution: { HolySP: 0.8 } }[currentCharacterSpec];
+          score += val * (w['SP'] || 0) * ((share && share[stat]) || 0);
         } else if (stat === 'Healing' && roleMode === 'healer' && w['SP'] !== undefined) {
           score += val * (w['SP'] * 0.8);
         } else if (stat === 'MP5') {
@@ -21995,107 +22115,32 @@
         });
       }
 
-      // 1. Food selection based on weighted BiS score, role & fight duration
-      let bestFood = null;
-      let bestScore = -9999;
-
-      const foodItems = Object.values(buffsCatalog || {}).filter(b => b.category === 'food');
-      foodItems.forEach(food => {
-        const sc = calculateFoodItemScore(food, currentLvl, currentStatWeights);
-        if (sc > bestScore) {
-          bestScore = sc;
-          bestFood = food.id;
-        }
+      // Pick the best-scoring consumable of every group (food, flask, each elixir and scroll type, alcohol, oil).
+      // Shaman weapons carry an imbue, so they take no oil.
+      const bestByGroup = {};
+      Object.values(buffsCatalog || {}).forEach(b => {
+        if (!['food', 'potion', 'scroll', 'oil'].includes(b.category) || b.notUpstream) return;
+        if ((b.level || 1) > currentLvl || (b.classes && !b.classes.includes(activeCharacterClass))) return;
+        if (b.category === 'oil' && activeCharacterClass === 'shaman') return;
+        if (/Sharpening Stone/.test(b.name) && (role === 'caster' || role === 'healer')) return; // Melee crit and weapon damage only
+        // Outside tanking, health and armor are no reason to use a consumable, and neither is mana without a mana bar
+        const useful = Object.fromEntries(Object.entries(b.stats || {}).filter(([k, v]) => v < 0
+          || !((role !== 'tank' && ['Sta', 'HP', 'HP5', 'Armor'].includes(k)) || (!usesMana && ['MP5', 'Mana', 'Int', 'Spi'].includes(k)))));
+        const score = calculateFoodItemScore({ ...b, stats: useful }, currentLvl, currentStatWeights);
+        const group = b.group || (b.category === 'food' ? 'food' : b.id);
+        if (score > 0 && (!bestByGroup[group] || score > bestByGroup[group].score)) bestByGroup[group] = { id: b.id, score };
       });
-
-      if (!bestFood || bestScore <= 0) {
-        if (role === 'healer' || cSpec === 'resto' || (usesMana && isLongFight)) {
-          if (currentLvl >= 25 && buffsCatalog['food_sagefish_delight']) bestFood = 'food_sagefish_delight';
-          else if (currentLvl >= 10 && buffsCatalog['food_sagefish']) bestFood = 'food_sagefish';
-          else bestFood = 'food_eggs';
-        } else if (role === 'caster' || cSpec === 'elemental') {
-          if (currentLvl >= 25 && buffsCatalog['food_dragonbreath']) bestFood = 'food_dragonbreath';
-          else if (currentLvl >= 25 && buffsCatalog['food_sagefish_delight']) bestFood = 'food_sagefish_delight';
-          else bestFood = 'food_eggs';
-        } else {
-          if (currentLvl >= 15 && buffsCatalog['food_lion']) bestFood = 'food_lion';
-          else if (currentLvl >= 15 && buffsCatalog['food_digrat']) bestFood = 'food_digrat';
-          else if (currentLvl >= 25 && buffsCatalog['food_heavy_croc']) bestFood = 'food_heavy_croc';
-          else bestFood = 'food_eggs';
-        }
-      }
-
-      if (bestFood) {
-        activeBuffs[bestFood] = true;
-      }
-
-      // 2. Alcohol (pick best 1 of Rumsey Rum / Gordok Green Grog / Kreeg's Stout Beatdown using weights!)
-      const alcoholIds = ['consum_rumsey_black', 'consum_gordok_grog', 'consum_kreeg_stout'].filter(id => buffsCatalog && buffsCatalog[id] && (buffsCatalog[id].level || 1) <= currentLvl);
-      let bestAlc = null;
-      let bestAlcScore = 0;
-      alcoholIds.forEach(id => {
-        const sc = calculateFoodItemScore(buffsCatalog[id], currentLvl, currentStatWeights);
-        if (sc > bestAlcScore) {
-          bestAlcScore = sc;
-          bestAlc = id;
-        }
+      // Skip the ones that add next to nothing compared with the best pick
+      const topScore = Math.max(0, ...Object.values(bestByGroup).map(b => b.score));
+      Object.entries(bestByGroup).forEach(([group, b]) => {
+        if (group === 'food' || b.score >= topScore * 0.10) activeBuffs[b.id] = true;
       });
-      if (bestAlc) activeBuffs[bestAlc] = true;
+      const bestFood = bestByGroup.food ? bestByGroup.food.id : null;
 
-      // 3. Elixirs (Role + Fight Duration / Mana Sustain aware!)
-      if (role === 'tank' || cSpec === 'tank') {
-        if (currentLvl >= 16 && buffsCatalog['elixir_defense']) activeBuffs['elixir_defense'] = true;
-        if (currentLvl >= 25 && buffsCatalog['elixir_fortitude']) activeBuffs['elixir_fortitude'] = true;
-        if (currentLvl >= 15 && buffsCatalog['elixir_troll_blood']) activeBuffs['elixir_troll_blood'] = true;
-        if (usesMana && isLongFight && currentLvl >= 17 && buffsCatalog['elixir_wisdom']) activeBuffs['elixir_wisdom'] = true;
-      } else if (role === 'healer' || cSpec === 'resto') {
-        if (currentLvl >= 17 && buffsCatalog['elixir_wisdom']) activeBuffs['elixir_wisdom'] = true;
-        if (currentLvl >= 25 && buffsCatalog['elixir_fortitude']) activeBuffs['elixir_fortitude'] = true;
-      } else if (role === 'caster' || cSpec === 'elemental') {
-        if (currentLvl >= 17 && buffsCatalog['elixir_wisdom']) activeBuffs['elixir_wisdom'] = true;
-        if (currentLvl >= 25 && buffsCatalog['elixir_fortitude']) activeBuffs['elixir_fortitude'] = true;
-      } else {
-        // Melee & Hybrid DPS (Enhancement, Ret, Feral, Warrior, Rogue, Hunter)
-        if (currentLvl >= 20 && buffsCatalog['elixir_ogre_strength']) activeBuffs['elixir_ogre_strength'] = true;
-        else if (currentLvl >= 8 && buffsCatalog['elixir_giant_growth']) activeBuffs['elixir_giant_growth'] = true;
-
-        if (currentLvl >= 18 && buffsCatalog['elixir_lesser_agility']) activeBuffs['elixir_lesser_agility'] = true;
-        else if (currentLvl >= 2 && buffsCatalog['elixir_minor_agility']) activeBuffs['elixir_minor_agility'] = true;
-
-        // On sustained fights (>= 60s) or when Intellect has high weight, also equip Elixir of Wisdom (+6 Int)!
-        if (usesMana && (isLongFight || (currentStatWeights.Int || 0) >= 1.2) && currentLvl >= 17 && buffsCatalog['elixir_wisdom']) {
-          activeBuffs['elixir_wisdom'] = true;
-        }
-      }
-
-      // 4. Scrolls (pick best scoring scroll for current stat weights + fight duration!)
-      const scrollItems = Object.values(buffsCatalog || {}).filter(b => b.category === 'scroll' && (b.level || 1) <= currentLvl);
-      let bestScroll = null;
-      let bestScrollScore = -9999;
-      scrollItems.forEach(scr => {
-        const sc = calculateFoodItemScore(scr, currentLvl, currentStatWeights);
-        if (sc > bestScrollScore) {
-          bestScrollScore = sc;
-          bestScroll = scr.id;
-        }
-      });
-      if (bestScroll && bestScrollScore > 0) {
-        activeBuffs[bestScroll] = true;
-      }
-
-      // 5. Weapon Oils (for non-Shaman classes, since Shaman uses Weapon Imbues!)
-      if (activeCharacterClass !== 'shaman') {
-        const oilItems = Object.values(buffsCatalog || {}).filter(b => b.category === 'oil' && (b.level || 1) <= currentLvl);
-        let bestOil = null;
-        let bestOilScore = -9999;
-        oilItems.forEach(oil => {
-          const sc = calculateFoodItemScore(oil, currentLvl, currentStatWeights);
-          if (sc > bestOilScore) {
-            bestOilScore = sc;
-            bestOil = oil.id;
-          }
-        });
-        if (bestOil && bestOilScore > 0) activeBuffs[bestOil] = true;
+      // Mana users drink mana potions; runes are left to the player because they cost health
+      if (usesMana && (isLongFight || role === 'caster' || role === 'healer')) {
+        wsActiveMiscCons.major_mana_pot = true;
+        if (typeof wsRenderExtendedSettingsGrids === 'function') wsRenderExtendedSettingsGrids();
       }
 
       saveActiveBuffs();
@@ -22176,36 +22221,43 @@
 
     function applyBuffPreset(preset) {
       activeBuffs = {};
+      const addBestFood = (weights) => {
+        const lvl = getCurrentTwinkLevel();
+        const value = (f) => Object.entries(f.stats || {}).reduce((sum, [k, v]) => sum + v * (weights[k] || 0), 0);
+        const best = Object.values(buffsCatalog || {}).filter(f => f.category === 'food' && !f.notUpstream && (f.level || 1) <= lvl)
+          .sort((x, y) => value(y) - value(x))[0];
+        if (best && value(best) > 0) activeBuffs[best.id] = true;
+      };
       if (preset === 'unbuffed') {
         showToastNotice('Consumables cleared (Unbuffed baseline).');
       } else if (preset === 'melee_twink') {
-        activeBuffs['food_raptor'] = true;
+        addBestFood({ Str: 2, Agi: 1.5, AP: 1 });
         activeBuffs['elixir_giant_growth'] = true;
         activeBuffs['elixir_lesser_agility'] = true;
         activeBuffs['scroll_str_2'] = true;
         activeBuffs['scroll_agi_2'] = true;
-        showToastNotice('✨ Applied Melee DPS Twink Consumes (+19 Str, +19 Agi, +6 Sta)!');
+        showToastNotice('✨ Applied Melee DPS Twink Consumes!');
       } else if (preset === 'tank_warden') {
-        activeBuffs['food_raptor'] = true;
+        addBestFood({ Sta: 1 });
         activeBuffs['elixir_defense'] = true;
         if (buffsCatalog['elixir_fortitude']) activeBuffs['elixir_fortitude'] = true;
         else activeBuffs['elixir_troll_blood'] = true;
         activeBuffs['scroll_prot_2'] = true;
         activeBuffs['scroll_sta_2'] = true;
-        showToastNotice('🛡️ Applied Warden Tank Loadout (+110 Armor, +11 Sta, Defense & Fortitude Elixirs)!');
+        showToastNotice('🛡️ Applied Warden Tank Loadout!');
       } else if (preset === 'caster_resto') {
-        activeBuffs['food_sagefish'] = true;
+        addBestFood({ SP: 1, Healing: 1, Int: 0.8, MP5: 2 });
         activeBuffs['elixir_wisdom'] = true;
         activeBuffs['oil_wizard'] = true;
         activeBuffs['scroll_int_2'] = true;
-        showToastNotice('✨ Applied Healer / Caster Consumes (+11 Int, +10 SP, +3 MP5)!');
+        showToastNotice('✨ Applied Healer / Caster Consumes!');
       } else if (preset === 'flag_runner') {
-        activeBuffs['food_raptor'] = true;
+        addBestFood({ Sta: 1 });
         activeBuffs['elixir_defense'] = true;
         activeBuffs['elixir_troll_blood'] = true;
         activeBuffs['scroll_prot_2'] = true;
         activeBuffs['scroll_sta_2'] = true;
-        showToastNotice('✨ Applied WSG Flag Runner Tank Consumes (+110 Armor, +11 Sta, +6 HP5)!');
+        showToastNotice('✨ Applied WSG Flag Runner Tank Consumes!');
       } else if (preset === 'campfire') {
         activeBuffs['camp_mana_well'] = true;
         activeBuffs['camp_enchanted_lute'] = true;
@@ -22218,7 +22270,7 @@
         activeBuffs['camp_faction_banner'] = true;
         showToastNotice('🏕️ Applied Full Campfire Buffs (+All Stats, +10 Str, +15 AP, +10 Sta, +5 Int, +10 Spi, +2% Crit, +6 MP5)!');
       } else if (preset === 'full_raid') {
-        activeBuffs['food_raptor'] = true;
+        addBestFood({ Str: 2, Agi: 1.5, AP: 1 });
         activeBuffs['elixir_giant_growth'] = true;
         activeBuffs['elixir_lesser_agility'] = true;
         activeBuffs['scroll_str_2'] = true;
@@ -22340,6 +22392,7 @@
         if (!targetContainer) return;
 
         itemsByCategory[catKey].forEach(buff => {
+          if (buff.classes && !buff.classes.includes(activeCharacterClass)) return;
           const isActive = !!activeBuffs[buff.id];
           const statStrs = buff.pctAllStats
             ? `+${buff.pctAllStats}% All Stats`
@@ -24649,8 +24702,8 @@
     const WS_MISC_CONS_DEF = [
       { id: 'dragonbreath_chili', name: 'Dragonbreath Chili', shortStat: 'Fire Breath Proc', category: 'misc', itemId: 12217, level: 35, icon: 'inv_misc_food_49', desc: 'Use: Occasionally belch flame at enemies struck in melee for Fire damage.' },
       { id: 'dynamite', name: 'Dense / Solid Dynamite', shortStat: 'AoE Fire (60s CD)', category: 'misc', itemId: 18641, level: 30, icon: 'inv_misc_bomb_06', desc: 'Use: Inflicts Fire damage in a 5 yard radius every 60 sec.' },
-      { id: 'major_mana_pot', name: 'Major Mana Potion', shortStat: 'Auto @ <35% Mana', category: 'misc', itemId: 13444, level: 40, icon: 'inv_potion_76', desc: 'Use: Automatically drinks a level-scaled Mana Potion when below 35% Mana (2 min CD).' },
-      { id: 'demonic_rune', name: 'Demonic Rune', shortStat: 'Auto @ <40% Mana', category: 'misc', itemId: 12662, level: 45, icon: 'inv_misc_rune_04', desc: 'Use: Automatically restores Mana at the cost of health when below 40% Mana (2 min CD).' }
+      { id: 'major_mana_pot', name: 'Mana Potions', shortStat: 'Best for your level', category: 'misc', itemId: 13444, level: 5, icon: 'inv_potion_76', desc: 'Drinks the best Mana Potion for your level as soon as none of it would be wasted (2 min CD).' },
+      { id: 'demonic_rune', name: 'Demonic Rune', shortStat: '900-1500 Mana', category: 'misc', itemId: 12662, level: 50, icon: 'inv_misc_rune_04', desc: 'Used as soon as none of its Mana would be wasted (2 min CD, shared with mana gems).' }
     ];
 
     let wsActivePartyBuffs = {};

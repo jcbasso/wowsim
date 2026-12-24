@@ -1,9 +1,11 @@
-"""Regenerate the spell ranks, weapon imbues and base stats in index.html from wowsims/forever.
+"""Regenerate the spell ranks, weapon imbues, target armor, mana recovery and consumables from wowsims/forever.
 
 Usage:  python sync_upstream_spells.py <path to a wowsims/forever checkout>
 
 Names, icons and schools stay as they are in index.html; every rank value comes from upstream's
 generated game data (sim/core/spelldata/spells_auto_gen.go and sim/*/spell_data_auto_gen.go).
+Consumables in buffs_data.json keep their ids; their stats, levels and names come from upstream's
+item database (assets/database/db.json), and missing ones are added.
 """
 import glob
 import json
@@ -13,6 +15,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 INDEX = os.path.join(HERE, 'index.html')
+BUFFS = os.path.join(HERE, 'buffs_data.json')
 
 
 def num(text, key, default=0.0):
@@ -268,9 +271,114 @@ def creature_armor(root):
     return [0] + [r4(float(a)) for _, a in sorted(((int(l), a) for l, a in pairs)) if int(_) <= 63]
 
 
+def mana_recovery(spells, db):
+    items = {c['id']: c for c in db['consumables']}
+    icons = {c['id']: c['icon'] for c in db['itemIcons']}
+
+    def restore(item_id, spell_id, name, lvl):
+        e = find(spells[spell_id], 'ENERGIZE')
+        return dict(minLvl=lvl, id=item_id, name=name, icon=icons.get(item_id, 'inv_misc_gem_emerald_01'),
+                    min=r4(e['bp'] * (1 - e['var'] / 2)), max=r4(e['bp'] * (1 + e['var'] / 2)))
+
+    from_item = lambda i: restore(i, items[i]['itemEffects'][0]['buffId'], items[i]['name'], items[i]['lvl'])
+    evo, inn, armor = spells[12051], spells[29166], spells[6117]
+    regen = lambda s: r4(find(s, 'MOD_POWER_REGEN_PERCENT')['bp'] / 100)
+    return dict(
+        potion=[from_item(i) for i in (2455, 3385, 3827, 6149, 13443, 13444)],
+        rune=[from_item(12662)],
+        gem=[restore(i, sp, name, spells[sp]['lvl']) for i, sp, name in (
+            (5514, 5405, 'Mana Agate'), (5513, 10052, 'Mana Jade'), (8007, 10057, 'Mana Citrine'), (8008, 10058, 'Mana Ruby'))],
+        lifeTap=[dict(rank=n, minLvl=spells[i]['lvl'], id=i, health=r4(spells[i]['effects'][0]['bp']),
+                      grow=r4(spells[i]['effects'][0]['ppl']), growTo=spells[i]['effects'][0]['to'])
+                 for n, i in enumerate((1454, 1455, 1456, 11687, 11688, 11689), 1)],
+        evocation=dict(minLvl=evo['lvl'], id=12051, dur=r4(evo['dur']), cd=r4(evo['cd']), regen=regen(evo)),
+        innervate=dict(minLvl=inn['lvl'], id=29166, dur=r4(inn['dur']), cd=r4(inn['cd']), regen=regen(inn), manaPct=r4(inn['pct'])),
+        mageArmor=dict(minLvl=armor['lvl'], casting=r4(find(armor, 'MOD_MANA_REGEN_INTERRUPT')['bp'] / 100)))
+
+
+STAT_KEYS = dict(Strength='Str', Agility='Agi', Stamina='Sta', Intellect='Int', Spirit='Spi', HealingPower='Healing',
+                 SpellDamage='SP', ArcaneDamage='ArcaneSP', FireDamage='FireSP', FrostDamage='FrostSP', HolyDamage='HolySP',
+                 NatureDamage='NatureSP', ShadowDamage='ShadowSP', AttackPower='AP', Armor='Armor', ArmorNoMods='Armor',
+                 Health='HP', Mana='Mana', MP5='MP5', HP5='HP5', HitRating='Hit', CritRating='Crit')
+STAT_NAMES = dict(Str='Strength', Agi='Agility', Sta='Stamina', Int='Intellect', Spi='Spirit', SP='Spell Damage', AP='Attack Power',
+                  Crit='% Critical Strike', Hit='% Hit', MP5='Mana every 5 sec', HP5='Health every 5 sec', HP='Health',
+                  Healing='Healing', ArcaneSP='Arcane Damage', FireSP='Fire Damage', FrostSP='Frost Damage', HolySP='Holy Damage',
+                  NatureSP='Nature Damage', ShadowSP='Shadow Damage')
+RATING = {'Hit': 10, 'Crit': 14}
+CLASSES = {8: 'mage', 9: 'warlock'}
+
+
+def consumables(root, db):
+    """Correct the consumables in buffs_data.json and add the missing food, elixirs, flasks, scrolls, oils and imbues."""
+    proto = open(os.path.join(root, 'proto/common.proto'), encoding='utf8').read()
+    stat = {int(b): a for a, b in re.findall(r'Stat(\w+) = (\d+);', re.search(r'enum Stat \{(.*?)\n\}', proto, re.S)[1])}
+    icons = {c['id']: c['icon'] for c in db['itemIcons']}
+    raw = open(BUFFS, encoding='utf8', newline='').read()
+    mine = json.loads(raw)
+    by_item = {b['itemId']: b for b in mine.values() if b.get('itemId')}
+    seen = set()
+    added = updated = 0
+
+    def stats_of(item):
+        out = {}
+        for src in (item.get('unitStats') or {}, (item.get('temporaryEnchant') or {}).get('unitStats') or {}):
+            for i, v in enumerate(src.get('stats', [])):
+                if v and stat.get(i) in STAT_KEYS:
+                    k = STAT_KEYS[stat[i]]
+                    out[k] = r4(v / RATING.get(k, 1))
+            pseudo = src.get('pseudoStats', [])
+            for k, ids in (('Hit', (12, 13, 24)), ('Crit', (14, 15, 25))):
+                v = max([pseudo[i] for i in ids if i < len(pseudo)] or [0])
+                if v:
+                    out[k] = r4(v)
+        return out
+
+    for item in sorted(db['consumables'], key=lambda c: (c.get('type', 0), c.get('lvl', 0), c['id'])):
+        kind, old, stats = item.get('type', 0), by_item.get(item['id']), stats_of(item)
+        if not stats or (not old and kind not in (2, 3, 4, 6, 7, 11, 13)):
+            continue
+        damage_only = 'SP' in stats and 'Healing' not in stats
+        if stats.get('SP') and stats.get('SP') == stats.get('Healing'):
+            del stats['Healing']  # SP already counts for healing here
+        group = item.get('groupKey') or {2: 'flask', 3: 'food', 6: 'oil', 13: 'weapon_imbue'}.get(kind, '')
+        # Holiday treats, seasonal copies and same-stat twins would only bury the useful tiles
+        same = (kind, group, item.get('lvl', 1), tuple(sorted(stats.items())))
+        if not old and (same in seen or (kind == 7 and group != 'Zanza') or (kind == 3 and item.get('lvl', 1) < 5)):
+            continue
+        seen.add(same)
+        classes = [CLASSES[c] for c in item.get('classAllowlist', []) if c in CLASSES]
+        row = old or dict(id=f"item_{item['id']}", category={3: 'food', 4: 'scroll', 6: 'oil', 13: 'oil'}.get(kind, 'potion'),
+                          icon=icons.get(item['id'], 'inv_misc_questionmark'), itemId=item['id'])
+        row.update(name=item['name'], stats=stats, level=max(1, item.get('lvl', 1)),
+                   desc=', '.join(f"{v:+g}{'' if STAT_NAMES.get(k, k).startswith('%') else ' '}{STAT_NAMES.get(k, k)}" for k, v in stats.items()))
+        for key, value in (('group', group), ('damageOnly', damage_only), ('classes', classes)):
+            if value:
+                row[key] = value
+            else:
+                row.pop(key, None)
+        if old:
+            updated += 1
+        else:
+            mine[row['id']] = row
+            added += 1
+    known = {c['id'] for c in db['consumables']}
+    for b in mine.values():
+        if b.get('group') == 'Zanza':
+            b['level'] = 45  # no level on the item, but the quests are in the Blasted Lands
+        if b['category'] == 'oil':
+            b.setdefault('group', 'oil')  # sharpening stones share the weapon with oils
+        if b.get('itemId') and b['itemId'] not in known:
+            b['notUpstream'] = True  # not in Forever's item data: still selectable, never picked automatically
+    with open(BUFFS, 'w', encoding='utf8', newline='') as f:
+        text = json.dumps(mine, indent=2, ensure_ascii=False) + ('\n' if raw.endswith('\n') else '')
+        f.write(text.replace('\n', '\r\n') if '\r\n' in raw else text)
+    return updated, added
+
+
 def main():
     root = sys.argv[1]
     spells, ladders = load_upstream(root)
+    db = json.load(open(os.path.join(root, 'assets/database/db.json'), encoding='utf8'))
     raw = open(INDEX, 'rb').read()
     crlf = b'\r\n' in raw
     html = raw.decode('utf8').replace('\r\n', '\n')
@@ -291,11 +399,15 @@ def main():
     data = '    // <upstream-stats> generated by sync_upstream_spells.py, do not edit by hand\n'
     data += '    const IMBUE_RANK_TABLE = {\n' + ',\n'.join(
         f'      {k}: [\n' + ',\n'.join('        ' + js(r) for r in v) + '\n      ]' for k, v in imbues(spells, ladders).items()) + '\n    };\n'
-    data += '    const CREATURE_ARMOR_BY_LEVEL = ' + json.dumps(creature_armor(root)) + ';\n    // </upstream-stats>\n'
+    data += '    const CREATURE_ARMOR_BY_LEVEL = ' + json.dumps(creature_armor(root)) + ';\n'
+    data += '    const MANA_RECOVERY = {\n' + ',\n'.join(
+        f'      {k}: ' + ('[\n' + ',\n'.join('        ' + js(x) for x in v) + '\n      ]' if isinstance(v, list) else js(v))
+        for k, v in mana_recovery(spells, db).items()) + '\n    };\n    // </upstream-stats>\n'
     old = re.compile(r'    // <upstream-stats>.*?// </upstream-stats>\n', re.S)
     html = old.sub(lambda m: data, html) if old.search(html) else html.replace('    const SPELL_ID_TO_KEY = {', data + '\n    const SPELL_ID_TO_KEY = {', 1)
     open(INDEX, 'wb').write((html.replace('\n', '\r\n') if crlf else html).encode('utf8'))
-    print(f'{done} abilities updated from {root}')
+    updated, added = consumables(root, db)
+    print(f'{done} abilities and {updated} consumables updated, {added} consumables added, from {root}')
 
 
 if __name__ == '__main__':

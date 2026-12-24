@@ -4,54 +4,54 @@
     "name": "Sagefish Delight",
     "category": "food",
     "stats": {
-      "SP": 6,
-      "Healing": 6,
-      "MP5": 6
+      "SP": 7
     },
     "icon": "inv_misc_fish_21",
-    "desc": "+6 Spell Damage, +6 Healing, and +6 Mana every 5 sec for 15 min (Well Fed - Caster / Healer Top BiS)",
-    "level": 25,
-    "itemId": 21217
+    "desc": "+7 Spell Damage",
+    "level": 30,
+    "itemId": 21217,
+    "group": "food",
+    "damageOnly": true
   },
   "food_sagefish": {
     "id": "food_sagefish",
     "name": "Smoked Sagefish",
     "category": "food",
     "stats": {
-      "SP": 3,
-      "Healing": 3,
-      "MP5": 3
+      "SP": 4
     },
     "icon": "inv_misc_fish_20",
-    "desc": "+3 Spell Damage, +3 Healing, and +3 Mana every 5 sec for 15 min (Well Fed - Caster / Healer BiS Level 10-24)",
+    "desc": "+4 Spell Damage",
     "level": 10,
-    "itemId": 21072
+    "itemId": 21072,
+    "group": "food",
+    "damageOnly": true
   },
   "food_heavy_croc": {
     "id": "food_heavy_croc",
-    "name": "Soothing Turtle Bisque / Heavy Crocolisk Stew",
+    "name": "Heavy Crocolisk Stew",
     "category": "food",
     "stats": {
-      "Sta": 8,
-      "Spi": 8
+      "Agi": 10
     },
     "icon": "inv_misc_food_64",
-    "desc": "+8 Stamina and +8 Spirit for 15 min (Well Fed - Top Level 25-29 Stamina BiS)",
+    "desc": "+10 Agility",
     "level": 25,
-    "itemId": 20074
+    "itemId": 20074,
+    "group": "food"
   },
   "food_wolf_ribs": {
     "id": "food_wolf_ribs",
-    "name": "Hot Wolf Ribs / Roast Raptor (Rank 2)",
+    "name": "Hot Wolf Ribs",
     "category": "food",
     "stats": {
-      "Spi": 8,
-      "Sta": 8
+      "Agi": 10
     },
     "icon": "inv_misc_food_48",
-    "desc": "+8 Spirit and +8 Stamina for 15 min (Well Fed - Level 25+)",
+    "desc": "+10 Agility",
     "level": 25,
-    "itemId": 13851
+    "itemId": 13851,
+    "group": "food"
   },
   "food_dragonbreath": {
     "id": "food_dragonbreath",
@@ -68,29 +68,29 @@
   },
   "food_raptor": {
     "id": "food_raptor",
-    "name": "Roast Raptor / Clamlette Surprise",
+    "name": "Roast Raptor",
     "category": "food",
     "stats": {
-      "Sta": 6,
-      "Spi": 6
+      "Int": 5
     },
     "icon": "inv_misc_food_50",
-    "desc": "+6 Stamina and +6 Spirit for 15 min (Well Fed - Level 15-24 Stamina BiS)",
+    "desc": "+5 Intellect",
     "level": 15,
-    "itemId": 12210
+    "itemId": 12210,
+    "group": "food"
   },
   "food_lion": {
     "id": "food_lion",
-    "name": "Hot Lion Chops / Clam Chowder",
+    "name": "Tasty Lion Steak",
     "category": "food",
     "stats": {
-      "Str": 6,
-      "Spi": 6
+      "Agi": 10
     },
     "icon": "inv_misc_food_14",
-    "desc": "+6 Strength and +6 Spirit for 15 min (Well Fed - Level 15-24 Melee DPS BiS)",
-    "level": 15,
-    "itemId": 3728
+    "desc": "+10 Agility",
+    "level": 25,
+    "itemId": 3728,
+    "group": "food"
   },
   "food_digrat": {
     "id": "food_digrat",
@@ -103,46 +103,47 @@
     "icon": "inv_misc_bowl_01",
     "desc": "+6 Agility and +6 Spirit for 15 min (Well Fed - Level 15-24 Agility BiS)",
     "level": 15,
-    "itemId": 5478
+    "itemId": 5478,
+    "notUpstream": true
   },
   "food_crispy_bat": {
     "id": "food_crispy_bat",
-    "name": "Crispy Bat Wing / Boiled Clams",
+    "name": "Crispy Bat Wing",
     "category": "food",
     "stats": {
-      "Sta": 4,
-      "Spi": 4
+      "Int": 1
     },
     "icon": "inv_misc_food_46",
-    "desc": "+4 Stamina and +4 Spirit for 15 min (Well Fed - Level 10-14)",
+    "desc": "+1 Intellect",
     "level": 10,
-    "itemId": 12224
+    "itemId": 12224,
+    "group": "food"
   },
   "food_eggs": {
     "id": "food_eggs",
-    "name": "Herb Baked Eggs / Spiced Wolf",
+    "name": "Herb Baked Egg",
     "category": "food",
     "stats": {
-      "Sta": 2,
-      "Spi": 2
+      "Sta": 1
     },
     "icon": "inv_egg_03",
-    "desc": "+2 Stamina and +2 Spirit for 15 min (Well Fed - Level 1-9 Starter BiS)",
-    "level": 1,
-    "itemId": 6888
+    "desc": "+1 Stamina",
+    "level": 10,
+    "itemId": 6888,
+    "group": "food"
   },
   "consum_rumsey_black": {
     "id": "consum_rumsey_black",
     "name": "Rumsey Rum Black Label",
     "category": "potion",
     "stats": {
-      "Sta": 15,
-      "Spi": -5
+      "Sta": 15
     },
     "icon": "inv_drink_04",
-    "desc": "Increases Stamina by 15, decreases Spirit by 5 for 15 min (Alcohol / Stackable)",
+    "desc": "+15 Stamina",
     "level": 1,
-    "itemId": 21151
+    "itemId": 21151,
+    "group": "Rum"
   },
   "consum_gordok_grog": {
     "id": "consum_gordok_grog",
@@ -152,22 +153,24 @@
       "Sta": 10
     },
     "icon": "inv_drink_03",
-    "desc": "Increases Stamina by 10 for 15 min (Alcohol / Stackable)",
+    "desc": "+10 Stamina",
     "level": 1,
-    "itemId": 18269
+    "itemId": 18269,
+    "group": "Rum"
   },
   "consum_kreeg_stout": {
     "id": "consum_kreeg_stout",
     "name": "Kreeg's Stout Beatdown",
     "category": "potion",
     "stats": {
-      "Spi": 25,
-      "Int": -5
+      "Int": -5,
+      "Spi": 25
     },
     "icon": "inv_drink_05",
-    "desc": "Increases Spirit by 25, decreases Intellect by 5 for 15 min (Alcohol / Stackable)",
+    "desc": "-5 Intellect, +25 Spirit",
     "level": 1,
-    "itemId": 18284
+    "itemId": 18284,
+    "group": "Rum"
   },
   "elixir_giant_growth": {
     "id": "elixir_giant_growth",
@@ -177,9 +180,10 @@
       "Str": 8
     },
     "icon": "inv_potion_10",
-    "desc": "Increases Strength by 8 and character size for 20 min",
+    "desc": "+8 Strength",
     "level": 8,
-    "itemId": 6662
+    "itemId": 6662,
+    "group": "29/0"
   },
   "elixir_lesser_agility": {
     "id": "elixir_lesser_agility",
@@ -189,9 +193,10 @@
       "Agi": 8
     },
     "icon": "inv_potion_92",
-    "desc": "Increases Agility by 8 for 1 hr",
+    "desc": "+8 Agility",
     "level": 18,
-    "itemId": 3390
+    "itemId": 3390,
+    "group": "29/1"
   },
   "elixir_minor_agility": {
     "id": "elixir_minor_agility",
@@ -201,153 +206,167 @@
       "Agi": 4
     },
     "icon": "inv_potion_91",
-    "desc": "Increases Agility by 4 for 1 hr",
+    "desc": "+4 Agility",
     "level": 2,
-    "itemId": 2457
+    "itemId": 2457,
+    "group": "29/1"
   },
   "elixir_wisdom": {
     "id": "elixir_wisdom",
     "name": "Elixir of Wisdom",
     "category": "potion",
     "stats": {
-      "Int": 6
+      "Int": 3
     },
     "icon": "inv_potion_06",
-    "desc": "Increases Intellect by 6 for 1 hr",
-    "level": 17,
-    "itemId": 3383
+    "desc": "+3 Intellect",
+    "level": 10,
+    "itemId": 3383,
+    "group": "29/3"
   },
   "elixir_defense": {
     "id": "elixir_defense",
-    "name": "Elixir of Defense",
+    "name": "Elixir of Lesser Defense",
     "category": "potion",
     "stats": {
-      "Armor": 50
+      "Armor": 150
     },
     "icon": "inv_potion_64",
-    "desc": "Increases Armor by 50 for 1 hr",
+    "desc": "+150 Armor",
     "level": 16,
-    "itemId": 3389
+    "itemId": 3389,
+    "group": "674/1"
   },
   "elixir_troll_blood": {
     "id": "elixir_troll_blood",
-    "name": "Strong Troll's Blood Potion",
+    "name": "Lesser Troll's Blood Elixir",
     "category": "potion",
     "stats": {
       "HP5": 6
     },
     "icon": "inv_potion_79",
-    "desc": "Regenerates 6 health every 5 seconds for 1 hr",
+    "desc": "+6 Health every 5 sec",
     "level": 15,
-    "itemId": 3388
+    "itemId": 3388,
+    "group": "161/0"
   },
   "elixir_ogre_strength": {
     "id": "elixir_ogre_strength",
-    "name": "Elixir of Ogre's Strength",
+    "name": "Elixir of Ogre Strength",
     "category": "potion",
     "stats": {
       "Str": 8
     },
     "icon": "inv_potion_57",
-    "desc": "Increases Strength by 8 for 1 hr",
+    "desc": "+8 Strength",
     "level": 20,
-    "itemId": 3391
+    "itemId": 3391,
+    "group": "29/0"
   },
   "elixir_fortitude": {
     "id": "elixir_fortitude",
-    "name": "Elixir of Fortitude",
+    "name": "Elixir of Lesser Fortitude",
     "category": "potion",
     "stats": {
-      "Sta": 8
+      "HP": 120
     },
     "icon": "inv_potion_43",
-    "desc": "Increases maximum health by 120 (+8 Stamina equivalent at 15 HP/Sta) for 1 hr",
+    "desc": "+120 Health",
     "level": 25,
-    "itemId": 3825
+    "itemId": 3825,
+    "group": "34/0"
   },
   "scroll_agi_2": {
     "id": "scroll_agi_2",
-    "name": "Scroll of Agility II",
+    "name": "Scroll of Agility",
     "category": "scroll",
     "stats": {
       "Agi": 5
     },
     "icon": "inv_scroll_02",
-    "desc": "Increases the target's Agility by 5 for 30 min",
-    "level": 15,
-    "itemId": 3012
+    "desc": "+5 Agility",
+    "level": 10,
+    "itemId": 3012,
+    "group": "scroll 29/1"
   },
   "scroll_str_2": {
     "id": "scroll_str_2",
     "name": "Scroll of Strength II",
     "category": "scroll",
     "stats": {
-      "Str": 5
+      "Str": 9
     },
     "icon": "inv_scroll_02",
-    "desc": "Increases the target's Strength by 5 for 30 min",
-    "level": 15,
-    "itemId": 2289
+    "desc": "+9 Strength",
+    "level": 25,
+    "itemId": 2289,
+    "group": "scroll 29/0"
   },
   "scroll_prot_2": {
     "id": "scroll_prot_2",
-    "name": "Scroll of Protection II",
+    "name": "Scroll of Protection",
     "category": "scroll",
     "stats": {
       "Armor": 60
     },
     "icon": "inv_scroll_07",
-    "desc": "Increases Armor by 60 for 30 min",
-    "level": 15,
-    "itemId": 3013
+    "desc": "+60 Armor",
+    "level": 10,
+    "itemId": 3013,
+    "group": "scroll 674/1"
   },
   "scroll_sta_2": {
     "id": "scroll_sta_2",
     "name": "Scroll of Stamina II",
     "category": "scroll",
     "stats": {
-      "Sta": 5
+      "Sta": 8
     },
     "icon": "inv_scroll_07",
-    "desc": "Increases the target's Stamina by 5 for 30 min",
-    "level": 15,
-    "itemId": 1711
+    "desc": "+8 Stamina",
+    "level": 20,
+    "itemId": 1711,
+    "group": "scroll 29/2"
   },
   "scroll_int_2": {
     "id": "scroll_int_2",
     "name": "Scroll of Intellect II",
     "category": "scroll",
     "stats": {
-      "Int": 5
+      "Int": 8
     },
     "icon": "inv_scroll_01",
-    "desc": "Increases the target's Intellect by 5 for 30 min",
-    "level": 15,
-    "itemId": 2290
+    "desc": "+8 Intellect",
+    "level": 20,
+    "itemId": 2290,
+    "group": "scroll 29/3"
   },
   "oil_wizard": {
     "id": "oil_wizard",
-    "name": "Minor Wizard Oil",
+    "name": "Lesser Wizard Oil",
     "category": "oil",
     "stats": {
-      "SP": 10
+      "SP": 16
     },
     "icon": "inv_potion_103",
-    "desc": "While applied to target weapon it increases spell damage by up to 10 for 30 min",
-    "level": 20,
-    "itemId": 20746
+    "desc": "+16 Spell Damage",
+    "level": 30,
+    "itemId": 20746,
+    "group": "oil"
   },
   "oil_mana": {
     "id": "oil_mana",
     "name": "Minor Mana Oil",
     "category": "oil",
     "stats": {
-      "MP5": 4
+      "Healing": 10,
+      "MP5": 5
     },
     "icon": "inv_potion_98",
-    "desc": "While applied to target weapon it restores 4 mana every 5 seconds for 30 min",
+    "desc": "+10 Healing, +5 Mana every 5 sec",
     "level": 20,
-    "itemId": 20745
+    "itemId": 20745,
+    "group": "oil"
   },
   "oil_blackfathom": {
     "id": "oil_blackfathom",
@@ -359,7 +378,9 @@
     "icon": "inv_misc_rune_04",
     "desc": "Increases chance to hit with melee and spells by 2% for 30 min",
     "level": 15,
-    "itemId": 211845
+    "itemId": 211845,
+    "notUpstream": true,
+    "group": "oil"
   },
   "buff_fortitude": {
     "id": "buff_fortitude",
@@ -695,45 +716,50 @@
       "Str": 20
     },
     "icon": "inv_misc_food_64",
-    "desc": "Use: Restores health and grants +20 Strength for 15 min (Well Fed).",
+    "desc": "+20 Strength",
     "level": 45,
-    "itemId": 20452
+    "itemId": 20452,
+    "group": "food"
   },
   "food_grilled_squid": {
     "id": "food_grilled_squid",
     "name": "Grilled Squid",
     "category": "food",
     "stats": {
-      "Agi": 10
+      "Crit": 1
     },
     "icon": "inv_misc_fish_13",
-    "desc": "Use: Restores health and grants +10 Agility for 10 min (Well Fed).",
+    "desc": "+1% Critical Strike",
     "level": 35,
-    "itemId": 13928
+    "itemId": 13928,
+    "group": "food"
   },
   "food_nightfin_soup": {
     "id": "food_nightfin_soup",
     "name": "Nightfin Soup",
     "category": "food",
     "stats": {
-      "MP5": 8
+      "SP": 22
     },
     "icon": "inv_drink_17",
-    "desc": "Use: Restores 8 Mana every 5 sec for 10 min (Well Fed).",
+    "desc": "+22 Spell Damage",
     "level": 35,
-    "itemId": 13931
+    "itemId": 13931,
+    "group": "food",
+    "damageOnly": true
   },
   "food_runn_tum_tuber": {
     "id": "food_runn_tum_tuber",
     "name": "Runn Tum Tuber Surprise",
     "category": "food",
     "stats": {
-      "Int": 10
+      "Int": 15
     },
     "icon": "inv_misc_food_63",
-    "desc": "Use: Increases Intellect by 10 for 10 min (Well Fed).",
-    "level": 45,
-    "itemId": 18254
+    "desc": "+15 Intellect",
+    "level": 35,
+    "itemId": 18254,
+    "group": "food"
   },
   "food_blessed_sunfruit": {
     "id": "food_blessed_sunfruit",
@@ -743,9 +769,10 @@
       "Str": 10
     },
     "icon": "inv_misc_food_41",
-    "desc": "Use: Increases Strength by 10 for 10 min (Well Fed).",
+    "desc": "+10 Strength",
     "level": 45,
-    "itemId": 13810
+    "itemId": 13810,
+    "group": "food"
   },
   "food_blessed_sunfruit_juice": {
     "id": "food_blessed_sunfruit_juice",
@@ -755,48 +782,49 @@
       "Spi": 10
     },
     "icon": "inv_drink_16",
-    "desc": "Use: Increases Spirit by 10 for 10 min (Well Fed).",
+    "desc": "+10 Spirit",
     "level": 45,
-    "itemId": 13813
+    "itemId": 13813,
+    "group": "food"
   },
   "food_tender_wolf_steak": {
     "id": "food_tender_wolf_steak",
     "name": "Tender Wolf Steak",
     "category": "food",
     "stats": {
-      "Sta": 12,
-      "Spi": 12
+      "Agi": 15
     },
     "icon": "inv_misc_food_47",
-    "desc": "Use: Increases Stamina and Spirit by 12 for 15 min (Well Fed).",
-    "level": 40,
-    "itemId": 18045
+    "desc": "+15 Agility",
+    "level": 35,
+    "itemId": 18045,
+    "group": "food"
   },
   "food_monster_omelet": {
     "id": "food_monster_omelet",
     "name": "Monster Omelet",
     "category": "food",
     "stats": {
-      "Sta": 12,
-      "Spi": 12
+      "Sta": 15
     },
     "icon": "inv_misc_food_06",
-    "desc": "Use: Increases Stamina and Spirit by 12 for 15 min (Well Fed).",
-    "level": 40,
-    "itemId": 12218
+    "desc": "+15 Stamina",
+    "level": 35,
+    "itemId": 12218,
+    "group": "food"
   },
   "food_spiced_chili_crab": {
     "id": "food_spiced_chili_crab",
     "name": "Spiced Chili Crab",
     "category": "food",
     "stats": {
-      "Sta": 12,
-      "Spi": 12
+      "Int": 10
     },
     "icon": "inv_misc_food_48",
-    "desc": "Use: Increases Stamina and Spirit by 12 for 15 min (Well Fed).",
-    "level": 40,
-    "itemId": 12216
+    "desc": "+10 Intellect",
+    "level": 25,
+    "itemId": 12216,
+    "group": "food"
   },
   "food_dirges_chops": {
     "id": "food_dirges_chops",
@@ -806,9 +834,10 @@
       "Sta": 25
     },
     "icon": "inv_misc_food_65",
-    "desc": "Use: Increases Stamina by 25 for 15 min (Well Fed).",
-    "level": 55,
-    "itemId": 21023
+    "desc": "+25 Stamina",
+    "level": 45,
+    "itemId": 21023,
+    "group": "food"
   },
   "elixir_mongoose": {
     "id": "elixir_mongoose",
@@ -819,21 +848,23 @@
       "Crit": 2
     },
     "icon": "inv_potion_32",
-    "desc": "Use: Increases Agility by 25 and chance to get a critical strike by 2% for 1 hr.",
+    "desc": "+25 Agility, +2% Critical Strike",
     "level": 46,
-    "itemId": 13452
+    "itemId": 13452,
+    "group": "290/0"
   },
   "elixir_giants": {
     "id": "elixir_giants",
-    "name": "Elixir of Giants",
+    "name": "Elixir of Greater Strength",
     "category": "potion",
     "stats": {
       "Str": 25
     },
     "icon": "inv_potion_61",
-    "desc": "Use: Increases Strength by 25 for 1 hr.",
-    "level": 46,
-    "itemId": 9206
+    "desc": "+25 Strength",
+    "level": 48,
+    "itemId": 9206,
+    "group": "29/0"
   },
   "elixir_greater_agi": {
     "id": "elixir_greater_agi",
@@ -843,9 +874,10 @@
       "Agi": 25
     },
     "icon": "inv_potion_94",
-    "desc": "Use: Increases Agility by 25 for 1 hr.",
+    "desc": "+25 Agility",
     "level": 38,
-    "itemId": 9187
+    "itemId": 9187,
+    "group": "29/1"
   },
   "elixir_greater_int": {
     "id": "elixir_greater_int",
@@ -855,9 +887,10 @@
       "Int": 25
     },
     "icon": "inv_potion_10",
-    "desc": "Use: Increases Intellect by 25 for 1 hr.",
+    "desc": "+25 Intellect",
     "level": 37,
-    "itemId": 9179
+    "itemId": 9179,
+    "group": "29/3"
   },
   "elixir_arcane": {
     "id": "elixir_arcane",
@@ -867,9 +900,11 @@
       "SP": 20
     },
     "icon": "inv_potion_30",
-    "desc": "Use: Increases spell damage by up to 20 for 30 min.",
+    "desc": "+20 Spell Damage",
     "level": 37,
-    "itemId": 9155
+    "itemId": 9155,
+    "group": "13/126",
+    "damageOnly": true
   },
   "elixir_greater_arcane": {
     "id": "elixir_greater_arcane",
@@ -879,21 +914,24 @@
       "SP": 35
     },
     "icon": "inv_potion_25",
-    "desc": "Use: Increases spell damage by up to 35 for 1 hr.",
+    "desc": "+35 Spell Damage",
     "level": 47,
-    "itemId": 13454
+    "itemId": 13454,
+    "group": "13/126",
+    "damageOnly": true
   },
   "elixir_greater_firepower": {
     "id": "elixir_greater_firepower",
-    "name": "Elixir of Greater Firepower",
+    "name": "Elixir of Holy Power",
     "category": "potion",
     "stats": {
-      "FireSP": 40
+      "HolySP": 40
     },
     "icon": "inv_potion_60",
-    "desc": "Use: Increases Fire spell damage by up to 40 for 30 min.",
+    "desc": "+40 Holy Damage",
     "level": 40,
-    "itemId": 21546
+    "itemId": 21546,
+    "group": "13/2"
   },
   "elixir_shadow_power": {
     "id": "elixir_shadow_power",
@@ -903,9 +941,10 @@
       "ShadowSP": 40
     },
     "icon": "inv_potion_46",
-    "desc": "Use: Increases Shadow spell damage by up to 40 for 30 min.",
+    "desc": "+40 Shadow Damage",
     "level": 40,
-    "itemId": 9264
+    "itemId": 9264,
+    "group": "13/32"
   },
   "elixir_frost_power": {
     "id": "elixir_frost_power",
@@ -915,9 +954,10 @@
       "FrostSP": 15
     },
     "icon": "inv_potion_03",
-    "desc": "Use: Increases Frost spell damage by up to 15 for 30 min.",
+    "desc": "+15 Frost Damage",
     "level": 28,
-    "itemId": 17708
+    "itemId": 17708,
+    "group": "13/16"
   },
   "elixir_mageblood": {
     "id": "elixir_mageblood",
@@ -929,19 +969,21 @@
     "icon": "inv_potion_45",
     "desc": "Use: Regenerate 12 mana per 5 sec for 1 hr.",
     "level": 40,
-    "itemId": 20007
+    "itemId": 20007,
+    "notUpstream": true
   },
   "elixir_superior_defense": {
     "id": "elixir_superior_defense",
-    "name": "Elixir of Superior Defense",
+    "name": "Elixir of Greater Defense",
     "category": "potion",
     "stats": {
       "Armor": 450
     },
     "icon": "inv_potion_66",
-    "desc": "Use: Increases Armor by 450 for 1 hr.",
+    "desc": "+450 Armor",
     "level": 43,
-    "itemId": 13445
+    "itemId": 13445,
+    "group": "674/1"
   },
   "elixir_firewater": {
     "id": "elixir_firewater",
@@ -951,9 +993,10 @@
       "AP": 35
     },
     "icon": "inv_potion_92",
-    "desc": "Use: Increases Melee Attack Power by 35 and size for 20 min.",
+    "desc": "+35 Attack Power",
     "level": 45,
-    "itemId": 12820
+    "itemId": 12820,
+    "group": "99/0"
   },
   "elixir_juju_power": {
     "id": "elixir_juju_power",
@@ -963,8 +1006,8 @@
       "Str": 30
     },
     "icon": "inv_misc_monsterscales_11",
-    "desc": "Use: Increases Strength by 30 for 30 min.",
-    "level": 55,
+    "desc": "+30 Strength",
+    "level": 60,
     "itemId": 12451
   },
   "elixir_juju_might": {
@@ -975,8 +1018,8 @@
       "AP": 40
     },
     "icon": "inv_misc_monsterscales_07",
-    "desc": "Use: Increases Attack Power by 40 for 10 min.",
-    "level": 55,
+    "desc": "+40 Attack Power",
+    "level": 60,
     "itemId": 12460
   },
   "elixir_roids": {
@@ -987,9 +1030,10 @@
       "Str": 25
     },
     "icon": "inv_stone_15",
-    "desc": "Use: Increases Strength by 25 for 60 min (Blasted Lands).",
+    "desc": "+25 Strength",
     "level": 45,
-    "itemId": 8410
+    "itemId": 8410,
+    "group": "Zanza"
   },
   "elixir_scorpok": {
     "id": "elixir_scorpok",
@@ -999,9 +1043,10 @@
       "Agi": 25
     },
     "icon": "inv_misc_dust_02",
-    "desc": "Use: Increases Agility by 25 for 60 min (Blasted Lands).",
+    "desc": "+25 Agility",
     "level": 45,
-    "itemId": 8412
+    "itemId": 8412,
+    "group": "Zanza"
   },
   "flask_supreme_power": {
     "id": "flask_supreme_power",
@@ -1011,9 +1056,11 @@
       "SP": 150
     },
     "icon": "inv_potion_41",
-    "desc": "Use: Increases spell damage by up to 150 for 2 hrs. Persists through death.",
+    "desc": "+150 Spell Damage",
     "level": 50,
-    "itemId": 13512
+    "itemId": 13512,
+    "group": "flask",
+    "damageOnly": true
   },
   "flask_titans": {
     "id": "flask_titans",
@@ -1023,9 +1070,10 @@
       "HP": 1200
     },
     "icon": "inv_potion_62",
-    "desc": "Use: Increases maximum health by 1200 for 2 hrs. Persists through death.",
+    "desc": "+1200 Health",
     "level": 50,
-    "itemId": 13510
+    "itemId": 13510,
+    "group": "flask"
   },
   "flask_distilled_wisdom": {
     "id": "flask_distilled_wisdom",
@@ -1035,21 +1083,23 @@
       "Mana": 2000
     },
     "icon": "inv_potion_97",
-    "desc": "Use: Increases maximum mana by 2000 for 2 hrs. Persists through death.",
+    "desc": "+2000 Mana",
     "level": 50,
-    "itemId": 13511
+    "itemId": 13511,
+    "group": "flask"
   },
   "scroll_str_3": {
     "id": "scroll_str_3",
-    "name": "Scroll of Strength III",
+    "name": "Scroll of Agility III",
     "category": "scroll",
     "stats": {
-      "Str": 13
+      "Agi": 13
     },
     "icon": "inv_scroll_02",
-    "desc": "Use: Increases Strength by 13 for 30 min.",
+    "desc": "+13 Agility",
     "level": 40,
-    "itemId": 4425
+    "itemId": 4425,
+    "group": "scroll 29/1"
   },
   "scroll_str_4": {
     "id": "scroll_str_4",
@@ -1059,21 +1109,23 @@
       "Str": 17
     },
     "icon": "inv_scroll_02",
-    "desc": "Use: Increases Strength by 17 for 30 min.",
+    "desc": "+17 Strength",
     "level": 55,
-    "itemId": 10310
+    "itemId": 10310,
+    "group": "scroll 29/0"
   },
   "scroll_agi_3": {
     "id": "scroll_agi_3",
-    "name": "Scroll of Agility III",
+    "name": "Scroll of Strength III",
     "category": "scroll",
     "stats": {
-      "Agi": 13
+      "Str": 13
     },
     "icon": "inv_scroll_02",
-    "desc": "Use: Increases Agility by 13 for 30 min.",
+    "desc": "+13 Strength",
     "level": 40,
-    "itemId": 4426
+    "itemId": 4426,
+    "group": "scroll 29/0"
   },
   "scroll_agi_4": {
     "id": "scroll_agi_4",
@@ -1083,57 +1135,62 @@
       "Agi": 17
     },
     "icon": "inv_scroll_02",
-    "desc": "Use: Increases Agility by 17 for 30 min.",
+    "desc": "+17 Agility",
     "level": 55,
-    "itemId": 10309
+    "itemId": 10309,
+    "group": "scroll 29/1"
   },
   "scroll_int_3": {
     "id": "scroll_int_3",
     "name": "Scroll of Intellect III",
     "category": "scroll",
     "stats": {
-      "Int": 13
+      "Int": 12
     },
     "icon": "inv_scroll_01",
-    "desc": "Use: Increases Intellect by 13 for 30 min.",
-    "level": 40,
-    "itemId": 4419
+    "desc": "+12 Intellect",
+    "level": 35,
+    "itemId": 4419,
+    "group": "scroll 29/3"
   },
   "scroll_int_4": {
     "id": "scroll_int_4",
     "name": "Scroll of Intellect IV",
     "category": "scroll",
     "stats": {
-      "Int": 17
+      "Int": 16
     },
     "icon": "inv_scroll_01",
-    "desc": "Use: Increases Intellect by 17 for 30 min.",
-    "level": 55,
-    "itemId": 10308
+    "desc": "+16 Intellect",
+    "level": 50,
+    "itemId": 10308,
+    "group": "scroll 29/3"
   },
   "scroll_sta_3": {
     "id": "scroll_sta_3",
     "name": "Scroll of Stamina III",
     "category": "scroll",
     "stats": {
-      "Sta": 13
+      "Sta": 12
     },
     "icon": "inv_scroll_07",
-    "desc": "Use: Increases Stamina by 13 for 30 min.",
-    "level": 40,
-    "itemId": 4422
+    "desc": "+12 Stamina",
+    "level": 35,
+    "itemId": 4422,
+    "group": "scroll 29/2"
   },
   "scroll_sta_4": {
     "id": "scroll_sta_4",
     "name": "Scroll of Stamina IV",
     "category": "scroll",
     "stats": {
-      "Sta": 17
+      "Sta": 16
     },
     "icon": "inv_scroll_07",
-    "desc": "Use: Increases Stamina by 17 for 30 min.",
-    "level": 55,
-    "itemId": 10307
+    "desc": "+16 Stamina",
+    "level": 50,
+    "itemId": 10307,
+    "group": "scroll 29/2"
   },
   "scroll_prot_3": {
     "id": "scroll_prot_3",
@@ -1143,9 +1200,10 @@
       "Armor": 180
     },
     "icon": "inv_scroll_07",
-    "desc": "Use: Increases Armor by 180 for 30 min.",
-    "level": 40,
-    "itemId": 4421
+    "desc": "+180 Armor",
+    "level": 30,
+    "itemId": 4421,
+    "group": "scroll 674/1"
   },
   "scroll_prot_4": {
     "id": "scroll_prot_4",
@@ -1155,9 +1213,10 @@
       "Armor": 240
     },
     "icon": "inv_scroll_07",
-    "desc": "Use: Increases Armor by 240 for 30 min.",
-    "level": 55,
-    "itemId": 10305
+    "desc": "+240 Armor",
+    "level": 45,
+    "itemId": 10305,
+    "group": "scroll 674/1"
   },
   "oil_wizard_std": {
     "id": "oil_wizard_std",
@@ -1167,9 +1226,10 @@
       "SP": 24
     },
     "icon": "inv_potion_104",
-    "desc": "Use: Coats weapon, increasing Spell Damage by 24 for 30 min.",
+    "desc": "+24 Spell Damage",
     "level": 40,
-    "itemId": 20750
+    "itemId": 20750,
+    "group": "oil"
   },
   "oil_brilliant_wizard": {
     "id": "oil_brilliant_wizard",
@@ -1182,19 +1242,23 @@
     "icon": "inv_potion_105",
     "desc": "Use: Coats weapon, increasing Spell Damage by 36 and Spell Crit by 1% for 30 min.",
     "level": 45,
-    "itemId": 20749
+    "itemId": 20749,
+    "notUpstream": true,
+    "group": "oil"
   },
   "oil_lesser_mana": {
     "id": "oil_lesser_mana",
     "name": "Lesser Mana Oil",
     "category": "oil",
     "stats": {
-      "MP5": 8
+      "Healing": 20,
+      "MP5": 10
     },
     "icon": "inv_potion_99",
-    "desc": "Use: Coats weapon, restoring 8 Mana every 5 sec for 30 min.",
+    "desc": "+20 Healing, +10 Mana every 5 sec",
     "level": 40,
-    "itemId": 20747
+    "itemId": 20747,
+    "group": "oil"
   },
   "oil_brilliant_mana": {
     "id": "oil_brilliant_mana",
@@ -1207,7 +1271,9 @@
     "icon": "inv_potion_100",
     "desc": "Use: Coats weapon, restoring 12 Mana every 5 sec and +25 Healing for 30 min.",
     "level": 45,
-    "itemId": 20748
+    "itemId": 20748,
+    "notUpstream": true,
+    "group": "oil"
   },
   "stone_dense_sharp": {
     "id": "stone_dense_sharp",
@@ -1219,7 +1285,8 @@
     "icon": "inv_stone_sharpeningstone_05",
     "desc": "Use: Increases weapon damage by +8 for 30 min.",
     "level": 35,
-    "itemId": 12404
+    "itemId": 12404,
+    "group": "oil"
   },
   "stone_elemental_sharp": {
     "id": "stone_elemental_sharp",
@@ -1231,6 +1298,1639 @@
     "icon": "inv_stone_02",
     "desc": "Use: Increases melee critical strike chance by 2% for 30 min.",
     "level": 50,
-    "itemId": 18262
+    "itemId": 18262,
+    "group": "oil"
+  },
+  "item_274273": {
+    "id": "item_274273",
+    "category": "potion",
+    "icon": "inv_potionc_5",
+    "itemId": 274273,
+    "name": "Flask of Natural Accuracy",
+    "stats": {
+      "Sta": 30
+    },
+    "level": 55,
+    "desc": "+30 Stamina",
+    "group": "flask"
+  },
+  "item_724": {
+    "id": "item_724",
+    "category": "food",
+    "icon": "inv_misc_food_10",
+    "itemId": 724,
+    "name": "Goretusk Liver Pie",
+    "stats": {
+      "Str": 3
+    },
+    "level": 5,
+    "desc": "+3 Strength",
+    "group": "food"
+  },
+  "item_1082": {
+    "id": "item_1082",
+    "category": "food",
+    "icon": "inv_misc_bowl_01",
+    "itemId": 1082,
+    "name": "Redridge Goulash",
+    "stats": {
+      "Int": 3
+    },
+    "level": 5,
+    "desc": "+3 Intellect",
+    "group": "food"
+  },
+  "item_2684": {
+    "id": "item_2684",
+    "category": "food",
+    "icon": "inv_misc_food_65",
+    "itemId": 2684,
+    "name": "Coyote Steak",
+    "stats": {
+      "Agi": 3
+    },
+    "level": 5,
+    "desc": "+3 Agility",
+    "group": "food"
+  },
+  "item_4592": {
+    "id": "item_4592",
+    "category": "food",
+    "icon": "inv_misc_fish_32",
+    "itemId": 4592,
+    "name": "Longjaw Mud Snapper",
+    "stats": {
+      "AP": 10
+    },
+    "level": 5,
+    "desc": "+10 Attack Power",
+    "group": "food"
+  },
+  "item_5095": {
+    "id": "item_5095",
+    "category": "food",
+    "icon": "inv_misc_fish_27",
+    "itemId": 5095,
+    "name": "Rainbow Fin Albacore",
+    "stats": {
+      "SP": 1
+    },
+    "level": 5,
+    "desc": "+1 Spell Damage",
+    "group": "food",
+    "damageOnly": true
+  },
+  "item_5479": {
+    "id": "item_5479",
+    "category": "food",
+    "icon": "inv_misc_food_17",
+    "itemId": 5479,
+    "name": "Crispy Lizard Tail",
+    "stats": {
+      "Sta": 3
+    },
+    "level": 5,
+    "desc": "+3 Stamina",
+    "group": "food"
+  },
+  "item_7806": {
+    "id": "item_7806",
+    "category": "food",
+    "icon": "inv_misc_food_26",
+    "itemId": 7806,
+    "name": "Lollipop",
+    "stats": {
+      "Sta": 2,
+      "Spi": 2
+    },
+    "level": 5,
+    "desc": "+2 Stamina, +2 Spirit",
+    "group": "food"
+  },
+  "item_249865": {
+    "id": "item_249865",
+    "category": "food",
+    "icon": "inv_drink_15",
+    "itemId": 249865,
+    "name": "Peace Tea",
+    "stats": {
+      "Healing": 2
+    },
+    "level": 5,
+    "desc": "+2 Healing",
+    "group": "food"
+  },
+  "item_249866": {
+    "id": "item_249866",
+    "category": "food",
+    "icon": "inv_drink_15",
+    "itemId": 249866,
+    "name": "Royal Tea",
+    "stats": {
+      "Healing": 7
+    },
+    "level": 5,
+    "desc": "+7 Healing",
+    "group": "food"
+  },
+  "item_249871": {
+    "id": "item_249871",
+    "category": "food",
+    "icon": "inv_drink_21",
+    "itemId": 249871,
+    "name": "Venomous Smoothie",
+    "stats": {
+      "Spi": 1
+    },
+    "level": 5,
+    "desc": "+1 Spirit",
+    "group": "food"
+  },
+  "item_249872": {
+    "id": "item_249872",
+    "category": "food",
+    "icon": "inv_drink_15_color03",
+    "itemId": 249872,
+    "name": "Slimy Smoothie",
+    "stats": {
+      "Spi": 3
+    },
+    "level": 5,
+    "desc": "+3 Spirit",
+    "group": "food"
+  },
+  "item_263509": {
+    "id": "item_263509",
+    "category": "food",
+    "icon": "inv_misc_food_cooked_fishcake",
+    "itemId": 263509,
+    "name": "Skywall Souffle",
+    "stats": {
+      "Sta": 1
+    },
+    "level": 5,
+    "desc": "+1 Stamina",
+    "group": "food"
+  },
+  "item_263512": {
+    "id": "item_263512",
+    "category": "food",
+    "icon": "inv_misc_claw_deepcrab_purple",
+    "itemId": 263512,
+    "name": "Pincer Bites",
+    "stats": {
+      "Int": 1
+    },
+    "level": 5,
+    "desc": "+1 Intellect",
+    "group": "food"
+  },
+  "item_787": {
+    "id": "item_787",
+    "category": "food",
+    "icon": "inv_misc_fish_24",
+    "itemId": 787,
+    "name": "Slitherskin Mackerel",
+    "stats": {
+      "AP": 6
+    },
+    "level": 10,
+    "desc": "+6 Attack Power",
+    "group": "food"
+  },
+  "item_2680": {
+    "id": "item_2680",
+    "category": "food",
+    "icon": "inv_misc_food_65",
+    "itemId": 2680,
+    "name": "Spiced Wolf Meat",
+    "stats": {
+      "Agi": 1
+    },
+    "level": 10,
+    "desc": "+1 Agility",
+    "group": "food"
+  },
+  "item_2681": {
+    "id": "item_2681",
+    "category": "food",
+    "icon": "inv_misc_food_18",
+    "itemId": 2681,
+    "name": "Roasted Boar Meat",
+    "stats": {
+      "Str": 1
+    },
+    "level": 10,
+    "desc": "+1 Strength",
+    "group": "food"
+  },
+  "item_2682": {
+    "id": "item_2682",
+    "category": "food",
+    "icon": "inv_misc_birdbeck_02",
+    "itemId": 2682,
+    "name": "Cooked Crab Claw",
+    "stats": {
+      "Int": 1
+    },
+    "level": 10,
+    "desc": "+1 Intellect",
+    "group": "food"
+  },
+  "item_3663": {
+    "id": "item_3663",
+    "category": "food",
+    "icon": "inv_misc_bowl_01",
+    "itemId": 3663,
+    "name": "Murloc Fin Soup",
+    "stats": {
+      "Sta": 3
+    },
+    "level": 10,
+    "desc": "+3 Stamina",
+    "group": "food"
+  },
+  "item_5472": {
+    "id": "item_5472",
+    "category": "food",
+    "icon": "inv_misc_food_68",
+    "itemId": 5472,
+    "name": "Kaldorei Spider Kabob",
+    "stats": {
+      "Sta": 1
+    },
+    "level": 10,
+    "desc": "+1 Stamina",
+    "group": "food"
+  },
+  "item_6290": {
+    "id": "item_6290",
+    "category": "food",
+    "icon": "inv_misc_fish_07",
+    "itemId": 6290,
+    "name": "Brilliant Smallfish",
+    "stats": {
+      "AP": 2
+    },
+    "level": 10,
+    "desc": "+2 Attack Power",
+    "group": "food"
+  },
+  "item_17197": {
+    "id": "item_17197",
+    "category": "food",
+    "icon": "inv_misc_food_62",
+    "itemId": 17197,
+    "name": "Gingerbread Cookie",
+    "stats": {
+      "Sta": 2,
+      "Spi": 2
+    },
+    "level": 10,
+    "desc": "+2 Stamina, +2 Spirit",
+    "group": "food"
+  },
+  "item_1017": {
+    "id": "item_1017",
+    "category": "food",
+    "icon": "inv_misc_food_16",
+    "itemId": 1017,
+    "name": "Seasoned Wolf Kabob",
+    "stats": {
+      "Agi": 5
+    },
+    "level": 15,
+    "desc": "+5 Agility",
+    "group": "food"
+  },
+  "item_1262": {
+    "id": "item_1262",
+    "category": "food",
+    "icon": "inv_cask_02",
+    "itemId": 1262,
+    "name": "Keg of Thunderbrew",
+    "stats": {
+      "Sta": 3
+    },
+    "level": 15,
+    "desc": "+3 Stamina",
+    "group": "food"
+  },
+  "item_2685": {
+    "id": "item_2685",
+    "category": "food",
+    "icon": "inv_misc_food_16",
+    "itemId": 2685,
+    "name": "Succulent Pork Ribs",
+    "stats": {
+      "Str": 5
+    },
+    "level": 15,
+    "desc": "+5 Strength",
+    "group": "food"
+  },
+  "item_3665": {
+    "id": "item_3665",
+    "category": "food",
+    "icon": "inv_egg_04",
+    "itemId": 3665,
+    "name": "Curiously Tasty Omelet",
+    "stats": {
+      "Sta": 5
+    },
+    "level": 15,
+    "desc": "+5 Stamina",
+    "group": "food"
+  },
+  "item_4952": {
+    "id": "item_4952",
+    "category": "food",
+    "icon": "inv_drink_04",
+    "itemId": 4952,
+    "name": "Stormstout",
+    "stats": {
+      "Str": 4,
+      "Int": -5
+    },
+    "level": 15,
+    "desc": "+4 Strength, -5 Intellect",
+    "group": "food"
+  },
+  "item_249867": {
+    "id": "item_249867",
+    "category": "food",
+    "icon": "inv_drink_15",
+    "itemId": 249867,
+    "name": "Root Tea",
+    "stats": {
+      "Healing": 11
+    },
+    "level": 15,
+    "desc": "+11 Healing",
+    "group": "food"
+  },
+  "item_249873": {
+    "id": "item_249873",
+    "category": "food",
+    "icon": "inv_drink_21_color01",
+    "itemId": 249873,
+    "name": "Mrrggl Smrrthle",
+    "stats": {
+      "Spi": 5
+    },
+    "level": 15,
+    "desc": "+5 Spirit",
+    "group": "food"
+  },
+  "item_5342": {
+    "id": "item_5342",
+    "category": "food",
+    "icon": "inv_drink_04",
+    "itemId": 5342,
+    "name": "Raptor Punch",
+    "stats": {
+      "Sta": -5,
+      "Int": 4
+    },
+    "level": 18,
+    "desc": "-5 Stamina, +4 Intellect",
+    "group": "food"
+  },
+  "item_4457": {
+    "id": "item_4457",
+    "category": "food",
+    "icon": "inv_misc_food_18",
+    "itemId": 4457,
+    "name": "Barbecued Buzzard Wing",
+    "stats": {
+      "Int": 10
+    },
+    "level": 25,
+    "desc": "+10 Intellect",
+    "group": "food"
+  },
+  "item_6038": {
+    "id": "item_6038",
+    "category": "food",
+    "icon": "inv_ammo_firetar",
+    "itemId": 6038,
+    "name": "Giant Clam Scorcho",
+    "stats": {
+      "Sta": 10
+    },
+    "level": 25,
+    "desc": "+10 Stamina",
+    "group": "food"
+  },
+  "item_8364": {
+    "id": "item_8364",
+    "category": "food",
+    "icon": "inv_misc_fish_02",
+    "itemId": 8364,
+    "name": "Mithril Head Trout",
+    "stats": {
+      "AP": 20
+    },
+    "level": 25,
+    "desc": "+20 Attack Power",
+    "group": "food"
+  },
+  "item_249868": {
+    "id": "item_249868",
+    "category": "food",
+    "icon": "inv_drink_15",
+    "itemId": 249868,
+    "name": "Triage Tea",
+    "stats": {
+      "Healing": 22
+    },
+    "level": 25,
+    "desc": "+22 Healing",
+    "group": "food"
+  },
+  "item_249874": {
+    "id": "item_249874",
+    "category": "food",
+    "icon": "inv_drink_15_color01",
+    "itemId": 249874,
+    "name": "Calcified Smoothie",
+    "stats": {
+      "Spi": 10
+    },
+    "level": 25,
+    "desc": "+10 Spirit",
+    "group": "food"
+  },
+  "item_250074": {
+    "id": "item_250074",
+    "category": "food",
+    "icon": "inv_misc_food_47",
+    "itemId": 250074,
+    "name": "Bear Brisket",
+    "stats": {
+      "Str": 10
+    },
+    "level": 25,
+    "desc": "+10 Strength",
+    "group": "food"
+  },
+  "item_274971": {
+    "id": "item_274971",
+    "category": "food",
+    "icon": "inv_misc_food_154_fish_77green",
+    "itemId": 274971,
+    "name": "Briny Seafood Stew",
+    "stats": {
+      "SP": 14
+    },
+    "level": 25,
+    "desc": "+14 Spell Damage",
+    "group": "food",
+    "damageOnly": true
+  },
+  "item_6887": {
+    "id": "item_6887",
+    "category": "food",
+    "icon": "inv_misc_fish_01",
+    "itemId": 6887,
+    "name": "Spotted Yellowtail",
+    "stats": {
+      "SP": 22
+    },
+    "level": 35,
+    "desc": "+22 Spell Damage",
+    "group": "food",
+    "damageOnly": true
+  },
+  "item_12212": {
+    "id": "item_12212",
+    "category": "food",
+    "icon": "inv_drink_17",
+    "itemId": 12212,
+    "name": "Jungle Stew",
+    "stats": {
+      "Agi": 15
+    },
+    "level": 35,
+    "desc": "+15 Agility",
+    "group": "food"
+  },
+  "item_13927": {
+    "id": "item_13927",
+    "category": "food",
+    "icon": "inv_misc_monsterhead_03",
+    "itemId": 13927,
+    "name": "Cooked Glossy Mightfish",
+    "stats": {
+      "AP": 30
+    },
+    "level": 35,
+    "desc": "+30 Attack Power",
+    "group": "food"
+  },
+  "item_13932": {
+    "id": "item_13932",
+    "category": "food",
+    "icon": "inv_misc_fish_19",
+    "itemId": 13932,
+    "name": "Poached Sunscale Salmon",
+    "stats": {
+      "AP": 40
+    },
+    "level": 35,
+    "desc": "+40 Attack Power",
+    "group": "food"
+  },
+  "item_249869": {
+    "id": "item_249869",
+    "category": "food",
+    "icon": "inv_drink_15",
+    "itemId": 249869,
+    "name": "Sunny Tea",
+    "stats": {
+      "Healing": 33
+    },
+    "level": 35,
+    "desc": "+33 Healing",
+    "group": "food"
+  },
+  "item_249875": {
+    "id": "item_249875",
+    "category": "food",
+    "icon": "inv_drink_21_color04",
+    "itemId": 249875,
+    "name": "Spicy Smoothie",
+    "stats": {
+      "Spi": 15
+    },
+    "level": 35,
+    "desc": "+15 Spirit",
+    "group": "food"
+  },
+  "item_250065": {
+    "id": "item_250065",
+    "category": "food",
+    "icon": "inv_misc_food_122_steak",
+    "itemId": 250065,
+    "name": "Savory Stag Sliders",
+    "stats": {
+      "Str": 15
+    },
+    "level": 35,
+    "desc": "+15 Strength",
+    "group": "food"
+  },
+  "item_286152": {
+    "id": "item_286152",
+    "category": "food",
+    "icon": "inv_misc_fish_04",
+    "itemId": 286152,
+    "name": "Plated Armorfish",
+    "stats": {
+      "Armor": 150
+    },
+    "level": 35,
+    "desc": "+150 Armor",
+    "group": "food"
+  },
+  "item_16971": {
+    "id": "item_16971",
+    "category": "food",
+    "icon": "inv_misc_shell_03",
+    "itemId": 16971,
+    "name": "Clamlette Surprise",
+    "stats": {
+      "Sta": 12,
+      "Spi": 12
+    },
+    "level": 40,
+    "desc": "+12 Stamina, +12 Spirit",
+    "group": "food"
+  },
+  "item_11950": {
+    "id": "item_11950",
+    "category": "food",
+    "icon": "inv_misc_food_58",
+    "itemId": 11950,
+    "name": "Windblossom Berries",
+    "stats": {
+      "Sta": 10
+    },
+    "level": 45,
+    "desc": "+10 Stamina",
+    "group": "food"
+  },
+  "item_13933": {
+    "id": "item_13933",
+    "category": "food",
+    "icon": "inv_drink_17",
+    "itemId": 13933,
+    "name": "Lobster Stew",
+    "stats": {
+      "SP": 28
+    },
+    "level": 45,
+    "desc": "+28 Spell Damage",
+    "group": "food",
+    "damageOnly": true
+  },
+  "item_13934": {
+    "id": "item_13934",
+    "category": "food",
+    "icon": "inv_misc_food_47",
+    "itemId": 13934,
+    "name": "Mightfish Steak",
+    "stats": {
+      "AP": 40
+    },
+    "level": 45,
+    "desc": "+40 Attack Power",
+    "group": "food"
+  },
+  "item_249870": {
+    "id": "item_249870",
+    "category": "food",
+    "icon": "inv_drink_15",
+    "itemId": 249870,
+    "name": "Sage's Tea",
+    "stats": {
+      "Healing": 44
+    },
+    "level": 45,
+    "desc": "+44 Healing",
+    "group": "food"
+  },
+  "item_249876": {
+    "id": "item_249876",
+    "category": "food",
+    "icon": "inv_drink_15_color04",
+    "itemId": 249876,
+    "name": "Wicked Smoothie",
+    "stats": {
+      "Spi": 20
+    },
+    "level": 45,
+    "desc": "+20 Spirit",
+    "group": "food"
+  },
+  "item_250066": {
+    "id": "item_250066",
+    "category": "food",
+    "icon": "inv_misc_food_meat_cooked_05",
+    "itemId": 250066,
+    "name": "Soaring Pamplona",
+    "stats": {
+      "Int": 20
+    },
+    "level": 45,
+    "desc": "+20 Intellect",
+    "group": "food"
+  },
+  "item_250068": {
+    "id": "item_250068",
+    "category": "food",
+    "icon": "inv_misc_food_cooked_braisedturtle",
+    "itemId": 250068,
+    "name": "Savory Turtle Stew",
+    "stats": {
+      "Sta": 20
+    },
+    "level": 45,
+    "desc": "+20 Stamina",
+    "group": "food"
+  },
+  "item_250069": {
+    "id": "item_250069",
+    "category": "food",
+    "icon": "inv_misc_food_meat_cooked_06",
+    "itemId": 250069,
+    "name": "Flank au Poivre",
+    "stats": {
+      "Agi": 20
+    },
+    "level": 45,
+    "desc": "+20 Agility",
+    "group": "food"
+  },
+  "item_19318": {
+    "id": "item_19318",
+    "category": "food",
+    "icon": "inv_drink_11",
+    "itemId": 19318,
+    "name": "Bottled Alterac Spring Water",
+    "stats": {
+      "Spi": 10
+    },
+    "level": 55,
+    "desc": "+10 Spirit",
+    "group": "food"
+  },
+  "item_955": {
+    "id": "item_955",
+    "category": "scroll",
+    "icon": "inv_scroll_01",
+    "itemId": 955,
+    "name": "Scroll of Intellect",
+    "stats": {
+      "Int": 4
+    },
+    "level": 5,
+    "desc": "+4 Intellect",
+    "group": "scroll 29/3"
+  },
+  "item_1180": {
+    "id": "item_1180",
+    "category": "scroll",
+    "icon": "inv_scroll_07",
+    "itemId": 1180,
+    "name": "Scroll of Stamina",
+    "stats": {
+      "Sta": 4
+    },
+    "level": 5,
+    "desc": "+4 Stamina",
+    "group": "scroll 29/2"
+  },
+  "item_954": {
+    "id": "item_954",
+    "category": "scroll",
+    "icon": "inv_scroll_02",
+    "itemId": 954,
+    "name": "Scroll of Strength",
+    "stats": {
+      "Str": 5
+    },
+    "level": 10,
+    "desc": "+5 Strength",
+    "group": "scroll 29/0"
+  },
+  "item_1181": {
+    "id": "item_1181",
+    "category": "scroll",
+    "icon": "inv_scroll_01",
+    "itemId": 1181,
+    "name": "Scroll of Spirit",
+    "stats": {
+      "Spi": 3
+    },
+    "level": 10,
+    "desc": "+3 Spirit",
+    "group": "scroll 29/4"
+  },
+  "item_1478": {
+    "id": "item_1478",
+    "category": "scroll",
+    "icon": "inv_scroll_07",
+    "itemId": 1478,
+    "name": "Scroll of Protection II",
+    "stats": {
+      "Armor": 120
+    },
+    "level": 15,
+    "desc": "+120 Armor",
+    "group": "scroll 674/1"
+  },
+  "item_1712": {
+    "id": "item_1712",
+    "category": "scroll",
+    "icon": "inv_scroll_01",
+    "itemId": 1712,
+    "name": "Scroll of Spirit II",
+    "stats": {
+      "Spi": 7
+    },
+    "level": 15,
+    "desc": "+7 Spirit",
+    "group": "scroll 29/4"
+  },
+  "item_1477": {
+    "id": "item_1477",
+    "category": "scroll",
+    "icon": "inv_scroll_02",
+    "itemId": 1477,
+    "name": "Scroll of Agility II",
+    "stats": {
+      "Agi": 9
+    },
+    "level": 25,
+    "desc": "+9 Agility",
+    "group": "scroll 29/1"
+  },
+  "item_277493": {
+    "id": "item_277493",
+    "category": "scroll",
+    "icon": "inv_10_inscription2_repcontracts_scroll_02_uprez_color1",
+    "itemId": 277493,
+    "name": "Scroll of Cat Familiar",
+    "stats": {
+      "Int": 12
+    },
+    "level": 25,
+    "desc": "+12 Intellect",
+    "group": "Familiar",
+    "classes": [
+      "mage"
+    ]
+  },
+  "item_4424": {
+    "id": "item_4424",
+    "category": "scroll",
+    "icon": "inv_scroll_01",
+    "itemId": 4424,
+    "name": "Scroll of Spirit III",
+    "stats": {
+      "Spi": 11
+    },
+    "level": 30,
+    "desc": "+11 Spirit",
+    "group": "scroll 29/4"
+  },
+  "item_10306": {
+    "id": "item_10306",
+    "category": "scroll",
+    "icon": "inv_scroll_01",
+    "itemId": 10306,
+    "name": "Scroll of Spirit IV",
+    "stats": {
+      "Spi": 15
+    },
+    "level": 45,
+    "desc": "+15 Spirit",
+    "group": "scroll 29/4"
+  },
+  "item_20744": {
+    "id": "item_20744",
+    "category": "oil",
+    "icon": "inv_poison_mindnumbing",
+    "itemId": 20744,
+    "name": "Minor Wizard Oil",
+    "stats": {
+      "SP": 8
+    },
+    "level": 5,
+    "desc": "+8 Spell Damage",
+    "group": "oil"
+  },
+  "item_8411": {
+    "id": "item_8411",
+    "category": "potion",
+    "icon": "inv_drink_12",
+    "itemId": 8411,
+    "name": "Lung Juice Cocktail",
+    "stats": {
+      "Sta": 25
+    },
+    "level": 45,
+    "desc": "+25 Stamina",
+    "group": "Zanza"
+  },
+  "item_8423": {
+    "id": "item_8423",
+    "category": "potion",
+    "icon": "inv_potion_32",
+    "itemId": 8423,
+    "name": "Cerebral Cortex Compound",
+    "stats": {
+      "Int": 25
+    },
+    "level": 45,
+    "desc": "+25 Intellect",
+    "group": "Zanza"
+  },
+  "item_8424": {
+    "id": "item_8424",
+    "category": "potion",
+    "icon": "inv_misc_food_30",
+    "itemId": 8424,
+    "name": "Gizzard Gum",
+    "stats": {
+      "Spi": 25
+    },
+    "level": 45,
+    "desc": "+25 Spirit",
+    "group": "Zanza"
+  },
+  "item_2458": {
+    "id": "item_2458",
+    "category": "potion",
+    "icon": "inv_potion_42",
+    "itemId": 2458,
+    "name": "Elixir of Minor Fortitude",
+    "stats": {
+      "HP": 27
+    },
+    "level": 2,
+    "desc": "+27 Health",
+    "group": "34/0"
+  },
+  "item_2454": {
+    "id": "item_2454",
+    "category": "potion",
+    "icon": "inv_potion_56",
+    "itemId": 2454,
+    "name": "Elixir of Minor Strength",
+    "stats": {
+      "Str": 4
+    },
+    "level": 5,
+    "desc": "+4 Strength",
+    "group": "29/0"
+  },
+  "item_5997": {
+    "id": "item_5997",
+    "category": "potion",
+    "icon": "inv_potion_63",
+    "itemId": 5997,
+    "name": "Elixir of Minor Defense",
+    "stats": {
+      "Armor": 50
+    },
+    "level": 5,
+    "desc": "+50 Armor",
+    "group": "674/1"
+  },
+  "item_247754": {
+    "id": "item_247754",
+    "category": "potion",
+    "icon": "inv_potion_106",
+    "itemId": 247754,
+    "name": "Minor Arcane Elixir",
+    "stats": {
+      "SP": 5
+    },
+    "level": 5,
+    "desc": "+5 Spell Damage",
+    "group": "13/126",
+    "damageOnly": true
+  },
+  "item_250330": {
+    "id": "item_250330",
+    "category": "potion",
+    "icon": "trade_alchemy_dpotion_a17",
+    "itemId": 250330,
+    "name": "Minor Cleric's Elixir",
+    "stats": {
+      "Healing": 10
+    },
+    "level": 5,
+    "desc": "+10 Healing",
+    "group": "135/126"
+  },
+  "item_250339": {
+    "id": "item_250339",
+    "category": "potion",
+    "icon": "trade_alchemy_dpotion_a12",
+    "itemId": 250339,
+    "name": "Minor Mageblood Elixir",
+    "stats": {
+      "MP5": 3
+    },
+    "level": 5,
+    "desc": "+3 Mana every 5 sec",
+    "group": "85/0"
+  },
+  "item_250344": {
+    "id": "item_250344",
+    "category": "potion",
+    "icon": "inv_potion_113",
+    "itemId": 250344,
+    "name": "Elixir of Minor Spirit",
+    "stats": {
+      "Spi": 3
+    },
+    "level": 5,
+    "desc": "+3 Spirit",
+    "group": "29/4"
+  },
+  "item_3382": {
+    "id": "item_3382",
+    "category": "potion",
+    "icon": "inv_potion_78",
+    "itemId": 3382,
+    "name": "Minor Troll's Blood Elixir",
+    "stats": {
+      "HP5": 2
+    },
+    "level": 8,
+    "desc": "+2 Health every 5 sec",
+    "group": "161/0"
+  },
+  "item_6373": {
+    "id": "item_6373",
+    "category": "potion",
+    "icon": "inv_potion_55",
+    "itemId": 6373,
+    "name": "Elixir of Fire Power",
+    "stats": {
+      "FireSP": 10
+    },
+    "level": 18,
+    "desc": "+10 Fire Damage",
+    "group": "13/4"
+  },
+  "item_250331": {
+    "id": "item_250331",
+    "category": "potion",
+    "icon": "inv_potion_128",
+    "itemId": 250331,
+    "name": "Lesser Cleric's Elixir",
+    "stats": {
+      "Healing": 20
+    },
+    "level": 25,
+    "desc": "+20 Healing",
+    "group": "135/126"
+  },
+  "item_250340": {
+    "id": "item_250340",
+    "category": "potion",
+    "icon": "inv_potion_126",
+    "itemId": 250340,
+    "name": "Lesser Mageblood Elixir",
+    "stats": {
+      "MP5": 6
+    },
+    "level": 25,
+    "desc": "+6 Mana every 5 sec",
+    "group": "85/0"
+  },
+  "item_250342": {
+    "id": "item_250342",
+    "category": "potion",
+    "icon": "inv_potion_107",
+    "itemId": 250342,
+    "name": "Lesser Arcane Elixir",
+    "stats": {
+      "SP": 15
+    },
+    "level": 25,
+    "desc": "+15 Spell Damage",
+    "group": "13/126",
+    "damageOnly": true
+  },
+  "item_250345": {
+    "id": "item_250345",
+    "category": "potion",
+    "icon": "inv_potion_114",
+    "itemId": 250345,
+    "name": "Elixir of Lesser Spirit",
+    "stats": {
+      "Spi": 6
+    },
+    "level": 25,
+    "desc": "+6 Spirit",
+    "group": "29/4"
+  },
+  "item_250353": {
+    "id": "item_250353",
+    "category": "potion",
+    "icon": "inv_potion_43",
+    "itemId": 250353,
+    "name": "Elixir of Lesser Intellect",
+    "stats": {
+      "Int": 6
+    },
+    "level": 25,
+    "desc": "+6 Intellect",
+    "group": "29/3"
+  },
+  "item_3826": {
+    "id": "item_3826",
+    "category": "potion",
+    "icon": "inv_potion_80",
+    "itemId": 3826,
+    "name": "Troll's Blood Elixir",
+    "stats": {
+      "HP5": 12
+    },
+    "level": 26,
+    "desc": "+12 Health every 5 sec",
+    "group": "161/0"
+  },
+  "item_8949": {
+    "id": "item_8949",
+    "category": "potion",
+    "icon": "inv_potion_93",
+    "itemId": 8949,
+    "name": "Elixir of Agility",
+    "stats": {
+      "Agi": 15
+    },
+    "level": 27,
+    "desc": "+15 Agility",
+    "group": "29/1"
+  },
+  "item_8951": {
+    "id": "item_8951",
+    "category": "potion",
+    "icon": "inv_potion_65",
+    "itemId": 8951,
+    "name": "Elixir of Defense",
+    "stats": {
+      "Armor": 250
+    },
+    "level": 29,
+    "desc": "+250 Armor",
+    "group": "674/1"
+  },
+  "item_13447": {
+    "id": "item_13447",
+    "category": "potion",
+    "icon": "inv_potion_29",
+    "itemId": 13447,
+    "name": "Elixir of the Sages",
+    "stats": {
+      "Int": 18,
+      "Spi": 18
+    },
+    "level": 38,
+    "desc": "+18 Intellect, +18 Spirit",
+    "group": "29/3"
+  },
+  "item_13453": {
+    "id": "item_13453",
+    "category": "potion",
+    "icon": "inv_potion_40",
+    "itemId": 13453,
+    "name": "Elixir of Brute Force",
+    "stats": {
+      "Str": 18,
+      "Sta": 18
+    },
+    "level": 45,
+    "desc": "+18 Strength, +18 Stamina",
+    "group": "29/0"
+  },
+  "item_250332": {
+    "id": "item_250332",
+    "category": "potion",
+    "icon": "inv_potion_139",
+    "itemId": 250332,
+    "name": "Cleric's Elixir",
+    "stats": {
+      "Healing": 30
+    },
+    "level": 45,
+    "desc": "+30 Healing",
+    "group": "135/126"
+  },
+  "item_250334": {
+    "id": "item_250334",
+    "category": "potion",
+    "icon": "inv_potion_44",
+    "itemId": 250334,
+    "name": "Elixir of Fortitude",
+    "stats": {
+      "HP": 200
+    },
+    "level": 45,
+    "desc": "+200 Health",
+    "group": "34/0"
+  },
+  "item_250346": {
+    "id": "item_250346",
+    "category": "potion",
+    "icon": "inv_potion_115",
+    "itemId": 250346,
+    "name": "Elixir of Spirit",
+    "stats": {
+      "Spi": 10
+    },
+    "level": 45,
+    "desc": "+10 Spirit",
+    "group": "29/4"
+  },
+  "item_250349": {
+    "id": "item_250349",
+    "category": "potion",
+    "icon": "inv_potion_58",
+    "itemId": 250349,
+    "name": "Elixir of Strength",
+    "stats": {
+      "Str": 10
+    },
+    "level": 45,
+    "desc": "+10 Strength",
+    "group": "29/0"
+  },
+  "item_250354": {
+    "id": "item_250354",
+    "category": "potion",
+    "icon": "inv_potion_44",
+    "itemId": 250354,
+    "name": "Elixir of Intellect",
+    "stats": {
+      "Int": 10
+    },
+    "level": 45,
+    "desc": "+10 Intellect",
+    "group": "29/3"
+  },
+  "item_250328": {
+    "id": "item_250328",
+    "category": "potion",
+    "icon": "inv_potion_166",
+    "itemId": 250328,
+    "name": "Elixir of Cunning",
+    "stats": {
+      "Agi": 25,
+      "Int": 25
+    },
+    "level": 55,
+    "desc": "+25 Agility, +25 Intellect",
+    "group": "29/1"
+  },
+  "item_250329": {
+    "id": "item_250329",
+    "category": "potion",
+    "icon": "trade_alchemy_dpotion_a25",
+    "itemId": 250329,
+    "name": "Elixir of the Phalanx",
+    "stats": {
+      "HP": 400,
+      "Armor": 500
+    },
+    "level": 55,
+    "desc": "+400 Health, +500 Armor",
+    "group": "34/0"
+  },
+  "item_250333": {
+    "id": "item_250333",
+    "category": "potion",
+    "icon": "inv_potion_150",
+    "itemId": 250333,
+    "name": "Greater Cleric's Elixir",
+    "stats": {
+      "Healing": 40
+    },
+    "level": 55,
+    "desc": "+40 Healing",
+    "group": "135/126"
+  },
+  "item_250335": {
+    "id": "item_250335",
+    "category": "potion",
+    "icon": "inv_potion_45",
+    "itemId": 250335,
+    "name": "Elixir of Greater Fortitude",
+    "stats": {
+      "HP": 400
+    },
+    "level": 55,
+    "desc": "+400 Health",
+    "group": "34/0"
+  },
+  "item_250336": {
+    "id": "item_250336",
+    "category": "potion",
+    "icon": "trade_alchemy_dpotion_a22",
+    "itemId": 250336,
+    "name": "Elixir of Wicked Regeneration",
+    "stats": {
+      "MP5": 10,
+      "HP5": 9
+    },
+    "level": 55,
+    "desc": "+10 Mana every 5 sec, +9 Health every 5 sec",
+    "group": "161/0"
+  },
+  "item_250337": {
+    "id": "item_250337",
+    "category": "potion",
+    "icon": "inv_potion_164",
+    "itemId": 250337,
+    "name": "Elixir of the Owl",
+    "stats": {
+      "Int": 25,
+      "Crit": 2
+    },
+    "level": 55,
+    "desc": "+25 Intellect, +2% Critical Strike",
+    "group": "290/0"
+  },
+  "item_250338": {
+    "id": "item_250338",
+    "category": "potion",
+    "icon": "inv_potion_165",
+    "itemId": 250338,
+    "name": "Elixir of Sages",
+    "stats": {
+      "Spi": 25,
+      "Crit": 2
+    },
+    "level": 55,
+    "desc": "+25 Spirit, +2% Critical Strike",
+    "group": "290/0"
+  },
+  "item_250341": {
+    "id": "item_250341",
+    "category": "potion",
+    "icon": "inv_potion_168",
+    "itemId": 250341,
+    "name": "Greater Mageblood Elixir",
+    "stats": {
+      "MP5": 20
+    },
+    "level": 55,
+    "desc": "+20 Mana every 5 sec",
+    "group": "85/0"
+  },
+  "item_250343": {
+    "id": "item_250343",
+    "category": "potion",
+    "icon": "inv_potion_97",
+    "itemId": 250343,
+    "name": "Elixir of Nature Power",
+    "stats": {
+      "NatureSP": 40
+    },
+    "level": 55,
+    "desc": "+40 Nature Damage",
+    "group": "13/8"
+  },
+  "item_250347": {
+    "id": "item_250347",
+    "category": "potion",
+    "icon": "inv_potion_116",
+    "itemId": 250347,
+    "name": "Elixir of Greater Spirit",
+    "stats": {
+      "Spi": 18
+    },
+    "level": 55,
+    "desc": "+18 Spirit",
+    "group": "29/4"
+  },
+  "item_250350": {
+    "id": "item_250350",
+    "category": "potion",
+    "icon": "inv_potion_161",
+    "itemId": 250350,
+    "name": "Elixir of Ferocity",
+    "stats": {
+      "Str": 18,
+      "Agi": 18
+    },
+    "level": 55,
+    "desc": "+18 Strength, +18 Agility",
+    "group": "29/0"
+  },
+  "item_250351": {
+    "id": "item_250351",
+    "category": "potion",
+    "icon": "inv_potion_160",
+    "itemId": 250351,
+    "name": "Elixir of the Grizzly",
+    "stats": {
+      "Str": 25,
+      "Crit": 2
+    },
+    "level": 55,
+    "desc": "+25 Strength, +2% Critical Strike",
+    "group": "290/0"
+  },
+  "item_274947": {
+    "id": "item_274947",
+    "category": "oil",
+    "icon": "inv_10_inscription2_repcontracts_scroll_02_uprez_color2",
+    "itemId": 274947,
+    "name": "Scroll of Imbue Lesser Flame",
+    "stats": {
+      "FireSP": 4
+    },
+    "level": 5,
+    "desc": "+4 Fire Damage",
+    "group": "weapon_imbue",
+    "classes": [
+      "mage"
+    ]
+  },
+  "item_277485": {
+    "id": "item_277485",
+    "category": "oil",
+    "icon": "inv_10_inscription2_repcontracts_scroll_02_uprez",
+    "itemId": 277485,
+    "name": "Scroll of Imbue Frost",
+    "stats": {
+      "FrostSP": 8
+    },
+    "level": 16,
+    "desc": "+8 Frost Damage",
+    "group": "weapon_imbue",
+    "classes": [
+      "mage"
+    ]
+  },
+  "item_277494": {
+    "id": "item_277494",
+    "category": "oil",
+    "icon": "inv_10_inscription2_repcontracts_scroll_02_uprez_color4",
+    "itemId": 277494,
+    "name": "Scroll of Imbue Accuracy",
+    "stats": {
+      "Hit": 0.5
+    },
+    "level": 25,
+    "desc": "+0.5% Hit",
+    "group": "weapon_imbue",
+    "classes": [
+      "mage"
+    ]
+  },
+  "item_277497": {
+    "id": "item_277497",
+    "category": "oil",
+    "icon": "inv_10_inscription2_repcontracts_scroll_02_uprez_color2",
+    "itemId": 277497,
+    "name": "Scroll of Imbue Flame",
+    "stats": {
+      "FireSP": 12
+    },
+    "level": 25,
+    "desc": "+12 Fire Damage",
+    "group": "weapon_imbue",
+    "classes": [
+      "mage"
+    ]
+  },
+  "item_1254": {
+    "id": "item_1254",
+    "category": "oil",
+    "icon": "inv_misc_gem_bloodstone_02",
+    "itemId": 1254,
+    "name": "Lesser Firestone",
+    "stats": {
+      "FireSP": 10,
+      "Crit": 1
+    },
+    "level": 28,
+    "desc": "+10 Fire Damage, +1% Critical Strike",
+    "group": "weapon_imbue",
+    "classes": [
+      "warlock"
+    ]
+  },
+  "item_5522": {
+    "id": "item_5522",
+    "category": "oil",
+    "icon": "inv_misc_gem_sapphire_01",
+    "itemId": 5522,
+    "name": "Spellstone",
+    "stats": {
+      "ShadowSP": 14
+    },
+    "level": 36,
+    "desc": "+14 Shadow Damage",
+    "group": "weapon_imbue",
+    "classes": [
+      "warlock"
+    ]
+  },
+  "item_13699": {
+    "id": "item_13699",
+    "category": "oil",
+    "icon": "inv_misc_gem_bloodstone_02",
+    "itemId": 13699,
+    "name": "Firestone",
+    "stats": {
+      "FireSP": 14,
+      "Crit": 1
+    },
+    "level": 36,
+    "desc": "+14 Fire Damage, +1% Critical Strike",
+    "group": "weapon_imbue",
+    "classes": [
+      "warlock"
+    ]
+  },
+  "item_13700": {
+    "id": "item_13700",
+    "category": "oil",
+    "icon": "inv_misc_gem_bloodstone_02",
+    "itemId": 13700,
+    "name": "Greater Firestone",
+    "stats": {
+      "FireSP": 17,
+      "Crit": 2
+    },
+    "level": 46,
+    "desc": "+17 Fire Damage, +2% Critical Strike",
+    "group": "weapon_imbue",
+    "classes": [
+      "warlock"
+    ]
+  },
+  "item_277500": {
+    "id": "item_277500",
+    "category": "oil",
+    "icon": "inv_10_inscription2_repcontracts_scroll_02_uprez_color2",
+    "itemId": 277500,
+    "name": "Scroll of Imbue Greater Flame",
+    "stats": {
+      "FireSP": 20
+    },
+    "level": 46,
+    "desc": "+20 Fire Damage",
+    "group": "weapon_imbue",
+    "classes": [
+      "mage"
+    ]
+  },
+  "item_277501": {
+    "id": "item_277501",
+    "category": "oil",
+    "icon": "inv_10_inscription2_repcontracts_scroll_02_uprez",
+    "itemId": 277501,
+    "name": "Scroll of Imbue Greater Frost",
+    "stats": {
+      "FrostSP": 20
+    },
+    "level": 46,
+    "desc": "+20 Frost Damage",
+    "group": "weapon_imbue",
+    "classes": [
+      "mage"
+    ]
+  },
+  "item_277502": {
+    "id": "item_277502",
+    "category": "oil",
+    "icon": "inv_10_inscription2_repcontracts_scroll_02_uprez_color4",
+    "itemId": 277502,
+    "name": "Scroll of Imbue Precision",
+    "stats": {
+      "Crit": 1
+    },
+    "level": 46,
+    "desc": "+1% Critical Strike",
+    "group": "weapon_imbue",
+    "classes": [
+      "mage"
+    ]
+  },
+  "item_277503": {
+    "id": "item_277503",
+    "category": "oil",
+    "icon": "inv_10_inscription2_repcontracts_scroll_02_uprez_color2",
+    "itemId": 277503,
+    "name": "Scroll of Imbue Spellbreak",
+    "stats": {
+      "FireSP": 4
+    },
+    "level": 46,
+    "desc": "+4 Fire Damage",
+    "group": "weapon_imbue",
+    "classes": [
+      "mage"
+    ]
+  },
+  "item_13602": {
+    "id": "item_13602",
+    "category": "oil",
+    "icon": "inv_misc_gem_sapphire_01",
+    "itemId": 13602,
+    "name": "Greater Spellstone",
+    "stats": {
+      "ShadowSP": 17
+    },
+    "level": 48,
+    "desc": "+17 Shadow Damage",
+    "group": "weapon_imbue",
+    "classes": [
+      "warlock"
+    ]
+  },
+  "item_13701": {
+    "id": "item_13701",
+    "category": "oil",
+    "icon": "inv_misc_gem_bloodstone_02",
+    "itemId": 13701,
+    "name": "Major Firestone",
+    "stats": {
+      "FireSP": 21,
+      "Crit": 2
+    },
+    "level": 56,
+    "desc": "+21 Fire Damage, +2% Critical Strike",
+    "group": "weapon_imbue",
+    "classes": [
+      "warlock"
+    ]
+  },
+  "item_13603": {
+    "id": "item_13603",
+    "category": "oil",
+    "icon": "inv_misc_gem_sapphire_01",
+    "itemId": 13603,
+    "name": "Major Spellstone",
+    "stats": {
+      "ShadowSP": 21
+    },
+    "level": 60,
+    "desc": "+21 Shadow Damage",
+    "group": "weapon_imbue",
+    "classes": [
+      "warlock"
+    ]
   }
 }
