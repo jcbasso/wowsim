@@ -165,6 +165,17 @@ const features = [
     none(wrong, `differences (${got.message})`); noErrors(p); await p.close();
     return `level ${c.level} ${c.class}`;
   }],
+  ['armory without gear: asks again, and keeps the current setup if it stays empty', async () => {
+    const c = JSON.parse(fs.readFileSync(new URL('./character.json', import.meta.url))), p = await visit({});
+    const load = (empties) => p.run(async (d, empties) => {
+      const real = window.fetch; let asked = 0; window.fetch = (u, ...rest) => String(u).includes('/character?') ? Promise.resolve(new Response(JSON.stringify(asked++ < empties ? { ...d, gear: {} } : d))) : real(u, ...rest);
+      openArmoryImportModal(); document.getElementById('ws-direct-armory-name').value = d.firstName; document.getElementById('ws-direct-armory-realm').value = d.surname; document.getElementById('ws-btn-direct-armory-fetch').click();
+      const until = Date.now() + 15000, button = document.getElementById('ws-btn-direct-armory-fetch'); do await new Promise(r => setTimeout(r, 100)); while (button.disabled && Date.now() < until);
+      window.fetch = real; return { asked, message: document.getElementById('ws-direct-armory-status').innerText, head: currentGear.head, all: JSON.stringify(currentGear) };
+    }, c, empties);
+    const before = await p.run('JSON.stringify(currentGear)'), never = await load(99); must(/no gear/.test(never.message) && never.all === before, `an empty answer changed the gear or said "${never.message}"`);
+    const second = await load(1); await settle(p); must(second.asked === 2 && second.head === c.gear.head, `asked ${second.asked} times, head ${second.head}: ${second.message}`); noErrors(p); await p.close();
+  }],
   ["import the addon's saved file, and refuse one without gear", async () => {
     const c = JSON.parse(fs.readFileSync(new URL('./character.json', import.meta.url))), p = await visit({});
     const lua = (v) => v && typeof v === 'object' ? '{\n' + Object.entries(v).map(([k, x]) => `["${k}"] = ${lua(x)},\n`).join('') + '}' : JSON.stringify(v);

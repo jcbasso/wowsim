@@ -26676,10 +26676,19 @@
 
       try {
         const endpoint = `${WS_ARMORY_WORKER_URL}/character?region=${encodeURIComponent(region)}&name=${encodeURIComponent(name)}&surname=${encodeURIComponent(surname)}`;
-        const resp = await fetch(endpoint);
-        const payload = await resp.json();
-        if (!resp.ok || payload.error) {
-          throw new Error(payload.error || `HTTP ${resp.status}`);
+        // The armory sometimes answers without any gear for a moment. Ask again before believing it.
+        let payload;
+        for (let attempt = 1; attempt <= 3; attempt++) {
+          if (attempt > 1) await new Promise(r => setTimeout(r, 1500));
+          const resp = await fetch(endpoint);
+          payload = await resp.json();
+          if (!resp.ok || payload.error) {
+            throw new Error(payload.error || `HTTP ${resp.status}`);
+          }
+          if (Object.keys(payload.gear || {}).length) break;
+        }
+        if (!Object.keys(payload.gear || {}).length) {
+          throw new Error(`the armory sent no gear for ${payload.name || name}. Your current setup was kept. Please try again in a few minutes.`);
         }
         const urlInput = document.getElementById('armory-url-input');
         const jsonInput = document.getElementById('armory-json-input');
