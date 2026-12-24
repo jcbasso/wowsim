@@ -1,0 +1,147 @@
+"""Add items missing from catalog_full.json, from a wowsims/forever checkout.
+
+    python sync_upstream_items.py <path to wowsims/forever>
+
+Adds only items of the current phase that have a known source. Existing items are never changed, since the
+catalogue was checked against Wowhead. PvP rank gear is left out: the catalogue has its "Premier" versions.
+"""
+import json
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+CATALOG = os.path.join(HERE, 'catalog_full.json')
+QUALITY = {0: 'poor', 1: 'common', 2: 'uncommon', 3: 'rare', 4: 'epic', 5: 'legendary'}
+CLASS_SIDE = {1: 1, 2: 2}
+STATS = {0: 'Str', 1: 'Agi', 2: 'Sta', 3: 'Int', 6: 'ArcaneSP', 7: 'FireSP', 8: 'FrostSP', 9: 'HolySP', 10: 'NatureSP',
+         11: 'ShadowSP', 12: 'SpellPen', 13: 'Spi', 14: 'AP', 16: 'FeralAP', 17: 'Hit', 18: 'Crit', 21: 'Exp', 22: 'Def', 23: 'Block',
+         24: 'BlockValue', 25: 'Dodge', 26: 'Parry', 28: 'BonusArmor', 29: 'HP', 31: 'MP5', 32: 'ArcaneResist', 33: 'FireResist',
+         34: 'FrostResist', 35: 'NatureResist', 36: 'ShadowResist', 39: 'HP5'}
+PER_PERCENT = {'Hit': 10, 'Crit': 14, 'Exp': 10, 'Dodge': 12, 'Parry': 15, 'Block': 5}
+# upstream item type -> slot, display name, item subclass (None = armor type), inventory type
+ARMOR = {1: ('head', 'Head', None, 1), 2: ('neck', 'Neck', -3, 2), 3: ('shoulders', 'Shoulders', None, 3), 4: ('back', 'Back', -6, 16),
+         5: ('chest', 'Chest', None, 5), 6: ('wrist', 'Wrist', None, 9), 7: ('hands', 'Hands', None, 10), 8: ('waist', 'Waist', None, 6),
+         9: ('legs', 'Legs', None, 7), 10: ('feet', 'Feet', None, 8), 11: ('finger', 'Finger', -2, 11), 12: ('trinket', 'Trinket', -4, 12)}
+ONE_HAND = {1: (0, 'One-Handed Axe'), 2: (15, 'Dagger'), 3: (13, 'Fist Weapon'), 4: (4, 'One-Handed Mace'), 9: (7, 'One-Handed Sword')}
+TWO_HAND = {1: (1, 'Two-Handed Axe'), 4: (5, 'Two-Handed Mace'), 6: (6, 'Polearm'), 8: (10, 'Staff'), 9: (8, 'Two-Handed Sword')}
+RANGED = {1: (2, 'Bow', 15), 2: (18, 'Crossbow', 26), 3: (3, 'Gun', 26), 4: (16, 'Thrown', 25), 5: (19, 'Wand', 26),
+          6: (8, 'Idol', 28), 7: (7, 'Libram', 28), 8: (9, 'Totem', 28)}
+ARMOR_TYPES = {1: 'Cloth', 2: 'Leather', 3: 'Mail', 4: 'Plate'}
+
+
+def placement(it):
+    """(slots, itemClass, subclass, invType, slotName, weaponTypeName) or None."""
+    kind, hand, weapon = it.get('type'), it.get('handType'), it.get('weaponType')
+    if kind in ARMOR:
+        slot, label, sub, inv = ARMOR[kind]
+        return [slot], 4, sub if sub is not None else it.get('armorType', 5), inv, label, None
+    if kind == 13:
+        if weapon == 5:
+            return ['offhand'], 4, -5, 23, 'Held In Off-Hand', None
+        if weapon == 7:
+            return ['offhand'], 4, 6, 14, 'Shield', None
+        if hand == 4:
+            return (['mainhand'], 2, TWO_HAND[weapon][0], 17, 'Two-Hand', TWO_HAND[weapon][1]) if weapon in TWO_HAND else None
+        if weapon in ONE_HAND:
+            slots, inv, label = {1: (['mainhand'], 21, 'Main Hand'), 2: (['mainhand', 'offhand'], 13, 'One-Hand'),
+                                 3: (['offhand'], 22, 'Off Hand')}.get(hand, (['mainhand'], 21, 'Main Hand'))
+            return slots, 2, ONE_HAND[weapon][0], inv, label, ONE_HAND[weapon][1]
+    if kind == 14 and it.get('rangedWeaponType') in RANGED:
+        sub, label, inv = RANGED[it['rangedWeaponType']]
+        return ['relic'], 2 if inv != 28 else 4, sub, inv, label, label if inv != 28 else None
+    return None
+
+
+def stats_of(scaling):
+    raw = {int(k): v for k, v in scaling.get('stats', {}).items() if v}
+    out = {}
+    heal, dmg = raw.get(4, 0), raw.get(5, 0)
+    if heal == dmg and heal:  # SP raises both; the catalogue keeps uneven amounts apart
+        out['SP'] = heal
+    else:
+        out.update({k: v for k, v in (('SpellDmg', dmg), ('Healing', heal)) if v})
+    for i, v in sorted(raw.items()):
+        if i in STATS:
+            v = v / PER_PERCENT.get(STATS[i], 1)
+            out[STATS[i]] = int(v) if v == int(v) else round(v, 2)
+    return out
+
+
+def source_of(it, zones, npcs, factions, professions, standings, min_lvl):
+    src = it['sources'][0]
+    kind = next(iter(src))
+    s = src[kind]
+    bop = it.get('bindType') == 1
+    row = dict(cat='world', minLvl=min_lvl, side=CLASS_SIDE.get(it.get('factionRestriction')), bop=bop)
+    zone = zones.get(s.get('zoneId'), '')
+    who = npcs.get(s.get('npcId'), '') or s.get('npcName', '') or s.get('otherName', '')
+    where = f'{zone} ({who})' if zone and who else zone or who or 'Unknown'
+    if kind == 'drop':
+        cat, label, word = {2: ('raid', 'Raid Drop', 'Raid'), 1: ('dungeon', 'Dungeon Drop', 'Dungeon')}.get(s.get('difficulty'), ('world', 'World Drop', 'World'))
+        row.update(cat=cat, label=label, detail=f'{word}: {where}')
+    elif kind == 'quest':
+        raid = min_lvl >= 60 and it.get('quality', 0) >= 4
+        row.update(cat='raid' if raid else 'quest', questId=s.get('id'), qReqLvl=min_lvl, qLvl=min_lvl, reqClass=None, reqRace=None, bop=True,
+                   label='Raid Quest' if raid else 'Quest', detail=f"Quest: {s.get('name', 'Unknown')} (Lvl {min_lvl})")
+        if s.get('faction') in (1, 2) and len(it['sources']) == 1:
+            row['side'] = s['faction']
+    elif kind == 'crafted':
+        prof = professions.get(s.get('profession'), 'Unknown')
+        skill = min(300, max(1, min_lvl * 5))  # not in the data; good enough for the profession filter
+        row.update(cat='crafted', prof=prof.lower(), skill=skill, label=f'Crafted ({prof})', detail=f'Crafted: {prof}')
+    elif kind == 'rep':
+        fac = factions.get(s.get('repFactionId'), 'Unknown')
+        standing = standings.get(s.get('repLevel'), 'Unknown')
+        row.update(cat='rep', bop=True, repFaction=fac, repStanding=standing, label='Reputation', detail=f'{fac} ({standing})')
+    else:
+        row.update(cat='vendor', repFaction=None, repStanding=None, label='Vendor', detail=f'Vendor: {where}')
+    return row
+
+
+def main():
+    root = sys.argv[1]
+    db = json.load(open(os.path.join(root, 'assets/database/db.json'), encoding='utf8'))
+    proto = open(os.path.join(root, 'proto/common.proto'), encoding='utf8').read()
+    proto += open(os.path.join(root, 'proto/ui.proto'), encoding='utf8').read()
+    enum = lambda name, prefix: {int(b): a for a, b in re.findall(prefix + r'(\w+)\s*= (\d+);', re.search(r'enum ' + name + r' \{(.*?)\n\}', proto, re.S)[1])}
+    professions, standings = enum('Profession', ''), enum('RepLevel', 'RepLevel')
+    zones, npcs, factions = ({x['id']: x['name'] for x in db[k]} for k in ('zones', 'npcs', 'factions'))
+    catalog = json.load(open(CATALOG, encoding='utf8'))
+    have = {i['id'] for rows in catalog.values() for i in rows}
+    added = 0
+    for it in db['items']:
+        if it['id'] in have or it.get('phase') != 1 or not it.get('sources') or any('pvp' in s for s in it['sources']):
+            continue
+        place = placement(it)
+        if not place:
+            continue
+        slots, item_class, sub, inv, slot_name, weapon_name = place
+        sc = it['scalingOptions']['0']
+        ilvl, req = sc.get('ilvl', 1), it.get('reqLvl', 0)
+        min_lvl = req if req > 1 else max(1, min(60, ilvl - 5))
+        stats, armor = stats_of(sc), sc.get('stats', {}).get('27', 0)
+        speed, lo, hi = it.get('weaponSpeed', 0), sc.get('weaponDamageMin', 0), sc.get('weaponDamageMax', 0)
+        dps = round((lo + hi) / 2 / speed, 2) if speed else 0
+        src = source_of(it, zones, npcs, factions, professions, standings, min_lvl)
+        parts = [f'{speed:.2f}s ({lo}-{hi}) [{dps:.1f} DPS]'] if speed else []
+        parts += [f'{armor} Armor'] if armor else []
+        parts += [f"+{v}{'%' if k in PER_PERCENT else ''} {k}" for k, v in stats.items()]
+        row = dict(id=it['id'], name=it['name'], quality=QUALITY[it.get('quality', 1)], icon=it.get('icon', 'inv_misc_questionmark'), ilvl=ilvl,
+                   reqLvl=min_lvl, itemReqLvl=req, summary=', '.join(parts), armor=armor, speed=speed, dmgMin=lo, dmgMax=hi, dps=dps,
+                   parsedStats=stats, itemClass=item_class, subclass=sub, invType=inv, armorType=ARMOR_TYPES.get(it.get('armorType'), ''),
+                   slotName=slot_name, weaponTypeName=weapon_name, source=src['label'], sourceCategory=src['cat'], sourceLabel=src['label'],
+                   sourceDetail=src['detail'], obtainSources=[src], isCustom=it['id'] > 200000, is2H=inv == 17, isShield=inv == 14,
+                   isUnique=bool(it.get('unique')), limitCategory=it.get('limitCategory'), notTank=False, isBoP=it.get('bindType') == 1,
+                   isBoE=it.get('bindType') == 2, classAllowlist=it.get('classAllowlist'), raceMask=None, factionRestriction=it.get('factionRestriction'),
+                   requiredProfessionName=None, requiredProfessionSkill=None, craftedProfession=src.get('prof'), craftedSkill=src.get('skill'))
+        for slot in slots:
+            catalog[slot].append({**row, 'slot': slot})
+        added += 1
+    with open(CATALOG, 'w', encoding='utf8', newline='') as f:
+        f.write(json.dumps(catalog, ensure_ascii=False))
+    print(f'{added} items added')
+
+
+if __name__ == '__main__':
+    main()
