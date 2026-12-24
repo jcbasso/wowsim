@@ -1,4 +1,4 @@
-"""Regenerate the spell ranks, weapon imbues, target armor, mana recovery and consumables from wowsims/forever.
+"""Regenerate the spell ranks, talents, weapon imbues, creature stats, mana recovery and consumables from wowsims/forever.
 
 Usage:  python sync_upstream_spells.py <path to a wowsims/forever checkout>
 
@@ -271,6 +271,126 @@ def creature_armor(root):
     return [0] + [r4(float(a)) for _, a in sorted(((int(l), a) for l, a in pairs)) if int(_) <= 63]
 
 
+# Spell modifiers a talent puts on named abilities: (aura, SpellModOp) -> field in TALENT_EFFECTS
+MODS = {
+    ('ADD_FLAT_MODIFIER', 0): 'dmgPct', ('ADD_PCT_MODIFIER', 0): 'dmgPct', ('ADD_PCT_MODIFIER', 22): 'dotPct',
+    ('ADD_FLAT_MODIFIER', 7): 'crit', ('ADD_PCT_MODIFIER', 15): 'critBonus', ('ADD_FLAT_MODIFIER', 16): 'hit',
+    ('ADD_FLAT_MODIFIER', 10): 'castMs', ('ADD_FLAT_MODIFIER', 11): 'cdMs', ('ADD_PCT_MODIFIER', 11): 'cdPct',
+    ('ADD_FLAT_MODIFIER', 14): 'cost', ('ADD_PCT_MODIFIER', 14): 'costPct', ('ADD_FLAT_MODIFIER', 1): 'durMs',
+    ('ADD_PCT_MODIFIER', 1): 'durPct', ('ADD_FLAT_MODIFIER', 21): 'gcdMs',
+}
+# Passive auras the engine reads, with what their misc value selects
+AURAS = {
+    'MOD_TOTAL_STAT_PERCENTAGE': 'statPct', 'MOD_CRIT_PCT': 'crit', 'MOD_WEAPON_CRIT_PERCENT': 'meleeCrit',
+    'MOD_HIT_CHANCE': 'meleeHit', 'MOD_SPELL_HIT_CHANCE': 'spellHit', 'MOD_DAMAGE_PERCENT_DONE': 'schoolPct',
+    'MOD_PARRY_PERCENT': 'parry', 'MOD_DODGE_PERCENT': 'dodge', 'MOD_BLOCK_PERCENT': 'block', 'MOD_SKILL': 'skill',
+    'MOD_SPELL_DAMAGE_OF_STAT_PERCENT': 'spFromStat', 'MOD_SPELL_HEALING_OF_STAT_PERCENT': 'healFromStat',
+    'MOD_ATTACK_POWER_OF_STAT_PERCENT': 'apFromStat', 'MOD_RANGED_ATTACK_POWER_OF_STAT_PERCENT': 'rapFromStat',
+    'MOD_ARMOR_PCT_FROM_STAT': 'armorFromStat', 'MOD_INCREASE_HEALTH_PERCENT': 'healthPct', 'MOD_MAX_POWER_PCT': 'manaPct',
+    'MOD_MANA_REGEN_INTERRUPT': 'castingRegen', 'MOD_OFFHAND_DAMAGE_PCT': 'offhandPct', 'MOD_BASE_RESISTANCE_PCT': 'armorPct',
+    'MOD_BLOCK_VALUE_PCT': 'blockValuePct', 'MOD_DAMAGE_PERCENT_TAKEN': 'takenPct', 'MOD_EXPERTISE': 'expertise',
+    'MOD_INCREASE_ENERGY': 'energy', 'SPELL_AURA_MOD_ARMOR_PENETRATION_PCT': 'armorPen', 'MOD_THREAT': 'threatPct',
+}
+# Damage that comes from a triggered spell carries that spell's class flags, not the button's
+TRIGGERED = {'searing_totem': 'SearingTotemTriggered', 'magma_totem': 'MagmaTotemTriggered', 'fire_nova_totem': 'FireNovaTriggered',
+             'lightning_shield': 'LightningShieldTriggered', 'consecration': 'ConsecrationTriggered'}
+
+
+def talents(root, ladders):
+    """Every talent's values per rank, and what they change, from the talent spells in upstream's game data."""
+    src = open(os.path.join(root, 'sim/core/spelldata/spells_auto_gen.go'), encoding='utf8').read()
+    curves = {int(m[1]): [[float(x) for x in r.split(',')] for r in re.findall(r'\{([-\d., e]+)\}', m[2])]
+              for m in re.finditer(r'^\t(\d+):\s*\{(.*)\},?.*$', src[src.index('var generatedCurves'):], re.M)}
+    raw = {int(m[1]): m[2] for m in re.finditer(
+        r'^\t\{ID: (\d+), Name: "(?:[^"\\]|\\.)*"(.*?)(?=^\t\{ID: |\Z|^\})', src, re.S | re.M)}
+
+    def flags(text):
+        m = re.search(r'ClassFlags: core.ClassFlags\{Family: (\d+)(?:, Mask: \[4\]uint32\{([^}]*)\})?', text)
+        words = [0] * 4
+        for i, part in enumerate((m[2] or '').split(',') if m else []):
+            if ':' in part:
+                a, b = part.split(':')
+                words[int(a)] = int(b, 0)
+            elif part.strip():
+                words[i] = int(part, 0)
+        return (int(m[1]) if m else 0), words
+
+    head = lambda sid: raw[sid].split('Effects:')[0]
+    data = json.load(open(os.path.join(HERE, 'talents_data.json'), encoding='utf8'))
+    out = {}
+    for cls, trees in data.items():
+        abilities = {}
+        for item in re.split(r'[|\n]', MAP[cls]):
+            key, ladder, _ = item.split()
+            ids = [ladders[cls + '.' + ladder][-1]]
+            if key in TRIGGERED:
+                ids.append(ladders[cls + '.' + TRIGGERED[key]][-1])
+            abilities[key] = [flags(head(i)) for i in ids]
+        out[cls] = {}
+        for ti, tree in enumerate(trees):
+            for idx, t in enumerate(tree['talents']):
+                body = raw.get(t['spellId'])
+                if body is None:
+                    print('no upstream data for talent', cls, t['fieldName'])
+                    continue
+                h, n = head(t['spellId']), t['maxPoints']
+                attr = re.search(r'Attr: \[17\]uint32\{0: (0x[0-9a-f]+)', h)
+                row = dict(at=[ti, idx], v=[], mods=[], auras=[])
+                passive = bool(attr and int(attr[1], 16) & 0x40) or t['fieldName'] == 'shadowform'
+                if not passive:
+                    row.update(cd=r4(max(num(h, 'CooldownMs'), num(h, 'CategoryCooldownMs')) / 1000), dur=r4(max(0, num(h, 'DurationMs')) / 1000))
+                if num(h, 'EquipClass'):
+                    row['equip'] = [int(num(h, 'EquipClass')), int(num(h, 'EquipSubclass')), int(num(h, 'EquipInvType'))]
+                lines = [l for l in body.split('\n') if l.strip().startswith('{ID:')]
+                for j, line in enumerate(lines):
+                    curve = curves.get(t['spellId'], [])
+                    vals = [r4(x) for x in (curve[j] if j < len(curve) else [num(line, 'BasePoints')] * n)]
+                    vals += [vals[-1]] * (n - len(vals))
+                    row['v'].append(vals)
+                    aura = re.search(r'Aura: dbcenums\.A_(\w+)', line)
+                    aura, misc, misc2 = aura[1] if aura else '', int(num(line, 'Misc')), int(num(line, 'Misc2'))
+                    if not passive:
+                        continue
+                    if (aura, misc) in MODS:
+                        fam, mask = flags(line)
+                        hit = [k for k, fl in abilities.items() if any(fam == f and any(a & b for a, b in zip(mask, w)) for f, w in fl)]
+                        if hit:
+                            row['mods'].append([MODS[aura, misc], vals, hit])
+                    elif aura in AURAS:
+                        row['auras'].append([AURAS[aura], misc2 if aura in ('MOD_TOTAL_STAT_PERCENTAGE',) else misc, vals]
+                                            + ([misc2] if aura == 'MOD_SPELL_DAMAGE_OF_STAT_PERCENT' else []))
+                    elif aura == 'MOD_POWER_COST_SCHOOL_PCT':
+                        row['mods'].append(['costPct', vals, [k for k in abilities if k.startswith(('shadow', 'mind', 'devouring'))]])
+                out[cls][t['fieldName']] = {k: v for k, v in row.items() if v or k in ('at',)}
+    return out
+
+
+def talent_ranks(spells, ladders):
+    """Level-ranked spells that only exist through a talent, an aspect or a pet."""
+    def rows(name, fn):
+        return [dict(minLvl=max(1, s['lvl']), **fn(s)) for s in sorted((spells[i] for i in ladders[name]), key=lambda s: s['lvl'])]
+
+    def hit(s):
+        e, row = find(s, *HIT), {}
+        add_direct(row, e)
+        row['cast'] = r4(s['cast'])
+        row['cost'] = r4(s['cost'])
+        return row
+    rap = lambda s: dict(rap=r4(find(s, 'MOD_RANGED_ATTACK_POWER')['bp']))
+    return dict(
+        aspectOfTheHawk=rows('hunter.AspectOfTheHawk', rap), trueshotAura=rows('hunter.TrueshotAura', rap),
+        petClaw=rows('hunter.ClawTriggered', hit), petBite=rows('hunter.BiteTriggered', hit),
+        firebolt=rows('warlock.Firebolt', hit), lashOfPain=rows('warlock.LashOfPain', hit),
+        instantPoison=rows('rogue.InstantPoison', hit),
+        iceBarrier=rows('mage.IceBarrier', lambda s: dict(mana=r4(s['cost']), manaPct=r4(s['pct']))))
+
+
+def creature_dps(root):
+    src = open(os.path.join(root, 'sim/core/base_stats_auto_gen.go'), encoding='utf8').read()
+    block = src[src.index('CreatureStatsByLevel = '):]
+    return [0] + [r4(float(d)) for l, d in re.findall(r'^\t(\d+):\s+\{Health: [\d.]+, Armor: [\d.]+, AutoAttackDps: ([\d.]+)', block, re.M) if int(l) <= 60]
+
+
 def mana_recovery(spells, db):
     items = {c['id']: c for c in db['consumables']}
     icons = {c['id']: c['icon'] for c in db['itemIcons']}
@@ -400,6 +520,12 @@ def main():
     data += '    const IMBUE_RANK_TABLE = {\n' + ',\n'.join(
         f'      {k}: [\n' + ',\n'.join('        ' + js(r) for r in v) + '\n      ]' for k, v in imbues(spells, ladders).items()) + '\n    };\n'
     data += '    const CREATURE_ARMOR_BY_LEVEL = ' + json.dumps(creature_armor(root)) + ';\n'
+    data += '    const CREATURE_DPS_BY_LEVEL = ' + json.dumps(creature_dps(root)) + ';\n'
+    data += '    const TALENT_RANKS = {\n' + ',\n'.join(f'      {k}: ' + json.dumps(v) for k, v in talent_ranks(spells, ladders).items()) + '\n    };\n'
+    data += '    // Per talent: at = [tree, index]; v = value of each effect at rank 1, 2, 3...; mods = [field, values, abilities];\n'
+    data += '    // auras = [stat, misc, values]; equip = [item class, subclass mask, slot mask] it needs; cd / dur = activated ability\n'
+    data += '    const TALENT_EFFECTS = {\n' + ',\n'.join(
+        f'      {c}: {{\n' + ',\n'.join('        ' + n + ': ' + json.dumps(r) for n, r in rows.items()) + '\n      }' for c, rows in talents(root, ladders).items()) + '\n    };\n'
     data += '    const MANA_RECOVERY = {\n' + ',\n'.join(
         f'      {k}: ' + ('[\n' + ',\n'.join('        ' + js(x) for x in v) + '\n      ]' if isinstance(v, list) else js(v))
         for k, v in mana_recovery(spells, db).items()) + '\n    };\n    // </upstream-stats>\n'
