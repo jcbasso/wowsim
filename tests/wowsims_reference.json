@@ -1,0 +1,34 @@
+{
+  "source": "https://github.com/wowsims/forever",
+  "commit": "01cab7d",
+  "qualityColours": { "uncommon": "#1eff00", "rare": "#0070dd", "epic": "#a335ee", "legendary": "#ff8000" },
+  "classColours": { "druid": "#ff7d0a", "hunter": "#abd473", "mage": "#69ccf0", "paladin": "#f58cba", "priest": "#ffffff", "rogue": "#fff569", "shaman": "#2459ff", "warlock": "#9482c9", "warrior": "#c79c6e" },
+  "classColourExceptions": { "shaman": "#0070de" },
+  "features": [
+    { "wowsims": "gear", "here": "#pd-slot-head", "note": "item picker, enchants, saved sets" },
+    { "wowsims": "enchant-presets", "here": "[onclick^='autoEnchantAllSlots']", "note": "best enchants by weight instead of presets" },
+    { "wowsims": "talents", "here": ".talent-node" },
+    { "wowsims": "settings", "here": "#ws-btn-buff-view-mode", "note": "buffs, debuffs, consumables" },
+    { "wowsims": "encounter", "here": "#cfg-duration", "note": "duration, targets and 12 scenarios" },
+    { "wowsims": "apl", "here": ".ws-apl-subtab", "note": "simpler conditions than wowsims" },
+    { "wowsims": "results", "here": "#ws-rtab-timeline", "note": "damage, threat, buffs, casts, resources, timeline, log" },
+    { "wowsims": "character-stats", "here": "#ws-sb-ap" },
+    { "wowsims": "stat-weights", "here": "#weights-config-modal", "note": "fixed weight tables, not simulated" },
+    { "wowsims": "import-export", "here": "#btn-open-armory" },
+    { "wowsims": "saved-data-transfer", "here": "[onclick^='wsSaveCurrentGearSet']", "note": "sets are kept in this browser only" },
+    { "wowsims": "tooltips", "here": ".ws-slot-row" },
+    { "wowsims": "stat-filters", "here": "#item-picker-modal .chip, #item-picker-modal .filter-chip" },
+    { "wowsims": "reforge", "here": "[onclick^='runUnifiedAutoBiS']", "note": "wowsims optimises gear; here Auto-Build BiS does" },
+    { "wowsims": "bulk", "here": null, "note": "missing: simulate many items at once" },
+    { "wowsims": "item-swap", "here": null, "note": "missing" },
+    { "wowsims": "stat-sweep", "here": null, "note": "missing: DPS across a range of one stat" },
+    { "wowsims": "onboarding", "here": null, "note": "missing: guided tour" }
+  ],
+  "ignoredFolders": ["components", "hooks", "inputs"],
+  "onlyHere": [
+    { "name": "Upgrade roadmap by level", "here": "#btn-gear-subview-roadmap" },
+    { "name": "Auto-Build BiS for any level 1-60", "here": "[onclick^='runUnifiedAutoBiS']" },
+    { "name": "12-scenario grade", "here": "#ws-rtab-scenarios" },
+    { "name": "In-game addon calibration", "here": "#btn-open-simlab" }
+  ]
+}

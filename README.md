@@ -65,7 +65,21 @@
 
 ---
 
-## 🧪 Checking the simulator
+## 🧪 Checking the site
+
+```bash
+node tests/run.mjs          # everything, 3-4 minutes
+node tests/run.mjs --head   # exactly what the last commit contains
+node tests/run.mjs --live   # wait for GitHub Pages to publish the last commit, then check it there
+```
+
+This needs Node 22 or newer and Chrome or Edge, and no packages. It covers:
+
+- **Data and simulator** (`check_engine.mjs`): the game data, all 29 specs at seven levels with every rotation, and every scenario for every class.
+- **wowsims** (`compare_upstream.mjs`): level 60 DPS against their engine, see below. `wowsims_reference.json` records their colours and which of their features exist here.
+- **The page** (`check_page.mjs`): uses each feature in a real browser, then looks for cut-off text, low contrast, missing labels, small buttons, keyboard problems and slowness at three screen sizes. Screenshots go to `tests/report/`.
+
+### Comparison with wowsims
 
 ```bash
 node tests/compare_upstream.mjs

@@ -1722,9 +1722,8 @@
       flex-wrap: wrap;
     }
     .badge-source {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
+      display: inline-block; /* a flex box would cut the text off without the … */
+      vertical-align: middle;
       font-size: 0.67rem;
       padding: 2px 6px;
       border-radius: 4px;
@@ -1988,7 +1987,7 @@
       padding: 1px 5px;
       border-radius: 3px;
       background: rgba(255, 255, 255, 0.06);
-      color: #64748b;
+      color: #8b9bb3;
       letter-spacing: 0.4px;
     }
     .spec-toggle-btn:hover,
@@ -3039,7 +3038,7 @@
 <style id="rotation-ux-styles">
   .rot-section-title{font-size:.72rem;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#94a3b8;margin:18px 0 8px;display:flex;align-items:center;gap:8px}
   .rot-section-title .num{background:rgba(255,215,0,.15);color:#ffd700;border-radius:50%;width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;font-size:.68rem}
-  .rot-section-title .hint{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:500;font-size:.7rem;color:#64748b}
+  .rot-section-title .hint{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:500;font-size:.7rem;color: #8b9bb3}
   .rot-featured{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:10px;border:1px solid rgba(255,215,0,.35);background:linear-gradient(90deg,rgba(255,215,0,.10),rgba(15,23,42,.85));cursor:pointer;transition:all .15s}
   .rot-featured:hover{border-color:#ffd700}
   .rot-featured.active{border-color:#ffd700;box-shadow:0 0 0 1px rgba(255,215,0,.45)}
@@ -3047,9 +3046,9 @@
   .rot-featured .rf-title{font-size:.88rem;font-weight:800;color:#ffd700;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .rot-featured .rf-steps{font-size:.74rem;color:#cbd5e1;margin-top:3px}
   .rot-featured .rf-score{text-align:right;font-weight:800;color:#fbbf24;font-size:1.15rem;line-height:1}
-  .rot-featured .rf-score small{display:block;font-size:.62rem;color:#94a3b8;font-weight:600;margin-top:2px}
+  .rot-featured .rf-score small{display:block;font-size:.62rem;color:#cbd5e1;font-weight:600;margin-top:2px}
   .rot-pill{font-size:.62rem;font-weight:800;padding:1px 6px;border-radius:99px;letter-spacing:.3px;border:1px solid}
-  .rot-pill.on{color:#34d399;border-color:rgba(52,211,153,.5);background:rgba(52,211,153,.12)}
+  .rot-pill.on{color:#a7f3d0;border-color:rgba(52,211,153,.5);background:rgba(52,211,153,.12)}
   .rot-pill.rec{color:#ffd700;border-color:rgba(255,215,0,.5);background:rgba(255,215,0,.1)}
   .rot-pill.lock{color:#f87171;border-color:rgba(239,68,68,.45);background:rgba(239,68,68,.12)}
   .rot-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:8px}
@@ -3079,7 +3078,7 @@
   .sc-row.off{opacity:.5}
   .sc-row>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto 1fr auto auto 14px;align-items:center;gap:10px;padding:8px 12px}
   .sc-row>summary::-webkit-details-marker{display:none}
-  .sc-row .sc-chev{color:#64748b;font-size:.7rem;transition:transform .15s}
+  .sc-row .sc-chev{color: #8b9bb3;font-size:.7rem;transition:transform .15s}
   .sc-row[open] .sc-chev{transform:rotate(90deg)}
   .sc-row .sc-name{font-size:.84rem;font-weight:700;color:#f1f5f9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .sc-row .sc-sub{font-size:.68rem;color:#8b97ab;margin-top:1px}
@@ -3088,7 +3087,7 @@
   .sc-row .sc-stats{font-size:.72rem;color:#93c5fd;font-weight:600}
   .sc-row .sc-tip{border-left:3px solid #ffd100;background:rgba(0,0,0,.28);padding:5px 9px;border-radius:0 5px 5px 0;color:#d1d8e0}
   .sc-row .sc-actions{display:flex;gap:6px}
-  .sc-list-head{display:flex;justify-content:space-between;font-size:.66rem;text-transform:uppercase;letter-spacing:.5px;color:#64748b;padding:0 12px 2px 46px;font-weight:700}
+  .sc-list-head{display:flex;justify-content:space-between;font-size:.66rem;text-transform:uppercase;letter-spacing:.5px;color: #8b9bb3;padding:0 12px 2px 46px;font-weight:700}
 </style>
 
 <style id="mobile-responsive-engine-styles">
@@ -3717,7 +3716,7 @@
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.4px;
-    color: #64748b;
+    color: #8b9bb3;
     white-space: nowrap;
     flex-shrink: 0;
   }
@@ -4275,24 +4274,33 @@
   }
   .ws-spec-strip {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 5px;
   }
+  /* Role under the spec name, so that long names fit in half the sidebar */
   .ws-spec-strip .spec-tab-pill {
-    padding: 6px 8px;
-    font-size: 0.76rem;
-    justify-content: flex-start;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 2px 6px;
+    padding: 5px 7px;
+    font-size: 0.74rem;
+    text-align: start;
     border-radius: 5px;
   }
+  .ws-spec-strip .spec-wow-icon {
+    grid-row: 1 / 3;
+  }
   .ws-spec-strip .spec-role-tag {
-    margin-inline-start: auto;
-    font-size: 0.62rem;
+    justify-self: start;
+    font-size: 0.6rem;
   }
 
   /* Sidebar Simulate CTA (explicitly reset legacy #btn-simulate order: 3) */
   #btn-simulate.ws-sim-btn,
   .ws-sim-btn {
     order: 0;
+    flex-shrink: 0;
     inline-size: 100%;
     background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
     border: 1px solid #3b82f6;
@@ -4433,7 +4441,7 @@
     display: inline-block;
     inline-size: 1em;
     text-align: center;
-    color: #64748b;
+    color: #8b9bb3;
     rotate: -90deg;
     flex-shrink: 0;
   }
@@ -4616,6 +4624,8 @@
     min-inline-size: 0;
     transition: background 0.14s, border-color 0.14s;
   }
+  [title="Not simulated yet"] { opacity: 0.45; cursor: not-allowed; }
+  .ws-slot-row:focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
   .ws-slot-row:hover {
     background: rgba(30, 41, 59, 0.72);
     border-color: rgba(96, 165, 250, 0.48);
@@ -4690,7 +4700,7 @@
   .ws-slot-label-tiny {
     font-size: 0.64rem;
     font-weight: 700;
-    color: #64748b;
+    color: #8b9bb3;
     text-transform: uppercase;
     letter-spacing: 0.4px;
     flex-shrink: 0;
@@ -4734,9 +4744,7 @@
     flex-direction: row-reverse;
   }
   .ws-slot-enchant-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
+    display: inline-block; /* a flex box would cut the name off without the … */
     font-size: 0.74rem;
     font-weight: 700;
     padding: 1px 7px;
@@ -5062,8 +5070,8 @@
   .ws-buff-tile {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 6px 8px;
+    gap: 5px;
+    padding: 6px 4px;
     border-radius: 6px;
     background: rgba(15, 23, 42, 0.48);
     border: 1px solid rgba(148, 163, 184, 0.14);
@@ -5084,8 +5092,8 @@
     border-color: rgba(251, 146, 60, 0.72);
   }
   .ws-buff-tile-ico {
-    inline-size: 36px;
-    block-size: 36px;
+    inline-size: 28px;
+    block-size: 28px;
     border-radius: 5px;
     border: 1px solid rgba(148, 163, 184, 0.3);
     background-size: cover;
@@ -5102,10 +5110,10 @@
     flex: 1;
   }
   .ws-buff-tile-name {
-    font-size: 0.79rem;
+    font-size: 0.72rem;
     font-weight: 700;
     color: #cbd5e1;
-    white-space: nowrap;
+    line-height: 1.2; overflow-wrap: break-word;
     overflow: hidden;
     text-overflow: ellipsis;
   }
@@ -5115,7 +5123,7 @@
   .ws-buff-tile-stat {
     font-size: 0.69rem;
     color: #4ade80;
-    white-space: nowrap;
+    line-height: 1.2; overflow-wrap: break-word;
     overflow: hidden;
     text-overflow: ellipsis;
   }
@@ -5209,8 +5217,7 @@
       font-weight: 800;
       color: #f8fafc;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      min-width: 0;
     }
     .ws-sidebar {
       position: fixed;
@@ -5492,7 +5499,7 @@
   .ws-tl-eye {
     background: transparent;
     border: none;
-    color: #64748b;
+    color: #8b9bb3;
     cursor: pointer;
     font-size: 0.72rem;
     padding: 0 2px;
@@ -5884,7 +5891,7 @@
     font-size: 0.8rem;
   }
   .ws-apl-handle {
-    color: #64748b;
+    color: #8b9bb3;
     font-weight: 800;
     cursor: grab;
     user-select: none;
@@ -6105,7 +6112,7 @@
     border-block-end: 1px solid rgba(148, 163, 184, 0.05);
     padding-block: 2px;
   }
-  .ws-log-ts { color: #64748b; flex-shrink: 0; }
+  .ws-log-ts { color: #8b9bb3; flex-shrink: 0; }
   @media (max-width: 900px) {
     .ws-res-kpi-bar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
@@ -6224,7 +6231,7 @@
       <div class="ws-quick-icon-row">
         <button type="button" class="ws-quick-icon-btn gold" onclick="runUnifiedAutoBiS()" title="Auto-Build BiS Gear, Enchants, Talents &amp; Consumables for current Level">✨ BiS</button>
         <button type="button" class="ws-quick-icon-btn" onclick="openWeightsModal()" title="Inspect &amp; Customize Stat Weights">⚖️</button>
-        <button type="button" class="ws-quick-icon-btn" onclick="autoEnchantAllSlots(); onSettingChanged();" title="Auto-Equip Best Enchants">🪄</button>
+        <button type="button" class="ws-quick-icon-btn" onclick="autoEnchantAllSlots(); onSettingChanged();" title="Auto-Equip Best Enchants">🔮</button>
         <button type="button" class="ws-quick-icon-btn" onclick="openArmoryImportModal()" title="Sync Account, Bags, Bank &amp; Armory">🔄</button>
       </div>
 
@@ -6312,14 +6319,14 @@
     <main class="ws-main">
       <!-- COMPACT MOBILE TOP BAR (ONLY VISIBLE ON PHONE / <=900px) -->
       <div class="ws-mobile-topbar">
-        <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
           <button type="button" class="ws-mob-icon-btn" onclick="wsToggleMobileSidebar(true)" aria-label="Open character drawer">
             <i class="fa-solid fa-bars"></i>
           </button>
           <div class="ws-mob-dps-pill">
-            <span id="ws-mob-spec-lbl" style="color:#93c5fd;font-size:0.74rem;font-weight:700;">Shaman</span>
+            <span id="ws-mob-spec-lbl" style="min-width:0;overflow:hidden;text-overflow:ellipsis;color:#93c5fd;font-size:0.74rem;font-weight:700;">Shaman</span>
             <span style="color:#475569;">|</span>
-            <span id="ws-mob-dps-val" style="color:#fbbf24;">--.- DPS</span>
+            <span id="ws-mob-dps-val" style="flex-shrink:0;color:#fbbf24;">--.- DPS</span>
           </div>
         </div>
         <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
@@ -6543,7 +6550,7 @@
               <div class="ws-rail-card">
                 <div class="ws-rail-title">
                   <span>Gear Sets</span>
-                  <span style="font-size:0.64rem;color:#64748b;font-weight:600;">Click to load</span>
+                  <span style="font-size:0.64rem;color: #8b9bb3;font-weight:600;">Click to load</span>
                 </div>
                 <div class="ws-pill-list" id="ws-gear-sets-list">
                   <!-- Populated dynamically: Level BiS Presets + User Saved Gear Sets -->
@@ -6575,7 +6582,7 @@
             </div>
             <div class="chips-row" style="align-items: center; gap: 8px;">
               <span class="toolbar-group-label">Preset Tree:</span>
-              <select id="tal-strategy-select" class="toolbar-select" onchange="autoOptimizeTalentsForLevel(); onSettingChanged();" style="font-size: 0.78rem; padding: 4px 8px; font-weight: 700; max-width: 260px;">
+              <select id="tal-strategy-select" aria-label="Talent strategy" class="toolbar-select" onchange="autoOptimizeTalentsForLevel(); onSettingChanged();" style="font-size: 0.78rem; padding: 4px 8px; font-weight: 700; max-width: 260px;">
                 <option value="enhancement_pve" selected>⚔️ Enhancement (PvE / Top DPS)</option>
                 <option value="shaman_tank">🛡️ Warden Tank (Mitigation, Dodge & Threat)</option>
                 <option value="enhancement_pvp">🐺 Enhancement (PvP / Instant Wolf)</option>
@@ -6765,7 +6772,7 @@
                 <div class="ws-apl-rail-title"><span>Saved Rotations</span></div>
                 <div id="ws-saved-rotations-list" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;"></div>
                 <div style="font-size:0.72rem;color:#94a3b8;margin-bottom:4px;">Rotation Name</div>
-                <input type="text" id="ws-save-rot-name" class="ws-save-input" placeholder="e.g. Lvl 48 Enh BiS" style="width:100%;margin-bottom:8px;">
+                <input type="text" id="ws-save-rot-name" aria-label="Rotation name" class="ws-save-input" placeholder="e.g. Lvl 48 Enh BiS" style="width:100%;margin-bottom:8px;">
                 <button type="button" class="ws-apl-primary-btn" style="width:100%;justify-content:center;" onclick="wsSaveRotationProfile()">Save Rotation</button>
               </div>
 
@@ -6843,7 +6850,7 @@
                   </div>
                   <div class="ws-form-field">
                     <label for="ws-enc-dur-var">Duration +/- (s)</label>
-                    <input type="number" id="ws-enc-dur-var" class="ws-save-input" value="5" min="0" max="60" onchange="onSettingChanged()">
+                    <input type="number" id="ws-enc-dur-var" disabled title="Not simulated yet" class="ws-save-input" value="5" min="0" max="60" onchange="onSettingChanged()">
                   </div>
                 </div>
                 <div class="ws-form-field">
@@ -6893,7 +6900,7 @@
                 <div class="ws-form-row-2">
                   <div class="ws-form-field">
                     <label for="ws-enc-zone">Zone</label>
-                    <select id="ws-enc-zone" onchange="onSettingChanged()">
+                    <select id="ws-enc-zone" disabled title="Not simulated yet" onchange="onSettingChanged()">
                       <option value="none" selected>Not set</option>
                       <option value="tanaris">Tanaris (Desert)</option>
                       <option value="brd">Blackrock Depths</option>
@@ -6906,7 +6913,7 @@
                   </div>
                   <div class="ws-form-field">
                     <label for="ws-enc-mobtype">Mob Type</label>
-                    <select id="ws-enc-mobtype" onchange="onSettingChanged()">
+                    <select id="ws-enc-mobtype" disabled title="Not simulated yet" onchange="onSettingChanged()">
                       <option value="none" selected>None</option>
                       <option value="beast">Beast</option>
                       <option value="demon">Demon</option>
@@ -6922,7 +6929,7 @@
                 <div class="ws-form-row-2">
                   <div class="ws-form-field">
                     <label for="ws-enc-tod">Time of Day</label>
-                    <select id="ws-enc-tod" onchange="onSettingChanged()">
+                    <select id="ws-enc-tod" disabled title="Not simulated yet" onchange="onSettingChanged()">
                       <option value="none" selected>Not set</option>
                       <option value="day">Day</option>
                       <option value="night">Night</option>
@@ -6930,7 +6937,7 @@
                   </div>
                   <div class="ws-form-field">
                     <label for="ws-enc-season">Season</label>
-                    <select id="ws-enc-season" onchange="onSettingChanged()">
+                    <select id="ws-enc-season" disabled title="Not simulated yet" onchange="onSettingChanged()">
                       <option value="none" selected>Not set</option>
                       <option value="spring">Spring</option>
                       <option value="summer">Summer</option>
@@ -6941,7 +6948,7 @@
                 </div>
                 <label class="ws-check-row">
                   <span>In or on Water</span>
-                  <input type="checkbox" id="ws-enc-water" onchange="onSettingChanged()">
+                  <input type="checkbox" id="ws-enc-water" disabled title="Not simulated yet" onchange="onSettingChanged()">
                 </label>
 
                 <div class="ws-sub-label" style="margin-top:8px;">Movement Options</div>
@@ -6996,7 +7003,7 @@
                   <select id="ws-settings-imbue-select" onchange="setImbue(this.value)">
                     <option value="WindfuryWeapon">🌪️ Windfury Weapon</option>
                     <option value="FlametongueWeapon" selected>🔥 Flametongue Weapon</option>
-                    <option value="RockbiterWeapon">🪨 Rockbiter Weapon</option>
+                    <option value="RockbiterWeapon">⛰️ Rockbiter Weapon</option>
                     <option value="FrostbrandWeapon">❄️ Frostbrand Weapon</option>
                   </select>
                 </div>
@@ -7046,7 +7053,7 @@
                 <div class="ws-form-row-2">
                   <div class="ws-form-field">
                     <label for="ws-other-shield-rate">Shield Proc Rate</label>
-                    <input type="number" id="ws-other-shield-rate" class="ws-save-input" value="0.00" step="0.5" min="0" onchange="onSettingChanged()">
+                    <input type="number" id="ws-other-shield-rate" disabled title="Not simulated yet" class="ws-save-input" value="0.00" step="0.5" min="0" onchange="onSettingChanged()">
                   </div>
                   <div class="ws-form-field">
                     <label for="ws-other-input-delay">Input Delay (ms)</label>
@@ -7055,7 +7062,7 @@
                 </div>
                 <div class="ws-form-field">
                   <label for="ws-other-tank-role">Tank Assignment</label>
-                  <select id="ws-other-tank-role" onchange="onSettingChanged()">
+                  <select id="ws-other-tank-role" disabled title="Not simulated yet" onchange="onSettingChanged()">
                     <option value="none" selected>None (DPS / Healer)</option>
                     <option value="main_tank">Main Tank</option>
                     <option value="off_tank">Off Tank</option>
@@ -7067,7 +7074,7 @@
                 </label>
                 <label class="ws-check-row">
                   <span>Enable Item Swapping</span>
-                  <input type="checkbox" id="ws-other-item-swap" onchange="onSettingChanged()">
+                  <input type="checkbox" id="ws-other-item-swap" disabled title="Not simulated yet" onchange="onSettingChanged()">
                 </label>
               </div>
             </div>
@@ -7117,7 +7124,7 @@
               <div class="ws-rail-card">
                 <div class="ws-rail-title">
                   <span>Saved Encounters</span>
-                  <span style="font-size:0.64rem;color:#64748b;font-weight:600;">Click to load</span>
+                  <span style="font-size:0.64rem;color: #8b9bb3;font-weight:600;">Click to load</span>
                 </div>
                 <div class="ws-pill-list" id="ws-saved-encounters-list"></div>
                 <div class="ws-save-form">
@@ -7130,7 +7137,7 @@
               <div class="ws-rail-card">
                 <div class="ws-rail-title">
                   <span>Saved Settings</span>
-                  <span style="font-size:0.64rem;color:#64748b;font-weight:600;">Click to load</span>
+                  <span style="font-size:0.64rem;color: #8b9bb3;font-weight:600;">Click to load</span>
                 </div>
                 <div class="ws-pill-list" id="ws-saved-settings-list"></div>
                 <div class="ws-save-form">
@@ -7682,7 +7689,7 @@
       
       <div class="modal-search-bar">
         <div class="modal-search-top-row" style="display: flex; align-items: center; gap: 8px;">
-          <input type="text" id="modal-search-input" class="modal-input" placeholder="Search by name, stat, ilvl..." oninput="filterModalItems()" style="flex: 1; min-width: 0;">
+          <input type="text" id="modal-search-input" aria-label="Search items" class="modal-input" placeholder="Search by name, stat, ilvl..." oninput="filterModalItems()" style="flex: 1; min-width: 0;">
           <button type="button" id="btn-modal-toggle-filters" class="modal-mobile-filter-toggle" onclick="toggleModalMobileFilters()">
             <span>🎛️ Filters</span>
             <span id="modal-filter-chevron">▾</span>
@@ -7720,7 +7727,7 @@
             </div>
 
             <div class="modal-dropdowns-row" style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
-              <select id="modal-prof-filter" class="filter-select" onchange="renderModalItems()" style="font-size: 0.72rem; padding: 2px 6px;">
+              <select id="modal-prof-filter" aria-label="Profession filter" class="filter-select" onchange="renderModalItems()" style="font-size: 0.72rem; padding: 2px 6px;">
                 <option value="my_profs" selected>🎯 Usable (My Professions)</option>
                 <option value="all">🌐 All Professions (Include Unobtainable)</option>
                 <option value="engineering">🛠️ Engineering</option>
@@ -7730,7 +7737,7 @@
                 <option value="enchanting">✨ Enchanting</option>
                 <option value="alchemy">🧪 Alchemy</option>
               </select>
-              <select id="modal-binding-filter" class="filter-select" onchange="renderModalItems()" style="font-size: 0.72rem; padding: 2px 6px;">
+              <select id="modal-binding-filter" aria-label="Binding filter" class="filter-select" onchange="renderModalItems()" style="font-size: 0.72rem; padding: 2px 6px;">
                 <option value="all">BoP & BoE</option>
                 <option value="bop">BoP Only</option>
                 <option value="boe">BoE Only (Tradeable)</option>
@@ -7757,7 +7764,7 @@
       </div>
       
       <div class="modal-search-bar">
-        <input type="text" id="modal-enchant-search-input" class="modal-input" placeholder="Search enchant by name, stat, proc (e.g. Crusader, Agility, Health)..." oninput="filterModalEnchants()">
+        <input type="text" id="modal-enchant-search-input" aria-label="Search enchants" class="modal-input" placeholder="Search enchant by name, stat, proc (e.g. Crusader, Agility, Health)..." oninput="filterModalEnchants()">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px; flex-wrap: wrap; gap: 6px;">
           <button class="btn btn-secondary btn-sm" onclick="clearActiveSlotEnchant()" style="color: #ff7675; border-color: rgba(255, 118, 117, 0.4); font-size: 0.74rem;">
             ✕ Remove Enchant from this Slot
@@ -11290,8 +11297,8 @@
                 const totemMeta = {
                   8512: { badge: '🌪️ Air Totem', color: '#67e8f9', tip: 'Drop on pull (2m) • 20% extra attack (+AP) — stacks with Windfury Weapon!' },
                   8835: { badge: '🌪️ Air Totem', color: '#67e8f9', tip: 'Drop on pull (2m) • +Agility for Melee Crit & Dodge (use if not running Windfury Totem)' },
-                  8075: { badge: '🪨 Earth Totem', color: '#fbbf24', tip: 'Drop on pull (2m) • +Strength (+2 AP per Str) for sustained melee DPS' },
-                  8071: { badge: '🪨 Earth Totem', color: '#fbbf24', tip: 'Drop on pull (2m) • +Armor for Tank mitigation' },
+                  8075: { badge: '⛰️ Earth Totem', color: '#fbbf24', tip: 'Drop on pull (2m) • +Strength (+2 AP per Str) for sustained melee DPS' },
+                  8071: { badge: '⛰️ Earth Totem', color: '#fbbf24', tip: 'Drop on pull (2m) • +Armor for Tank mitigation' },
                   5675: { badge: '💧 Water Totem', color: '#60a5fa', tip: 'Drop on pull (1m) • Restores Mana every 2s — best in longer fights if running OOM' },
                   3599: { badge: '🔥 Fire Totem', color: '#f87171', tip: 'Single-target Fire bolts (35s) • Best single-target & mana efficiency' },
                   8190: { badge: '🔥 Fire Totem', color: '#f87171', tip: 'AoE Fire pulse every 2s (20s) • Best for AoE/cleave or high-mana endgame' },
@@ -11302,9 +11309,9 @@
                   8184: { badge: '💧 Water Totem', color: '#60a5fa', tip: 'Drop on pull (2m) • +Fire Resistance for party' },
                   8166: { badge: '💧 Water Totem', color: '#60a5fa', tip: 'Drop on pull (2m) • Dispels Poison effects' },
                   8170: { badge: '💧 Water Totem', color: '#60a5fa', tip: 'Drop on pull (2m) • Dispels Disease effects' },
-                  8143: { badge: '🪨 Earth Totem', color: '#fbbf24', tip: 'Drop on pull (2m) • Dispels Fear/Charm/Sleep' },
-                  2484: { badge: '🪨 Earth Totem', color: '#fbbf24', tip: 'AoE 50% movement slow pulse' },
-                  5730: { badge: '🪨 Earth Totem', color: '#fbbf24', tip: 'Taunts nearby enemies onto totem' },
+                  8143: { badge: '⛰️ Earth Totem', color: '#fbbf24', tip: 'Drop on pull (2m) • Dispels Fear/Charm/Sleep' },
+                  2484: { badge: '⛰️ Earth Totem', color: '#fbbf24', tip: 'AoE 50% movement slow pulse' },
+                  5730: { badge: '⛰️ Earth Totem', color: '#fbbf24', tip: 'Taunts nearby enemies onto totem' },
                   8177: { badge: '🌪️ Air Totem', color: '#67e8f9', tip: 'Redirects next harmful spell (15s CD)' },
                   15107: { badge: '🌪️ Air Totem', color: '#67e8f9', tip: 'Drop on pull (2m) • Reduces ranged damage taken' },
                   25908: { badge: '🌪️ Air Totem', color: '#67e8f9', tip: 'Drop on pull (2m) • -20% party threat' },
@@ -13058,7 +13065,7 @@
         id: 'orc',
         name: 'Orc',
         faction: 'Horde',
-        icon: '🧌',
+        icon: '👹',
         stats: { str: 3, agi: -3, sta: 2, int: -3, spi: 3 },
         passives: [
           { name: 'Blood Fury', desc: '+25% base Melee Attack Power & Spell Damage (Active on CD)' },
@@ -13154,12 +13161,12 @@
 
     const CLASS_RACES = {
       shaman: [
-        { id: 'orc', name: 'Orc', faction: 'Horde', icon: '🧌' },
+        { id: 'orc', name: 'Orc', faction: 'Horde', icon: '👹' },
         { id: 'tauren', name: 'Tauren', faction: 'Horde', icon: '🐂' },
         { id: 'troll', name: 'Troll', faction: 'Horde', icon: '🏹' }
       ],
       warrior: [
-        { id: 'orc', name: 'Orc', faction: 'Horde', icon: '🧌' },
+        { id: 'orc', name: 'Orc', faction: 'Horde', icon: '👹' },
         { id: 'undead', name: 'Undead', faction: 'Horde', icon: '🧟' },
         { id: 'tauren', name: 'Tauren', faction: 'Horde', icon: '🐂' },
         { id: 'troll', name: 'Troll', faction: 'Horde', icon: '🏹' },
@@ -13173,14 +13180,14 @@
         { id: 'dwarf', name: 'Dwarf', faction: 'Alliance', icon: '🧔' }
       ],
       hunter: [
-        { id: 'orc', name: 'Orc', faction: 'Horde', icon: '🧌' },
+        { id: 'orc', name: 'Orc', faction: 'Horde', icon: '👹' },
         { id: 'tauren', name: 'Tauren', faction: 'Horde', icon: '🐂' },
         { id: 'troll', name: 'Troll', faction: 'Horde', icon: '🏹' },
         { id: 'dwarf', name: 'Dwarf', faction: 'Alliance', icon: '🧔' },
         { id: 'nightelf', name: 'Night Elf', faction: 'Alliance', icon: '🧝' }
       ],
       rogue: [
-        { id: 'orc', name: 'Orc', faction: 'Horde', icon: '🧌' },
+        { id: 'orc', name: 'Orc', faction: 'Horde', icon: '👹' },
         { id: 'undead', name: 'Undead', faction: 'Horde', icon: '🧟' },
         { id: 'troll', name: 'Troll', faction: 'Horde', icon: '🏹' },
         { id: 'human', name: 'Human', faction: 'Alliance', icon: '🧑' },
@@ -13202,7 +13209,7 @@
         { id: 'gnome', name: 'Gnome', faction: 'Alliance', icon: '🧙' }
       ],
       warlock: [
-        { id: 'orc', name: 'Orc', faction: 'Horde', icon: '🧌' },
+        { id: 'orc', name: 'Orc', faction: 'Horde', icon: '👹' },
         { id: 'undead', name: 'Undead', faction: 'Horde', icon: '🧟' },
         { id: 'human', name: 'Human', faction: 'Alliance', icon: '🧑' },
         { id: 'gnome', name: 'Gnome', faction: 'Alliance', icon: '🧙' }
@@ -13693,6 +13700,9 @@
       }
       const myGen = ++levelChangeGen;
       const lvl = getCurrentPlayerLevel();
+      // Show the level that is used. A box being typed in may be empty for a moment.
+      const levelBox = document.getElementById('cfg-level');
+      if (levelBox && (Number(levelBox.value) > 60 || (document.activeElement !== levelBox && levelBox.value !== String(lvl)))) levelBox.value = lvl;
       maxTalentPoints = Math.max(0, lvl - 9);
       const calcMax = document.getElementById('calc-max-points');
       if (calcMax) calcMax.innerText = maxTalentPoints;
@@ -15404,7 +15414,7 @@
         row.style.gap = '8px';
         row.innerHTML = `
           <label style="font-size: 0.76rem; color: var(--text-main);">${label}:</label>
-          <input type="number" step="0.1" min="0" max="50" value="${val}" id="input-weight-${key}" style="width: 70px; background: #0b0e14; border: 1px solid var(--border-color); color: var(--gold-bright); border-radius: 4px; padding: 3px 6px; font-weight: 700; text-align: right;" onchange="currentStatWeights['${key}'] = parseFloat(this.value) || 0;">
+          <input type="number" step="0.1" min="0" max="50" value="${val}" id="input-weight-${key}" aria-label="Weight of ${key}" style="width: 70px; background: #0b0e14; border: 1px solid var(--border-color); color: var(--gold-bright); border-radius: 4px; padding: 3px 6px; font-weight: 700; text-align: right;" onchange="currentStatWeights['${key}'] = parseFloat(this.value) || 0;">
         `;
         grid.appendChild(row);
       }
@@ -15998,6 +16008,10 @@
       row.id = `pd-slot-${slot}`;
       row.className = `ws-slot-row${alignRight ? ' align-right' : ''}`;
       row.onclick = () => openPickerModal(slot);
+      row.tabIndex = 0;
+      row.setAttribute('role', 'group');
+      row.setAttribute('aria-label', `${labelText}: ${item.id > 0 ? item.name : 'empty'}. Press Enter to choose an item`);
+      row.onkeydown = (e) => { if (e.target === row && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openPickerModal(slot); } };
       row.onmouseenter = (e) => { if (item.id > 0) showItemTooltip(e, item); };
       row.onmousemove = (e) => { if (item.id > 0) moveUnifiedTooltip(e); };
       row.onmouseleave = () => hideUnifiedTooltip();
@@ -16847,6 +16861,16 @@
       if (window.innerWidth > 640) searchInput.focus();
       renderModalItems();
     }
+
+    // Escape closes the dialog on top
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      const armory = document.getElementById('armory-import-modal');
+      if (armory && getComputedStyle(armory).display !== 'none') return closeArmoryImportModal();
+      const open = [...document.querySelectorAll('.modal-overlay.open')].pop();
+      if (open) open.querySelector('.modal-close').click();
+      else if (typeof wsToggleMobileSidebar === 'function') wsToggleMobileSidebar(false);
+    });
 
     function closePickerModal(e) {
       if (e && e.target && e.target.id !== 'item-picker-modal' && !e.target.classList.contains('modal-close')) return;
@@ -18717,7 +18741,7 @@
             <div style="display: flex; align-items: center; gap: 8px;">
               <div style="width: 32px; height: 32px; border-radius: 4px; border: 1px solid ${elemDef.color}; background-image: url('${getIconUrl(selectedOpt.icon)}'); background-size: cover; background-position: center; flex-shrink: 0;"></div>
               <div style="flex: 1; min-width: 0;">
-                <select style="width: 100%; background: #151922; border: 1px solid #374151; color: #f8fafc; font-size: 0.76rem; border-radius: 4px; padding: 4px 6px; outline: none;" onchange="setTotem('${elemKey}', this.value)">
+                <select aria-label="${elemDef.name}" style="width: 100%; background: #151922; border: 1px solid #374151; color: #f8fafc; font-size: 0.76rem; border-radius: 4px; padding: 4px 6px; outline: none;" onchange="setTotem('${elemKey}', this.value)">
                   ${elemDef.options.map(opt => {
                     const oRank = opt.getRanks(lvl);
                     const disabled = !oRank.available && opt.key !== 'none';
@@ -18768,6 +18792,7 @@
       if (typeof saveUserSettings === 'function') {
         saveUserSettings();
       }
+      scheduleResultRefresh();
     }
 
     // --- ALL-IN-ONE VIEW UPDATE ---
@@ -18975,7 +19000,7 @@
             if (gearStats[k] !== undefined) {
               let v = rawVal;
               if (k === 'Crit' && v >= 5) v = v / 14.0;
-              else if (k === 'Hit' && v >= 3) v = v / 10.0;
+              else if (k === 'Hit' && v >= 5) v = v / 10.0;
               else if (k === 'Dodge' && v >= 4) v = v / 12.0;
               else if (k === 'Parry' && v >= 5) v = v / 15.0;
               else if (k === 'Block' && v >= 4) v = v / 5.0;
@@ -21615,7 +21640,20 @@
     }
 
     // --- SIMULATION WITH AUTHENTIC ABILITY ICONS & UNIFIED TOOLTIPS ---
+    // Gear, enchants, talents and encounter settings: show the new stats and DPS shortly after the last change
+    let _refreshTimer = null, _simRun = 0;
+    function scheduleResultRefresh() {
+      clearTimeout(_refreshTimer);
+      _refreshTimer = setTimeout(() => {
+        const btn = document.getElementById('btn-simulate');
+        if (isInitializing || (btn && btn.disabled)) return scheduleResultRefresh(); // something else is simulating
+        runSimulation();
+      }, 200);
+    }
+
     async function runSimulation(onProgress) {
+      clearTimeout(_refreshTimer);
+      const thisRun = ++_simRun;
       const btn = document.getElementById('btn-simulate');
       const btnText = document.getElementById('btn-text');
 
@@ -21663,6 +21701,7 @@
         sessionStorage.setItem(simKey, JSON.stringify(simData));
       } catch (e) {}
 
+      if (thisRun !== _simRun) return; // a newer run has replaced this one
       updateResults(simData);
 
       const metaText = `⚡ In-Browser Engine: ${simData.iterations} iters in ${simData._clientTimeMs}ms • ${simData.fight_duration}s fight`;
@@ -22252,7 +22291,7 @@
     function getCurrentPlayerLevel() {
       const el = document.getElementById('cfg-level');
       const val = el ? parseInt(el.value, 10) : 1;
-      return (!isNaN(val) && val >= 1 && val <= 60) ? val : 1;
+      return Math.min(60, Math.max(1, val || 1));
     }
 
     function getCurrentTwinkLevel() {
@@ -22578,7 +22617,7 @@
 
       if (filtered.length === 0) {
         container.innerHTML = `
-          <div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #64748b; background: rgba(0,0,0,0.2); border-radius: 8px;">
+          <div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #8b9bb3; background: rgba(0,0,0,0.2); border-radius: 8px;">
             No scenarios match the selected category filter. Click "All" or create a new custom scenario.
           </div>
         `;
@@ -22603,7 +22642,7 @@
         const isEnabled = scen.enabled !== false;
 
         let pill = '<span class="grade-pill gp-none">--</span>';
-        let metric = '<span style="color:#64748b;font-weight:600;font-size:.74rem;">not run</span>';
+        let metric = '<span style="color: #8b9bb3;font-weight:600;font-size:.74rem;">not run</span>';
         let stats = '';
         if (res) {
           const grade = res.grade || 'B';
@@ -22816,7 +22855,6 @@
       // CRITICAL FIX: Update currentStatWeights and activeWeightProfile (used by calculateItemScore & calculateEnchantScore)
       activeWeightProfile = targetProfileKey;
       currentStatWeights = { ...targetWeights };
-      saveStatWeightsToStorage();
 
       // Update Stat Weight Profile UI buttons if visible
       document.querySelectorAll('.weight-profile-btn').forEach(btn => btn.classList.remove('active'));
@@ -22912,7 +22950,7 @@
       if (!container) return;
 
       if (customScenariosList.length === 0) {
-        container.innerHTML = '<div style="text-align:center; color:#64748b; font-size:0.75rem; padding:8px;">No custom scenarios created yet.</div>';
+        container.innerHTML = '<div style="text-align:center; color: #8b9bb3; font-size:0.75rem; padding:8px;">No custom scenarios created yet.</div>';
         return;
       }
 
@@ -23510,7 +23548,7 @@
                   <div class="ws-buff-tile-name">${shortName}</div>
                   <div class="ws-buff-tile-stat">${statStrs || (reqLvl > 1 ? 'Req L' + reqLvl : '')}</div>
                 </div>
-                <a href="${whUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" style="font-size:0.58rem;color:#fbbf24;text-decoration:none;opacity:0.75;flex-shrink:0;">🔗</a>
+                <a href="${whUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="Open on Wowhead" style="font-size:0.58rem;color:#fbbf24;text-decoration:none;opacity:0.75;flex-shrink:0;">🔗</a>
               `;
               targetContainer.appendChild(tile);
               return;
@@ -23761,7 +23799,7 @@
       const list = wsGetSavedSettingsProfiles();
       host.innerHTML = '';
       if (list.length === 0) {
-        host.innerHTML = '<span style="font-size:0.7rem;color:#64748b;">No custom settings saved yet.</span>';
+        host.innerHTML = '<span style="font-size:0.7rem;color: #8b9bb3;">No custom settings saved yet.</span>';
         return;
       }
       list.forEach((entry, idx) => {
@@ -24623,7 +24661,7 @@
               <button type="button" class="ws-tl-zoom-btn" onclick="wsTimelineZoom(0.75)" title="Zoom Out">🔍-</button>
               <button type="button" class="ws-tl-zoom-btn" onclick="wsTimelineZoom(0)" title="Reset Zoom">↺</button>
             </div>
-            <span style="font-size:0.68rem;color:#64748b;">${dur}s</span>
+            <span style="font-size:0.68rem;color: #8b9bb3;">${dur}s</span>
           </div>
           <div class="ws-tl-track" style="width:${trackW}px;">${ticksHtml}</div>
         </div>
@@ -24970,7 +25008,7 @@
             ? '<span style="color:#fbbf24;font-weight:800;">CRITS</span>'
             : (ev.dmg > 0 ? 'hits' : 'casts'));
         const dmgPart = ev.dmg > 0 ? ` <span style="color:#f87171;">[Target 1]</span> for <strong style="color:${col};">${ev.dmg} ${ev.school}</strong>` : '';
-        const manaPart = ev.maxMana > 0 ? ` <span style="color:#64748b;font-size:0.74rem;">(Mana: ${ev.mana}/${ev.maxMana})</span>` : '';
+        const manaPart = ev.maxMana > 0 ? ` <span style="color: #8b9bb3;font-size:0.74rem;">(Mana: ${ev.mana}/${ev.maxMana})</span>` : '';
         return `
           <tr>
             <td style="color:#94a3b8;font-family:monospace;white-space:nowrap;width:96px;">${ts}</td>
@@ -25254,7 +25292,7 @@
       let extra = '';
       if (n.op === 'aura_active' || n.op === 'aura_known') {
         const aOpts = WS_APL_AURAS.map(a => `<option value="${a}" ${n.aura === a ? 'selected' : ''}>${a}</option>`).join('');
-        extra = `<select class="ws-apl-sel" onchange="wsAplSetCondField('${pathExpr}','aura',this.value)">${aOpts}</select>`;
+        extra = `<select aria-label="Aura" class="ws-apl-sel" onchange="wsAplSetCondField('${pathExpr}','aura',this.value)">${aOpts}</select>`;
       } else if (n.op === 'compare') {
         const mOpts = [
           ['aura_stacks', 'Aura Num Stacks'],
@@ -25268,19 +25306,19 @@
         ].map(([v, l]) => `<option value="${v}" ${(n.metric || 'aura_stacks') === v ? 'selected' : ''}>${l}</option>`).join('');
         const cmpOpts = ['==', '!=', '>=', '<=', '>', '<'].map(c => `<option value="${c}" ${(n.cmp || '>=') === c ? 'selected' : ''}>${c}</option>`).join('');
         const needsAura = (n.metric === 'aura_stacks' || n.metric === 'talent_rank' || !n.metric);
-        const auraSel = needsAura ? `<select class="ws-apl-sel" onchange="wsAplSetCondField('${pathExpr}','aura',this.value)">${WS_APL_AURAS.map(a => `<option value="${a}" ${(n.aura || 'Maelstrom Weapon') === a ? 'selected' : ''}>${a}</option>`).join('')}</select>` : '';
+        const auraSel = needsAura ? `<select aria-label="Aura" class="ws-apl-sel" onchange="wsAplSetCondField('${pathExpr}','aura',this.value)">${WS_APL_AURAS.map(a => `<option value="${a}" ${(n.aura || 'Maelstrom Weapon') === a ? 'selected' : ''}>${a}</option>`).join('')}</select>` : '';
         extra = `
-          <select class="ws-apl-sel" onchange="wsAplSetCondField('${pathExpr}','metric',this.value)">${mOpts}</select>
+          <select aria-label="Value to compare" class="ws-apl-sel" onchange="wsAplSetCondField('${pathExpr}','metric',this.value)">${mOpts}</select>
           ${auraSel}
-          <select class="ws-apl-sel" style="width:52px;" onchange="wsAplSetCondField('${pathExpr}','cmp',this.value)">${cmpOpts}</select>
+          <select aria-label="Comparison" class="ws-apl-sel" style="width:52px;" onchange="wsAplSetCondField('${pathExpr}','cmp',this.value)">${cmpOpts}</select>
           <span style="color:#94a3b8;font-size:0.74rem;">Constant</span>
-          <input type="number" class="ws-apl-num" value="${n.val ?? 0}" onchange="wsAplSetCondField('${pathExpr}','val',Number(this.value))">
+          <input aria-label="Number" type="number" class="ws-apl-num" value="${n.val ?? 0}" onchange="wsAplSetCondField('${pathExpr}','val',Number(this.value))">
         `;
       } else if (n.op === 'all' || n.op === 'any') {
         const clauses = n.clauses || [];
         const rows = clauses.map((cl, ci) => `
           <div class="ws-apl-clause-row">
-            <span style="color:#64748b;">=</span>
+            <span style="color: #8b9bb3;">=</span>
             ${wsRenderCondNodeHtml(cl, `${pathExpr}.clauses.${ci}`)}
             <button type="button" class="ws-apl-icon-btn" onclick="wsAplRemoveClause('${pathExpr}',${ci})" title="Remove clause">✕</button>
           </div>
@@ -25291,7 +25329,7 @@
         extra = wsRenderCondNodeHtml(inner, `${pathExpr}.clauses.0`);
       }
 
-      return `<select class="ws-apl-sel" onchange="wsAplSetCondOp('${pathExpr}',this.value)">${opOpts}</select>${extra}`;
+      return `<select aria-label="Condition" class="ws-apl-sel" onchange="wsAplSetCondOp('${pathExpr}',this.value)">${opOpts}</select>${extra}`;
     }
 
     function wsRenderAplCardHtml(act, scope, idx, total) {
@@ -25303,13 +25341,13 @@
       if (act.actionType === 'group_ref') {
         const grpOpts = wsAplState.groups.map(g => `<option value="${g.id}" ${g.id === act.groupId ? 'selected' : ''}>${g.name}</option>`).join('');
         actionControls = `
-          <select class="ws-apl-sel" onchange="wsAplUpdateAction('${scope}',${idx},'actionType',this.value)">
+          <select aria-label="Action type" class="ws-apl-sel" onchange="wsAplUpdateAction('${scope}',${idx},'actionType',this.value)">
             <option value="group_ref" selected>Group Reference</option>
             <option value="cast">Cast</option>
             <option value="multidot">Multi Dot</option>
           </select>
           <span style="color:#60a5fa;font-weight:700;">📁</span>
-          <select class="ws-apl-sel" style="font-weight:700;color:#93c5fd;" onchange="wsAplUpdateAction('${scope}',${idx},'groupId',this.value)">${grpOpts}</select>
+          <select aria-label="Group" class="ws-apl-sel" style="font-weight:700;color:#93c5fd;" onchange="wsAplUpdateAction('${scope}',${idx},'groupId',this.value)">${grpOpts}</select>
         `;
       } else {
         const sInfo = getSpellDisplayInfo(act.spellId, curLvl);
@@ -25321,19 +25359,19 @@
         }
         const multiDotExtra = act.actionType === 'multidot' ? `
           <span style="color:#94a3b8;font-size:0.75rem;">Max Dots</span>
-          <input type="number" min="1" max="10" class="ws-apl-num" style="width:48px;" value="${act.maxDots || 1}" onchange="wsAplUpdateAction('${scope}',${idx},'maxDots',Number(this.value))">
+          <input aria-label="Maximum targets" type="number" min="1" max="10" class="ws-apl-num" style="width:48px;" value="${act.maxDots || 1}" onchange="wsAplUpdateAction('${scope}',${idx},'maxDots',Number(this.value))">
           <span style="color:#94a3b8;font-size:0.75rem;">Overlap</span>
-          <input type="number" min="0" step="100" class="ws-apl-num" style="width:66px;" value="${act.overlapMs || 0}" onchange="wsAplUpdateAction('${scope}',${idx},'overlapMs',Number(this.value))">
-          <span style="color:#64748b;font-size:0.72rem;">ms</span>
+          <input aria-label="Overlap in ms" type="number" min="0" step="100" class="ws-apl-num" style="width:66px;" value="${act.overlapMs || 0}" onchange="wsAplUpdateAction('${scope}',${idx},'overlapMs',Number(this.value))">
+          <span style="color: #8b9bb3;font-size:0.72rem;">ms</span>
         ` : '';
         actionControls = `
-          <select class="ws-apl-sel" onchange="wsAplUpdateAction('${scope}',${idx},'actionType',this.value)">
+          <select aria-label="Action type" class="ws-apl-sel" onchange="wsAplUpdateAction('${scope}',${idx},'actionType',this.value)">
             <option value="cast" ${act.actionType === 'cast' ? 'selected' : ''}>Cast</option>
             <option value="multidot" ${act.actionType === 'multidot' ? 'selected' : ''}>Multi Dot</option>
             ${scope === 'priority' ? `<option value="group_ref">Group Reference</option>` : ''}
           </select>
           <div class="ws-apl-spell-ico" style="background-image:url('${getIconUrl(ico)}');"></div>
-          <select class="ws-apl-sel" style="font-weight:700;color:${isLocked ? '#fbbf24' : '#f8fafc'};" onchange="wsAplUpdateAction('${scope}',${idx},'spellId',Number(this.value))">
+          <select aria-label="Spell" class="ws-apl-sel" style="font-weight:700;color:${isLocked ? '#fbbf24' : '#f8fafc'};" onchange="wsAplUpdateAction('${scope}',${idx},'spellId',Number(this.value))">
             ${wsGetClassSpellOptionsHtml(act.spellId)}
           </select>
           ${multiDotExtra}
@@ -25389,7 +25427,7 @@
             <div style="margin-bottom:14px;">
               <div class="ws-apl-group-hdr">
                 <div class="ws-apl-group-title">
-                  <span style="color:#64748b;">=</span>
+                  <span style="color: #8b9bb3;">=</span>
                   <span>${grp.name}</span>
                   <button type="button" class="ws-apl-icon-btn" onclick="wsAplRenameGroup(${gi})" title="Rename Group">✎</button>
                 </div>
@@ -25407,11 +25445,11 @@
       if (varHost) {
         varHost.innerHTML = wsAplState.variables.map((v, vi) => `
           <div class="ws-apl-card" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-            <span style="color:#64748b;font-weight:800;">=</span>
-            <input type="text" class="ws-apl-sel" style="width:160px;font-family:monospace;color:#60a5fa;" value="${v.name}" onchange="wsAplUpdateVar(${vi},'name',this.value)">
+            <span style="color: #8b9bb3;font-weight:800;">=</span>
+            <input aria-label="Variable name" type="text" class="ws-apl-sel" style="width:160px;font-family:monospace;color:#60a5fa;" value="${v.name}" onchange="wsAplUpdateVar(${vi},'name',this.value)">
             <span style="color:#94a3b8;">=</span>
-            <input type="text" class="ws-apl-num" style="width:90px;" value="${v.value}" onchange="wsAplUpdateVar(${vi},'value',this.value)">
-            <input type="text" class="ws-apl-sel" style="flex:1;min-width:160px;color:#94a3b8;" value="${v.desc || ''}" placeholder="Description..." onchange="wsAplUpdateVar(${vi},'desc',this.value)">
+            <input aria-label="Variable value" type="text" class="ws-apl-num" style="width:90px;" value="${v.value}" onchange="wsAplUpdateVar(${vi},'value',this.value)">
+            <input aria-label="Description" type="text" class="ws-apl-sel" style="flex:1;min-width:160px;color:#94a3b8;" value="${v.desc || ''}" placeholder="Description..." onchange="wsAplUpdateVar(${vi},'desc',this.value)">
             <button type="button" class="ws-apl-icon-btn" style="color:#f87171;" onclick="wsAplDeleteVar(${vi})">✕</button>
           </div>
         `).join('');
@@ -25628,7 +25666,7 @@
       if (!host) return;
       const list = wsGetSavedRotations();
       if (!list.length) {
-        host.innerHTML = '<span style="font-size:0.74rem;color:#64748b;">No saved rotations yet.</span>';
+        host.innerHTML = '<span style="font-size:0.74rem;color: #8b9bb3;">No saved rotations yet.</span>';
         return;
       }
       host.innerHTML = '';
@@ -25832,7 +25870,7 @@
               <div class="ws-buff-tile-name">${item.name}</div>
               <div class="ws-buff-tile-stat">${item.shortStat || ''}</div>
             </div>
-            <a href="${whUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" style="font-size:0.58rem;color:#fbbf24;text-decoration:none;opacity:0.75;flex-shrink:0;">🔗</a>
+            <a href="${whUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="Open on Wowhead" style="font-size:0.58rem;color:#fbbf24;text-decoration:none;opacity:0.75;flex-shrink:0;">🔗</a>
           `;
           tile.onclick = () => {
             stateObj[item.id] = !stateObj[item.id];
@@ -25910,7 +25948,7 @@
       if (!host) return;
       const list = wsGetSavedEncounters();
       if (!list.length) {
-        host.innerHTML = '<span style="font-size:0.72rem;color:#64748b;">No saved encounters yet.</span>';
+        host.innerHTML = '<span style="font-size:0.72rem;color: #8b9bb3;">No saved encounters yet.</span>';
         return;
       }
       host.innerHTML = '';
@@ -26133,7 +26171,7 @@
               <h4 style="margin: 0;">Step 1 • Paste Addon Snapshot JSON (Optional)</h4>
               <button type="button" class="btn btn-secondary btn-sm" style="padding: 2px 8px; font-size: 0.68rem;" onclick="clearSimLabSnapshot()">Clear</button>
             </div>
-            <textarea id="simlab-json-input" class="simlab-textarea" autofocus placeholder='Paste the Ctrl+C JSON exported from /simlab in-game (contains AP, Crit %, Weapon Min/Max, Speed, Gear, Talents)...' oninput="onSimLabJsonChanged()"></textarea>
+            <textarea id="simlab-json-input" aria-label="Character JSON from /simlab" class="simlab-textarea" autofocus placeholder='Paste the Ctrl+C JSON exported from /simlab in-game (contains AP, Crit %, Weapon Min/Max, Speed, Gear, Talents)...' oninput="onSimLabJsonChanged()"></textarea>
             <div id="simlab-json-status" style="font-size: 0.7rem; color: var(--text-muted); margin-top: 5px;">Optional — even without JSON, you can upload a combat log below to inspect hits &amp; mob armor.</div>
           </div>
 

@@ -1,0 +1,123 @@
+// Data and simulator checks that need no browser.
+//   node tests/check_engine.mjs
+import fs from 'node:fs';
+import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
+import { loadEngine } from './engine.mjs';
+import { runChecks, must, none } from './report.mjs';
+
+const read = (name) => fs.readFileSync(new URL('../' + name, import.meta.url), 'utf8');
+const json = (name) => JSON.parse(read(name));
+const LEVELS = [1, 10, 20, 30, 40, 50, 60];
+const FULL_TREES = Array(3).fill('5'.repeat(24)).join('-');
+const base = { characterRace: 'human', gear: {}, enchants: {}, buffs: {}, misc_consumables: {}, imbue: 'None', duration: 90, iterations: 10, seed: 3, target_level_offset: 0, fastMode: true };
+
+if (!isMainThread) {
+  // Every spec, level and rotation, without talents and with every talent
+  const engine = loadEngine(), problems = [];
+  let runs = 0;
+  for (const [cls, spec] of workerData) for (const level of LEVELS) {
+    const pool = engine.generateCandidateRotationsForLevel(cls, spec, level);
+    if (!Object.keys(pool).length) problems.push(`${cls} ${spec} level ${level}: no rotation`);
+    for (const name in pool) for (const talents of ['', FULL_TREES]) {
+      runs++;
+      const at = `${cls} ${spec} level ${level} ${name}${talents ? ' with talents' : ''}`;
+      try {
+        const r = await engine.simulate({ ...base, characterClass: cls, spec, level, talents, custom_rotation: pool[name], rotation_preset: name });
+        const healer = /heal/i.test(name);
+        if (/null|NaN|undefined/.test(JSON.stringify([r.dps.avg, r.dps.min, r.dps.max, r.actions.map(a => [a.name, a.dps, a.casts_per_sim])]))) problems.push(`${at}: invalid numbers`);
+        else if (!(r.dps.avg > 0) && !healer) problems.push(`${at}: 0 DPS`);
+      } catch (e) { problems.push(`${at}: ${e.message}`); }
+    }
+  }
+  parentPort.postMessage({ runs, problems });
+} else {
+  const engine = loadEngine();
+  const catalog = json('catalog_full.json'), enchants = json('enchants_data.json'), buffs = json('buffs_data.json'), html = read('index.html');
+  const specs = Object.entries(engine.WOW_CLASSES).flatMap(([cls, c]) => c.specs.map(s => [cls, s.id]));
+  const best = (request) => engine.simulate({ ...base, iterations: 60, characterClass: 'warrior', spec: 'arms', level: 60, talents: '', ...request });
+  const rotation = (cls, spec, level) => { const [name, steps] = Object.entries(engine.generateCandidateRotationsForLevel(cls, spec, level))[0]; return { characterClass: cls, spec, level, rotation_preset: name, custom_rotation: steps }; };
+
+  const failed = await runChecks('DATA', [
+    ['every item is complete and listed once per slot', () => {
+      const problems = []; let count = 0;
+      for (const slot in catalog) { const seen = new Set(); for (const i of catalog[slot]) { count++;
+        if (i.id === 0 && i.name === 'None') continue; // the empty choice
+        if (!i.id || !i.name || !i.icon || !(i.reqLvl >= 0)) problems.push(`${slot}: incomplete item: ${JSON.stringify(i).slice(0, 80)}`);
+        if (seen.has(i.id)) problems.push(`${slot}: ${i.name} (${i.id}) is listed twice`);
+        seen.add(i.id); } }
+      none(problems, 'bad items'); must(count > 3000, `only ${count} items`);
+      return `${count} items`;
+    }],
+    ['enchants and buffs have names', () => {
+      const list = (d) => Object.entries(d).flatMap(([k, v]) => Array.isArray(v) ? v : [{ id: k, ...v }]);
+      none([...list(enchants), ...list(buffs)].filter(x => !x.name).map(x => JSON.stringify(x).slice(0, 80)), 'entries without a name');
+      return `${list(enchants).length} enchants, ${list(buffs).length} buffs`;
+    }],
+    ['no element id is used twice in the page', () => {
+      const markup = html.replace(/<script[\s\S]*?<\/script>/g, ''), seen = {};
+      for (const [, id] of markup.matchAll(/\sid="([^"$]+)"/g)) seen[id] = (seen[id] || 0) + 1;
+      none(Object.keys(seen).filter(k => seen[k] > 1), 'repeated ids');
+    }],
+    ['every button calls a function that exists', () => {
+      const names = new Set([...html.matchAll(/\bon(?:click|change|input)="([^"]+)"/g)].flatMap(([, code]) => [...code.matchAll(/(?<![.\w$])([A-Za-z_$][\w$]*)\s*\(/g)].map(m => m[1])));
+      const builtin = new Set(['if', 'function', 'typeof', 'Number', 'String', 'parseInt', 'parseFloat', 'alert', 'confirm', 'encodeURIComponent']);
+      none([...names].filter(n => !builtin.has(n) && !new RegExp(`(function\\s+${n.replace('$', '\\$')}\\s*\\(|\\b${n.replace('$', '\\$')}\\s*=\\s*(async\\s*)?(\\(|function))`).test(html)), 'missing functions');
+      return `${names.size} functions`;
+    }],
+    ['the code calls no function that does not exist', () => {
+      const js = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).join('\n').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+      const called = new Set([...js.matchAll(/^\s*(?:await |return |void )?([a-z][A-Za-z]{5,})\(/gm)].map(m => m[1]));
+      none([...called].filter(n => !(n in globalThis) && !['switch', 'return', 'function', 'confirm', 'prompt', 'requestAnimationFrame'].includes(n) && !new RegExp(`function\\*?\\s+${n}\\b|\\b${n}\\s*[=:]|[({,]\\s*${n}\\s*[,})]`).test(js)), 'missing functions');
+    }],
+    ['every setting in the page is used by the code', () => {
+      const code = [...html.matchAll(/<script[\s\S]*?<\/script>/g)].join(''), markup = html.replace(/<script[\s\S]*?<\/script>/g, '');
+      none([...markup.matchAll(/<(?:input|select|textarea)\b[^>]*?\sid="([^"]+)"[^>]*>/g)].filter(([tag, id]) => !code.includes(id) && !code.includes(id.replace(/[^-]+$/, '${')) && !/\sdisabled\s/.test(tag) && !/on(?:change|input)="[^"]*(?:this\.|event)/.test(tag)).map(m => m[1]), 'settings that do nothing');
+    }]
+  ]) + await runChecks('SIMULATOR', [
+    [`all ${specs.length} specs run at levels ${LEVELS.join(', ')}`, async () => {
+      const groups = Array.from({ length: 4 }, (_, n) => specs.filter((_, i) => i % 4 === n));
+      const done = await Promise.all(groups.map(workerData => new Promise((ok, fail) => new Worker(new URL(import.meta.url), { workerData }).on('message', ok).on('error', fail))));
+      none(done.flatMap(d => d.problems), 'bad runs');
+      return `${done.reduce((n, d) => n + d.runs, 0)} runs`;
+    }],
+    ['every scenario works for every class', async () => {
+      const problems = []; let n = 0;
+      const scenarios = Array.isArray(engine.scenarios) ? engine.scenarios : engine.scenarios.scenarios || Object.values(engine.scenarios);
+      for (const cls in engine.WOW_CLASSES) for (const scenario of scenarios) {
+        n++;
+        const r = await engine.simulateScenario(scenario, { ...base, talents: '', iterations: 10, ...rotation(cls, engine.WOW_CLASSES[cls].specs[0].id, 60) });
+        if (!r || !r.primary_metric || /NaN|undefined|Infinity/.test(JSON.stringify(r))) problems.push(`${cls}: ${scenario.name || scenario.id}`);
+      }
+      none(problems, 'bad scenarios');
+      return `${n} runs`;
+    }],
+    ['higher level, more stats and better weapons raise DPS', async () => {
+      const dps = async (r) => (await best(r)).dps.avg, problems = [];
+      for (const [cls, spec] of [['warrior', 'arms'], ['rogue', 'combat'], ['mage', 'frost'], ['warlock', 'destruction'], ['hunter', 'marksmanship'], ['paladin', 'retribution']]) {
+        const by = []; for (const l of [20, 40, 60]) by.push(await dps(rotation(cls, spec, l)));
+        if (!(by[0] < by[1] && by[1] < by[2])) problems.push(`${cls} ${spec} at 20, 40, 60: ${by.map(Math.round)}`);
+      }
+      const weapons = catalog.mainhand.filter(i => i.dps && i.reqLvl <= 60).sort((a, b) => a.dps - b.dps);
+      const [bad, good] = [weapons[Math.floor(weapons.length * 0.2)], weapons.at(-1)];
+      if (bad && good) { const [a, b] = [await dps({ ...rotation('warrior', 'arms', 60), gear: { mainhand: bad.id } }), await dps({ ...rotation('warrior', 'arms', 60), gear: { mainhand: good.id } })]; if (!(b > a)) problems.push(`${good.name} (${b.toFixed(0)}) is not better than ${bad.name} (${a.toFixed(0)})`); }
+      none(problems, 'results in the wrong order');
+    }],
+    ['every combat stat and an off-hand weapon raise DPS', async () => {
+      // Made-up trinkets with a lot of one stat, so that a stat the simulator ignores stands out. Two are worn, against a
+      // boss 3 levels higher. Percentages stay within what real items have: the simulator reads crit and hit from 5 up as ratings.
+      const stats = { warrior: { Str: 200, Agi: 400, AP: 400, Crit: 4, Hit: 3, Haste: 30 }, mage: { SP: 300, Crit: 4, Hit: 3, Haste: 30 } };
+      const rows = Object.values(stats).flatMap(s => Object.entries(s)).map(([k, v], i) => ({ ...catalog.trinket[1], slot: 'trinket', id: 9900000 + i, name: 'Test ' + k, reqLvl: 1, itemReqLvl: 1, summary: '', parsedStats: { [k]: v }, k }));
+      const lab = loadEngine(rows), problems = [], sword = catalog.mainhand.filter(i => i.dps && i.reqLvl <= 60 && i.speed && !i.is2H).sort((a, b) => b.dps - a.dps)[0], off = catalog.offhand.filter(i => i.dps && i.speed && i.reqLvl <= 60).sort((a, b) => b.dps - a.dps)[0];
+      const dps = async (cls, spec, gear) => (await lab.simulate({ ...base, iterations: 1000, duration: 30, target_level_offset: 3, talents: '', ...rotation(cls, spec, 60), gear })).dps.avg;
+      let i = 0;
+      for (const [cls, spec] of [['warrior', 'fury'], ['mage', 'frost']]) {
+        const gear = cls === 'warrior' ? { mainhand: sword.id } : {}, plain = await dps(cls, spec, gear);
+        for (const k in stats[cls]) { const more = await dps(cls, spec, { ...gear, trinket1: rows[i].id, trinket2: rows[i++].id }); if (!(more > plain * 1.03)) problems.push(`${cls}: twice ${stats[cls][k]} ${k} changed ${plain.toFixed(0)} DPS to ${more.toFixed(0)}`); }
+      }
+      const one = await dps('warrior', 'fury', { mainhand: sword.id }), two = await dps('warrior', 'fury', { mainhand: sword.id, offhand: off.id });
+      if (!(two > one * 1.1)) problems.push(`off-hand ${off.name} changed ${one.toFixed(0)} DPS to ${two.toFixed(0)}`);
+      none(problems, 'stats without effect');
+    }]
+  ]);
+  process.exitCode = failed ? 1 : 0;
+}
