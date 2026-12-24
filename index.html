@@ -20372,6 +20372,12 @@
               // Periodic incoming/dodge rage & procs
               if (isAttacked) {
                 rage = Math.min(100, rage + (isBearTank ? 9 : 6));
+                // Shield Block is off the global cooldown. It waits for 20 rage so that it does not starve the rotation
+                if (charClass === 'warrior' && isTankStance && hasShield && level >= 16 && rage >= 20 && t >= (cdUntil.shieldBlock || 0)) {
+                  rage -= 10;
+                  cdUntil.shieldBlock = t + 5.0;
+                  recordAction('Shield Block', 'Physical', 'ability_defend', 0, true, false, false, false);
+                }
                 if (charClass === 'warrior') revengeAvailableUntil = t + 4.0;
               }
               if (charClass === 'warrior' && Math.random() < 0.35) overpowerAvailableUntil = t + 5.0;
@@ -20780,6 +20786,7 @@
 
               let sInfo = getSpellInfoCached(sid);
               if (!sInfo || !sInfo.isUnlocked) continue; // Locked at current player level
+              if (charClass === 'druid' && (isBearTank ? sInfo.energy > 0 : sInfo.rage > 0)) continue; // Bears cannot use cat abilities, nor the other way round
 
               // Check cooldown
               if (t < (cdUntil[sid] || 0)) continue;
@@ -21546,7 +21553,8 @@
       else if (charClass === 'paladin' && isTankStance && level >= 10) baseThreat *= stanceThreat('righteousFury');
       else if (charClass === 'rogue') baseThreat *= 0.71;
       const holyThreat = charClass === 'paladin' && isTankStance && level >= 10 ? stanceThreat('righteousFuryHoly') : 1;
-      const ABILITY_THREAT = { execute: 1.25, overpower: 0.75, revenge: 2.25, earth_shock: 2 };
+      const ABILITY_THREAT = { execute: 1.25, overpower: 0.75, revenge: 2.25, earth_shock: 2, holy_shield: 1.2 };
+      if (isBearTank) Object.assign(ABILITY_THREAT, { maul: 1.2, swipe: 1.75, primal_bite: 2.1, lacerate: 2 }); // Lacerate: 1.5 for the hit and 2.3 for the bleed
       const infoByName = {};
       for (const sid in spellInfoCache) infoByName[spellInfoCache[sid].name] = spellInfoCache[sid];
       for (const name in actionsMap) {
@@ -21559,7 +21567,7 @@
         let dmgPerSim = a.totalDamage / iterations;
         let attempts = hitsPerSim + missesPerSim;
         const info = infoByName[name] || {};
-        const flatThreat = info.data ? (info.data.threat || 0) + (info.data.threatAp || 0) * totalAP : 0;
+        const flatThreat = isBearTank && info.spellKey === 'faerie_fire_feral' ? 2 * level : info.data ? (info.data.threat || 0) + (info.data.threatAp || 0) * totalAP : 0;
         const threatPerSim = (dmgPerSim * (ABILITY_THREAT[info.spellKey] || 1) + flatThreat * hitsPerSim) * baseThreat * (a.school === 'Holy' ? holyThreat : 1);
         let tps = threatPerSim / duration;
         totalCastsAll += castsPerSim;
@@ -21662,7 +21670,10 @@
       const parryPct = canParry ? round1(pct(5 + defBonus + gearStats.Parry)) : 0;
       const holyShieldCasts = Object.keys(actionsMap).filter(n => n.startsWith('Holy Shield')).reduce((n, k) => n + actionsMap[k].casts, 0) / iterations;
       const holyShieldBlock = hasShield ? tv('holyShield') * Math.min(1, holyShieldCasts * 10 / duration) : 0;
-      const blockPct = hasShield && !inFeralForm ? round1(pct(5 + defBonus + talentBlockChance + gearStats.Block + holyShieldBlock)) : 0;
+      // Shield Block: +75% block for its next 2 blocks. An enemy attacks every 2 sec
+      const shieldBlockCasts = (actionsMap['Shield Block']?.casts || 0) / iterations;
+      const shieldBlockBonus = 75 * Math.min(1, shieldBlockCasts * 2 / (duration / 2));
+      const blockPct = hasShield && !inFeralForm ? round1(pct(5 + defBonus + talentBlockChance + gearStats.Block + holyShieldBlock + shieldBlockBonus)) : 0;
       const totalAvoidancePct = round1(Math.min(100, missPct + dodgePct + parryPct + blockPct));
 
       // Damage left per swing after avoidance, crits (x2) and crushing blows (x1.5, only from mobs 3 levels up)
@@ -21677,7 +21688,9 @@
       const ehp = Math.round(maxHP / damageShare);
 
       // WoW Forever Dec 1, 2026 Hotfix: high-level dungeons (Lvl 50+) deal +10% damage; <50 unchanged
-      const rawBossDps = (Number(reqBody.incoming_dps) || 42.0 + (level * 1.9)) * (level >= 50 ? 1.10 : 1.0);
+      // A level 63 boss hits like wowsims' default raid boss: 2601-3902 every 2 sec, plus its attack power
+      const raidBoss = !Number(reqBody.incoming_dps) && level >= 60 && targetLvl - level >= 3;
+      const rawBossDps = raidBoss ? RAID_BOSS_DPS : (Number(reqBody.incoming_dps) || 42.0 + (level * 1.9)) * (level >= 50 ? 1.10 : 1.0);
       const blockMitDps = (blockedPct / 100.0) * (blockVal / 2.0); // one swing every 2 sec
       const stoneskinMit = (charClass === 'shaman') ? 5.5 + (level * 0.25) : 0;
       const hp5Regen = (gearStats.HP5 || 0) / 5.0;
@@ -21794,6 +21807,7 @@
 
     // What a decently geared character of each level does, so that a scenario score of about 70 means "on par".
     // The level 60 values come from this sim with Auto-Build gear; lower levels are an estimated curve.
+    const RAID_BOSS_DPS = 2050;
     const BENCHMARKS_AT_60 = { dps: 330, hps: 900, ehp: 45000, tps: 850 };
     function benchmarkFor(kind, level) {
       const floor = { dps: 5, hps: 8, ehp: 80, tps: 8 }[kind];
@@ -28357,6 +28371,14 @@
       }
       if (!data) {
         if (errEl) { errEl.style.display = 'block'; errEl.textContent = 'No valid character payload found.'; }
+        return;
+      }
+      // The addon used to save an empty character on logout
+      if (data.addon_version && data.gear && !Object.values(data.gear).some(id => Number(id) > 0)) {
+        if (errEl) {
+          errEl.style.display = 'block';
+          errEl.textContent = `The addon saved ${data.name || 'this character'} without gear or stats, so nothing was imported. Update the WoWSimLab addon, log in, type /reload and try the file again.`;
+        }
         return;
       }
 

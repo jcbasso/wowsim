@@ -1,7 +1,8 @@
 {
   "Arms Warrior": 1.11,
   "Fury Warrior": 1.12,
-  "Protection Warrior": 1.04,
+  "Protection Warrior": 1.01,
+  "Protection Warrior threat": 1.04,
   "Arcane Mage": 0.95,
   "Fire Mage": 0.83,
   "Frost Mage": 0.91,
@@ -14,9 +15,11 @@
   "Balance Druid": 0.84,
   "Feral Cat Druid": 0.83,
   "Feral Bear Druid": 0.88,
+  "Feral Bear Druid threat": 0.93,
   "Shadow Priest": 0.96,
   "Elemental Shaman": 0.89,
   "Enhancement Shaman": 0.89,
   "Retribution Paladin": 0.9,
-  "Protection Paladin": 0.8
+  "Protection Paladin": 0.8,
+  "Protection Paladin threat": 0.75
 }

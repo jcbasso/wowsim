@@ -48,6 +48,21 @@ if (!isMainThread) {
       none(problems, 'bad items'); must(count > 3000, `only ${count} items`);
       return `${count} items`;
     }],
+    ['addon: every Lua file has matching blocks and brackets, and logging out keeps the last good save', () => {
+      const dir = new URL('../addon/WoWSimLab/', import.meta.url), problems = [], files = fs.readFileSync(new URL('WoWSimLab.toc', dir), 'utf8').split(/\r?\n/).filter(l => /\.lua$/.test(l.trim())).map(l => l.trim());
+      for (const file of files) {
+        const code = fs.readFileSync(new URL(file, dir), 'utf8').replace(/--\[\[[\s\S]*?\]\]|\[\[[\s\S]*?\]\]|"(?:[^"\\\n]|\\[\s\S])*"|'(?:[^'\\\n]|\\[\s\S])*'|--[^\n]*/g, m => m.startsWith('--') ? ' ' : '""');
+        const open = [];
+        for (const [word] of code.matchAll(/\b(?:function|if|do|repeat|end|until)\b|[(){}[\]]/g)) {
+          if (/^(function|if|do|repeat|[({[])$/.test(word)) { open.push(word); continue; }
+          const last = open.pop(), fits = { end: ['function', 'if', 'do'], until: ['repeat'], ')': ['('], '}': ['{'], ']': ['['] }[word];
+          if (!fits.includes(last)) { problems.push(`${file}: "${word}" closes "${last}"`); break; }
+        }
+        if (open.length) problems.push(`${file}: "${open.at(-1)}" is never closed`);
+      }
+      const exported = fs.readFileSync(new URL('Export.lua', dir), 'utf8'); if (exported.indexOf('if str == 0 and sta == 0 then') < 0 || exported.indexOf('if str == 0 and sta == 0 then') > exported.indexOf('characters[charKey] = snapshot')) problems.push('Export.lua would save the empty character the game reports on logout');
+      none(problems, 'problems in the addon'); return `${files.length} files`;
+    }],
     ['enchants and buffs have names', () => {
       const list = (d) => Object.entries(d).flatMap(([k, v]) => Array.isArray(v) ? v : [{ id: k, ...v }]);
       none([...list(enchants), ...list(buffs)].filter(x => !x.name).map(x => JSON.stringify(x).slice(0, 80)), 'entries without a name');
@@ -145,6 +160,8 @@ if (!isMainThread) {
       const tank = await run('Protection Paladin', 'prot_seal_of_fury'); for (const name of ['Retribution Aura', 'Holy Shield (Shieldsworn)', 'Seal of Fury']) if (!hits(tank, name)) problems.push(`the Protection Paladin has no ${name}`);
       const bolts = async (duration) => (await run('Frost Mage', 'frost_lance_chill', { duration })).filter(a => /^Frostbolt/.test(a.name)).length;
       const long = await bolts(180), short = await bolts(20); if (!(long > 1 && short === 1)) problems.push(`Frostbolt uses ${long} ranks in 3 minutes and ${short} in 20 seconds; expected several and 1`);
+      const cats = engine.generateCandidateRotationsForLevel('druid', 'feral', 60), bear = await best({ characterClass: 'druid', spec: 'feral_tank', custom_rotation: Object.values(cats)[0], rotation_preset: 'cat', gear: {} });
+      const wrong = bear.actions.filter(a => /Shred|Rip|Rake|Ferocious/.test(a.name) && a.casts_per_sim > 0); if (wrong.length) problems.push(`a bear casts ${wrong.map(a => a.name)}`);
       none(problems, 'missing effects');
     }],
     ['every combat stat and an off-hand weapon raise DPS', async () => {

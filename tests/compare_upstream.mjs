@@ -13,6 +13,8 @@ const WORKERS = 4;
 const here = (name) => new URL(name, import.meta.url);
 const read = (name) => JSON.parse(fs.readFileSync(here(name), 'utf8'));
 const { items, cases } = read('upstream_level60.json');
+// Threat per second from the same wowsims tests as the DPS
+const UPSTREAM_TPS = { 'Protection Warrior': 1128.8, 'Feral Bear Druid': 965.5, 'Protection Paladin': 601.4 };
 
 if (!isMainThread) {
   const engine = loadEngine(items);
@@ -26,7 +28,7 @@ if (!isMainThread) {
         buffs: {}, misc_consumables: {}, imbue: c.spec === 'enhancement' ? 'WindfuryWeapon' : 'None',
         duration: 180, iterations: 150, seed: 7, target_level_offset: 3, custom_rotation: pool[name], rotation_preset: name, fastMode: true
       });
-      if (r.dps.avg > best.dps) best = { dps: r.dps.avg, name, actions: r.actions.map(a => `${a.name} ${a.dps}`) };
+      if (r.dps.avg > best.dps) best = { dps: r.dps.avg, tps: r.tank.tps, name, actions: r.actions.map(a => `${a.name} ${a.dps}`) };
     }
     parentPort.postMessage([i, best]);
   }
@@ -46,6 +48,11 @@ if (!isMainThread) {
     const ok = update || (want !== undefined && Math.abs(ratio - want) <= Math.max(0.03, want * TOLERANCE));
     if (!ok) failed++;
     console.log(c.name.padEnd(24), c.upstreamDps.toFixed(1).padStart(9), best.dps.toFixed(1).padStart(9), ratio.toFixed(2).padStart(7), String(want ?? '-').padStart(9), ok ? ' ' : '!', best.name);
+    if (UPSTREAM_TPS[c.name]) {
+      const key = c.name + ' threat', tps = best.tps / UPSTREAM_TPS[c.name]; now[key] = Math.round(tps * 100) / 100;
+      const same = update || (expected[key] !== undefined && Math.abs(tps - expected[key]) <= Math.max(0.03, expected[key] * TOLERANCE)); if (!same) failed++;
+      console.log('  threat per second'.padEnd(24), UPSTREAM_TPS[c.name].toFixed(1).padStart(9), best.tps.toFixed(1).padStart(9), tps.toFixed(2).padStart(7), String(expected[key] ?? '-').padStart(9), same ? ' ' : '!');
+    }
     if (process.argv.includes('--detail')) console.log('   ' + best.actions.join(', '));
   });
   if (update) fs.writeFileSync(here('expected_ratios.json'), JSON.stringify(now, null, 2) + '\n');

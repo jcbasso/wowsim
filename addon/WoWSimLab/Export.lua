@@ -519,6 +519,12 @@ function WoWSimLab:CaptureCharacterSnapshot(testMeta)
         test_meta = testMeta or {}
     }
 
+    -- While logging out the game already answers 0 for stats and gear. Saving that would replace the
+    -- good snapshot taken during play, so keep the earlier one.
+    if str == 0 and sta == 0 then
+        return prevCharData.gear and prevCharData or snapshot
+    end
+
     -- Save to WoWSimLabDB so /reload or logout writes everything to SavedVariables/WoWSimLab.lua!
     WoWSimLabDB.characters[charKey] = snapshot
     WoWSimLabDB.lastSyncedChar = charKey

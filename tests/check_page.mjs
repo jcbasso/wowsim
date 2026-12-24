@@ -165,6 +165,17 @@ const features = [
     none(wrong, `differences (${got.message})`); noErrors(p); await p.close();
     return `level ${c.level} ${c.class}`;
   }],
+  ["import the addon's saved file, and refuse one without gear", async () => {
+    const c = JSON.parse(fs.readFileSync(new URL('./character.json', import.meta.url))), p = await visit({});
+    const lua = (v) => v && typeof v === 'object' ? '{\n' + Object.entries(v).map(([k, x]) => `["${k}"] = ${lua(x)},\n`).join('') + '}' : JSON.stringify(v);
+    const snapshot = (gear) => ({ addon_version: '1.3.0', name: 'Saved', level: c.level, class: c.class, race: c.race, faction: 'Horde', gear, enchants: {}, talents: '', talentFull: '', character: { name: 'Saved', class: c.class, race: c.race, level: c.level } });
+    const drop = (gear) => p.run(async (text) => { openArmoryImportModal(); await handleSavedVarsFileDrop(new File([text], 'WoWSimLab.lua')); const e = document.getElementById('armory-import-error'); return e.style.display === 'none' ? '' : e.innerText; },
+      `\nWoWSimLabDB = ${lua({ characters: { 'Saved-': snapshot(gear) }, lastSyncedChar: 'Saved-' })}\n`);
+    const refused = await drop(Object.fromEntries(Object.keys(c.gear).map(k => [k, 0]))); must(/without gear/.test(refused), `an empty character gave the message "${refused}"`);
+    const message = await drop(c.gear); await settle(p); const got = await p.run('({ level: getCurrentPlayerLevel(), cls: activeCharacterClass, gear: currentGear })');
+    must(got.level === c.level && got.cls === c.class, `got level ${got.level} ${got.cls} ${message}`);
+    none(Object.keys(c.gear).filter(k => c.gear[k] && got.gear[k] !== c.gear[k]).map(k => `${k}: ${got.gear[k]}, not ${c.gear[k]}`), 'different gear'); noErrors(p); await p.close();
+  }],
   ['compare gear: finds real upgrades and equips them', async () => {
     const p = main; await warrior60(p); await autoBuild(p); await p.run(`currentGear.mainhand = 0; currentGear.chest = 0; renderGearSlots(); onSettingChanged()`); await settle(p); const before = await dps(p);
     await p.click('#btn-open-compare'); await choose(p, 'cmp-count', 3); await p.click('#cmp-run'); await p.until(`!document.getElementById('cmp-run').disabled`, 'the comparison', 90000);

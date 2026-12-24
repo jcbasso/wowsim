@@ -55,3 +55,7 @@ Run it in the background. It waits up to 10 minutes for GitHub Pages to serve th
 ## 5. Report
 
 Say what changed, whether every check passed (name any that failed or were skipped), the DPS ratios if they moved, and that the live site was verified. The checks cannot prove levels 1-59, healing or tanking right: wowsims has no results to compare those with.
+
+## Addon data
+
+After changing `catalog_full.json`, refresh the addon's data with `python sync_addon.py --no-deploy`. Without the flag it also copies the addon into the WoW folder on this computer: do that only when the user asks.
