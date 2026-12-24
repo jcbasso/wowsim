@@ -50,7 +50,7 @@
    cd wowsim
    ```
 
-2. **Start the local Python server (optional for local C++ CLI execution):**
+2. **Start the local Python server (optional):**
    ```bash
    python server.py
    ```
@@ -59,7 +59,33 @@
    ```
    http://localhost:8090/
    ```
-   *(Or simply open `index.html` directly in any web browser!)*
+   *(Any static file server works too, for example `python -m http.server`.)*
+
+`server.py` can also run upstream's own engine through `wowsimcli.exe`, which is not in this repository. That endpoint only covers level 60 Enhancement Shamans. The page itself always uses the simulator built into `index.html`.
+
+---
+
+## 🧪 Checking the simulator
+
+```bash
+node tests/compare_upstream.mjs
+```
+
+This runs 20 of wowsims/forever's own level 60 test characters through this simulator and compares the DPS with the result their engine recorded. It reports any spec that has moved away from the ratio saved in `tests/expected_ratios.json`. A ratio of 1.00 means both simulators agree; several specs do not yet.
+
+- `node tests/compare_upstream.mjs --update` accepts the current results.
+- `python tests/make_upstream_cases.py <wowsims/forever checkout>` rebuilds the test characters.
+
+Levels 1–59 have no upstream results to compare with, and their base stats are estimates.
+
+## 🔄 Updating the game data
+
+With a checkout of [wowsims/forever](https://github.com/wowsims/forever):
+
+```bash
+python sync_upstream_spells.py <checkout>   # spells, talents, consumables, enchants
+python sync_upstream_items.py <checkout>    # items missing from the catalogue
+```
 
 ---
 
@@ -72,3 +98,11 @@ This repository runs directly on **GitHub Pages** as a static web application:
 3. Under **Build and deployment** ➔ **Source**, select **Deploy from a branch**.
 4. Choose the `main` branch and `/ (root)` folder, then click **Save**.
 5. Your app will be live at `https://<your-username>.github.io/<repo-name>/`.
+
+---
+
+## 🙏 Credits and licence
+
+Items, spells, talents, base stats and combat formulas come from [wowsims/forever](https://github.com/wowsims/forever), by the wowsims team. This is a separate project with its own simulator, so please report problems with it here and not to them.
+
+MIT. See [LICENSE](LICENSE), which includes the wowsims notice.
