@@ -14832,38 +14832,43 @@
       let score = 0;
       const w = currentStatWeights;
 
-      if (enchant.stats) {
-        for (const [stat, val] of Object.entries(enchant.stats)) {
-          if (w[stat] !== undefined) {
-            score += val * w[stat];
-          } else if (stat === 'AP' && w['AP']) {
-            score += val * w['AP'];
-          } else if (stat === 'Str' && w['Str']) {
-            score += val * w['Str'];
-          } else if (stat === 'Agi' && w['Agi']) {
-            score += val * w['Agi'];
-          } else if (stat === 'ProcDPS' && w['dps']) {
-            score += val * w['dps'];
-          } else if (stat === 'Haste' && w['speed']) {
-            score += val * 12 * w['speed'];
-          } else if (stat === 'Speed') {
-            score += 25; // universal value for boots minor speed
-          }
-        }
+      const item = slot ? getCatalogForSlot(slot).find(i => i.id === (currentGear[slot] || 0)) : null;
+      const dpsWeight = slot === 'offhand' ? (w.ohDps || (w.dps || 0) * 0.5) : (slot === 'relic' ? (w.rangedDps || 0) : (w.dps || 0));
+      for (const [stat, val] of Object.entries(enchant.stats || {})) {
+        if (stat === 'WeaponDmg') score += val / ((item && item.speed) || w.speedRef || 2.8) * dpsWeight;
+        else if (stat === 'Speed') score += 25; // universal value for boots minor speed
+        else if (stat === 'BlockPct') score += val * (w.Block || 0);
+        else score += scoreSingleStatMap({ [stat]: val }, w);
       }
 
-      // Authentic proc scaling value
-      if (enchant.effectId === 1900) { // Crusader
-        score += (w['Str'] || 2.0) * 45 + (w['AP'] || 1.0) * 90;
-      } else if (enchant.effectId === 803) { // Fiery Weapon
-        score += (w['dps'] || 8.5) * 5.5;
-      }
+      // Procs: Crusader averages about a quarter of its +100 Strength, Fiery Weapon about 4 DPS
+      if (enchant.effectId === 1900 || enchant.effectId === 7940) score += (w.Str || 0) * 25;
+      else if (enchant.effectId === 803) score += dpsWeight * 4;
+      else if (enchant.effectId === 1898) score += dpsWeight * 3.5; // Lifestealing
 
       return {
         score: Math.round(score * 10) / 10,
         isOverlevel: isOverlevel,
         reqLvl: req
       };
+    }
+
+    // Whether an enchant can go on the item in this slot, for this class
+    function enchantFits(enc, slot, item) {
+      if (!enc.slots.includes(slot)) return false;
+      if (enc.classes && !enc.classes.includes(activeCharacterClass)) return false;
+      const type = enc.enchantType || 0;
+      if (slot === 'relic') return Boolean(item && item.itemClass === 2 && [2, 3, 18].includes(item.subclass)); // scopes
+      if (slot === 'mainhand') {
+        if (type === 4) return Boolean(item && item.subclass === 10); // staves
+        return type === 1 ? Boolean(item && item.is2H) : (type === 0 || type === 3);
+      }
+      if (slot === 'offhand') {
+        const held = Boolean(item && item.invType === 23);
+        if (item && item.isShield) return type === 2;
+        return held ? type === 5 : (type === 0 || type === 3);
+      }
+      return true;
     }
 
     function openEnchantPickerModal(slot) {
@@ -14907,19 +14912,7 @@
 
       // Filter compatible enchants
       let list = enchantsCatalog.filter(enc => {
-        if (!enc.slots.includes(slot)) return false;
-
-        if (slot === 'offhand') {
-          const isShield = equippedItem && equippedItem.isShield;
-          if (isShield) {
-            if (enc.enchantType === 1) return false; // Twohand
-          } else {
-            if (enc.enchantType === 2) return false; // Shield
-          }
-        } else if (slot === 'mainhand') {
-          const is2H = equippedItem && equippedItem.is2H;
-          if (!is2H && enc.enchantType === 1) return false; // 2H only on 1H
-        }
+        if (!enchantFits(enc, slot, equippedItem)) return false;
 
         if (query) {
           const mName = (enc.name || '').toLowerCase().includes(query);
@@ -15048,10 +15041,11 @@
       const currentLvl = getCurrentPlayerLevel();
       if (!enchantsCatalog || enchantsCatalog.length === 0) return;
 
-      const enchantableSlots = ['head', 'shoulders', 'back', 'chest', 'wrist', 'hands', 'legs', 'feet', 'mainhand', 'offhand'];
+      const enchantableSlots = ['head', 'neck', 'shoulders', 'back', 'chest', 'wrist', 'hands', 'legs', 'feet', 'mainhand', 'offhand', 'relic'];
       let appliedCount = 0;
 
       for (const slot of enchantableSlots) {
+        delete currentEnchants[slot]; // nothing carries over from another class, level or item
         const itemId = currentGear[slot] || 0;
         if (itemId === 0) continue;
 
@@ -15059,22 +15053,7 @@
         const item = items.find(i => i.id === itemId);
 
         const eligible = enchantsCatalog.filter(enc => {
-          if (!enc.slots.includes(slot)) return false;
-          if (enc.reqLvl > currentLvl && enc.reqLvl > 35) return false;
-
-          if (slot === 'offhand') {
-            if (item && item.invType === 23) return false;
-            const isShield = item && item.isShield;
-            if (isShield) {
-              if (enc.enchantType === 1) return false;
-            } else {
-              if (enc.enchantType === 2) return false;
-            }
-          } else if (slot === 'mainhand') {
-            const is2H = item && item.is2H;
-            if (!is2H && enc.enchantType === 1) return false;
-          }
-          return true;
+          return enchantFits(enc, slot, item) && !enc.noSource && !(enc.reqLvl > currentLvl && enc.reqLvl > 35);
         });
 
         if (eligible.length === 0) continue;
@@ -15395,7 +15374,7 @@
         }
 
         // Enchant Badge for Enchantable Slots
-        const enchantableSlots = ['head', 'shoulders', 'back', 'chest', 'wrist', 'hands', 'legs', 'feet', 'mainhand', 'offhand'];
+        const enchantableSlots = ['head', 'neck', 'shoulders', 'back', 'chest', 'wrist', 'hands', 'legs', 'feet', 'mainhand', 'offhand', 'relic'];
         if (enchantableSlots.includes(slot) && item.id > 0) {
           const encRow = document.createElement('div');
           encRow.className = 'slot-enchant-row';
@@ -15507,7 +15486,7 @@
       const itemId = (currentGear[actualSlot] !== undefined) ? currentGear[actualSlot] : (currentGear[slot] || 0);
       const items = getCatalogForSlot(actualSlot);
       const item = items.find(i => i.id === itemId) || { id: 0, name: 'Empty Slot', quality: 'common', icon: getSlotDefaultIcon(actualSlot), summary: 'Click to equip', slot: actualSlot };
-      const enchantableSlots = ['head', 'shoulders', 'back', 'chest', 'wrist', 'hands', 'legs', 'feet', 'mainhand', 'offhand'];
+      const enchantableSlots = ['head', 'neck', 'shoulders', 'back', 'chest', 'wrist', 'hands', 'legs', 'feet', 'mainhand', 'offhand', 'relic'];
       const isEnchantable = enchantableSlots.includes(actualSlot) && item.id > 0;
       const encId = currentEnchants[actualSlot] || 0;
       const enc = (isEnchantable && encId > 0 && enchantsCatalog && enchantsCatalog.length > 0)
@@ -15953,7 +15932,7 @@
       const allSlots = [...leftArmorSlots, ...rightSlots, ...weaponSlots];
 
       let equippedCount = 0, ilvlSum = 0, enchantedCount = 0, enchantableCount = 0;
-      const enchantableSet = new Set(['head', 'shoulders', 'back', 'chest', 'wrist', 'hands', 'legs', 'feet', 'mainhand', 'offhand']);
+      const enchantableSet = new Set(['head', 'neck', 'shoulders', 'back', 'chest', 'wrist', 'hands', 'legs', 'feet', 'mainhand', 'offhand', 'relic']);
       const srcCounts = { dungeon: 0, quest: 0, crafted: 0, world: 0, pvp: 0, vendor: 0, raid: 0, bop: 0, boe: 0 };
 
       allSlots.forEach(s => {
@@ -18735,11 +18714,12 @@
       // Gear stats
       let gearStats = {
         Str: 0, Agi: 0, Sta: 0, Int: 0, Spi: 0,
-        AP: 0, Crit: 0, Hit: 0, Armor: 0,
+        AP: 0, RAP: 0, Crit: 0, Hit: 0, Armor: 0,
         Healing: 0, SP: 0, FireSP: 0, NatureSP: 0, FrostSP: 0, ShadowSP: 0, HolySP: 0,
         Def: 0, Dodge: 0, Parry: 0, Block: 0, MP5: 0, HP5: 0, Haste: 0,
         ArcaneSP: 0, HP: 0, Mana: 0
       };
+      let allStatsMult = 1;
       let damageOnlySP = 0; // Consumables that raise spell damage but not healing
 
       const simWeights = (typeof getEffectiveStatWeights === 'function') ? getEffectiveStatWeights(level) : currentStatWeights;
@@ -18757,6 +18737,7 @@
               gearStats.FrostSP += rawVal;
               gearStats.ShadowSP = (gearStats.ShadowSP || 0) + rawVal;
               gearStats.HolySP = (gearStats.HolySP || 0) + rawVal;
+              gearStats.ArcaneSP += rawVal;
               return;
             }
             if (gearStats[k] !== undefined) {
@@ -18808,6 +18789,8 @@
       }
 
       // Enchants stats
+      const weaponDmgBonus = {}; // flat weapon damage per slot (Striking, Impact, scopes)
+      let enchantBlockPct = 0;
       let encLookup = {};
       const targetEncCat = encCat || enchantsCatalog || [];
       if (Array.isArray(targetEncCat)) {
@@ -18822,7 +18805,9 @@
           const e = encLookup[eId];
           if (e.stats) {
             for (const k in e.stats) {
-              if (gearStats[k] !== undefined) gearStats[k] += e.stats[k];
+              if (k === 'BlockPct') enchantBlockPct += e.stats[k];
+              else if (k === 'WeaponDmg') weaponDmgBonus[slot] = e.stats[k];
+              else if (gearStats[k] !== undefined) gearStats[k] += e.stats[k];
             }
           }
         }
@@ -18841,9 +18826,11 @@
             if (usedGroups.has(bObj.group)) continue;
             usedGroups.add(bObj.group);
           }
-          for (const k in bObj.stats) {
-            if (gearStats[k] !== undefined) gearStats[k] += bObj.stats[k];
+          const buffStats = getBuffStats(bObj, level);
+          for (const k in buffStats) {
+            if (gearStats[k] !== undefined) gearStats[k] += buffStats[k];
           }
+          if (bObj.pctAllStats) allStatsMult = Math.max(allStatsMult, 1 + bObj.pctAllStats / 100); // Blessing of Kings
           if (bObj.damageOnly) damageOnlySP += bObj.stats.SP || 0;
         }
       }
@@ -18987,12 +18974,12 @@
         }
       }
 
-      let totalStr = Math.round((baseStr + gearStats.Str) * statMult.str);
-      let totalAgi = Math.round((baseAgi + gearStats.Agi) * statMult.agi);
-      let totalSta = Math.round((baseSta + gearStats.Sta) * statMult.sta);
-      let totalInt = Math.round((baseInt + gearStats.Int) * statMult.int);
+      let totalStr = Math.round((baseStr + gearStats.Str) * statMult.str * allStatsMult);
+      let totalAgi = Math.round((baseAgi + gearStats.Agi) * statMult.agi * allStatsMult);
+      let totalSta = Math.round((baseSta + gearStats.Sta) * statMult.sta * allStatsMult);
+      let totalInt = Math.round((baseInt + gearStats.Int) * statMult.int * allStatsMult);
       if (charRace === 'gnome') totalInt = Math.round(totalInt * 1.05); // Gnome Expansive Mind (+5% Int)
-      let totalSpi = Math.round((baseSpi + gearStats.Spi) * statMult.spi);
+      let totalSpi = Math.round((baseSpi + gearStats.Spi) * statMult.spi * allStatsMult);
       if (charRace === 'human') totalSpi = Math.round(totalSpi * 1.10); // The Human Spirit (+10% Spi)
       if (buffs && buffs['buff_kings']) {
         totalStr = Math.round(totalStr * 1.10);
@@ -19015,7 +19002,7 @@
       if (inFeralForm) formAP += level * tv('predatoryStrikes') / 100;
       const statShare = (kind) => fromStat.reduce((sum, [k, stat, share]) => sum + (k === kind ? (stat === 'spi' ? totalSpi : totalInt) * share : 0), 0);
       let totalAP = Math.max(0, totalStr * apPerStr + totalAgi * apPerAgi + classBase.ap + formAP + gearStats.AP + Math.round(statShare('apFromStat')));
-      let rangedAP = Math.max(0, (totalAgi * 2) + classBase.rap + (gearStats.RAP || gearStats.AP || 0) + Math.round(statShare('rapFromStat')));
+      let rangedAP = Math.max(0, (totalAgi * 2) + classBase.rap + (gearStats.RAP || 0) + (gearStats.AP || 0) + Math.round(statShare('rapFromStat')));
       if (charClass === 'hunter') {
         const rankRap = (list) => (list.filter(r => r.minLvl <= level).pop() || { rap: 0 }).rap;
         rangedAP += rankRap(TALENT_RANKS.aspectOfTheHawk);
@@ -19039,7 +19026,7 @@
       gearStats.Def = (gearStats.Def || 0) + passive.skill;
       gearStats.Dodge = (gearStats.Dodge || 0) + passive.dodge;
       gearStats.Parry = (gearStats.Parry || 0) + passive.parry;
-      const talentBlockChance = passive.block;
+      const talentBlockChance = passive.block + enchantBlockPct;
 
       const agiPerCrit = classBase.agiPerCrit;
       let meleeCritPct = classBase.meleeCrit + (totalAgi / agiPerCrit) + allCrit + passive.meleeCrit + (gearStats.Crit || 0);
@@ -19090,6 +19077,8 @@
       if (charRace === 'troll') wpnSpeed = Math.round(wpnSpeed * 0.88 * 100) / 100; // Troll Berserking (+12% Attack Speed)
       let wpnMin = mhItem && mhItem.dmgMin > 0 ? mhItem.dmgMin : (charClass === 'mage' || charClass === 'priest' || charClass === 'warlock' ? 1 : 2);
       let wpnMax = mhItem && mhItem.dmgMax > 0 ? mhItem.dmgMax : (wpnMin + 2);
+      wpnMin += weaponDmgBonus.mainhand || 0;
+      wpnMax += weaponDmgBonus.mainhand || 0;
       let is2H = mhItem ? Boolean(mhItem.is2H) : false;
       if (isCat || isBearTank) {
         wpnSpeed = isCat ? 1.0 : 2.5;
@@ -19102,6 +19091,8 @@
       let rangedSpeed = rangedItem && rangedItem.speed > 0 ? rangedItem.speed : 2.6;
       let rangedMin = rangedItem && rangedItem.dmgMin > 0 ? rangedItem.dmgMin : Math.round(5 + level * 1.5);
       let rangedMax = rangedItem && rangedItem.dmgMax > 0 ? rangedItem.dmgMax : Math.round(10 + level * 2.2);
+      rangedMin += weaponDmgBonus.relic || 0;
+      rangedMax += weaponDmgBonus.relic || 0;
 
       // Target mitigation (respects Encounter Target Level, Target Armor override, and Raid Debuffs!)
       const reqDebuffs = reqBody.debuffs || {};
@@ -20056,7 +20047,7 @@
               if (charClass === 'warrior' && ohRoll >= ohMissChance) overpowerAvailableUntil = t + 5.0;
             } else {
               const ohAP = totalAP + (t <= crusaderActiveUntil ? 200 : 0);
-              let ohDmg = (ohItem.dmgMin + Math.random() * (ohItem.dmgMax - ohItem.dmgMin) + (ohAP / 14.0) * ohItem.speed) * ohDmgMult;
+              let ohDmg = (ohItem.dmgMin + (weaponDmgBonus.offhand || 0) + Math.random() * (ohItem.dmgMax - ohItem.dmgMin) + (ohAP / 14.0) * ohItem.speed) * ohDmgMult;
               ohDmg = (ohDmg * (1.0 - curArmorDR) + giftArthasBonus) * physMult;
               const ohSwingRoll = ohRoll - ohMissChance - dodgeChance;
               if (ohSwingRoll < glanceChance) ohDmg *= glanceMin + Math.random() * (glanceMax - glanceMin);
@@ -23089,11 +23080,18 @@
       saveActiveBuffs();
     }
 
+    // A class buff's stats at the player's level: its best rank they could receive
+    function getBuffStats(buff, level) {
+      if (!buff) return {};
+      const rank = (buff.ranks || []).filter(r => r.level <= level).pop();
+      return (rank ? rank.stats : buff.stats) || {};
+    }
+
     function calculateActiveBuffsTotalStats() {
       const totals = {};
       Object.keys(activeBuffs).forEach(bId => {
         if (activeBuffs[bId] && buffsCatalog[bId]) {
-          const stats = buffsCatalog[bId].stats || {};
+          const stats = getBuffStats(buffsCatalog[bId], getCurrentPlayerLevel());
           Object.keys(stats).forEach(sk => {
             totals[sk] = (totals[sk] || 0) + stats[sk];
           });
@@ -23201,7 +23199,7 @@
           const isActive = !!activeBuffs[buff.id];
           const statStrs = buff.pctAllStats
             ? `+${buff.pctAllStats}% All Stats`
-            : Object.entries(buff.stats || {}).map(([k, v]) => `+${v} ${k}`).join(', ');
+            : Object.entries(getBuffStats(buff, currentLvl)).map(([k, v]) => `+${v} ${k}`).join(', ');
           const reqLvl = buff.level || 1;
           const isOver = reqLvl > currentLvl;
           const iconUrl = `https://wow.zamimg.com/images/wow/icons/medium/${buff.icon || 'inv_misc_questionmark'}.jpg`;
@@ -23771,7 +23769,7 @@
         if (!activeBuffs[bId]) return;
         const b = buffsCatalog && buffsCatalog[bId];
         if (!b) return;
-        const statStr = b.pctAllStats ? `+${b.pctAllStats}% All Stats` : Object.entries(b.stats || {}).map(([k, v]) => `+${v} ${k}`).join(', ');
+        const statStr = b.pctAllStats ? `+${b.pctAllStats}% All Stats` : Object.entries(getBuffStats(b, getCurrentPlayerLevel())).map(([k, v]) => `+${v} ${k}`).join(', ');
         rows.push({ name: b.name, icon: b.icon, uptime: 100, procs: 'Passive', effect: statStr || b.desc, desc: b.desc || statStr || 'Active raid/consumable buff.', color: b.category === 'campfire' ? '#fb923c' : '#38bdf8' });
       });
       (data.actions || []).filter(a => (a.damage_per_sim || 0) === 0 || /crusader|totem|shield|windfury/i.test(a.name)).forEach(a => {

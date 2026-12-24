@@ -418,20 +418,40 @@ def mana_recovery(spells, db):
 
 STAT_KEYS = dict(Strength='Str', Agility='Agi', Stamina='Sta', Intellect='Int', Spirit='Spi', HealingPower='Healing',
                  SpellDamage='SP', ArcaneDamage='ArcaneSP', FireDamage='FireSP', FrostDamage='FrostSP', HolyDamage='HolySP',
-                 NatureDamage='NatureSP', ShadowDamage='ShadowSP', AttackPower='AP', Armor='Armor', ArmorNoMods='Armor',
+                 NatureDamage='NatureSP', ShadowDamage='ShadowSP', AttackPower='AP', Armor='Armor', ArmorNoMods='Armor', BonusArmor='Armor',
+                 DefenseRating='Def', BlockValue='BlockValue',
                  Health='HP', Mana='Mana', MP5='MP5', HP5='HP5', HitRating='Hit', CritRating='Crit')
 STAT_NAMES = dict(Str='Strength', Agi='Agility', Sta='Stamina', Int='Intellect', Spi='Spirit', SP='Spell Damage', AP='Attack Power',
                   Crit='% Critical Strike', Hit='% Hit', MP5='Mana every 5 sec', HP5='Health every 5 sec', HP='Health',
-                  Healing='Healing', ArcaneSP='Arcane Damage', FireSP='Fire Damage', FrostSP='Frost Damage', HolySP='Holy Damage',
+                  Healing='Healing', RAP='Ranged Attack Power', Armor='Armor', ArcaneSP='Arcane Damage', FireSP='Fire Damage', FrostSP='Frost Damage', HolySP='Holy Damage',
                   NatureSP='Nature Damage', ShadowSP='Shadow Damage')
 RATING = {'Hit': 10, 'Crit': 14}
-CLASSES = {8: 'mage', 9: 'warlock'}
+CLASSES = {1: 'warrior', 2: 'paladin', 3: 'hunter', 4: 'rogue', 5: 'priest', 7: 'shaman', 8: 'mage', 9: 'warlock', 11: 'druid'}
 
 
-def consumables(root, db):
-    """Correct the consumables in buffs_data.json and add the missing food, elixirs, flasks, scrolls, oils and imbues."""
+def stats_of(item, stat):
+    out = {}
+    for src in (item.get('unitStats') or {}, (item.get('temporaryEnchant') or {}).get('unitStats') or {}):
+        for i, v in enumerate(src.get('stats', [])):
+            if v and stat.get(i) in STAT_KEYS:
+                k = STAT_KEYS[stat[i]]
+                out[k] = r4(v / RATING.get(k, 1))
+        pseudo = src.get('pseudoStats', [])
+        for k, ids in (('Hit', (12, 13, 24)), ('Crit', (14, 15, 25))):
+            v = max([pseudo[i] for i in ids if i < len(pseudo)] or [0])
+            if v:
+                out[k] = r4(v)
+    return out
+
+
+def stat_names(root):
     proto = open(os.path.join(root, 'proto/common.proto'), encoding='utf8').read()
-    stat = {int(b): a for a, b in re.findall(r'Stat(\w+) = (\d+);', re.search(r'enum Stat \{(.*?)\n\}', proto, re.S)[1])}
+    return {int(b): a for a, b in re.findall(r'Stat(\w+) = (\d+);', re.search(r'enum Stat \{(.*?)\n\}', proto, re.S)[1])}
+
+
+def consumables(root, db, spells, ladders):
+    """Correct the consumables in buffs_data.json and add the missing food, elixirs, flasks, scrolls, oils and imbues."""
+    stat = stat_names(root)
     icons = {c['id']: c['icon'] for c in db['itemIcons']}
     raw = open(BUFFS, encoding='utf8', newline='').read()
     mine = json.loads(raw)
@@ -439,22 +459,8 @@ def consumables(root, db):
     seen = set()
     added = updated = 0
 
-    def stats_of(item):
-        out = {}
-        for src in (item.get('unitStats') or {}, (item.get('temporaryEnchant') or {}).get('unitStats') or {}):
-            for i, v in enumerate(src.get('stats', [])):
-                if v and stat.get(i) in STAT_KEYS:
-                    k = STAT_KEYS[stat[i]]
-                    out[k] = r4(v / RATING.get(k, 1))
-            pseudo = src.get('pseudoStats', [])
-            for k, ids in (('Hit', (12, 13, 24)), ('Crit', (14, 15, 25))):
-                v = max([pseudo[i] for i in ids if i < len(pseudo)] or [0])
-                if v:
-                    out[k] = r4(v)
-        return out
-
     for item in sorted(db['consumables'], key=lambda c: (c.get('type', 0), c.get('lvl', 0), c['id'])):
-        kind, old, stats = item.get('type', 0), by_item.get(item['id']), stats_of(item)
+        kind, old, stats = item.get('type', 0), by_item.get(item['id']), stats_of(item, stat)
         if not stats or (not old and kind not in (2, 3, 4, 6, 7, 11, 13)):
             continue
         damage_only = 'SP' in stats and 'Healing' not in stats
@@ -481,6 +487,7 @@ def consumables(root, db):
         else:
             mine[row['id']] = row
             added += 1
+    class_buffs(mine, spells, ladders)
     known = {c['id'] for c in db['consumables']}
     for b in mine.values():
         if b.get('group') == 'Zanza':
@@ -493,6 +500,83 @@ def consumables(root, db):
         text = json.dumps(mine, indent=2, ensure_ascii=False) + ('\n' if raw.endswith('\n') else '')
         f.write(text.replace('\n', '\r\n') if '\r\n' in raw else text)
     return updated, added
+
+
+# Class buffs by rank: buff id -> (spell ladder, stats its amount raises)
+CLASS_BUFFS = {
+    'buff_fortitude': ('priest.PowerWordFortitude', ('Sta',)), 'buff_intellect': ('mage.ArcaneIntellect', ('Int',)),
+    'buff_motw': ('druid.MarkOfTheWild', ('Str', 'Agi', 'Sta', 'Int', 'Spi')), 'buff_battle_shout': ('warrior.BattleShout', ('AP',)),
+    'buff_might': ('paladin.BlessingOfMight', ('AP',)), 'buff_wisdom': ('paladin.BlessingOfWisdom', ('MP5',)),
+    'buff_divine_spirit': ('priest.DivineSpirit', ('Spi',)), 'buff_blood_pact': ('warlock.BloodPact', ('Sta',)),
+    'buff_trueshot': ('hunter.TrueshotAura', ('RAP',)),
+}
+
+
+def describe(stats):
+    return ', '.join(f"{v:+g}{'' if STAT_NAMES.get(k, k).startswith('%') else ' '}{STAT_NAMES.get(k, k)}" for k, v in stats.items())
+
+
+def class_buffs(mine, spells, ladders):
+    """Give each class buff the stats of every rank; the page uses the best one for the player's level."""
+    for key, (ladder, keys) in CLASS_BUFFS.items():
+        ranks = []
+        for s in sorted((spells[i] for i in ladders[ladder]), key=lambda s: s['lvl']):
+            e = find(s, 'MOD_STAT', 'MOD_ATTACK_POWER', 'MOD_RANGED_ATTACK_POWER', 'PERIODIC_ENERGIZE')
+            stats = {k: r4(e['bp']) for k in keys} if e else {}
+            armor = find(s, 'MOD_ARMOR_NO_MODS')
+            if armor:
+                stats['Armor'] = r4(armor['bp'])
+            ranks.append(dict(level=max(1, s['lvl']), stats=stats))
+        mine[key].update(level=ranks[0]['level'], stats=ranks[0]['stats'], ranks=ranks,
+                         desc=mine[key]['desc'].split(':')[0].split(' (')[0] + ': raises ' + ', '.join(STAT_NAMES.get(k, k) for k in ranks[-1]['stats']) + ' (rank follows your level)')
+    for a, b in (('buff_lotp', 'buff_moonkin'), ('buff_moonkin', 'buff_lotp')):
+        mine[a]['conflictsWith'] = sorted(set(mine[a].get('conflictsWith', [])) | {b})
+        mine[a]['desc'] = 'Druid Aura: +3% critical strike chance with attacks and spells. Does not stack with the other Druid crit aura.'
+
+
+SLOTS = {1: 'head', 2: 'neck', 3: 'shoulders', 4: 'back', 5: 'chest', 6: 'wrist', 7: 'hands', 8: 'waist', 9: 'legs', 10: 'feet', 14: 'relic'}
+
+
+def enchants(root, db):
+    """Rebuild enchants_data.json. Procs (Crusader, Fiery Weapon...) carry no stats: the simulator rolls them."""
+    path = os.path.join(HERE, 'enchants_data.json')
+    raw = open(path, encoding='utf8', newline='').read()
+    stat = stat_names(root)
+    old = {}
+    for e in json.loads(raw):
+        old[e['effectId'], tuple(e['slots']), e.get('enchantType', 0)] = e
+    rows = []
+    for e in db['enchants']:
+        types = [e.get('type', 0)] + e.get('extraTypes', [])
+        slots = ['mainhand', 'offhand'] if types[0] == 13 else [SLOTS[t] for t in types if t in SLOTS]
+        kind = e.get('enchantType', 0)
+        was = old.get((e['effectId'], tuple(slots), kind), {})
+        stats = stats_of(e, stat)
+        if stats.get('SP') and stats.get('Healing'):  # SP raises both; Healing holds only what is left over
+            stats['Healing'] = r4(max(0, stats['Healing'] - stats['SP']))
+            if not stats['Healing']:
+                del stats['Healing']
+        if e.get('weaponDamage'):
+            stats['WeaponDmg'] = e['weaponDamage']
+        pseudo = e.get('unitStats', {}).get('pseudoStats', [])
+        for key, i in (('Dodge', 4), ('Parry', 5), ('BlockPct', 16), ('Haste', 20)):
+            if i < len(pseudo) and pseudo[i]:
+                stats[key] = r4(pseudo[i])
+        keep = {k: v for k, v in was.get('stats', {}).items() if k == 'Speed'}  # run speed is not in the stat list
+        row = dict(effectId=e['effectId'], name=e['name'], shortName=was.get('shortName', e['name'].split(' - ')[-1]),
+                   icon=e.get('icon') or was.get('icon', ''), slots=slots, stats={**stats, **keep},
+                   summary=', '.join(f'{v:+g} {k}' for k, v in stats.items()) or was.get('summary', '') or e['name'],
+                   quality=e.get('quality', 1), reqLvl=min(60, e.get('lvl') or (60 if e.get('quality', 1) >= 3 else 0)), enchantType=kind)
+        if not e.get('sources') and not e.get('lvl') and not e.get('itemId') and e['effectId'] >= 7000:
+            row['noSource'] = True  # nobody teaches or drops it: still selectable, never picked automatically
+        classes = [CLASSES[c] for c in e.get('classAllowlist', []) if c in CLASSES]
+        if classes:
+            row['classes'] = classes
+        rows.append(row)
+    text = json.dumps(rows, ensure_ascii=False, indent=2 if raw.lstrip()[1:2] == '\n' or '\n  ' in raw[:20] else None) + ('\n' if raw.endswith('\n') else '')
+    with open(path, 'w', encoding='utf8', newline='') as f:
+        f.write(text.replace('\n', '\r\n') if '\r\n' in raw else text)
+    return len(rows)
 
 
 def main():
@@ -532,8 +616,8 @@ def main():
     old = re.compile(r'    // <upstream-stats>.*?// </upstream-stats>\n', re.S)
     html = old.sub(lambda m: data, html) if old.search(html) else html.replace('    const SPELL_ID_TO_KEY = {', data + '\n    const SPELL_ID_TO_KEY = {', 1)
     open(INDEX, 'wb').write((html.replace('\n', '\r\n') if crlf else html).encode('utf8'))
-    updated, added = consumables(root, db)
-    print(f'{done} abilities and {updated} consumables updated, {added} consumables added, from {root}')
+    updated, added = consumables(root, db, spells, ladders)
+    print(f'{done} abilities and {updated} consumables updated, {added} consumables added, {enchants(root, db)} enchants written, from {root}')
 
 
 if __name__ == '__main__':

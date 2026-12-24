@@ -387,14 +387,52 @@
     "name": "Power Word: Fortitude",
     "category": "class",
     "stats": {
-      "Sta": 14
+      "Sta": 4
     },
     "icon": "spell_holy_wordfortitude",
-    "desc": "Priest Buff: Increases Stamina by 14 for 30 min",
-    "level": 12,
+    "desc": "Priest Buff: raises Stamina (rank follows your level)",
+    "level": 1,
     "spellId": 1245,
     "conflictsWith": [
       "camp_first_aid_kit"
+    ],
+    "ranks": [
+      {
+        "level": 1,
+        "stats": {
+          "Sta": 4
+        }
+      },
+      {
+        "level": 12,
+        "stats": {
+          "Sta": 10
+        }
+      },
+      {
+        "level": 24,
+        "stats": {
+          "Sta": 26
+        }
+      },
+      {
+        "level": 36,
+        "stats": {
+          "Sta": 42
+        }
+      },
+      {
+        "level": 48,
+        "stats": {
+          "Sta": 56
+        }
+      },
+      {
+        "level": 60,
+        "stats": {
+          "Sta": 70
+        }
+      }
     ]
   },
   "buff_intellect": {
@@ -402,14 +440,46 @@
     "name": "Arcane Intellect",
     "category": "class",
     "stats": {
-      "Int": 7
+      "Int": 2
     },
     "icon": "spell_holy_magicalsentry",
-    "desc": "Mage Buff: Increases Intellect by 7 for 30 min",
-    "level": 14,
+    "desc": "Mage Buff: raises Intellect (rank follows your level)",
+    "level": 1,
     "spellId": 1460,
     "conflictsWith": [
       "camp_incense_candle"
+    ],
+    "ranks": [
+      {
+        "level": 1,
+        "stats": {
+          "Int": 2
+        }
+      },
+      {
+        "level": 14,
+        "stats": {
+          "Int": 7
+        }
+      },
+      {
+        "level": 28,
+        "stats": {
+          "Int": 15
+        }
+      },
+      {
+        "level": 42,
+        "stats": {
+          "Int": 22
+        }
+      },
+      {
+        "level": 56,
+        "stats": {
+          "Int": 31
+        }
+      }
     ]
   },
   "buff_motw": {
@@ -417,19 +487,88 @@
     "name": "Mark of the Wild",
     "category": "class",
     "stats": {
-      "Str": 1,
-      "Agi": 1,
-      "Sta": 1,
-      "Int": 1,
-      "Spi": 1,
-      "Armor": 25
+      "Armor": 34
     },
     "icon": "spell_nature_regeneration",
-    "desc": "Druid Buff: Increases all attributes by 1 and Armor by 25 for 30 min",
-    "level": 10,
+    "desc": "Druid Buff: raises Strength, Agility, Stamina, Intellect, Spirit, Armor (rank follows your level)",
+    "level": 1,
     "spellId": 5232,
     "conflictsWith": [
       "camp_enchanted_lute"
+    ],
+    "ranks": [
+      {
+        "level": 1,
+        "stats": {
+          "Armor": 34
+        }
+      },
+      {
+        "level": 10,
+        "stats": {
+          "Str": 3,
+          "Agi": 3,
+          "Sta": 3,
+          "Int": 3,
+          "Spi": 3,
+          "Armor": 88
+        }
+      },
+      {
+        "level": 20,
+        "stats": {
+          "Str": 5,
+          "Agi": 5,
+          "Sta": 5,
+          "Int": 5,
+          "Spi": 5,
+          "Armor": 142
+        }
+      },
+      {
+        "level": 30,
+        "stats": {
+          "Str": 8,
+          "Agi": 8,
+          "Sta": 8,
+          "Int": 8,
+          "Spi": 8,
+          "Armor": 203
+        }
+      },
+      {
+        "level": 40,
+        "stats": {
+          "Str": 11,
+          "Agi": 11,
+          "Sta": 11,
+          "Int": 11,
+          "Spi": 11,
+          "Armor": 263
+        }
+      },
+      {
+        "level": 50,
+        "stats": {
+          "Str": 14,
+          "Agi": 14,
+          "Sta": 14,
+          "Int": 14,
+          "Spi": 14,
+          "Armor": 324
+        }
+      },
+      {
+        "level": 60,
+        "stats": {
+          "Str": 16,
+          "Agi": 16,
+          "Sta": 16,
+          "Int": 16,
+          "Spi": 16,
+          "Armor": 385
+        }
+      }
     ]
   },
   "buff_battle_shout": {
@@ -437,26 +576,114 @@
     "name": "Battle Shout",
     "category": "class",
     "stats": {
-      "AP": 15
+      "AP": 9
     },
     "icon": "ability_warrior_battleshout",
-    "desc": "Warrior Shout: Increases Attack Power by 15 for 2 min",
-    "level": 12,
-    "spellId": 5242
+    "desc": "Warrior Shout: raises Attack Power (rank follows your level)",
+    "level": 1,
+    "spellId": 5242,
+    "ranks": [
+      {
+        "level": 1,
+        "stats": {
+          "AP": 9
+        }
+      },
+      {
+        "level": 12,
+        "stats": {
+          "AP": 21
+        }
+      },
+      {
+        "level": 22,
+        "stats": {
+          "AP": 33
+        }
+      },
+      {
+        "level": 32,
+        "stats": {
+          "AP": 51
+        }
+      },
+      {
+        "level": 42,
+        "stats": {
+          "AP": 78
+        }
+      },
+      {
+        "level": 52,
+        "stats": {
+          "AP": 111
+        }
+      },
+      {
+        "level": 60,
+        "stats": {
+          "AP": 139
+        }
+      }
+    ]
   },
   "buff_might": {
     "id": "buff_might",
     "name": "Blessing of Might",
     "category": "class",
     "stats": {
-      "AP": 20
+      "AP": 14
     },
     "icon": "spell_holy_fistofjustice",
-    "desc": "Paladin Blessing: Increases Attack Power by 20 for 5 min",
-    "level": 12,
+    "desc": "Paladin Blessing: raises Attack Power (rank follows your level)",
+    "level": 4,
     "spellId": 19835,
     "conflictsWith": [
       "camp_lodestone"
+    ],
+    "ranks": [
+      {
+        "level": 4,
+        "stats": {
+          "AP": 14
+        }
+      },
+      {
+        "level": 12,
+        "stats": {
+          "AP": 25
+        }
+      },
+      {
+        "level": 22,
+        "stats": {
+          "AP": 40
+        }
+      },
+      {
+        "level": 32,
+        "stats": {
+          "AP": 61
+        }
+      },
+      {
+        "level": 42,
+        "stats": {
+          "AP": 83
+        }
+      },
+      {
+        "level": 52,
+        "stats": {
+          "AP": 112
+        }
+      },
+      {
+        "level": 60,
+        "stats": {
+          "AP": 133
+        }
+      }
     ]
   },
   "camp_mana_well": {
@@ -618,12 +845,50 @@
     "spellId": 19742,
     "icon": "spell_holy_sealofwisdom",
     "stats": {
-      "MP5": 15
+      "MP5": 12
     },
     "conflictsWith": [
       "camp_mana_well"
     ],
-    "desc": "Paladin Blessing: Restores 15 Mana every 5 sec for 5 min."
+    "desc": "Paladin Blessing: raises Mana every 5 sec (rank follows your level)",
+    "ranks": [
+      {
+        "level": 14,
+        "stats": {
+          "MP5": 12
+        }
+      },
+      {
+        "level": 24,
+        "stats": {
+          "MP5": 18
+        }
+      },
+      {
+        "level": 34,
+        "stats": {
+          "MP5": 24
+        }
+      },
+      {
+        "level": 44,
+        "stats": {
+          "MP5": 30
+        }
+      },
+      {
+        "level": 54,
+        "stats": {
+          "MP5": 36
+        }
+      },
+      {
+        "level": 60,
+        "stats": {
+          "MP5": 40
+        }
+      }
+    ]
   },
   "buff_kings": {
     "id": "buff_kings",
@@ -647,12 +912,38 @@
     "spellId": 14752,
     "icon": "spell_holy_divinespirit",
     "stats": {
-      "Spi": 23
+      "Spi": 17
     },
     "conflictsWith": [
       "camp_faction_banner"
     ],
-    "desc": "Priest Buff: Increases Spirit by 23 for 30 min."
+    "desc": "Priest Buff: raises Spirit (rank follows your level)",
+    "ranks": [
+      {
+        "level": 30,
+        "stats": {
+          "Spi": 17
+        }
+      },
+      {
+        "level": 40,
+        "stats": {
+          "Spi": 23
+        }
+      },
+      {
+        "level": 50,
+        "stats": {
+          "Spi": 33
+        }
+      },
+      {
+        "level": 60,
+        "stats": {
+          "Spi": 40
+        }
+      }
+    ]
   },
   "buff_lotp": {
     "id": "buff_lotp",
@@ -665,9 +956,10 @@
       "Crit": 3
     },
     "conflictsWith": [
+      "buff_moonkin",
       "camp_chair"
     ],
-    "desc": "Druid Aura: Increases melee & ranged critical strike chance of party by 3%."
+    "desc": "Druid Aura: +3% critical strike chance with attacks and spells. Does not stack with the other Druid crit aura."
   },
   "buff_moonkin": {
     "id": "buff_moonkin",
@@ -680,33 +972,98 @@
       "Crit": 3
     },
     "conflictsWith": [
+      "buff_lotp",
       "camp_chair"
     ],
-    "desc": "Druid Aura: Increases spell critical strike chance of party by 3%."
+    "desc": "Druid Aura: +3% critical strike chance with attacks and spells. Does not stack with the other Druid crit aura."
   },
   "buff_trueshot": {
     "id": "buff_trueshot",
     "name": "Trueshot Aura",
     "category": "class",
-    "level": 40,
+    "level": 25,
     "spellId": 19506,
     "icon": "ability_trueshot",
     "stats": {
-      "AP": 50
+      "RAP": 15
     },
-    "desc": "Hunter Aura: Increases melee & ranged Attack Power of party by 50."
+    "desc": "Hunter Aura: raises Ranged Attack Power (rank follows your level)",
+    "ranks": [
+      {
+        "level": 25,
+        "stats": {
+          "RAP": 15
+        }
+      },
+      {
+        "level": 32,
+        "stats": {
+          "RAP": 30
+        }
+      },
+      {
+        "level": 40,
+        "stats": {
+          "RAP": 45
+        }
+      },
+      {
+        "level": 50,
+        "stats": {
+          "RAP": 65
+        }
+      },
+      {
+        "level": 60,
+        "stats": {
+          "RAP": 90
+        }
+      }
+    ]
   },
   "buff_blood_pact": {
     "id": "buff_blood_pact",
     "name": "Blood Pact",
     "category": "class",
-    "level": 14,
+    "level": 4,
     "spellId": 6307,
     "icon": "spell_shadow_bloodboil",
     "stats": {
-      "Sta": 16
+      "Sta": 3
     },
-    "desc": "Warlock Imp Buff: Increases party Stamina by 16."
+    "desc": "Warlock Imp Buff: raises Stamina (rank follows your level)",
+    "ranks": [
+      {
+        "level": 4,
+        "stats": {
+          "Sta": 3
+        }
+      },
+      {
+        "level": 14,
+        "stats": {
+          "Sta": 9
+        }
+      },
+      {
+        "level": 26,
+        "stats": {
+          "Sta": 21
+        }
+      },
+      {
+        "level": 38,
+        "stats": {
+          "Sta": 35
+        }
+      },
+      {
+        "level": 50,
+        "stats": {
+          "Sta": 49
+        }
+      }
+    ]
   },
   "food_smoked_desert_dumplings": {
     "id": "food_smoked_desert_dumplings",

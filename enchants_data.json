@@ -23,7 +23,7 @@
     "effectId": 24,
     "name": "Enchant Chest - Minor Intellect",
     "shortName": "Minor Intellect",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "chest"
     ],
@@ -36,6 +36,54 @@
     "enchantType": 0
   },
   {
+    "effectId": 30,
+    "name": "Crude Scope",
+    "shortName": "Crude Scope",
+    "icon": "inv_misc_spyglass_02",
+    "slots": [
+      "relic"
+    ],
+    "stats": {
+      "WeaponDmg": 1
+    },
+    "summary": "+1 WeaponDmg",
+    "quality": 1,
+    "reqLvl": 12,
+    "enchantType": 0
+  },
+  {
+    "effectId": 32,
+    "name": "Standard Scope",
+    "shortName": "Standard Scope",
+    "icon": "inv_misc_spyglass_02",
+    "slots": [
+      "relic"
+    ],
+    "stats": {
+      "WeaponDmg": 2
+    },
+    "summary": "+2 WeaponDmg",
+    "quality": 1,
+    "reqLvl": 22,
+    "enchantType": 0
+  },
+  {
+    "effectId": 33,
+    "name": "Accurate Scope",
+    "shortName": "Accurate Scope",
+    "icon": "inv_misc_spyglass_02",
+    "slots": [
+      "relic"
+    ],
+    "stats": {
+      "WeaponDmg": 3
+    },
+    "summary": "+3 WeaponDmg",
+    "quality": 1,
+    "reqLvl": 36,
+    "enchantType": 0
+  },
+  {
     "effectId": 34,
     "name": "Weapon Counterweight",
     "shortName": "Weapon Counterweight",
@@ -44,8 +92,10 @@
       "mainhand",
       "offhand"
     ],
-    "stats": {},
-    "summary": "Weapon Counterweight",
+    "stats": {
+      "Haste": 3
+    },
+    "summary": "+3 Haste",
     "quality": 1,
     "reqLvl": 33,
     "enchantType": 1
@@ -84,7 +134,7 @@
     "effectId": 41,
     "name": "Enchant Chest - Inferior Stamina",
     "shortName": "Inferior Stamina",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "chest"
     ],
@@ -100,7 +150,7 @@
     "effectId": 41,
     "name": "Enchant Bracer - Inferior Stamina",
     "shortName": "Inferior Stamina",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "wrist"
     ],
@@ -131,7 +181,7 @@
     "effectId": 44,
     "name": "Enchant Chest - Minor Absorption",
     "shortName": "Minor Absorption",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "chest"
     ],
@@ -145,7 +195,7 @@
     "effectId": 63,
     "name": "Enchant Chest - Lesser Absorption",
     "shortName": "Lesser Absorption",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "chest"
     ],
@@ -159,7 +209,7 @@
     "effectId": 65,
     "name": "Enchant Cloak - Minor Resistance",
     "shortName": "Minor Resistance",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "back"
     ],
@@ -173,7 +223,7 @@
     "effectId": 66,
     "name": "Enchant Bracer - Minor Stamina",
     "shortName": "Minor Stamina",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "wrist"
     ],
@@ -189,7 +239,7 @@
     "effectId": 66,
     "name": "Enchant Boots - Minor Stamina",
     "shortName": "Minor Stamina",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "feet"
     ],
@@ -205,7 +255,7 @@
     "effectId": 66,
     "name": "Enchant Shield - Minor Stamina",
     "shortName": "Minor Stamina",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
@@ -222,13 +272,15 @@
     "effectId": 241,
     "name": "Enchant Weapon - Lesser Striking",
     "shortName": "Lesser Striking",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
     ],
-    "stats": {},
-    "summary": "Enchant Weapon - Lesser Striking",
+    "stats": {
+      "WeaponDmg": 2
+    },
+    "summary": "+2 WeaponDmg",
     "quality": 1,
     "reqLvl": 0,
     "enchantType": 0
@@ -237,7 +289,7 @@
     "effectId": 242,
     "name": "Enchant Chest - Lesser Stamina",
     "shortName": "Lesser Stamina",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "chest"
     ],
@@ -253,14 +305,14 @@
     "effectId": 243,
     "name": "Enchant Bracer - Minor Spirit",
     "shortName": "Minor Spirit",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "wrist"
     ],
     "stats": {
-      "Spirit": 3
+      "Spi": 3
     },
-    "summary": "+3 Spirit",
+    "summary": "+3 Spi",
     "quality": 2,
     "reqLvl": 17,
     "enchantType": 0
@@ -269,7 +321,7 @@
     "effectId": 246,
     "name": "Enchant Chest - Lesser Intellect",
     "shortName": "Lesser Intellect",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "chest"
     ],
@@ -285,7 +337,7 @@
     "effectId": 246,
     "name": "Enchant Bracer - Minor Intellect",
     "shortName": "Minor Intellect",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "wrist"
     ],
@@ -301,7 +353,7 @@
     "effectId": 247,
     "name": "Enchant Cloak - Minor Agility",
     "shortName": "Minor Agility",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "back"
     ],
@@ -317,7 +369,7 @@
     "effectId": 247,
     "name": "Enchant Bracer - Minor Agility",
     "shortName": "Minor Agility",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "wrist"
     ],
@@ -333,7 +385,7 @@
     "effectId": 247,
     "name": "Enchant Boots - Minor Agility",
     "shortName": "Minor Agility",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "feet"
     ],
@@ -349,7 +401,7 @@
     "effectId": 248,
     "name": "Enchant Bracer - Minor Strength",
     "shortName": "Minor Strength",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "wrist"
     ],
@@ -365,7 +417,7 @@
     "effectId": 249,
     "name": "Enchant Weapon - Minor Beastslayer",
     "shortName": "Minor Beastslayer",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
@@ -380,13 +432,15 @@
     "effectId": 250,
     "name": "Enchant Weapon - Minor Striking",
     "shortName": "Minor Striking",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
     ],
-    "stats": {},
-    "summary": "Enchant Weapon - Minor Striking",
+    "stats": {
+      "WeaponDmg": 1
+    },
+    "summary": "+1 WeaponDmg",
     "quality": 1,
     "reqLvl": 0,
     "enchantType": 0
@@ -395,7 +449,7 @@
     "effectId": 254,
     "name": "Enchant Chest - Stamina",
     "shortName": "Stamina",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "chest"
     ],
@@ -411,7 +465,7 @@
     "effectId": 254,
     "name": "Enchant Bracer - Lesser Stamina",
     "shortName": "Lesser Stamina",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "wrist"
     ],
@@ -427,7 +481,7 @@
     "effectId": 254,
     "name": "Enchant Boots - Lesser Stamina",
     "shortName": "Lesser Stamina",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "feet"
     ],
@@ -443,15 +497,15 @@
     "effectId": 255,
     "name": "Enchant Shield - Lesser Spirit",
     "shortName": "Lesser Spirit",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
     ],
     "stats": {
-      "Spirit": 3
+      "Spi": 3
     },
-    "summary": "+3 Spirit",
+    "summary": "+3 Spi",
     "quality": 1,
     "reqLvl": 0,
     "enchantType": 2
@@ -460,7 +514,7 @@
     "effectId": 256,
     "name": "Enchant Cloak - Lesser Fire Resistance",
     "shortName": "Lesser Fire Resistance",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "back"
     ],
@@ -500,10 +554,42 @@
     "enchantType": 0
   },
   {
+    "effectId": 663,
+    "name": "Deadly Scope",
+    "shortName": "Deadly Scope",
+    "icon": "inv_misc_spyglass_02",
+    "slots": [
+      "relic"
+    ],
+    "stats": {
+      "WeaponDmg": 5
+    },
+    "summary": "+5 WeaponDmg",
+    "quality": 1,
+    "reqLvl": 42,
+    "enchantType": 0
+  },
+  {
+    "effectId": 664,
+    "name": "Sniper Scope",
+    "shortName": "Sniper Scope",
+    "icon": "inv_misc_spyglass_02",
+    "slots": [
+      "relic"
+    ],
+    "stats": {
+      "WeaponDmg": 7
+    },
+    "summary": "+7 WeaponDmg",
+    "quality": 1,
+    "reqLvl": 48,
+    "enchantType": 0
+  },
+  {
     "effectId": 723,
     "name": "Enchant 2H Weapon - Lesser Intellect",
     "shortName": "Lesser Intellect",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
@@ -520,7 +606,7 @@
     "effectId": 744,
     "name": "Enchant Cloak - Lesser Protection",
     "shortName": "Lesser Protection",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "back"
     ],
@@ -536,7 +622,7 @@
     "effectId": 783,
     "name": "Enchant Cloak - Minor Protection",
     "shortName": "Minor Protection",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "back"
     ],
@@ -552,14 +638,12 @@
     "effectId": 803,
     "name": "Enchant Weapon - Fiery Weapon",
     "shortName": "Fiery Weapon",
-    "icon": "spell_fire_fireweapon",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
     ],
-    "stats": {
-      "ProcDPS": 6.0
-    },
+    "stats": {},
     "summary": "Chance on hit: 40 Fire Damage",
     "quality": 2,
     "reqLvl": 53,
@@ -569,7 +653,7 @@
     "effectId": 804,
     "name": "Enchant Cloak - Lesser Shadow Resistance",
     "shortName": "Lesser Shadow Resistance",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "back"
     ],
@@ -583,13 +667,15 @@
     "effectId": 805,
     "name": "Enchant 2H Weapon - Minor Impact",
     "shortName": "Minor Impact",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
     ],
-    "stats": {},
-    "summary": "Enchant 2H Weapon - Minor Impact",
+    "stats": {
+      "WeaponDmg": 4
+    },
+    "summary": "+4 WeaponDmg",
     "quality": 1,
     "reqLvl": 0,
     "enchantType": 1
@@ -598,13 +684,15 @@
     "effectId": 805,
     "name": "Enchant Weapon - Greater Striking",
     "shortName": "Greater Striking",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
     ],
-    "stats": {},
-    "summary": "Enchant Weapon - Greater Striking",
+    "stats": {
+      "WeaponDmg": 4
+    },
+    "summary": "+4 WeaponDmg",
     "quality": 1,
     "reqLvl": 0,
     "enchantType": 0
@@ -613,7 +701,7 @@
     "effectId": 823,
     "name": "Enchant Bracer - Lesser Strength",
     "shortName": "Lesser Strength",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "wrist"
     ],
@@ -629,7 +717,7 @@
     "effectId": 843,
     "name": "Enchant Chest - Intellect",
     "shortName": "Intellect",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "chest"
     ],
@@ -645,7 +733,7 @@
     "effectId": 844,
     "name": "Enchant Gloves - Mining",
     "shortName": "Mining",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "hands"
     ],
@@ -659,7 +747,7 @@
     "effectId": 845,
     "name": "Enchant Gloves - Herbalism",
     "shortName": "Herbalism",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "hands"
     ],
@@ -673,7 +761,7 @@
     "effectId": 846,
     "name": "Enchant Gloves - Fishing",
     "shortName": "Fishing",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "hands"
     ],
@@ -687,7 +775,7 @@
     "effectId": 847,
     "name": "Enchant Chest - Minor Stats",
     "shortName": "Minor Stats",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "chest"
     ],
@@ -696,9 +784,9 @@
       "Agi": 1,
       "Sta": 1,
       "Int": 1,
-      "Spirit": 1
+      "Spi": 1
     },
-    "summary": "+1 Str, +1 Agi, +1 Sta, +1 Int, +1 Spirit",
+    "summary": "+1 Str, +1 Agi, +1 Sta, +1 Int, +1 Spi",
     "quality": 1,
     "reqLvl": 0,
     "enchantType": 0
@@ -707,7 +795,7 @@
     "effectId": 848,
     "name": "Enchant Cloak - Defense",
     "shortName": "Defense",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "back"
     ],
@@ -723,7 +811,7 @@
     "effectId": 848,
     "name": "Enchant Shield - Lesser Protection",
     "shortName": "Lesser Protection",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
@@ -738,9 +826,9 @@
   },
   {
     "effectId": 849,
-    "name": "Enchant Cloak - Greater Agility (+3)",
+    "name": "Enchant Cloak - Lesser Agility",
     "shortName": "+3 Agility",
-    "icon": "spell_ninja_agility",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "back"
     ],
@@ -756,7 +844,7 @@
     "effectId": 850,
     "name": "Enchant Chest - Greater Stamina",
     "shortName": "Greater Stamina",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "chest"
     ],
@@ -772,14 +860,14 @@
     "effectId": 851,
     "name": "Enchant Bracer - Spirit",
     "shortName": "Spirit",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "wrist"
     ],
     "stats": {
-      "Spirit": 5
+      "Spi": 5
     },
-    "summary": "+5 Spirit",
+    "summary": "+5 Spi",
     "quality": 1,
     "reqLvl": 0,
     "enchantType": 0
@@ -788,14 +876,14 @@
     "effectId": 851,
     "name": "Enchant Boots - Spirit",
     "shortName": "Spirit",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "feet"
     ],
     "stats": {
-      "Spirit": 5
+      "Spi": 5
     },
-    "summary": "+5 Spirit",
+    "summary": "+5 Spi",
     "quality": 2,
     "reqLvl": 55,
     "enchantType": 0
@@ -804,15 +892,15 @@
     "effectId": 851,
     "name": "Enchant 2H Weapon - Lesser Spirit",
     "shortName": "Lesser Spirit",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
     ],
     "stats": {
-      "Spirit": 5
+      "Spi": 5
     },
-    "summary": "+5 Spirit",
+    "summary": "+5 Spi",
     "quality": 2,
     "reqLvl": 22,
     "enchantType": 1
@@ -821,24 +909,24 @@
     "effectId": 851,
     "name": "Enchant Shield - Spirit",
     "shortName": "Spirit",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
     ],
     "stats": {
-      "Spirit": 5
+      "Spi": 5
     },
-    "summary": "+5 Spirit",
+    "summary": "+5 Spi",
     "quality": 1,
     "reqLvl": 0,
     "enchantType": 2
   },
   {
     "effectId": 852,
-    "name": "Enchant Boots - Greater Agility (+7)",
+    "name": "Enchant Bracer - Stamina",
     "shortName": "+7 Agility",
-    "icon": "spell_ninja_agility",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "wrist"
     ],
@@ -851,10 +939,43 @@
     "enchantType": 0
   },
   {
+    "effectId": 852,
+    "name": "Enchant Boots - Stamina",
+    "shortName": "Stamina",
+    "icon": "spell_holy_greaterheal",
+    "slots": [
+      "feet"
+    ],
+    "stats": {
+      "Sta": 5
+    },
+    "summary": "+5 Sta",
+    "quality": 1,
+    "reqLvl": 0,
+    "enchantType": 0
+  },
+  {
+    "effectId": 852,
+    "name": "Enchant Shield - Lesser Stamina",
+    "shortName": "Lesser Stamina",
+    "icon": "spell_holy_greaterheal",
+    "slots": [
+      "mainhand",
+      "offhand"
+    ],
+    "stats": {
+      "Sta": 5
+    },
+    "summary": "+5 Sta",
+    "quality": 1,
+    "reqLvl": 0,
+    "enchantType": 2
+  },
+  {
     "effectId": 853,
-    "name": "Enchant Gloves - Minor Haste (+1%)",
+    "name": "Enchant Weapon - Lesser Beastslayer",
     "shortName": "+1% Haste",
-    "icon": "spell_nature_bloodlust",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
@@ -869,7 +990,7 @@
     "effectId": 854,
     "name": "Enchant Weapon - Lesser Elemental Slayer",
     "shortName": "Lesser Elemental Slayer",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
@@ -882,9 +1003,25 @@
   },
   {
     "effectId": 856,
+    "name": "Enchant Necklace - Strength",
+    "shortName": "Strength",
+    "icon": "spell_holy_greaterheal",
+    "slots": [
+      "neck"
+    ],
+    "stats": {
+      "Str": 5
+    },
+    "summary": "+5 Str",
+    "quality": 2,
+    "reqLvl": 42,
+    "enchantType": 0
+  },
+  {
+    "effectId": 856,
     "name": "Enchant Bracer - Strength",
     "shortName": "Strength",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "wrist"
     ],
@@ -900,7 +1037,7 @@
     "effectId": 857,
     "name": "Enchant Chest - Greater Intellect",
     "shortName": "Greater Intellect",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "chest"
     ],
@@ -916,13 +1053,15 @@
     "effectId": 863,
     "name": "Enchant Shield - Lesser Block",
     "shortName": "Lesser Block",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
     ],
-    "stats": {},
-    "summary": "Enchant Shield - Lesser Block",
+    "stats": {
+      "BlockPct": 2
+    },
+    "summary": "+2 BlockPct",
     "quality": 2,
     "reqLvl": 39,
     "enchantType": 2
@@ -931,7 +1070,7 @@
     "effectId": 865,
     "name": "Enchant Gloves - Skinning",
     "shortName": "Skinning",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "hands"
     ],
@@ -945,7 +1084,7 @@
     "effectId": 866,
     "name": "Enchant Chest - Lesser Stats",
     "shortName": "Lesser Stats",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "chest"
     ],
@@ -954,9 +1093,9 @@
       "Agi": 2,
       "Sta": 2,
       "Int": 2,
-      "Spirit": 2
+      "Spi": 2
     },
-    "summary": "+2 Str, +2 Agi, +2 Sta, +2 Int, +2 Spirit",
+    "summary": "+2 Str, +2 Agi, +2 Sta, +2 Int, +2 Spi",
     "quality": 1,
     "reqLvl": 0,
     "enchantType": 0
@@ -965,7 +1104,7 @@
     "effectId": 884,
     "name": "Enchant Cloak - Greater Defense",
     "shortName": "Greater Defense",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "back"
     ],
@@ -981,7 +1120,7 @@
     "effectId": 903,
     "name": "Enchant Cloak - Resistance",
     "shortName": "Resistance",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "back"
     ],
@@ -993,9 +1132,25 @@
   },
   {
     "effectId": 904,
+    "name": "Enchant Necklace - Agility",
+    "shortName": "Agility",
+    "icon": "spell_holy_greaterheal",
+    "slots": [
+      "neck"
+    ],
+    "stats": {
+      "Agi": 5
+    },
+    "summary": "+5 Agi",
+    "quality": 2,
+    "reqLvl": 42,
+    "enchantType": 0
+  },
+  {
+    "effectId": 904,
     "name": "Enchant Bracer - Agility",
     "shortName": "Agility",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "wrist"
     ],
@@ -1011,7 +1166,7 @@
     "effectId": 904,
     "name": "Enchant Boots - Agility",
     "shortName": "Agility",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "feet"
     ],
@@ -1027,7 +1182,7 @@
     "effectId": 905,
     "name": "Enchant Bracer - Intellect",
     "shortName": "Intellect",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "wrist"
     ],
@@ -1043,7 +1198,7 @@
     "effectId": 906,
     "name": "Enchant Gloves - Advanced Mining",
     "shortName": "Advanced Mining",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "hands"
     ],
@@ -1057,14 +1212,14 @@
     "effectId": 907,
     "name": "Enchant Bracer - Greater Spirit",
     "shortName": "Greater Spirit",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "wrist"
     ],
     "stats": {
-      "Spirit": 7
+      "Spi": 7
     },
-    "summary": "+7 Spirit",
+    "summary": "+7 Spi",
     "quality": 2,
     "reqLvl": 44,
     "enchantType": 0
@@ -1073,15 +1228,15 @@
     "effectId": 907,
     "name": "Enchant Shield - Greater Spirit",
     "shortName": "Greater Spirit",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
     ],
     "stats": {
-      "Spirit": 7
+      "Spi": 7
     },
-    "summary": "+7 Spirit",
+    "summary": "+7 Spi",
     "quality": 1,
     "reqLvl": 0,
     "enchantType": 2
@@ -1090,7 +1245,7 @@
     "effectId": 908,
     "name": "Enchant Chest - Superior Stamina",
     "shortName": "Superior Stamina",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "chest"
     ],
@@ -1106,7 +1261,7 @@
     "effectId": 909,
     "name": "Enchant Gloves - Advanced Herbalism",
     "shortName": "Advanced Herbalism",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "hands"
     ],
@@ -1120,21 +1275,21 @@
     "effectId": 910,
     "name": "Enchant Cloak - Stealth",
     "shortName": "Stealth",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "back"
     ],
     "stats": {},
     "summary": "Enchant Cloak - Stealth",
     "quality": 3,
-    "reqLvl": 70,
+    "reqLvl": 60,
     "enchantType": 0
   },
   {
     "effectId": 911,
-    "name": "Enchant Boots - Minor Speed (+8%)",
+    "name": "Enchant Boots - Minor Speed",
     "shortName": "Minor Speed",
-    "icon": "spell_nature_invisibility",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "feet"
     ],
@@ -1150,7 +1305,7 @@
     "effectId": 912,
     "name": "Enchant Weapon - Demonslaying",
     "shortName": "Demonslaying",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
@@ -1165,7 +1320,7 @@
     "effectId": 913,
     "name": "Enchant Chest - Superior Intellect",
     "shortName": "Superior Intellect",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "chest"
     ],
@@ -1181,12 +1336,14 @@
     "effectId": 923,
     "name": "Enchant Bracer - Deflection",
     "shortName": "Deflection",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "wrist"
     ],
-    "stats": {},
-    "summary": "Enchant Bracer - Deflection",
+    "stats": {
+      "Def": 7
+    },
+    "summary": "+7 Def",
     "quality": 2,
     "reqLvl": 47,
     "enchantType": 0
@@ -1195,26 +1352,46 @@
     "effectId": 924,
     "name": "Enchant Bracer - Minor Deflect",
     "shortName": "Minor Deflect",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "wrist"
     ],
-    "stats": {},
-    "summary": "Enchant Bracer - Minor Deflect",
+    "stats": {
+      "Def": 3
+    },
+    "summary": "+3 Def",
     "quality": 1,
     "reqLvl": 0,
     "enchantType": 0
   },
   {
     "effectId": 925,
+    "name": "Enchant Necklace - Deflection",
+    "shortName": "Deflection",
+    "icon": "spell_holy_greaterheal",
+    "slots": [
+      "neck"
+    ],
+    "stats": {
+      "Def": 5
+    },
+    "summary": "+5 Def",
+    "quality": 2,
+    "reqLvl": 42,
+    "enchantType": 0
+  },
+  {
+    "effectId": 925,
     "name": "Enchant Bracer - Lesser Deflection",
     "shortName": "Lesser Deflection",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "wrist"
     ],
-    "stats": {},
-    "summary": "Enchant Bracer - Lesser Deflection",
+    "stats": {
+      "Def": 5
+    },
+    "summary": "+5 Def",
     "quality": 2,
     "reqLvl": 34,
     "enchantType": 0
@@ -1223,7 +1400,7 @@
     "effectId": 926,
     "name": "Enchant Shield - Frost Resistance",
     "shortName": "Frost Resistance",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
@@ -1238,7 +1415,7 @@
     "effectId": 927,
     "name": "Enchant Bracer - Greater Strength",
     "shortName": "Greater Strength",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "wrist"
     ],
@@ -1254,7 +1431,7 @@
     "effectId": 927,
     "name": "Enchant Gloves - Strength",
     "shortName": "Strength",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "hands"
     ],
@@ -1268,9 +1445,9 @@
   },
   {
     "effectId": 928,
-    "name": "Enchant Chest - Major Health (+100)",
+    "name": "Enchant Chest - Stats",
     "shortName": "+100 Health",
-    "icon": "spell_holy_sealofsacrifice",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "chest"
     ],
@@ -1279,9 +1456,9 @@
       "Agi": 3,
       "Sta": 3,
       "Int": 3,
-      "Spirit": 3
+      "Spi": 3
     },
-    "summary": "+3 Str, +3 Agi, +3 Sta, +3 Int, +3 Spirit",
+    "summary": "+3 Str, +3 Agi, +3 Sta, +3 Int, +3 Spi",
     "quality": 1,
     "reqLvl": 0,
     "enchantType": 0
@@ -1290,7 +1467,7 @@
     "effectId": 929,
     "name": "Enchant Bracer - Greater Stamina",
     "shortName": "Greater Stamina",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "wrist"
     ],
@@ -1306,7 +1483,7 @@
     "effectId": 929,
     "name": "Enchant Boots - Greater Stamina",
     "shortName": "Greater Stamina",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "feet"
     ],
@@ -1322,7 +1499,7 @@
     "effectId": 929,
     "name": "Enchant Shield - Stamina",
     "shortName": "Stamina",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
@@ -1339,7 +1516,7 @@
     "effectId": 930,
     "name": "Enchant Gloves - Riding Skill",
     "shortName": "Riding Skill",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "hands"
     ],
@@ -1353,7 +1530,7 @@
     "effectId": 931,
     "name": "Enchant Gloves - Minor Haste",
     "shortName": "Minor Haste",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "hands"
     ],
@@ -1369,13 +1546,15 @@
     "effectId": 943,
     "name": "Enchant Weapon - Striking",
     "shortName": "Striking",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
     ],
-    "stats": {},
-    "summary": "Enchant Weapon - Striking",
+    "stats": {
+      "WeaponDmg": 3
+    },
+    "summary": "+3 WeaponDmg",
     "quality": 1,
     "reqLvl": 0,
     "enchantType": 0
@@ -1384,13 +1563,15 @@
     "effectId": 963,
     "name": "Enchant 2H Weapon - Greater Impact",
     "shortName": "Greater Impact",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
     ],
-    "stats": {},
-    "summary": "Enchant 2H Weapon - Greater Impact",
+    "stats": {
+      "WeaponDmg": 7
+    },
+    "summary": "+7 WeaponDmg",
     "quality": 1,
     "reqLvl": 0,
     "enchantType": 1
@@ -1414,41 +1595,43 @@
   },
   {
     "effectId": 1503,
-    "name": "Libram of Constitution (+100 Health)",
+    "name": "Lesser Arcane Amalgamation",
     "shortName": "+100 Health",
-    "icon": "spell_holy_sealofsacrifice",
+    "icon": "inv_misc_gem_03",
     "slots": [
       "head",
       "legs"
     ],
     "stats": {
-      "Health": 100
+      "HP": 150
     },
-    "summary": "+100 Health",
+    "summary": "+150 HP",
     "quality": 2,
     "reqLvl": 50,
     "enchantType": 0
   },
   {
     "effectId": 1504,
-    "name": "Libram of Resilience (+125 Armor)",
+    "name": "Lesser Arcane Amalgamation",
     "shortName": "+125 Armor",
-    "icon": "inv_misc_armorkit_17",
+    "icon": "inv_misc_gem_03",
     "slots": [
       "head",
       "legs"
     ],
-    "stats": {},
-    "summary": "Libram of Resilience (+125 Armor)",
+    "stats": {
+      "Armor": 125
+    },
+    "summary": "+125 Armor",
     "quality": 2,
     "reqLvl": 50,
     "enchantType": 0
   },
   {
     "effectId": 1505,
-    "name": "Libram of Resilience (+20 Fire Resist)",
+    "name": "Lesser Arcane Amalgamation",
     "shortName": "+20 Fire Resist",
-    "icon": "spell_fire_firearmor",
+    "icon": "inv_misc_gem_03",
     "slots": [
       "head",
       "legs"
@@ -1461,9 +1644,9 @@
   },
   {
     "effectId": 1506,
-    "name": "Lesser Arcanum of Voracity (+8 Strength)",
+    "name": "Lesser Arcane Amalgamation",
     "shortName": "+8 Strength",
-    "icon": "spell_nature_strength",
+    "icon": "inv_misc_gem_03",
     "slots": [
       "head",
       "legs"
@@ -1478,9 +1661,9 @@
   },
   {
     "effectId": 1507,
-    "name": "Lesser Arcanum of Voracity (+8 Stamina)",
+    "name": "Lesser Arcane Amalgamation",
     "shortName": "+8 Stamina",
-    "icon": "spell_nature_unyeildingstamina",
+    "icon": "inv_misc_gem_03",
     "slots": [
       "head",
       "legs"
@@ -1495,9 +1678,9 @@
   },
   {
     "effectId": 1508,
-    "name": "Lesser Arcanum of Voracity (+8 Agility)",
+    "name": "Lesser Arcane Amalgamation",
     "shortName": "+8 Agility",
-    "icon": "spell_nature_invisibility",
+    "icon": "inv_misc_gem_03",
     "slots": [
       "head",
       "legs"
@@ -1512,9 +1695,9 @@
   },
   {
     "effectId": 1509,
-    "name": "Lesser Arcanum of Voracity (+8 Intellect)",
+    "name": "Lesser Arcane Amalgamation",
     "shortName": "+8 Intellect",
-    "icon": "spell_holy_magicalsentry",
+    "icon": "inv_misc_gem_03",
     "slots": [
       "head",
       "legs"
@@ -1529,17 +1712,17 @@
   },
   {
     "effectId": 1510,
-    "name": "Lesser Arcanum of Voracity (+8 Spirit)",
+    "name": "Lesser Arcane Amalgamation",
     "shortName": "+8 Spirit",
-    "icon": "spell_holy_divinespirit",
+    "icon": "inv_misc_gem_03",
     "slots": [
       "head",
       "legs"
     ],
     "stats": {
-      "Spirit": 8
+      "Spi": 8
     },
-    "summary": "+8 Spirit",
+    "summary": "+8 Spi",
     "quality": 2,
     "reqLvl": 50,
     "enchantType": 0
@@ -1563,7 +1746,7 @@
     "effectId": 1883,
     "name": "Enchant Bracer - Greater Intellect",
     "shortName": "Greater Intellect",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "wrist"
     ],
@@ -1579,14 +1762,14 @@
     "effectId": 1884,
     "name": "Enchant Bracer - Superior Spirit",
     "shortName": "Superior Spirit",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "wrist"
     ],
     "stats": {
-      "Spirit": 9
+      "Spi": 9
     },
-    "summary": "+9 Spirit",
+    "summary": "+9 Spi",
     "quality": 2,
     "reqLvl": 54,
     "enchantType": 0
@@ -1595,7 +1778,7 @@
     "effectId": 1885,
     "name": "Enchant Bracer - Superior Strength",
     "shortName": "Superior Strength",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "wrist"
     ],
@@ -1611,7 +1794,7 @@
     "effectId": 1886,
     "name": "Enchant Bracer - Superior Stamina",
     "shortName": "Superior Stamina",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "wrist"
     ],
@@ -1627,7 +1810,7 @@
     "effectId": 1886,
     "name": "Enchant Shield - Greater Stamina",
     "shortName": "Greater Stamina",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
@@ -1644,7 +1827,7 @@
     "effectId": 1887,
     "name": "Enchant Bracer - Greater Agility",
     "shortName": "Greater Agility",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "wrist"
     ],
@@ -1660,7 +1843,7 @@
     "effectId": 1887,
     "name": "Enchant Gloves - Agility",
     "shortName": "Agility",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "hands"
     ],
@@ -1676,7 +1859,7 @@
     "effectId": 1887,
     "name": "Enchant Boots - Greater Agility",
     "shortName": "Greater Agility",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "feet"
     ],
@@ -1692,7 +1875,7 @@
     "effectId": 1888,
     "name": "Enchant Cloak - Greater Resistance",
     "shortName": "Greater Resistance",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "back"
     ],
@@ -1704,9 +1887,9 @@
   },
   {
     "effectId": 1889,
-    "name": "Enchant Cloak - Superior Defense (+70)",
+    "name": "Enchant Cloak - Superior Defense",
     "shortName": "+70 Armor",
-    "icon": "inv_misc_armorkit_17",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "back"
     ],
@@ -1722,24 +1905,24 @@
     "effectId": 1890,
     "name": "Enchant Shield - Superior Spirit",
     "shortName": "Superior Spirit",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
     ],
     "stats": {
-      "Spirit": 9
+      "Spi": 9
     },
-    "summary": "+9 Spirit",
+    "summary": "+9 Spi",
     "quality": 2,
     "reqLvl": 56,
     "enchantType": 2
   },
   {
     "effectId": 1891,
-    "name": "Enchant Chest - Greater Stats (+4)",
+    "name": "Enchant Chest - Greater Stats",
     "shortName": "+4 All Stats",
-    "icon": "spell_holy_greaterblessingofkings",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "chest"
     ],
@@ -1748,18 +1931,18 @@
       "Agi": 4,
       "Sta": 4,
       "Int": 4,
-      "Spirit": 4
+      "Spi": 4
     },
-    "summary": "+4 Str, +4 Agi, +4 Sta, +4 Int, +4 Spirit",
+    "summary": "+4 Str, +4 Agi, +4 Sta, +4 Int, +4 Spi",
     "quality": 2,
-    "reqLvl": 62,
+    "reqLvl": 60,
     "enchantType": 0
   },
   {
     "effectId": 1892,
-    "name": "Enchant Bracer - Superior Stamina (+9)",
+    "name": "Enchant Chest - Major Stamina",
     "shortName": "+9 Stamina",
-    "icon": "spell_nature_unyeildingstamina",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "chest"
     ],
@@ -1773,9 +1956,9 @@
   },
   {
     "effectId": 1893,
-    "name": "Enchant Bracer - Superior Strength (+9)",
+    "name": "Enchant Chest - Major Intellect",
     "shortName": "+9 Strength",
-    "icon": "spell_nature_strength",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "chest"
     ],
@@ -1789,9 +1972,9 @@
   },
   {
     "effectId": 1894,
-    "name": "Enchant Weapon - Agility (+15)",
+    "name": "Enchant Weapon - Icy Chill",
     "shortName": "+15 Agility",
-    "icon": "spell_ninja_agility",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
@@ -1806,13 +1989,15 @@
     "effectId": 1896,
     "name": "Enchant 2H Weapon - Superior Impact",
     "shortName": "Superior Impact",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
     ],
-    "stats": {},
-    "summary": "Enchant 2H Weapon - Superior Impact",
+    "stats": {
+      "WeaponDmg": 9
+    },
+    "summary": "+9 WeaponDmg",
     "quality": 2,
     "reqLvl": 59,
     "enchantType": 1
@@ -1821,13 +2006,15 @@
     "effectId": 1897,
     "name": "Enchant 2H Weapon - Lesser Impact",
     "shortName": "Lesser Impact",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
     ],
-    "stats": {},
-    "summary": "Enchant 2H Weapon - Lesser Impact",
+    "stats": {
+      "WeaponDmg": 5
+    },
+    "summary": "+5 WeaponDmg",
     "quality": 1,
     "reqLvl": 0,
     "enchantType": 1
@@ -1836,39 +2023,39 @@
     "effectId": 1897,
     "name": "Enchant Weapon - Superior Striking",
     "shortName": "Superior Striking",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
     ],
-    "stats": {},
-    "summary": "Enchant Weapon - Superior Striking",
+    "stats": {
+      "WeaponDmg": 5
+    },
+    "summary": "+5 WeaponDmg",
     "quality": 2,
     "reqLvl": 60,
     "enchantType": 0
   },
   {
     "effectId": 1898,
-    "name": "Enchant 2H Weapon - Agility (+25)",
+    "name": "Enchant Weapon - Lifestealing",
     "shortName": "+25 Agility",
-    "icon": "spell_ninja_agility",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
     ],
-    "stats": {
-      "ProcDPS": 3.5
-    },
+    "stats": {},
     "summary": "Chance on hit: 30 Shadow Damage & Heal 30",
     "quality": 3,
-    "reqLvl": 62,
+    "reqLvl": 60,
     "enchantType": 0
   },
   {
     "effectId": 1899,
-    "name": "Enchant Weapon - Lifestealing",
+    "name": "Enchant Weapon - Unholy Weapon",
     "shortName": "Lifestealing",
-    "icon": "spell_shadow_lifedrain02",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
@@ -1883,25 +2070,22 @@
     "effectId": 1900,
     "name": "Enchant Weapon - Crusader",
     "shortName": "Crusader",
-    "icon": "spell_holy_blessingofstrength",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
     ],
-    "stats": {
-      "Str": 100,
-      "AP": 140
-    },
+    "stats": {},
     "summary": "Chance on hit: Heal 73-118 & +100 Str (15s)",
     "quality": 2,
-    "reqLvl": 61,
+    "reqLvl": 60,
     "enchantType": 0
   },
   {
     "effectId": 1901,
     "name": "Enchant Bracer - Superior Intellect",
     "shortName": "Superior Intellect",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "wrist"
     ],
@@ -1917,24 +2101,24 @@
     "effectId": 1903,
     "name": "Enchant 2H Weapon - Major Spirit",
     "shortName": "Major Spirit",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
     ],
     "stats": {
-      "Spirit": 9
+      "Spi": 9
     },
-    "summary": "+9 Spirit",
+    "summary": "+9 Spi",
     "quality": 2,
-    "reqLvl": 62,
+    "reqLvl": 60,
     "enchantType": 1
   },
   {
     "effectId": 1904,
     "name": "Enchant 2H Weapon - Major Intellect",
     "shortName": "Major Intellect",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
@@ -1951,15 +2135,15 @@
     "effectId": 2443,
     "name": "Enchant Weapon - Winter's Might",
     "shortName": "Winter's Might",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
     ],
     "stats": {
-      "FrostDamage": 15
+      "FrostSP": 15
     },
-    "summary": "Enchant Weapon - Winter's Might",
+    "summary": "+15 FrostSP",
     "quality": 2,
     "reqLvl": 38,
     "enchantType": 0
@@ -1968,7 +2152,7 @@
     "effectId": 2463,
     "name": "Enchant Cloak - Fire Resistance",
     "shortName": "Fire Resistance",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "back"
     ],
@@ -2073,44 +2257,61 @@
       "legs",
       "feet"
     ],
-    "stats": {},
-    "summary": "Core Armor Kit",
+    "stats": {
+      "Def": 3
+    },
+    "summary": "+3 Def",
     "quality": 3,
     "reqLvl": 60,
     "enchantType": 0
   },
   {
     "effectId": 2504,
-    "name": "Enchant Weapon - Spell Power (+30)",
+    "name": "Enchant Weapon - Spell Power",
     "shortName": "+30 Spell Power",
-    "icon": "spell_holy_greaterblessingofkings",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
     ],
     "stats": {
-      "Healing": 30,
-      "SpellDamage": 30
+      "SP": 30
     },
-    "summary": "+30 Healing, +30 SpellDamage",
+    "summary": "+30 SP",
     "quality": 3,
     "reqLvl": 60,
     "enchantType": 0
   },
   {
     "effectId": 2505,
-    "name": "Enchant Weapon - Healing Power (+55)",
+    "name": "Enchant Weapon - Healing Power",
     "shortName": "+55 Healing",
-    "icon": "spell_holy_greaterblessingoflight",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
     ],
     "stats": {
-      "Healing": 55,
-      "SpellDamage": 19
+      "Healing": 36,
+      "SP": 19
     },
-    "summary": "+55 Healing, +19 SpellDamage",
+    "summary": "+36 Healing, +19 SP",
+    "quality": 3,
+    "reqLvl": 60,
+    "enchantType": 0
+  },
+  {
+    "effectId": 2523,
+    "name": "Biznicks 247x128 Accurascope",
+    "shortName": "Biznicks 247x128 Accurascope",
+    "icon": "inv_misc_spyglass_02",
+    "slots": [
+      "relic"
+    ],
+    "stats": {
+      "Hit": 3
+    },
+    "summary": "+3 Hit",
     "quality": 3,
     "reqLvl": 60,
     "enchantType": 0
@@ -2124,8 +2325,10 @@
       "head",
       "legs"
     ],
-    "stats": {},
-    "summary": "Arcanum of Rapidity",
+    "stats": {
+      "Haste": 1
+    },
+    "summary": "+1 Haste",
     "quality": 2,
     "reqLvl": 50,
     "enchantType": 0
@@ -2140,10 +2343,9 @@
       "legs"
     ],
     "stats": {
-      "Healing": 8,
-      "SpellDamage": 8
+      "SP": 8
     },
-    "summary": "+8 Healing, +8 SpellDamage",
+    "summary": "+8 SP",
     "quality": 2,
     "reqLvl": 50,
     "enchantType": 0
@@ -2157,8 +2359,10 @@
       "head",
       "legs"
     ],
-    "stats": {},
-    "summary": "Arcanum of Protection",
+    "stats": {
+      "Dodge": 1
+    },
+    "summary": "+1 Dodge",
     "quality": 2,
     "reqLvl": 50,
     "enchantType": 0
@@ -2167,7 +2371,7 @@
     "effectId": 2563,
     "name": "Enchant Gloves - Superior Strength",
     "shortName": "Superior Strength",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "hands"
     ],
@@ -2175,15 +2379,15 @@
       "Str": 15
     },
     "summary": "+15 Str",
-    "quality": 1,
-    "reqLvl": 0,
+    "quality": 3,
+    "reqLvl": 60,
     "enchantType": 0
   },
   {
     "effectId": 2563,
     "name": "Enchant Weapon - Strength",
     "shortName": "Strength",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
@@ -2200,7 +2404,7 @@
     "effectId": 2563,
     "name": "Enchant 2H Weapon - Lesser Strength",
     "shortName": "Lesser Strength",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
@@ -2217,7 +2421,7 @@
     "effectId": 2564,
     "name": "Enchant Gloves - Superior Agility",
     "shortName": "Superior Agility",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "hands"
     ],
@@ -2226,14 +2430,14 @@
     },
     "summary": "+15 Agi",
     "quality": 3,
-    "reqLvl": 70,
+    "reqLvl": 60,
     "enchantType": 0
   },
   {
     "effectId": 2564,
     "name": "Enchant Weapon - Agility",
     "shortName": "Agility",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
@@ -2248,9 +2452,9 @@
   },
   {
     "effectId": 2565,
-    "name": "Enchant Bracer - Greater Agility (+7)",
+    "name": "Enchant Bracer - Mana Regeneration",
     "shortName": "+7 Agility",
-    "icon": "spell_ninja_agility",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "wrist"
     ],
@@ -2264,43 +2468,43 @@
   },
   {
     "effectId": 2566,
-    "name": "Enchant Gloves - Greater Agility (+15)",
+    "name": "Enchant Bracer - Healing Power",
     "shortName": "+15 Agility",
-    "icon": "spell_ninja_agility",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "wrist"
     ],
     "stats": {
-      "Healing": 55,
-      "SpellDamage": 19
+      "Healing": 16,
+      "SP": 8
     },
-    "summary": "+55 Healing, +19 SpellDamage",
+    "summary": "+16 Healing, +8 SP",
     "quality": 1,
-    "reqLvl": 64,
+    "reqLvl": 60,
     "enchantType": 0
   },
   {
     "effectId": 2567,
     "name": "Enchant Weapon - Mighty Spirit",
     "shortName": "Mighty Spirit",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
     ],
     "stats": {
-      "Spirit": 22
+      "Spi": 22
     },
-    "summary": "+22 Spirit",
+    "summary": "+22 Spi",
     "quality": 1,
-    "reqLvl": 66,
+    "reqLvl": 60,
     "enchantType": 0
   },
   {
     "effectId": 2568,
     "name": "Enchant Weapon - Mighty Intellect",
     "shortName": "Mighty Intellect",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
@@ -2310,7 +2514,7 @@
     },
     "summary": "+22 Int",
     "quality": 1,
-    "reqLvl": 70,
+    "reqLvl": 60,
     "enchantType": 0
   },
   {
@@ -2324,12 +2528,16 @@
     ],
     "stats": {
       "Sta": 10,
+      "Def": 7,
       "BlockValue": 15
     },
-    "summary": "+10 Sta, +15 BlockValue",
+    "summary": "+10 Sta, +7 Def, +15 BlockValue",
     "quality": 3,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "classes": [
+      "warrior"
+    ]
   },
   {
     "effectId": 2584,
@@ -2342,12 +2550,16 @@
     ],
     "stats": {
       "Sta": 10,
-      "Healing": 24
+      "Healing": 24,
+      "Def": 7
     },
-    "summary": "+10 Sta, +24 Healing",
+    "summary": "+10 Sta, +24 Healing, +7 Def",
     "quality": 3,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "classes": [
+      "paladin"
+    ]
   },
   {
     "effectId": 2585,
@@ -2359,12 +2571,16 @@
       "legs"
     ],
     "stats": {
-      "AP": 28
+      "AP": 28,
+      "Dodge": 1
     },
-    "summary": "+28 AP",
+    "summary": "+28 AP, +1 Dodge",
     "quality": 3,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "classes": [
+      "rogue"
+    ]
   },
   {
     "effectId": 2586,
@@ -2376,12 +2592,16 @@
       "legs"
     ],
     "stats": {
-      "Sta": 10
+      "Sta": 10,
+      "Hit": 1
     },
-    "summary": "+10 Sta",
+    "summary": "+10 Sta, +1 Hit",
     "quality": 3,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "classes": [
+      "hunter"
+    ]
   },
   {
     "effectId": 2587,
@@ -2394,13 +2614,15 @@
     ],
     "stats": {
       "Int": 15,
-      "Healing": 13,
-      "SpellDamage": 13
+      "SP": 13
     },
-    "summary": "+15 Int, +13 Healing, +13 SpellDamage",
+    "summary": "+15 Int, +13 SP",
     "quality": 3,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "classes": [
+      "shaman"
+    ]
   },
   {
     "effectId": 2588,
@@ -2412,13 +2634,16 @@
       "legs"
     ],
     "stats": {
-      "Healing": 18,
-      "SpellDamage": 18
+      "SP": 18,
+      "Hit": 1
     },
-    "summary": "+18 Healing, +18 SpellDamage",
+    "summary": "+18 SP, +1 Hit",
     "quality": 3,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "classes": [
+      "mage"
+    ]
   },
   {
     "effectId": 2589,
@@ -2431,13 +2656,15 @@
     ],
     "stats": {
       "Sta": 10,
-      "Healing": 18,
-      "SpellDamage": 18
+      "SP": 18
     },
-    "summary": "+10 Sta, +18 Healing, +18 SpellDamage",
+    "summary": "+10 Sta, +18 SP",
     "quality": 3,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "classes": [
+      "warlock"
+    ]
   },
   {
     "effectId": 2590,
@@ -2456,7 +2683,10 @@
     "summary": "+10 Sta, +24 Healing, +4 MP5",
     "quality": 3,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "classes": [
+      "priest"
+    ]
   },
   {
     "effectId": 2591,
@@ -2475,7 +2705,10 @@
     "summary": "+10 Sta, +10 Int, +24 Healing",
     "quality": 3,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "classes": [
+      "druid"
+    ]
   },
   {
     "effectId": 2603,
@@ -2494,9 +2727,9 @@
   },
   {
     "effectId": 2604,
-    "name": "Zandalar Signet of Serenity (+33 Heal)",
+    "name": "Zandalar Signet of Serenity",
     "shortName": "+33 Healing",
-    "icon": "inv_misc_armorkit_24",
+    "icon": "spell_holy_powerwordshield",
     "slots": [
       "shoulders"
     ],
@@ -2510,26 +2743,25 @@
   },
   {
     "effectId": 2605,
-    "name": "Zandalar Signet of Mojo (+18 SP)",
+    "name": "Zandalar Signet of Mojo",
     "shortName": "+18 Spell Power",
-    "icon": "inv_misc_armorkit_24",
+    "icon": "inv_jewelry_ring_46",
     "slots": [
       "shoulders"
     ],
     "stats": {
-      "Healing": 18,
-      "SpellDamage": 18
+      "SP": 18
     },
-    "summary": "+18 Healing, +18 SpellDamage",
+    "summary": "+18 SP",
     "quality": 3,
     "reqLvl": 60,
     "enchantType": 0
   },
   {
     "effectId": 2606,
-    "name": "Zandalar Signet of Might (+30 AP)",
+    "name": "Zandalar Signet of Might",
     "shortName": "+30 AP",
-    "icon": "inv_misc_armorkit_24",
+    "icon": "inv_misc_armorkit_08",
     "slots": [
       "shoulders"
     ],
@@ -2545,86 +2777,86 @@
     "effectId": 2613,
     "name": "Enchant Gloves - Threat",
     "shortName": "Threat",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "hands"
     ],
     "stats": {},
     "summary": "Enchant Gloves - Threat",
     "quality": 3,
-    "reqLvl": 70,
+    "reqLvl": 60,
     "enchantType": 0
   },
   {
     "effectId": 2614,
     "name": "Enchant Gloves - Shadow Power",
     "shortName": "Shadow Power",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "hands"
     ],
     "stats": {
-      "ShadowDamage": 20
+      "ShadowSP": 20
     },
-    "summary": "Enchant Gloves - Shadow Power",
+    "summary": "+20 ShadowSP",
     "quality": 3,
-    "reqLvl": 70,
+    "reqLvl": 60,
     "enchantType": 0
   },
   {
     "effectId": 2615,
     "name": "Enchant Gloves - Frost Power",
     "shortName": "Frost Power",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "hands"
     ],
     "stats": {
-      "FrostDamage": 15
+      "FrostSP": 20
     },
-    "summary": "Enchant Gloves - Frost Power",
+    "summary": "+20 FrostSP",
     "quality": 3,
-    "reqLvl": 70,
+    "reqLvl": 60,
     "enchantType": 0
   },
   {
     "effectId": 2616,
     "name": "Enchant Gloves - Fire Power",
     "shortName": "Fire Power",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "hands"
     ],
     "stats": {
-      "FireDamage": 20
+      "FireSP": 20
     },
-    "summary": "Enchant Gloves - Fire Power",
+    "summary": "+20 FireSP",
     "quality": 3,
-    "reqLvl": 70,
+    "reqLvl": 60,
     "enchantType": 0
   },
   {
     "effectId": 2617,
     "name": "Enchant Gloves - Healing Power",
     "shortName": "Healing Power",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "hands"
     ],
     "stats": {
-      "Healing": 55,
-      "SpellDamage": 19
+      "Healing": 23,
+      "SP": 12
     },
-    "summary": "+55 Healing, +19 SpellDamage",
+    "summary": "+23 Healing, +12 SP",
     "quality": 3,
-    "reqLvl": 70,
+    "reqLvl": 60,
     "enchantType": 0
   },
   {
     "effectId": 2618,
     "name": "Enchant 2H Weapon - Lesser Agility",
     "shortName": "Lesser Agility",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
@@ -2641,63 +2873,65 @@
     "effectId": 2619,
     "name": "Enchant Cloak - Greater Fire Resistance",
     "shortName": "Greater Fire Resistance",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "back"
     ],
     "stats": {},
     "summary": "Enchant Cloak - Greater Fire Resistance",
     "quality": 1,
-    "reqLvl": 70,
+    "reqLvl": 60,
     "enchantType": 0
   },
   {
     "effectId": 2620,
     "name": "Enchant Cloak - Greater Nature Resistance",
     "shortName": "Greater Nature Resistance",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "back"
     ],
     "stats": {},
     "summary": "Enchant Cloak - Greater Nature Resistance",
     "quality": 1,
-    "reqLvl": 70,
+    "reqLvl": 60,
     "enchantType": 0
   },
   {
     "effectId": 2621,
     "name": "Enchant Cloak - Subtlety",
     "shortName": "Subtlety",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "back"
     ],
     "stats": {},
     "summary": "Enchant Cloak - Subtlety",
     "quality": 3,
-    "reqLvl": 70,
+    "reqLvl": 60,
     "enchantType": 0
   },
   {
     "effectId": 2622,
     "name": "Enchant Cloak - Dodge",
     "shortName": "Dodge",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "back"
     ],
-    "stats": {},
-    "summary": "Enchant Cloak - Dodge",
+    "stats": {
+      "Dodge": 1
+    },
+    "summary": "+1 Dodge",
     "quality": 3,
-    "reqLvl": 70,
+    "reqLvl": 60,
     "enchantType": 0
   },
   {
     "effectId": 2646,
     "name": "Enchant 2H Weapon - Agility",
     "shortName": "Agility",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
@@ -2781,9 +3015,10 @@
       "shoulders"
     ],
     "stats": {
-      "Sta": 16
+      "Sta": 16,
+      "Armor": 100
     },
-    "summary": "+16 Sta",
+    "summary": "+16 Sta, +100 Armor",
     "quality": 4,
     "reqLvl": 60,
     "enchantType": 0
@@ -2797,9 +3032,10 @@
       "shoulders"
     ],
     "stats": {
-      "AP": 26
+      "AP": 26,
+      "Crit": 1
     },
-    "summary": "+26 AP",
+    "summary": "+26 AP, +1 Crit",
     "quality": 4,
     "reqLvl": 60,
     "enchantType": 0
@@ -2813,10 +3049,10 @@
       "shoulders"
     ],
     "stats": {
-      "Healing": 15,
-      "SpellDamage": 15
+      "SP": 15,
+      "Crit": 1
     },
-    "summary": "+15 Healing, +15 SpellDamage",
+    "summary": "+15 SP, +1 Crit",
     "quality": 4,
     "reqLvl": 60,
     "enchantType": 0
@@ -2825,7 +3061,7 @@
     "effectId": 7210,
     "name": "Enchant Weapon - Dismantle",
     "shortName": "Dismantle",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
@@ -2834,13 +3070,14 @@
     "summary": "Enchant Weapon - Dismantle",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 0
+    "enchantType": 0,
+    "noSource": true
   },
   {
     "effectId": 7223,
     "name": "Enchant Chest - Retricutioner",
     "shortName": "Retricutioner",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "chest"
     ],
@@ -2848,31 +3085,33 @@
     "summary": "Enchant Chest - Retricutioner",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 0
+    "enchantType": 0,
+    "noSource": true
   },
   {
     "effectId": 7603,
     "name": "Enchant Shield - Law of Nature",
     "shortName": "Law of Nature",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
     ],
     "stats": {
-      "Healing": 55,
-      "SpellDamage": 30
+      "Healing": 25,
+      "SP": 30
     },
-    "summary": "+55 Healing, +30 SpellDamage",
+    "summary": "+25 Healing, +30 SP",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 2
+    "enchantType": 2,
+    "noSource": true
   },
   {
     "effectId": 7645,
     "name": "Enchant Chest - Living Stats",
     "shortName": "Living Stats",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "chest"
     ],
@@ -2881,25 +3120,26 @@
       "Agi": 4,
       "Sta": 4,
       "Int": 4,
-      "Spirit": 4
+      "Spi": 4
     },
-    "summary": "+4 Str, +4 Agi, +4 Sta, +4 Int, +4 Spirit",
+    "summary": "+4 Str, +4 Agi, +4 Sta, +4 Int, +4 Spi",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 0
+    "enchantType": 0,
+    "noSource": true
   },
   {
     "effectId": 7646,
     "name": "Enchant Gloves - Holy Power",
     "shortName": "Holy Power",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "hands"
     ],
     "stats": {
-      "HolyDamage": 20
+      "HolySP": 20
     },
-    "summary": "Enchant Gloves - Holy Power",
+    "summary": "+20 HolySP",
     "quality": 2,
     "reqLvl": 60,
     "enchantType": 0
@@ -2908,14 +3148,14 @@
     "effectId": 7647,
     "name": "Enchant Gloves - Arcane Power",
     "shortName": "Arcane Power",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "hands"
     ],
     "stats": {
-      "ArcaneDamage": 20
+      "ArcaneSP": 20
     },
-    "summary": "Enchant Gloves - Arcane Power",
+    "summary": "+20 ArcaneSP",
     "quality": 2,
     "reqLvl": 60,
     "enchantType": 0
@@ -2924,40 +3164,24 @@
     "effectId": 7655,
     "name": "Enchant Bracer - Spell Power",
     "shortName": "Spell Power",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "wrist"
     ],
     "stats": {
-      "Healing": 30,
-      "SpellDamage": 30
+      "SP": 12
     },
-    "summary": "+30 Healing, +30 SpellDamage",
+    "summary": "+12 SP",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 0
-  },
-  {
-    "effectId": 7656,
-    "name": "Enchant Bracer - Agility",
-    "shortName": "Agility",
-    "icon": "inv_misc_enchantedscroll",
-    "slots": [
-      "wrist"
-    ],
-    "stats": {
-      "Agi": 9
-    },
-    "summary": "+9 Agi",
-    "quality": 1,
-    "reqLvl": 0,
-    "enchantType": 0
+    "enchantType": 0,
+    "noSource": true
   },
   {
     "effectId": 7656,
     "name": "Enchant Bracer - Superior Agility",
     "shortName": "Superior Agility",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "wrist"
     ],
@@ -2970,10 +3194,27 @@
     "enchantType": 0
   },
   {
+    "effectId": 7656,
+    "name": "Enchant Bracer - Agility",
+    "shortName": "Superior Agility",
+    "icon": "spell_holy_greaterheal",
+    "slots": [
+      "wrist"
+    ],
+    "stats": {
+      "Agi": 9
+    },
+    "summary": "+9 Agi",
+    "quality": 1,
+    "reqLvl": 0,
+    "enchantType": 0,
+    "noSource": true
+  },
+  {
     "effectId": 7659,
     "name": "Enchant Off-Hand - Superior Intellect",
     "shortName": "Enchant Off-Hand - Superior Intellect",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
@@ -2982,68 +3223,67 @@
       "Int": 9
     },
     "summary": "+9 Int",
-    "quality": 1,
-    "reqLvl": 0,
+    "quality": 3,
+    "reqLvl": 60,
     "enchantType": 5
   },
   {
     "effectId": 7660,
     "name": "Enchant Off-Hand - Excellent Spirit",
     "shortName": "Enchant Off-Hand - Excellent Spirit",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
     ],
     "stats": {
-      "Spirit": 12
+      "Spi": 12
     },
-    "summary": "+12 Spirit",
-    "quality": 1,
-    "reqLvl": 0,
+    "summary": "+12 Spi",
+    "quality": 3,
+    "reqLvl": 60,
     "enchantType": 5
   },
   {
     "effectId": 7661,
     "name": "Enchant Off-Hand - Wisdom",
     "shortName": "Enchant Off-Hand - Wisdom",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
     ],
     "stats": {
       "Int": 6,
-      "Spirit": 5
+      "Spi": 5
     },
-    "summary": "+6 Int, +5 Spirit",
-    "quality": 1,
-    "reqLvl": 0,
+    "summary": "+6 Int, +5 Spi",
+    "quality": 3,
+    "reqLvl": 60,
     "enchantType": 5
   },
   {
     "effectId": 7662,
     "name": "Enchant 2H Weapon - Spellblasting",
     "shortName": "Spellblasting",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
     ],
     "stats": {
-      "Healing": 65,
-      "SpellDamage": 65
+      "SP": 65
     },
-    "summary": "+65 Healing, +65 SpellDamage",
-    "quality": 1,
-    "reqLvl": 0,
+    "summary": "+65 SP",
+    "quality": 3,
+    "reqLvl": 60,
     "enchantType": 1
   },
   {
     "effectId": 7663,
     "name": "Enchant Shield - Excellent Stamina",
     "shortName": "Excellent Stamina",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
@@ -3052,47 +3292,48 @@
       "Sta": 12
     },
     "summary": "+12 Sta",
-    "quality": 1,
-    "reqLvl": 0,
+    "quality": 3,
+    "reqLvl": 60,
     "enchantType": 2
   },
   {
     "effectId": 7664,
     "name": "Enchant Shield - Critical Strike",
     "shortName": "Critical Strike",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
     ],
-    "stats": {},
-    "summary": "Enchant Shield - Critical Strike",
-    "quality": 1,
-    "reqLvl": 0,
+    "stats": {
+      "Crit": 1
+    },
+    "summary": "+1 Crit",
+    "quality": 3,
+    "reqLvl": 60,
     "enchantType": 2
   },
   {
     "effectId": 7665,
     "name": "Enchant Bracer - Greater Spellpower",
     "shortName": "Greater Spellpower",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "wrist"
     ],
     "stats": {
-      "Healing": 16,
-      "SpellDamage": 16
+      "SP": 16
     },
-    "summary": "+16 Healing, +16 SpellDamage",
-    "quality": 1,
-    "reqLvl": 0,
+    "summary": "+16 SP",
+    "quality": 3,
+    "reqLvl": 60,
     "enchantType": 0
   },
   {
     "effectId": 7667,
     "name": "Enchant Cloak - Agility",
     "shortName": "Agility",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "back"
     ],
@@ -3100,33 +3341,31 @@
       "Agi": 5
     },
     "summary": "+5 Agi",
-    "quality": 1,
-    "reqLvl": 0,
+    "quality": 3,
+    "reqLvl": 60,
     "enchantType": 0
   },
   {
     "effectId": 7940,
     "name": "Enchant Weapon - Grand Crusader",
     "shortName": "Grand Crusader",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
     ],
-    "stats": {
-      "Str": 100,
-      "AP": 140
-    },
+    "stats": {},
     "summary": "Chance on hit: Heal 73-118 & +100 Str (15s)",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 0
+    "enchantType": 0,
+    "noSource": true
   },
   {
     "effectId": 7941,
     "name": "Enchant 2H Weapon - Grand Arcanist",
     "shortName": "Grand Arcanist",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
@@ -3135,13 +3374,14 @@
     "summary": "Enchant 2H Weapon - Grand Arcanist",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 1
+    "enchantType": 1,
+    "noSource": true
   },
   {
     "effectId": 7942,
     "name": "Enchant Weapon - Grand Sorcerer",
     "shortName": "Grand Sorcerer",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
@@ -3150,13 +3390,14 @@
     "summary": "Enchant Weapon - Grand Sorcerer",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 0
+    "enchantType": 0,
+    "noSource": true
   },
   {
     "effectId": 7943,
     "name": "Enchant 2H Weapon - Grand Inquisitor",
     "shortName": "Grand Inquisitor",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
@@ -3165,20 +3406,21 @@
     "summary": "Enchant 2H Weapon - Grand Inquisitor",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 0
+    "enchantType": 0,
+    "noSource": true
   },
   {
     "effectId": 8203,
     "name": "Enchant Bracer - Lesser Spirit",
     "shortName": "Lesser Spirit",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "wrist"
     ],
     "stats": {
-      "Spirit": 4
+      "Spi": 4
     },
-    "summary": "+4 Spirit",
+    "summary": "+4 Spi",
     "quality": 2,
     "reqLvl": 24,
     "enchantType": 0
@@ -3187,14 +3429,14 @@
     "effectId": 8203,
     "name": "Enchant Boots - Lesser Spirit",
     "shortName": "Lesser Spirit",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "feet"
     ],
     "stats": {
-      "Spirit": 4
+      "Spi": 4
     },
-    "summary": "+4 Spirit",
+    "summary": "+4 Spi",
     "quality": 2,
     "reqLvl": 38,
     "enchantType": 0
@@ -3203,7 +3445,7 @@
     "effectId": 8204,
     "name": "Enchant Bracer - Lesser Agility",
     "shortName": "Lesser Agility",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "wrist"
     ],
@@ -3219,7 +3461,7 @@
     "effectId": 8204,
     "name": "Enchant Boots - Lesser Agility",
     "shortName": "Lesser Agility",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "feet"
     ],
@@ -3235,13 +3477,15 @@
     "effectId": 8205,
     "name": "Enchant 2H Weapon - Impact",
     "shortName": "Impact",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
     ],
-    "stats": {},
-    "summary": "Enchant 2H Weapon - Impact",
+    "stats": {
+      "WeaponDmg": 6
+    },
+    "summary": "+6 WeaponDmg",
     "quality": 1,
     "reqLvl": 0,
     "enchantType": 1
@@ -3250,7 +3494,7 @@
     "effectId": 8206,
     "name": "Enchant Gloves - Greater Agility",
     "shortName": "Greater Agility",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "hands"
     ],
@@ -3266,7 +3510,7 @@
     "effectId": 8207,
     "name": "Enchant Gloves - Greater Strength",
     "shortName": "Greater Strength",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "hands"
     ],
@@ -3282,15 +3526,15 @@
     "effectId": 8208,
     "name": "Enchant Bracer - Minor Healing Power",
     "shortName": "Minor Healing Power",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "wrist"
     ],
     "stats": {
-      "Healing": 55,
-      "SpellDamage": 19
+      "Healing": 5,
+      "SP": 3
     },
-    "summary": "+55 Healing, +19 SpellDamage",
+    "summary": "+5 Healing, +3 SP",
     "quality": 2,
     "reqLvl": 18,
     "enchantType": 0
@@ -3299,15 +3543,15 @@
     "effectId": 8209,
     "name": "Enchant Bracer - Lesser Healing Power",
     "shortName": "Lesser Healing Power",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "wrist"
     ],
     "stats": {
-      "Healing": 55,
-      "SpellDamage": 19
+      "Healing": 10,
+      "SP": 6
     },
-    "summary": "+55 Healing, +19 SpellDamage",
+    "summary": "+10 Healing, +6 SP",
     "quality": 2,
     "reqLvl": 0,
     "enchantType": 0
@@ -3316,7 +3560,7 @@
     "effectId": 8210,
     "name": "Enchant Gloves - Advanced Skinning",
     "shortName": "Advanced Skinning",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "hands"
     ],
@@ -3330,16 +3574,15 @@
     "effectId": 8211,
     "name": "Enchant 2H Weapon - Mighty Spell Power",
     "shortName": "Mighty Spell Power",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
     ],
     "stats": {
-      "Healing": 30,
-      "SpellDamage": 30
+      "SP": 55
     },
-    "summary": "+30 Healing, +30 SpellDamage",
+    "summary": "+55 SP",
     "quality": 2,
     "reqLvl": 60,
     "enchantType": 1
@@ -3348,16 +3591,16 @@
     "effectId": 8212,
     "name": "Enchant 2H Weapon - Mighty Healing Power",
     "shortName": "Mighty Healing Power",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
     ],
     "stats": {
-      "Healing": 55,
-      "SpellDamage": 19
+      "Healing": 66,
+      "SP": 34
     },
-    "summary": "+55 Healing, +19 SpellDamage",
+    "summary": "+66 Healing, +34 SP",
     "quality": 2,
     "reqLvl": 60,
     "enchantType": 1
@@ -3366,14 +3609,14 @@
     "effectId": 8213,
     "name": "Enchant Gloves - Natural Power",
     "shortName": "Natural Power",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "hands"
     ],
     "stats": {
-      "NatureDamage": 20
+      "NatureSP": 20
     },
-    "summary": "Enchant Gloves - Natural Power",
+    "summary": "+20 NatureSP",
     "quality": 2,
     "reqLvl": 60,
     "enchantType": 0
@@ -3382,12 +3625,14 @@
     "effectId": 8214,
     "name": "Enchant Bracer - Superior Deflection",
     "shortName": "Superior Deflection",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "wrist"
     ],
-    "stats": {},
-    "summary": "Enchant Bracer - Superior Deflection",
+    "stats": {
+      "Def": 9
+    },
+    "summary": "+9 Def",
     "quality": 2,
     "reqLvl": 60,
     "enchantType": 0
@@ -3396,7 +3641,7 @@
     "effectId": 8215,
     "name": "Enchant 2H Weapon - Strength",
     "shortName": "Strength",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
@@ -3413,7 +3658,7 @@
     "effectId": 8216,
     "name": "Enchant Weapon - Insight",
     "shortName": "Insight",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
@@ -3428,7 +3673,7 @@
     "effectId": 8217,
     "name": "Enchant Weapon - Revelation",
     "shortName": "Revelation",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
@@ -3440,10 +3685,43 @@
     "enchantType": 0
   },
   {
+    "effectId": 8218,
+    "name": "Enchant Necklace - Spell Power",
+    "shortName": "Spell Power",
+    "icon": "spell_holy_greaterheal",
+    "slots": [
+      "neck"
+    ],
+    "stats": {
+      "SP": 6
+    },
+    "summary": "+6 SP",
+    "quality": 2,
+    "reqLvl": 42,
+    "enchantType": 0
+  },
+  {
+    "effectId": 8219,
+    "name": "Enchant Necklace - Healing Power",
+    "shortName": "Healing Power",
+    "icon": "spell_holy_greaterheal",
+    "slots": [
+      "neck"
+    ],
+    "stats": {
+      "Healing": 7,
+      "SP": 4
+    },
+    "summary": "+7 Healing, +4 SP",
+    "quality": 2,
+    "reqLvl": 42,
+    "enchantType": 0
+  },
+  {
     "effectId": 8220,
     "name": "Enchant Chest - Absorption",
     "shortName": "Absorption",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "chest"
     ],
@@ -3485,11 +3763,10 @@
       "feet"
     ],
     "stats": {
-      "Healing": 2,
-      "SpellDamage": 2,
+      "SP": 2,
       "Armor": 16
     },
-    "summary": "+2 Healing, +2 SpellDamage, +16 Armor",
+    "summary": "+2 SP, +16 Armor",
     "quality": 2,
     "reqLvl": 15,
     "enchantType": 0
@@ -3546,11 +3823,10 @@
       "feet"
     ],
     "stats": {
-      "Healing": 4,
-      "SpellDamage": 4,
+      "SP": 4,
       "Armor": 24
     },
-    "summary": "+4 Healing, +4 SpellDamage, +24 Armor",
+    "summary": "+4 SP, +24 Armor",
     "quality": 2,
     "reqLvl": 30,
     "enchantType": 0
@@ -3627,11 +3903,10 @@
       "feet"
     ],
     "stats": {
-      "Healing": 5,
-      "SpellDamage": 5,
+      "SP": 5,
       "Armor": 32
     },
-    "summary": "+5 Healing, +5 SpellDamage, +32 Armor",
+    "summary": "+5 SP, +32 Armor",
     "quality": 2,
     "reqLvl": 40,
     "enchantType": 0
@@ -3688,11 +3963,10 @@
       "feet"
     ],
     "stats": {
-      "Healing": 6,
-      "SpellDamage": 6,
+      "SP": 6,
       "Armor": 40
     },
-    "summary": "+6 Healing, +6 SpellDamage, +40 Armor",
+    "summary": "+6 SP, +40 Armor",
     "quality": 2,
     "reqLvl": 50,
     "enchantType": 0
@@ -3701,7 +3975,7 @@
     "effectId": 8695,
     "name": "Enchant Gloves - Lotus Claw",
     "shortName": "Lotus Claw",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "hands"
     ],
@@ -3723,18 +3997,35 @@
       "feet"
     ],
     "stats": {
-      "Sta": 10
+      "Sta": 10,
+      "Def": 4
     },
-    "summary": "+10 Sta",
+    "summary": "+10 Sta, +4 Def",
     "quality": 3,
-    "reqLvl": 65,
+    "reqLvl": 60,
+    "enchantType": 0
+  },
+  {
+    "effectId": 8720,
+    "name": "SAF-T Ultra Precision Scope",
+    "shortName": "SAF-T Ultra Precision Scope",
+    "icon": "inv_engineering_90_scope_blue",
+    "slots": [
+      "relic"
+    ],
+    "stats": {
+      "Crit": 2
+    },
+    "summary": "+2 Crit",
+    "quality": 3,
+    "reqLvl": 60,
     "enchantType": 0
   },
   {
     "effectId": 8721,
     "name": "Enchant Weapon - Recovery",
     "shortName": "Recovery",
-    "icon": "inv_misc_note_01",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "mainhand",
       "offhand"
@@ -3746,10 +4037,25 @@
     "enchantType": 0
   },
   {
+    "effectId": 8726,
+    "name": "Arcanum of Binding",
+    "shortName": "Arcanum of Binding",
+    "icon": "inv_misc_gem_02",
+    "slots": [
+      "mainhand",
+      "offhand"
+    ],
+    "stats": {},
+    "summary": "Arcanum of Binding",
+    "quality": 2,
+    "reqLvl": 50,
+    "enchantType": 0
+  },
+  {
     "effectId": 8734,
     "name": "Enchant Bracer - Lesser Intellect",
     "shortName": "Lesser Intellect",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "wrist"
     ],
@@ -3765,7 +4071,7 @@
     "effectId": 8737,
     "name": "Enchant Boots - Speed",
     "shortName": "Speed",
-    "icon": "inv_misc_enchantedscroll",
+    "icon": "spell_holy_greaterheal",
     "slots": [
       "feet"
     ],
@@ -3773,7 +4079,7 @@
       "Speed": 8
     },
     "summary": "Enchant Boots - Speed",
-    "quality": 1,
+    "quality": 2,
     "reqLvl": 50,
     "enchantType": 0
   }
