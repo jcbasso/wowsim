@@ -20,7 +20,7 @@
     { "wowsims": "stat-filters", "here": "#item-picker-modal .chip, #item-picker-modal .filter-chip" },
     { "wowsims": "reforge", "here": "[onclick^='runUnifiedAutoBiS']", "note": "wowsims optimises gear; here Auto-Build BiS does" },
     { "wowsims": "bulk", "here": "#btn-open-compare" },
-    { "wowsims": "item-swap", "here": null, "note": "missing" },
+    { "wowsims": "item-swap", "here": "#ws-other-item-swap" },
     { "wowsims": "stat-sweep", "here": "#cmp-tab-sweep" },
     { "wowsims": "onboarding", "here": "#tour-card" }
   ],

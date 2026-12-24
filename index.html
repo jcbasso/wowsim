@@ -6856,7 +6856,7 @@
                   </div>
                   <div class="ws-form-field">
                     <label for="ws-enc-dur-var">Duration +/- (s)</label>
-                    <input type="number" id="ws-enc-dur-var" disabled title="Not simulated yet" class="ws-save-input" value="5" min="0" max="60" onchange="onSettingChanged()">
+                    <input type="number" id="ws-enc-dur-var" class="ws-save-input" value="5" min="0" max="60" onchange="onSettingChanged()">
                   </div>
                 </div>
                 <div class="ws-form-field">
@@ -6906,8 +6906,11 @@
                 <div class="ws-form-row-2">
                   <div class="ws-form-field">
                     <label for="ws-enc-zone">Zone</label>
-                    <select id="ws-enc-zone" disabled title="Not simulated yet" onchange="onSettingChanged()">
+                    <select id="ws-enc-zone" onchange="onSettingChanged()">
                       <option value="none" selected>Not set</option>
+                      <option value="forest">Forest or grassland</option>
+                      <option value="mountain">Mountains</option>
+                      <option value="snow">Snow</option>
                       <option value="tanaris">Tanaris (Desert)</option>
                       <option value="brd">Blackrock Depths</option>
                       <option value="st">Sunken Temple</option>
@@ -6919,7 +6922,7 @@
                   </div>
                   <div class="ws-form-field">
                     <label for="ws-enc-mobtype">Mob Type</label>
-                    <select id="ws-enc-mobtype" disabled title="Not simulated yet" onchange="onSettingChanged()">
+                    <select id="ws-enc-mobtype" onchange="onSettingChanged()">
                       <option value="none" selected>None</option>
                       <option value="beast">Beast</option>
                       <option value="demon">Demon</option>
@@ -6935,7 +6938,7 @@
                 <div class="ws-form-row-2">
                   <div class="ws-form-field">
                     <label for="ws-enc-tod">Time of Day</label>
-                    <select id="ws-enc-tod" disabled title="Not simulated yet" onchange="onSettingChanged()">
+                    <select id="ws-enc-tod" onchange="onSettingChanged()">
                       <option value="none" selected>Not set</option>
                       <option value="day">Day</option>
                       <option value="night">Night</option>
@@ -6954,7 +6957,7 @@
                 </div>
                 <label class="ws-check-row">
                   <span>In or on Water</span>
-                  <input type="checkbox" id="ws-enc-water" disabled title="Not simulated yet" onchange="onSettingChanged()">
+                  <input type="checkbox" id="ws-enc-water" onchange="onSettingChanged()">
                 </label>
 
                 <div class="ws-sub-label" style="margin-top:8px;">Movement Options</div>
@@ -7058,8 +7061,8 @@
                 <div class="ws-sec-heading"><span>Other</span></div>
                 <div class="ws-form-row-2">
                   <div class="ws-form-field">
-                    <label for="ws-other-shield-rate">Shield Proc Rate</label>
-                    <input type="number" id="ws-other-shield-rate" disabled title="Not simulated yet" class="ws-save-input" value="0.00" step="0.5" min="0" onchange="onSettingChanged()">
+                    <label for="ws-other-shield-rate" title="Lightning Shield discharges per minute. 0 uses the normal rate of a target hitting you.">Shield Procs / Min</label>
+                    <input type="number" id="ws-other-shield-rate" class="ws-save-input" value="0" step="0.5" min="0" max="60" onchange="onSettingChanged()">
                   </div>
                   <div class="ws-form-field">
                     <label for="ws-other-input-delay">Input Delay (ms)</label>
@@ -7068,10 +7071,10 @@
                 </div>
                 <div class="ws-form-field">
                   <label for="ws-other-tank-role">Tank Assignment</label>
-                  <select id="ws-other-tank-role" disabled title="Not simulated yet" onchange="onSettingChanged()">
-                    <option value="none" selected>None (DPS / Healer)</option>
-                    <option value="main_tank">Main Tank</option>
-                    <option value="off_tank">Off Tank</option>
+                  <select id="ws-other-tank-role" onchange="onSettingChanged()">
+                    <option value="none" selected>Automatic (from spec)</option>
+                    <option value="main_tank">Main Tank (is attacked)</option>
+                    <option value="off_tank">Off Tank (not attacked)</option>
                   </select>
                 </div>
                 <label class="ws-check-row">
@@ -7080,8 +7083,13 @@
                 </label>
                 <label class="ws-check-row">
                   <span>Enable Item Swapping</span>
-                  <input type="checkbox" id="ws-other-item-swap" disabled title="Not simulated yet" onchange="onSettingChanged()">
+                  <input type="checkbox" id="ws-other-item-swap" onchange="renderWeaponSwap(); onSettingChanged()">
                 </label>
+                <div id="weapon-swap" style="display: none;">
+                  <div class="ws-form-field"><label for="swap-mainhand">Second main hand</label><select id="swap-mainhand" onchange="onSettingChanged()"></select></div>
+                  <div class="ws-form-field"><label for="swap-offhand">Second off hand</label><select id="swap-offhand" onchange="onSettingChanged()"></select></div>
+                  <div class="ws-form-field"><label for="swap-when">Use the second set</label><select id="swap-when" onchange="onSettingChanged()"><option value="execute">Below 20% health</option><option value="opener">First 10 seconds</option></select></div>
+                </div>
               </div>
             </div>
 
@@ -18917,7 +18925,38 @@
 
 
     // --- IN-BROWSER CLIENT MONTE CARLO SIMULATION ENGINE ---
+    // A weapon swap is two fights with the same setup: each uses one weapon set all along but only counts the damage of
+    // its own part of the fight. Rage, cooldowns and debuffs carry on from before the swap that way.
     async function simulateCombatInBrowser(reqBody, cat, encCat, buffCat, onProgress) {
+      const swap = reqBody.weapon_swap;
+      if (!swap) return simulateFight(reqBody, cat, encCat, buffCat, onProgress);
+      const duration = Math.max(5, Math.min(300, parseInt(reqBody.duration) || 30)), opener = swap.when === 'opener';
+      const at = opener ? Math.min(10, duration / 2) : duration * 0.8;
+      const second = { ...reqBody.gear, mainhand: swap.mainhand, offhand: swap.offhand };
+      const mh = Object.values(cat || catalog || {}).flat().find(i => i.id === swap.mainhand);
+      if (mh && mh.is2H) second.offhand = 0;
+      const part = (gear, from, to, progress) => simulateFight({ ...reqBody, weapon_swap: null, duration_variation: 0, gear, count_from: from, count_to: to, swap_at: from }, cat, encCat, buffCat, progress);
+      const main = await part(reqBody.gear || {}, opener ? at : 0, opener ? duration : at, onProgress);
+      const other = await part(second, opener ? 0 : at, opener ? at : duration, null);
+      const merged = {}, sums = ['damage_per_sim', 'dps', 'casts_per_sim', 'hits_per_sim', 'crits_per_sim', 'misses_per_sim', 'threat_per_sim', 'tps'];
+      for (const a of [...main.actions, ...other.actions]) {
+        const m = merged[a.name];
+        if (!m) merged[a.name] = { ...a };
+        else for (const k of sums) m[k] = Math.round((m[k] + a[k]) * 100) / 100;
+      }
+      const avg = Math.round((main.dps.avg + other.dps.avg) * 100) / 100, tenth = (x) => Math.round(x * 10) / 10;
+      const actions = Object.values(merged).map(a => ({
+        ...a, percent: avg > 0 ? tenth(100 * a.dps / avg) : 0, avg_cast: a.casts_per_sim > 0 ? tenth(a.damage_per_sim / a.casts_per_sim) : 0, avg_hit: a.hits_per_sim > 0 ? tenth(a.damage_per_sim / a.hits_per_sim) : 0,
+        crit_percent: a.hits_per_sim > 0 ? tenth(100 * a.crits_per_sim / a.hits_per_sim) : 0, miss_percent: a.hits_per_sim + a.misses_per_sim > 0 ? tenth(100 * a.misses_per_sim / (a.hits_per_sim + a.misses_per_sim)) : 0
+      })).sort((a, b) => b.damage_per_sim - a.damage_per_sim);
+      const r2 = (x) => Math.round(x * 100) / 100;
+      return {
+        ...main, actions, tank: main.tank && { ...main.tank, tps: tenth(main.tank.tps + other.tank.tps) },
+        dps: { avg, min: r2(main.dps.min + other.dps.min), max: r2(main.dps.max + other.dps.max), stdev: r2(Math.hypot(main.dps.stdev, other.dps.stdev)) }
+      };
+    }
+
+    async function simulateFight(reqBody, cat, encCat, buffCat, onProgress) {
       // Seeded PRNG for Common Random Numbers (CRN)
       let s = (reqBody.seed !== undefined && reqBody.seed !== null) ? ((reqBody.seed >>> 0) || 12345) : null;
       const Math = Object.create(globalThis.Math);
@@ -18932,6 +18971,9 @@
 
       const level = reqBody.level || getCurrentPlayerLevel();
       const duration = Math.max(5, Math.min(300, parseInt(reqBody.duration) || 30));
+      const baseDuration = duration, durationVariation = Math.min(duration - 5, Math.max(0, Number(reqBody.duration_variation) || 0));
+      const countFrom = reqBody.count_from || 0, countTo = reqBody.count_to || Infinity; // Only this part of the fight counts
+      let counting = true;
       const iterations = Math.max(10, Math.min(2000, parseInt(reqBody.iterations) || 200));
       const imbue = reqBody.imbue || (level >= 10 ? 'FlametongueWeapon' : 'RockbiterWeapon');
       const talentsStr = reqBody.talents || '--';
@@ -19002,6 +19044,7 @@
           const addStatKey = (k, rawVal) => {
             if (!rawVal) return;
             if (k === 'BonusArmor') { gearStats.Armor += rawVal; return; }
+            if (k.endsWith('Resist')) { const res = k.replace('Resist', ' Res'); gearStats[res] = (gearStats[res] || 0) + rawVal; return; }
             if (k === 'SpellDmg') {
               gearStats.FireSP += rawVal;
               gearStats.NatureSP += rawVal;
@@ -19023,6 +19066,10 @@
           };
           if (it.parsedStats) {
             for (const k in it.parsedStats) addStatKey(k, it.parsedStats[k]);
+          }
+          // Bonuses against a type of creature, or in a type of place
+          for (const s of it.situational || []) {
+            if (s.mobs ? s.mobs.includes(reqBody.mob_type) : (reqBody.areas || []).includes(s.area)) for (const k in s.stats) addStatKey(k, s.stats[k]);
           }
           if (it.rand && typeof getBestRandomSuffixForItem === 'function') {
             const bestSuf = getBestRandomSuffixForItem(it, simWeights, slot === 'offhand');
@@ -19533,7 +19580,7 @@
       ]);
       let suppressRecord = false;
       const recordAction = (name, school, icon, dmg, isCast, isHit, isCrit, isMiss) => {
-        if (suppressRecord) return;
+        if (suppressRecord || !counting) return;
         if (!actionsMap[name]) {
           actionsMap[name] = {
             name, school, icon,
@@ -19564,6 +19611,8 @@
         }
       };
 
+      // Whether the target attacks this character, which gives rage and blocks
+      const isAttacked = reqBody.tank_role === 'main_tank' || (reqBody.tank_role !== 'off_tank' && (hasShield || isBearTank));
       const blockVal = hasShield ? Math.floor(Math.max(0, totalStr / 20 - 1) + gearStats.BlockValue * passive.blockValuePct) : 0;
       let iterationDpsList = [];
       let totalEndManaPct = 0;
@@ -19711,6 +19760,9 @@
       let totalOomDurationSum = 0;
       for (let it = 0; it < iterations; it++) {
         isTracingThisIter = captureTrace && (it === 0);
+        const duration = Math.max(5, baseDuration + (Math.random() * 2 - 1) * durationVariation);
+        let uncounted = 0, swapped = !(reqBody.swap_at > 0);
+        counting = !(countFrom > 0);
         let nextManaSampleTime = 0;
         if (isTracingThisIter) {
           traceManaSamples.push({ t: 0, mana: Math.round(maxMana), maxMana: Math.round(maxMana), pct: 100 });
@@ -19926,9 +19978,17 @@
         let sealFuryUntil = furySeal ? 30.0 : -1;
         let holyShieldUntil = -1;
         let overpowerAvailableUntil = 4.0;
-        let revengeAvailableUntil = hasShield ? 5.0 : -1;
+        let revengeAvailableUntil = isAttacked && hasShield ? 5.0 : -1;
 
         while (t < duration) {
+          if (!counting && t >= countFrom && t < countTo) { counting = true; uncounted = iterDamage; }
+          if (t >= countTo) break;
+          if (!swapped && t >= reqBody.swap_at) { // Changing weapons costs a global cooldown and restarts the swings
+            swapped = true;
+            nextGcdTime = Math.max(nextGcdTime, t) + 1.5;
+            if (!isPureCaster) nextSwingTime = t + wpnSpeed / hasteFactor;
+            if (nextOhSwingTime >= 0) nextOhSwingTime = t + ohItem.speed / hasteFactor;
+          }
           currentIterTime = t;
           currentIterMana = curMana;
           if (isTracingThisIter && t >= nextManaSampleTime) {
@@ -19998,7 +20058,7 @@
                 cdUntil.manaTide = t + manaTide.cd;
               }
               // Shield Specialization: a Protection Paladin's blocks restore mana, at most every 3 sec (one attack every 2 sec)
-              if (shieldMana > 0 && t >= (cdUntil.shieldMana || 0)
+              if (shieldMana > 0 && isAttacked && t >= (cdUntil.shieldMana || 0)
                 && Math.random() < (5 + talentBlockChance + (gearStats.Block || 0) + (t < holyShieldUntil ? tv('holyShield') : 0)) / 100 * shieldManaChance) {
                 curMana = Math.min(maxMana, curMana + shieldMana);
                 cdUntil.shieldMana = t + 3.0;
@@ -20030,7 +20090,7 @@
             if (charClass === 'warrior' || isBearTank) {
               if (rankOf('angerManagement') > 0) rage = Math.min(100, rage + 2 / 3);
               // Periodic incoming/dodge rage & procs
-              if (hasShield || isBearTank) {
+              if (isAttacked) {
                 rage = Math.min(100, rage + (isBearTank ? 9 : 6));
                 if (charClass === 'warrior') revengeAvailableUntil = t + 4.0;
               }
@@ -20041,7 +20101,7 @@
               let orbDmg = lsOrbDmg * schoolMult('Nature');
               iterDamage += orbDmg;
               lsCharges -= 1;
-              nextLsProcTime = t + 3.5;
+              nextLsProcTime = t + (reqBody.shield_procs_per_min > 0 ? 60 / reqBody.shield_procs_per_min : 3.5);
               recordAction(lsOrbName, 'Nature', 'spell_nature_lightningshield', orbDmg, false, true, false, false);
             }
             nextResourceTick += 2.0;
@@ -21152,7 +21212,7 @@
           }
         }
 
-        iterationDpsList.push(iterDamage / duration);
+        iterationDpsList.push((counting ? iterDamage - uncounted : 0) / duration);
         if (maxMana > 0) {
           totalEndManaPct += Math.max(0, Math.min(100, (curMana / maxMana) * 100));
           if (firstOomAt >= 0) {
@@ -21322,7 +21382,7 @@
       const blockMitDps = (blockedPct / 100.0) * (blockVal / 2.0); // one swing every 2 sec
       const stoneskinMit = (charClass === 'shaman') ? 5.5 + (level * 0.25) : 0;
       const hp5Regen = (gearStats.HP5 || 0) / 5.0;
-      const dtps = round1(Math.max(rawBossDps * 0.02, rawBossDps * damageShare - blockMitDps - stoneskinMit - hp5Regen));
+      const dtps = reqBody.tank_role === 'off_tank' ? 0 : round1(Math.max(rawBossDps * 0.02, rawBossDps * damageShare - blockMitDps - stoneskinMit - hp5Regen));
       const ttd = round1(maxHP / Math.max(1.0, dtps));
 
       const earthShockDps = actionsList.filter(a => a.name.includes('Earth Shock')).reduce((sum, a) => sum + a.dps, 0);
@@ -21334,7 +21394,7 @@
       const tankScore = scenarioScore(ehp / benchmarkFor('ehp', level) * 0.6 + totalTps / benchmarkFor('tps', level) * 0.4);
       const tankGrade = gradeForScore(tankScore);
 
-      const isTankSpec = isTankStance || (hasShield && ['warrior', 'paladin'].includes(charClass));
+      const isTankSpec = reqBody.tank_role === 'main_tank' || isTankStance || (hasShield && ['warrior', 'paladin'].includes(charClass));
       const tankSummary = {
         active: isTankSpec,
         ehp, max_hp: maxHP, total_sta: totalSta, total_armor: totalArmor,
@@ -21681,6 +21741,12 @@
         duration: parseInt(document.getElementById('cfg-duration').value) || 30,
         iterations: parseInt(document.getElementById('cfg-iterations').value) || 200,
         num_targets: wsEncCfg.num_targets || 1,
+        duration_variation: wsEncCfg.duration_variation || 0,
+        mob_type: wsEncCfg.mob_type || 'none',
+        areas: wsEncCfg.areas || [],
+        shield_procs_per_min: wsEncCfg.shield_procs_per_min || 0,
+        tank_role: wsEncCfg.tank_role || 'none',
+        weapon_swap: wsEncCfg.weapon_swap || null,
         target_level_offset: wsEncCfg.target_level_offset || 0,
         target_armor_override: wsEncCfg.target_armor_override || 'auto',
         movement_interval: wsEncCfg.movement_interval || 0,
@@ -23132,7 +23198,7 @@
       if (!toast) {
         toast = document.createElement('div');
         toast.id = 'twink-toast-notice';
-        toast.style.cssText = 'position:fixed; bottom:24px; right:24px; background:linear-gradient(135deg, #1e293b, #0f172a); border:2px solid #d97706; color:#fef3c7; padding:14px 22px; border-radius:8px; box-shadow:0 10px 30px rgba(0,0,0,0.8); z-index:99999; font-size:14px; font-weight:bold; transition:all 0.3s ease; display:flex; align-items:center; gap:10px;';
+        toast.style.cssText = 'pointer-events:none; position:fixed; bottom:24px; right:24px; background:linear-gradient(135deg, #1e293b, #0f172a); border:2px solid #d97706; color:#fef3c7; padding:14px 22px; border-radius:8px; box-shadow:0 10px 30px rgba(0,0,0,0.8); z-index:99999; font-size:14px; font-weight:bold; transition:all 0.3s ease; display:flex; align-items:center; gap:10px;';
         document.body.appendChild(toast);
       }
       toast.innerHTML = msg;
@@ -26130,11 +26196,46 @@
       if (typeof onSettingChanged === 'function') onSettingChanged();
     }
 
+    // Terrain of each zone, from wowsims/forever's zone table
+    const ZONE_AREAS = { tanaris: ['desert', 'wasteland'], zf: ['desert', 'wasteland', 'haunted', 'city'], st: ['swamp', 'haunted', 'city'], brd: ['cavern', 'volcanic', 'city'], mc: ['cavern', 'volcanic'], strat: ['wasteland', 'haunted', 'city'], scholo: ['haunted', 'city'],
+      forest: ['forest'], mountain: ['mountain'], snow: ['snow'] };
+    function wsGetActiveAreas() {
+      const areas = [...(ZONE_AREAS[document.getElementById('ws-enc-zone')?.value] || [])], tod = document.getElementById('ws-enc-tod')?.value;
+      if (tod && tod !== 'none') areas.push(tod);
+      if (document.getElementById('ws-enc-water')?.checked) areas.push('water');
+      return areas;
+    }
+    // The second weapon set offers the best weapons for the character, and starts as the one worn
+    function renderWeaponSwap() {
+      const on = document.getElementById('ws-other-item-swap').checked;
+      document.getElementById('weapon-swap').style.display = on ? 'grid' : 'none';
+      if (!on) return;
+      const lvl = getCurrentPlayerLevel(), owned = getAllOwnedItemIdsSet();
+      for (const slot of ['mainhand', 'offhand']) {
+        const sel = document.getElementById('swap-' + slot), chosen = Number(sel.value) || currentGear[slot] || 0;
+        const list = catalog[slot].map(i => ({ i, sc: calculateItemScore(i, lvl, { slotContext: slot }) }))
+          .filter(x => x.i.id === chosen || x.i.id === currentGear[slot] || (!x.sc.isOverlevel && !x.sc.isUnobtainableForChar && !x.sc.isProfessionIneligible && (x.sc.score > 0 || owned.has(x.i.id))))
+          .sort((a, b) => owned.has(b.i.id) - owned.has(a.i.id) || b.sc.score - a.sc.score).filter((x, k) => k < 60 || x.i.id === chosen);
+        sel.replaceChildren(new Option('Empty', 0), ...list.map(x => new Option(`${x.i.name}${x.i.is2H ? ' (two-hand)' : ''}`, x.i.id)));
+        sel.value = chosen;
+      }
+    }
+
     function wsGetEncounterAndExtraSettings() {
       const preset = document.getElementById('ws-enc-preset')?.value || 'st_static';
       const targetMap = { st_static: 1, st_move: 1, cleave_2: 2, pack_3: 3, aoe_5: 5, raid_boss: 1 };
       return {
         num_targets: targetMap[preset] || 1,
+        duration_variation: Math.max(0, Number(document.getElementById('ws-enc-dur-var')?.value) || 0),
+        mob_type: document.getElementById('ws-enc-mobtype')?.value || 'none',
+        areas: wsGetActiveAreas(),
+        shield_procs_per_min: Math.max(0, Number(document.getElementById('ws-other-shield-rate')?.value) || 0),
+        tank_role: document.getElementById('ws-other-tank-role')?.value || 'none',
+        weapon_swap: document.getElementById('ws-other-item-swap')?.checked ? {
+          mainhand: Number(document.getElementById('swap-mainhand').value) || 0,
+          offhand: Number(document.getElementById('swap-offhand').value) || 0,
+          when: document.getElementById('swap-when').value
+        } : null,
         target_level_offset: Number(document.getElementById('ws-enc-target-lvl')?.value || 0),
         target_armor_override: document.getElementById('ws-enc-target-armor')?.value || 'auto',
         movement_interval: Number(document.getElementById('ws-enc-move-int')?.value || 0),
@@ -26381,6 +26482,7 @@
     .cmp-best { margin: 12px 0; padding: 10px 12px; border: 1px solid rgba(74, 222, 128, 0.45); border-radius: 8px; background: rgba(20, 83, 45, 0.25); font-size: 0.84rem; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
     #sweep-chart svg { width: 100%; height: auto; display: block; }
     #sweep-chart text { fill: #a8b5c8; font-size: 12px; }
+    #weapon-swap { display: grid; gap: 8px; }
     #tour-ring { display: none; position: fixed; z-index: 10000; pointer-events: none; border: 2px solid #fbbf24; border-radius: 8px; box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.25); }
     #tour-card { position: fixed; z-index: 10001; width: min(320px, calc(100vw - 24px)); background: #111622; border: 1px solid #fbbf24; border-radius: 10px; padding: 14px; color: #e2e8f0; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.7); font-size: 0.84rem; }
     #tour-card p { margin: 6px 0 12px; line-height: 1.5; color: #cbd5e1; }

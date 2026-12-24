@@ -178,6 +178,11 @@ const features = [
     must(/Each point of attack power is worth about 0\.[1-9]/.test(result.AP), result.AP); must(/no measurable difference/.test(result.Sta), result.Sta);
     must(await p.run(`document.querySelectorAll('#sweep-chart circle').length`) === 11, 'the chart does not have 11 points'); await p.key('Escape'); noErrors(p); return result.AP.split('.  ')[0].slice(0, 60);
   }],
+  ['item swap: a second weapon set changes the result', async () => {
+    const p = main; await warrior60(p); await autoBuild(p); const before = await dps(p);
+    await p.run(`toggleBuildSubPanel('buffs')`); await p.click('#ws-other-item-swap'); await p.run(`[...document.getElementById('swap-mainhand').options].find(o => o.value === '0').selected = true; onSettingChanged()`); await settle(p); const bare = await dps(p);
+    must(bare < before * 0.97, `fighting the last 20% without a weapon changed ${before} DPS only to ${bare}`); await p.click('#ws-other-item-swap'); await settle(p); noErrors(p); return `${before} to ${bare}`;
+  }],
   ['first visit: the tour shows once and can be skipped or finished', async () => {
     const p = await visit({ width: 390, height: 844, mobile: true });
     await p.run(`sessionStorage.firstVisit = '1'; localStorage.removeItem('wowsim_tour_seen_v1')`); await p.open(site.url);

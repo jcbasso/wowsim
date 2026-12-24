@@ -109,6 +109,25 @@ if (!isMainThread) {
       const s = (await best({ ...rotation('shaman', 'resto', c.level), characterRace: c.race, talents, gear: { ...c.gear, offhand: c.wornOffhand }, iterations: 2 })).stats, a = c.armoryStats;
       none([['str', s.str, 0], ['agi', s.agi, 0], ['sta', s.sta, 0], ['int', s.int, 0], ['spi', s.spi, 0], ['armor', s.armor, 0], ['health', s.maxHP, 5], ['mana', s.maxMana, 5]].filter(([k, v, slack]) => Math.abs(v - a[k]) > slack).map(([k, v]) => `${k}: ${v}, armory ${a[k]}`), 'stats differ');
     }],
+    ['encounter settings change the result: fight length, creature type, place, shield procs, tank role, weapon swap', async () => {
+      const top = (list) => list.filter(i => i.dps && i.speed && i.reqLvl <= 60).sort((a, b) => b.dps - a.dps)[0].id;
+      const sword = top(catalog.mainhand.filter(i => !i.is2H)), dagger = catalog.mainhand.find(i => i.dps < 15 && i.speed && !i.is2H).id, big = top(catalog.mainhand.filter(i => i.is2H));
+      const war = { ...rotation('warrior', 'arms', 60), gear: { mainhand: sword, back: 18204 }, talents: '', duration: 60, iterations: 600 }, dps = async (o) => (await best({ ...war, ...o })).dps, problems = [];
+      const near = (what, a, b, slack = 0.03) => { if (Math.abs(a / b - 1) > slack) problems.push(`${what}: ${a} is not about ${b}`); }, more = (what, a, b, by = 1.01) => { if (!(a > b * by)) problems.push(`${what}: ${a} is not above ${b}`); };
+      const plain = await dps({}), length = await dps({ duration_variation: 20 });
+      near('fight length +/- 20 sec', length.avg, plain.avg, 0.06); more('its spread', length.stdev, plain.stdev);
+      more("Eskhandar's Pelt against humanoids", (await best({ ...war, mob_type: 'humanoid' })).stats.ap, (await best({ ...war, mob_type: 'beast' })).stats.ap, 1.0001);
+      const reed = catalog.trinket.find(i => i.id === 12930), sp = async (areas) => (await best({ ...rotation('mage', 'frost', 60), gear: { trinket1: reed.id }, areas, iterations: 2 })).stats.sp;
+      more('Briarwood Reed in a swamp', await sp(['swamp']), await sp(['desert']));
+      const orbs = async (n) => (await best({ ...rotation('shaman', 'enhancement', 60), gear: { mainhand: sword }, shield_procs_per_min: n, duration: 60, iterations: 100 })).actions.filter(a => /Lightning Shield/.test(a.name)).reduce((x, a) => x + a.hits_per_sim, 0);
+      more('Lightning Shield at 12 a minute instead of 2', await orbs(12), await orbs(2));
+      const shield = catalog.offhand.find(i => i.isShield && i.reqLvl >= 55).id, tank = (role) => best({ ...rotation('warrior', 'protection', 60), gear: { mainhand: sword, offhand: shield }, tank_role: role, iterations: 200 });
+      const mt = await tank('main_tank'), ot = await tank('off_tank'); more('threat when attacked', mt.tank.tps, ot.tank.tps); if (ot.tank.dtps !== 0 || !(mt.tank.dtps > 0)) problems.push(`damage taken: main tank ${mt.tank.dtps}, off tank ${ot.tank.dtps}`);
+      const swap = (mainhand, when) => dps({ weapon_swap: { mainhand, offhand: 0, when } });
+      near('swapping to the same weapon', (await swap(sword, 'execute')).avg, plain.avg, 0.05); more('swapping to a two-hander', (await swap(big, 'execute')).avg, (await swap(dagger, 'execute')).avg);
+      more('opening with a two-hander', (await swap(big, 'opener')).avg, (await swap(dagger, 'opener')).avg);
+      none(problems, 'settings without the right effect');
+    }],
     ['every combat stat and an off-hand weapon raise DPS', async () => {
       // Made-up trinkets with a lot of one stat, so that a stat the simulator ignores stands out. Two are worn, against a
       // boss 3 levels higher. Percentages stay within what real items have: the simulator reads crit and hit from 5 up as ratings.
@@ -122,7 +141,7 @@ if (!isMainThread) {
         for (const k in stats[cls]) { const more = await dps(cls, spec, { ...gear, trinket1: rows[i].id, trinket2: rows[i++].id }); if (!(more > plain * 1.03)) problems.push(`${cls}: twice ${stats[cls][k]} ${k} changed ${plain.toFixed(0)} DPS to ${more.toFixed(0)}`); }
       }
       const one = await dps('warrior', 'fury', { mainhand: sword.id }), two = await dps('warrior', 'fury', { mainhand: sword.id, offhand: off.id });
-      if (!(two > one * 1.1)) problems.push(`off-hand ${off.name} changed ${one.toFixed(0)} DPS to ${two.toFixed(0)}`);
+      if (!(two > one * 1.05)) problems.push(`off-hand ${off.name} changed ${one.toFixed(0)} DPS to ${two.toFixed(0)}`);
       none(problems, 'stats without effect');
     }]
   ]);

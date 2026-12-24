@@ -68,6 +68,45 @@ def stats_of(scaling):
     return out
 
 
+MOBS = {1: 'beast', 2: 'demon', 3: 'dragonkin', 4: 'elemental', 5: 'giant', 6: 'humanoid', 7: 'mechanical', 8: 'undead'}
+AREAS = {1: 'forest', 2: 'mountain', 3: 'snow', 4: 'desert', 5: 'swamp', 6: 'wasteland', 7: 'haunted', 8: 'cavern', 9: 'volcanic', 10: 'city',
+         11: 'day', 12: 'night', 13: 'water'}
+
+
+def situational_of(scaling):
+    """Bonuses that only count against some creatures or in some places."""
+    lists = lambda unit: {'stats': dict(enumerate(unit.get('stats', [])))}
+    out = [dict(mobs=[MOBS[m] for m in x['mobTypes']], stats=stats_of(lists(x['unitStats']))) for x in scaling.get('mobTypeStats', [])]
+    out += [dict(area=AREAS[x['areaType']], stats=stats_of(lists(x['unitStats']))) for x in scaling.get('areaStats', []) if x['areaType'] in AREAS]
+    return [x for x in out if x['stats']]
+
+
+# Stats upstream models as effects of their own, so their absence there does not mean the item lost them
+KEPT = ('RangedHit', 'MP5', 'HP5', 'BonusArmor', 'SpellPen', 'WeaponDmg', 'RAP', 'BlockValue')
+
+
+def refresh(mine, theirs):
+    """Bring a catalogue row's stats up to date. Classic items keep what upstream does not list."""
+    old, new = mine['parsedStats'], theirs['parsedStats']
+    kept = {k: v for k, v in old.items() if k not in new and (k in KEPT or mine['id'] < 200000)}
+    # An amount of armor can be part of the armor, or a bonus beside it
+    if 'BonusArmor' in kept and theirs['armor'] >= mine['armor'] + kept['BonusArmor']:
+        del kept['BonusArmor']
+    if 'BonusArmor' in new and 'BonusArmor' not in old and theirs['armor'] + new['BonusArmor'] == mine['armor']:
+        return False
+    stats = {**new, **kept}
+    same = lambda a, b: all(abs(a.get(k, 0) - b.get(k, 0)) <= 0.06 for k in {*a, *b})
+    if same(old, stats) and mine['armor'] == theirs['armor'] and abs(mine['dps'] - theirs['dps']) <= 0.3:
+        return False
+    parts = [f"{theirs['speed']:.2f}s ({theirs['dmgMin']}-{theirs['dmgMax']}) [{theirs['dps']:.1f} DPS]"] if theirs['speed'] else []
+    parts += [f"{theirs['armor']} Armor"] if theirs['armor'] else []
+    label = lambda k: re.sub(r'(?<=[a-z])(?=[A-Z])', ' ', k).replace('Resist', 'Res')
+    parts += [f"+{v}{'%' if k in PER_PERCENT else ''} {label(k)}" for k, v in stats.items()]
+    parts += [mine['summary'][mine['summary'].index('Equip:'):]] if 'Equip:' in mine['summary'] else []
+    mine.update(parsedStats=stats, summary=', '.join(parts), **{k: theirs[k] for k in ('armor', 'speed', 'dmgMin', 'dmgMax', 'dps')})
+    return True
+
+
 def source_of(it, zones, npcs, factions, professions, standings, min_lvl):
     src = (it.get('sources') or [{'none': {}}])[0]
     kind = next(iter(src))
@@ -132,6 +171,8 @@ def catalog_rows(root, wanted):
                    isUnique=bool(it.get('unique')), limitCategory=it.get('limitCategory'), notTank=False, isBoP=it.get('bindType') == 1,
                    isBoE=it.get('bindType') == 2, classAllowlist=it.get('classAllowlist'), raceMask=None, factionRestriction=it.get('factionRestriction'),
                    requiredProfessionName=None, requiredProfessionSkill=None, craftedProfession=src.get('prof'), craftedSkill=src.get('skill'))
+        if situational_of(sc):
+            row['situational'] = situational_of(sc)
         yield slots, row
 
 
@@ -144,6 +185,19 @@ def main():
         for slot in slots:
             catalog[slot].append({**row, 'slot': slot})
         added += 1
+    current = {row['id']: row for _, row in catalog_rows(sys.argv[1], lambda it: it['id'] in have)}
+    changed = set()
+    for rows in catalog.values():
+        for mine in rows:
+            theirs = current.get(mine['id'])
+            if not theirs:
+                continue
+            if refresh(mine, theirs):
+                changed.add(mine['id'])
+            mine.pop('situational', None)
+            if 'situational' in theirs:
+                mine['situational'] = theirs['situational']
+    print(f'{len(changed)} items updated, {sum("situational" in r for r in current.values())} with situational bonuses')
     with open(CATALOG, 'w', encoding='utf8', newline='') as f:
         f.write(json.dumps(catalog, ensure_ascii=False))
     print(f'{added} items added')
