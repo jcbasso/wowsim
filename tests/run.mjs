@@ -47,6 +47,8 @@ if (process.argv.includes('--live')) {
   results['data and simulator'] = await run('check_engine.mjs', [], folder);
   console.log('\nWOWSIMS COMPARISON (level 60, no buffs or consumables)');
   results['wowsims comparison'] = await run('compare_upstream.mjs', [], folder);
+  console.log('\nGEAR COMPARISON (item swaps at level 60 against wowsims)');
+  results['gear comparison'] = await run('compare_gear.mjs', [], folder);
   results.page = await run('check_page.mjs', [], folder);
   if (folder !== root) {
     fs.cpSync(path.join(folder, 'tests', 'report'), path.join(root, 'tests', 'report'), { recursive: true });

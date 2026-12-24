@@ -241,9 +241,8 @@ def build(key, cls, ladder, shape, spells, ladders):
         elif shape == 'consecration':
             t = linked('ConsecrationTriggered')[n - 1]
             a, b = t['effects'][:2]  # the second effect lands on marked targets, which includes the main target
-            row.update(tick=r4(a['bp'] + b['bp']), tickSp=r4(a['sp'] + b['sp']), tickEvery=1, dur=r4(s['dur']))
-            if t['tick_crit'] or s['tick_crit']:
-                row['tickCrit'] = True
+            # Each tick is a direct damage spell of its own, so it crits without the "periodic can crit" flag
+            row.update(tick=r4(a['bp'] + b['bp']), tickSp=r4(a['sp'] + b['sp']), tickEvery=1, dur=r4(s['dur']), tickCrit=True)
         elif shape == 'holyshield':
             e = max((x for x in s['effects'] if x['sp'] or x['bp'] > 40), key=lambda x: x['bp'])
             row.update(blockDmg=r4(e['bp']), sp=r4(e['sp']), dur=r4(s['dur']))
@@ -535,6 +534,9 @@ def set_bonuses(root, ladders, db, spells):
     for sid, (pieces, rows) in SET_PROCS.items():
         if sid in used:
             out.setdefault(sid, dict(name=used[sid], bonuses={}))['bonuses'].setdefault(pieces, {})['procs'] = [proc_row(*r) for r in rows]
+    # Manaflare Regalia, 5 pieces: +5% Fingers of Frost, Arcane Power 60 sec sooner, Combustion lasts one crit longer. Written by hand in mage/items.go
+    if 2098 in used:
+        out[2098]['bonuses'][5] = dict(talents=dict(fingersOfFrost=5, arcanePower=-60, combustion=1))
     print(f'{len(out)} of {len(used)} item sets have bonuses the simulator can apply, {procs[0]} set procs left out')
     # Equipment that changes named abilities: idols, librams, totems and a few others
     items = {}
@@ -799,7 +801,9 @@ PROC_SCHOOL = {1: 'Physical', 2: 'Holy', 4: 'Fire', 8: 'Nature', 16: 'Frost', 32
 
 def item_effects(root, db, spells):
     """Equipment effects: damage procs, buff procs and on-use buffs. on: w = hits with that weapon, a = melee and ranged
-    hits, m = melee hits, r = ranged hits, s = harmful spells, t = being hit. Rates: ppm or pct."""
+    hits, m = melee hits, r = ranged hits, s = harmful spells, d = any attack or harmful spell, t = being hit. Rates: ppm or pct. What a row does: dmg = a hit,
+    tick = damage every `every` sec for dur sec, armor = armor taken off the target (stacks), extra = extra main-hand attacks,
+    stats = a buff, mana or energy = given back."""
     src = open(os.path.join(root, 'sim/common/forever/stat_bonus_procs_auto_gen.go'), encoding='utf8').read()
     names, out = stat_names(root), {}
     listed = {}
@@ -814,6 +818,8 @@ def item_effects(root, db, spells):
             return 't'
         if flags & 0x10000 and not flags & 0x154:
             return 's'
+        if flags & 0x10000 and flags & 0x14:
+            return 'd'
         return 'a' if flags & 0x140 and flags & 0x14 else 'r' if flags & 0x140 else 'm' if flags & 0x14 else ''
 
     def stats(raw):
@@ -824,6 +830,31 @@ def item_effects(root, db, spells):
             if key in ('Str', 'Agi', 'Int', 'Spi', 'SP', 'AP', 'RAP', 'Hit', 'Crit', 'Haste') or (key or '').endswith('SP'):
                 res[key] = r4(v / {'Hit': 10, 'Crit': 14, 'Haste': 10}.get(key, 1))
         return res
+
+    def does(buff):
+        """What a spell does to the fight, for the effects the lists above do not name."""
+        row, hit, tick, extra, armor = {}, find(buff, *HIT), find(buff, *TICK), find(buff, 'ADD_EXTRA_ATTACKS'), find(buff, 'MOD_ARMOR_NO_MODS')
+        if extra:
+            return dict(extra=int(extra['bp']))
+        if hit and hit['bp'] > 0:
+            row.update(dmg=r4(hit['bp']), vary=r4(hit['var']))
+            if hit['sp'] > 0:
+                row['sp'] = r4(hit['sp'])
+        if tick and tick['bp'] > 0 and tick['every'] > 0:
+            row.update(tick=r4(tick['bp']), every=r4(tick['every']), dur=r4(buff['dur']))
+        if armor and armor['bp'] < 0 and buff['dur'] > 0:
+            row.update(armor=r4(-armor['bp']), dur=r4(buff['dur']))
+        st = {}
+        for key, *auras in (('Crit', 'MOD_CRIT_PCT', 'MOD_SPELL_CRIT_CHANCE', 'MOD_CRIT_CHANCE_FOR_CASTER'), ('Hit', 'MOD_HIT_CHANCE', 'MOD_SPELL_HIT_CHANCE'),
+                            ('MeleeHaste', 'MOD_MELEE_HASTE_3', 'MOD_RANGED_HASTE'), ('CastHaste', 'MOD_CASTING_SPEED_NOT_STACK')):
+            e = find(buff, *auras)
+            if e and 0 < e['bp'] <= 100:
+                st[key] = r4(e['bp'])
+        if st and not row and buff['dur'] > 0:
+            row.update(stats=st, dur=r4(buff['dur']))
+        if row:
+            row.update(name=buff['name'], school=PROC_SCHOOL.get(buff['school'], 'Physical'))
+        return row
 
     for item in db['items']:
         rows, rate = [], item.get('procRate') or {}
@@ -871,6 +902,41 @@ def item_effects(root, db, spells):
             if spell['icd']:
                 row['icd'] = spell['icd']
             rows.append(row)
+        # Effects the lists above leave out: extra attacks, bleeds and poisons, armor debuffs, speed and damage on use
+        for e in item.get('itemEffects', []) if not rows else []:
+            buff = spells.get(e.get('buffId'))
+            row = does(buff) if buff else {}
+            if not row:
+                continue
+            if 'onUse' in e:
+                target = item['id'] not in (4984, 11808) # Skull of Impending Doom and Circle of Flame burn their wearer
+                if target and e['onUse'].get('cooldownMs') and 'extra' not in row and 'armor' not in row:
+                    rows.append(dict(use=1, **row, cd=e['onUse']['cooldownMs'] / 1000))
+            elif 'proc' in e:
+                trig = re.search(r'\((\d+)\)$', e.get('buffName', ''))
+                spell = spells.get(int(trig[1])) if trig else None
+                row = dict(on=(listener(spell['flags']) if spell else '') or ('w' if item.get('type') in (13, 14) else ''), **row)
+                if rate.get('rate'):
+                    row['ppm' if rate['kind'] == 1 else 'pct'] = r4(rate['rate'])
+                elif e['proc'].get('ppm'):
+                    row['ppm'] = r4(e['proc']['ppm'])
+                elif e['proc'].get('procChance'):
+                    row['pct'] = r4(e['proc']['procChance'] * 100)
+                if e['proc'].get('icdMs'):
+                    row['icd'] = e['proc']['icdMs'] / 1000
+                if 'armor' in row:
+                    row['stacks'] = max(1, e.get('maxCumulativeStacks', 1))
+                if row['on'] and ('ppm' in row or 'pct' in row):
+                    rows.append(row)
+        if item['id'] in (13353, 17067): # Summon Skeleton 17490 (EV-0217): 2 sec of level 60 creature damage a swing, before armor. 103 on average counts misses and glancing blows
+            rows.append(dict(use=1, pet=1, name='Summoned Skeleton', school='Physical', tick=103, every=2, dur=60, cd=900))
+        if item['id'] == 18371: # Mindtap: 125 mana a second for 10 sec, then 60 less Intellect for 2 min, which is not simulated
+            rows.append(dict(use=1, mana=1250, cd=420))
+        if item['id'] == 278501: # Blackthorne Boots: more crit once the target's health is below a mark
+            e = find(spells[1306900], 'MOD_CRIT_CHANCE_VERSUS_TARGET_HEALTH')
+            rows.append(dict(below=25, stats=dict(Crit=r4(e['bp']))))
+        if item['id'] == 280032: # Bolt's Charged Eyeball: a quarter of the shocks hit the wearer (EV-0202), written by hand in items_trinkets.go
+            rows.append(dict(on='d', name=spells[1315996]['name'], school='Nature', dmg=r4(find(spells[1315996], *HIT)['bp'] * 0.75), vary=0, pct=r4(spells[1311505]['chance']), icd=spells[1311505]['icd']))
         if item['id'] == 278304: # Prism of Duality: one arcane and one nature hit at the same rate, written by hand in items_trinkets.go
             for e in (1308131, 1308132):
                 hit = find(spells[e], *HIT)

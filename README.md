@@ -77,6 +77,7 @@ This needs Node 22 or newer and Chrome or Edge, and no packages. It covers:
 
 - **Data and simulator** (`check_engine.mjs`): the game data, all 29 specs at seven levels with every rotation, and every scenario for every class.
 - **wowsims** (`compare_upstream.mjs`): level 60 DPS against their engine, see below. `wowsims_reference.json` records their colours and which of their features exist here.
+- **Gear** (`compare_gear.mjs`): whether item swaps change DPS as much as in wowsims, see below.
 - **The page** (`check_page.mjs`): uses each feature in a real browser, then looks for cut-off text, low contrast, missing labels, small buttons, keyboard problems and slowness at three screen sizes. Screenshots go to `tests/report/`.
 
 ### Comparison with wowsims
@@ -88,7 +89,16 @@ node tests/compare_upstream.mjs
 This runs 20 of wowsims/forever's own level 60 test characters through this simulator and compares the DPS with 3,000 fights of the same characters in their engine. It reports any spec that has moved away from the ratio saved in `tests/expected_ratios.json`. A ratio of 1.00 means both simulators agree; most specs are within 5%, and all within 10%.
 
 - `node tests/compare_upstream.mjs --update` accepts the current results.
+- Where wowsims' own test rotation wastes something, the reference is the better one: Warriors do not refresh Sunder Armor for nothing, Hunters stand at range and do not spend mana on Arcane Shot (Marksmanship also not on Sniper Shot), the Rogue has no poison.
 - `python tests/make_upstream_cases.py <wowsims/forever checkout>` rebuilds the test characters.
+
+```bash
+node tests/compare_gear.mjs
+```
+
+This swaps 240 items on the same characters and compares the change in DPS with wowsims (`upstream_gear.json`: 3,000 fights per swap). It also checks the DPS with raid buffs, and whether the page's fixed stat weights, which the BiS lists and Auto-Build use, put about 1,500 items in the same order. It fails when a swap moves away from wowsims by more than chance explains or two items change places. `--update` accepts the current results into `expected_gear.json`.
+
+The level 60 stat weights of the DPS specs are measured in wowsims: the change in DPS per point with raid buffs. Complete sets chosen with these also did better in wowsims for a character alone than sets chosen with weights measured alone.
 
 Levels 1–59 have no upstream results to compare with, and their base stats are estimates.
 

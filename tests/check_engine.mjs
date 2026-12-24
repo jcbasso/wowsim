@@ -130,7 +130,7 @@ if (!isMainThread) {
       const war = { ...rotation('warrior', 'arms', 60), gear: { mainhand: sword, back: 18204 }, talents: '', duration: 60, iterations: 600 }, dps = async (o) => (await best({ ...war, ...o })).dps, problems = [];
       const near = (what, a, b, slack = 0.03) => { if (Math.abs(a / b - 1) > slack) problems.push(`${what}: ${a} is not about ${b}`); }, more = (what, a, b, by = 1.01) => { if (!(a > b * by)) problems.push(`${what}: ${a} is not above ${b}`); };
       const plain = await dps({}), length = await dps({ duration_variation: 20 });
-      near('fight length +/- 20 sec', length.avg, plain.avg, 0.06); more('its spread', length.stdev, plain.stdev);
+      near('fight length +/- 20 sec', length.avg, plain.avg, 0.06); more('its spread', (await dps({ duration_variation: 20, iterations: 4000 })).stdev, (await dps({ iterations: 4000 })).stdev); // 600 fights leave more noise in the spread than the 5% this adds
       more("Eskhandar's Pelt against humanoids", (await best({ ...war, mob_type: 'humanoid' })).stats.ap, (await best({ ...war, mob_type: 'beast' })).stats.ap, 1.0001);
       const reed = catalog.trinket.find(i => i.id === 12930), sp = async (areas) => (await best({ ...rotation('mage', 'frost', 60), gear: { trinket1: reed.id }, areas, iterations: 2 })).stats.sp;
       more('Briarwood Reed in a swamp', await sp(['swamp']), await sp(['desert']));
@@ -186,6 +186,35 @@ if (!isMainThread) {
       more('Revelation', await run('Elemental Shaman', 'ele_mana_spring'), await run('Elemental Shaman', 'ele_mana_spring', { enchants: { mainhand: 0 } }), 1.01);
       more('Totem of the Storm', await run('Elemental Shaman', 'ele_mana_spring'), await run('Elemental Shaman', 'ele_mana_spring', { gear: { relic: 0 } }), 1.01);
       none(problems, 'mechanics missing');
+    }],
+    ['gear, buffs and debuffs count once and as the game data says', async () => {
+      // Every line is a rule that was wrong and made some item look better or worse than it is
+      const { items, cases } = json('tests/upstream_level60.json'), problems = [], row = (id, stats, more = {}) => ({ ...catalog.trinket[1], slot: 'trinket', id, name: 'Test ' + id, reqLvl: 1, itemReqLvl: 1, summary: '', effects: undefined, parsedStats: stats, ...more });
+      const real = catalog.trinket.find(i => i.id === 19120), lab = loadEngine([...items, row(9910001, { SpellPen: 20 }), row(9910002, { WeaponDmg: 20 }), row(9910003, { RangedHit: 3 }), row(9910004, { Haste: 30 }), row(9910005, catalog.feet.find(i => i.id === 278501).parsedStats, { slot: 'feet' })]);
+      const run = (name, change = {}) => { const c = cases.find(x => x.name === name), pool = lab.generateCandidateRotationsForLevel(c.characterClass, c.spec, 60), id = change.rotation || Object.keys(pool)[0];
+        return lab.simulate({ ...base, characterClass: c.characterClass, characterRace: c.race, spec: c.spec, level: 60, talents: c.talents, enchants: c.enchants, duration: 60, iterations: 100, target_level_offset: 3, custom_rotation: pool[id], rotation_preset: id, ...change, gear: { ...c.gear, ...change.gear } }); };
+      const is = (what, got, want, slack) => { if (!(Math.abs(got - want) <= slack)) problems.push(`${what}: ${got}, expected ${want}`); }, act = (r, name) => r.actions.find(a => a.name.startsWith(name)) || { avg_hit: 0, hits_per_sim: 0, crits_per_sim: 0 };
+      const more = (what, a, b, by) => { if (!(a > b * by)) problems.push(`${what}: ${b} -> ${a}`); };
+      const plain = await run('Arms Warrior', { iterations: 2 }), kings = await run('Arms Warrior', { buffs: { buff_kings: 1 }, iterations: 2 });
+      is('Blessing of Kings, Strength', kings.stats.str / plain.stats.str, 1.1, 0.01); is('Blessing of Kings, Stamina', kings.stats.sta / plain.stats.sta, 1.1, 0.01);
+      const hunter = await run('Marksmanship Hunter', { iterations: 2 }), shout = await run('Marksmanship Hunter', { buffs: { buff_battle_shout: 1, buff_might: 1 }, iterations: 2 });
+      is('ranged attack power from Battle Shout and Blessing of Might', shout.stats.rangedAP - hunter.stats.rangedAP, 0, 0); more('melee attack power from them', shout.stats.meleeAP, hunter.stats.meleeAP, 1.1);
+      const hit = (r) => { const a = act(r, 'Auto Shot'); return a.miss_percent; }; more('Auto Shot misses without ranged hit', hit(await run('Marksmanship Hunter', { iterations: 600 })) + 0.01, hit(await run('Marksmanship Hunter', { iterations: 600, gear: { trinket1: 9910003 } })) + 0.01, 1.5);
+      const white = (r) => act(r, 'Melee').avg_hit || act(r, 'Main Hand').avg_hit || act(r, 'Auto Attack').avg_hit;
+      const bare = await run('Arms Warrior', { iterations: 400 }), armor = async (debuffs) => (await run('Arms Warrior', { debuffs, iterations: 1500 })).dps.avg;
+      more('20 weapon damage', white(await run('Arms Warrior', { iterations: 400, gear: { trinket1: 9910002 } })), white(bare), 1.03);
+      const none0 = await armor({}), ff = await armor({ minor_armor: 1 }), both = await armor({ minor_armor: 1, curse_recklessness: 1 }); more('Faerie Fire', ff, none0, 1.01); is('Curse of Recklessness on top of Faerie Fire', both / ff, 1, 0.015);
+      const pen = async (gear) => (await run('Shadow Priest', { iterations: 1500, gear })).dps.avg; more('20 spell penetration', await pen({ trinket1: 9910001 }), await pen({ trinket1: 0 }), 1.01);
+      const crit = (r, name) => act(r, name).crits_per_sim; if (!crit(await run('Retribution Paladin', { iterations: 300 }), 'Consecration')) problems.push('Consecration never crits');
+      const channel = async (gear) => { const a = act(await run('Shadow Priest', { iterations: 400, duration: 30, gear }), 'Mind Flay'); return a.hits_per_sim; }; is('Mind Flay ticks with 30% more haste', await channel({ trinket1: 9910004 }) / await channel({ trinket1: 0 }), 1, 0.25);
+      const wolves = async (gear) => (await run('Beast Mastery Hunter', { iterations: 300, gear })).actions.filter(a => /Pet|Wolf|Cat|Claw|Bite/.test(a.name) && !/Raptor/.test(a.name)).reduce((n, a) => n + a.damage_per_sim, 0); is("the pet's damage with the Hunter's haste", await wolves({ trinket1: 9910004 }) / await wolves({ trinket1: 0 }), 1, 0.06);
+      const mana = async (id) => (await run('Balance Druid', { duration: 180, iterations: 200, gear: { trinket1: id } })).dps.avg; more('Mindtap Talisman', await mana(18371), await mana(0), 1.02);
+      if (!act(await run('Frost Mage', { gear: { trinket1: 13353 } }), 'Summoned Skeleton').hits_per_sim) problems.push('Book of the Dead summons nothing');
+      const fire2 = async (Spi) => (await run('Fire Mage', { rotation: 'fire_arcane_charge', duration: 180, iterations: 400, bonusStats: { Spi }, gear: {head:280455,neck:278495,shoulders:278946,back:278270,chest:14152,wrist:279047,hands:278971,waist:18405,legs:278389,feet:280452,ring1:278981,ring2:278395,trinket1:272438,trinket2:278304,mainhand:278229,relic:278226} })).dps.avg; more('20 Spirit on a Fire Mage short of mana', await fire2(20), await fire2(0), 1.01);
+      const boots = async (feet) => (await run('Destruction Warlock', { duration: 180, iterations: 1500, gear: { feet } })).dps.avg; more('Blackthorne Boots: 6% crit on a target below a quarter of its health', await boots(278501), await boots(9910005), 1.004);
+      const hunts = { characterClass: 'hunter', spec: 'marksmanship', race: 'orc' }, ranged = catalog.relic.filter(i => i.itemClass === 2 && i.reqLvl === 60 && i.dps), offered = ranged.filter(i => i.subclass === 16 && lab.scoreItem(i, 'relic', hunts) > 0);
+      if (offered.length) problems.push(`a Hunter is offered thrown weapons, which Auto Shot cannot use: ${offered.slice(0, 3).map(i => i.name)}`); if (!ranged.some(i => i.subclass === 2 && lab.scoreItem(i, 'relic', hunts) > 0)) problems.push('a Hunter is offered no bow');
+      none(problems, 'rules');
     }],
     ['every combat stat and an off-hand weapon raise DPS', async () => {
       // Made-up trinkets with a lot of one stat, so that a stat the simulator ignores stands out. Two are worn, against a

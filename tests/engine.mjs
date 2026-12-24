@@ -41,12 +41,16 @@ export function loadEngine(extraItems = []) {
   const code = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).join('\n;\n');
   const context = vm.createContext(fakePage());
   vm.runInContext(code + `
-;globalThis.__engine = { simulateCombatInBrowser, simulateSingleScenarioInBrowser, generateCandidateRotationsForLevel, WOW_CLASSES, CLASS_RACES, TALENT_EFFECTS };`, context, { filename: 'index.html' });
+;globalThis.__engine = { simulateCombatInBrowser, simulateSingleScenarioInBrowser, generateCandidateRotationsForLevel, WOW_CLASSES, CLASS_RACES, TALENT_EFFECTS,
+  // How the BiS lists score an item for a level 60 character with the page's fixed stat weights
+  scoreItem: (item, slot, { characterClass, spec, race }) => { activeCharacterClass = characterClass; currentCharacterSpec = spec; activeCharacterRace = race; activeWeightProfile = characterClass + '_' + spec;
+    return calculateItemScore(item, 60, { slotContext: slot, ignoreSourceFilters: true }).score; } };`, context, { filename: 'index.html' });
   const engine = context.__engine;
   const data = [json('catalog_full.json'), json('enchants_data.json'), json('buffs_data.json')];
   for (const item of extraItems) data[0][item.slot].push(item);
   return {
     ...engine,
+    catalog: data[0],
     scenarios: json('scenarios_data.json'),
     buffs: data[2],
     simulate: (request) => engine.simulateCombatInBrowser(request, ...data),
