@@ -5,7 +5,7 @@ description: Test, publish and verify any change to this WoW simulator. Use it f
 
 # Test, publish and verify a change
 
-The user wants every change checked for features, look, usability and agreement with wowsims, then pushed when everything passes, then checked on the live site. That is a standing go-ahead to push to `main` **after a full pass**. It covers nothing else: no force push, no releases, no settings.
+The user wants every change checked for features, look, usability and agreement with wowsims, then pushed when everything passes, then checked on the live site. That is a standing go-ahead to push to `main` **after a full pass**. Do not ask before committing or pushing, and do not end with changes left uncommitted: always do it. It covers nothing else: no force push, no releases, no settings.
 
 ## 1. While building
 
@@ -40,7 +40,7 @@ If something fails:
 
 ## 3. Commit and push
 
-1. `git status`. Stage only files you changed, by name. `addon/WoWSimLab/SimData.lua` and `scoring_config.json` are rewritten by the addon sync: leave them out unless the task is about them.
+1. `git status`. Read the diff of everything listed and stage files by name. Include `addon/WoWSimLab/SimData.lua` and `scoring_config.json` when the addon sync has rewritten them. If there is a change you did not make and cannot explain, or anything that looks like a password or key, leave that file out and tell the user.
 2. Commit, then check exactly what is committed: `node tests/run.mjs --head`. Needed only if other uncommitted changes exist in files the site or the checks use.
 3. `git push origin main`. If it hangs, Git is waiting for a GitHub sign-in on the user's computer: say so and wait. Never handle the credentials.
 
