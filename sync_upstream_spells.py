@@ -49,6 +49,7 @@ def load_upstream(root):
             dur=num(head, 'DurationMs') / 1000, gcd=num(head, 'GCDMs') / 1000,
             cd=max(num(head, 'CooldownMs'), num(head, 'CategoryCooldownMs')) / 1000,
             power=int(num(powers, 'Type')), cost=num(powers, 'Cost'), pct=num(powers, 'CostPct'),
+            threat=num(head, 'FlatThreat'),
             tick_crit=bool(attr8 and int(attr8[1], 16) & 0x200), effects=effects)
     ladders = {}
     for f in glob.glob(os.path.join(root, 'sim/*/spell_data_auto_gen.go')):
@@ -160,6 +161,11 @@ def build(key, cls, ladder, shape, spells, ladders):
         for f in ('cast', 'cd'):
             if s[f] > 0:
                 row[f] = r4(s[f])
+        extra = find(s, 'THREAT')
+        if s['threat'] or extra:
+            row['threat'] = r4(extra['bp'] if extra else s['threat'])
+            if extra and extra['ap']:
+                row['threatAp'] = r4(extra['ap'])
         hit, tick, weapon = find(s, *HIT), find(s, *TICK), find(s, *WEAPON)
         if shape in ('direct', 'both', 'bite'):
             add_direct(row, hit)
@@ -289,8 +295,19 @@ AURAS = {
     'MOD_ARMOR_PCT_FROM_STAT': 'armorFromStat', 'MOD_INCREASE_HEALTH_PERCENT': 'healthPct', 'MOD_MAX_POWER_PCT': 'manaPct',
     'MOD_MANA_REGEN_INTERRUPT': 'castingRegen', 'MOD_OFFHAND_DAMAGE_PCT': 'offhandPct', 'MOD_BASE_RESISTANCE_PCT': 'armorPct',
     'MOD_BLOCK_VALUE_PCT': 'blockValuePct', 'MOD_DAMAGE_PERCENT_TAKEN': 'takenPct', 'MOD_EXPERTISE': 'expertise',
-    'MOD_INCREASE_ENERGY': 'energy', 'SPELL_AURA_MOD_ARMOR_PENETRATION_PCT': 'armorPen', 'MOD_THREAT': 'threatPct',
+    'MOD_INCREASE_ENERGY': 'energy', 'SPELL_AURA_MOD_ARMOR_PENETRATION_PCT': 'armorPen', 'MOD_THREAT': 'threatPct', 'MOD_HEALING_DONE_PERCENT': 'healPct',
 }
+# Healing spells: key, upstream ladder, name, icon
+HEALS = {
+    'priest': [('lesser_heal', 'LesserHeal', 'Lesser Heal', 'spell_holy_lesserheal'), ('heal', 'Heal', 'Heal', 'spell_holy_heal'),
+               ('greater_heal', 'GreaterHeal', 'Greater Heal', 'spell_holy_greaterheal'), ('flash_heal', 'FlashHeal', 'Flash Heal', 'spell_holy_flashheal')],
+    'paladin': [('holy_light', 'HolyLight', 'Holy Light', 'spell_holy_holybolt'), ('flash_of_light', 'FlashOfLight', 'Flash of Light', 'spell_holy_flashheal')],
+    'shaman': [('healing_wave', 'HealingWave', 'Healing Wave', 'spell_nature_magicimmunity'),
+               ('lesser_healing_wave', 'LesserHealingWave', 'Lesser Healing Wave', 'spell_nature_healingwavelesser')],
+    'druid': [('healing_touch', 'HealingTouch', 'Healing Touch', 'spell_nature_healingtouch'), ('regrowth', 'Regrowth', 'Regrowth', 'spell_nature_resistnature')],
+}
+# Threat a stance or form adds, in percent: spell holding it, school mask
+STANCE_THREAT = {'defensive': (7376, 127), 'battle': (7381, 127), 'bear': (21178, 127), 'righteousFury': (25780, 127), 'righteousFuryHoly': (25780, 2)}
 # Damage that comes from a triggered spell carries that spell's class flags, not the button's
 TRIGGERED = {'searing_totem': 'SearingTotemTriggered', 'magma_totem': 'MagmaTotemTriggered', 'fire_nova_totem': 'FireNovaTriggered',
              'lightning_shield': 'LightningShieldTriggered', 'consecration': 'ConsecrationTriggered'}
@@ -326,6 +343,8 @@ def talents(root, ladders):
             if key in TRIGGERED:
                 ids.append(ladders[cls + '.' + TRIGGERED[key]][-1])
             abilities[key] = [flags(head(i)) for i in ids]
+        for key, ladder, _, _ in HEALS.get(cls, []):
+            abilities[key] = [flags(head(ladders[cls + '.' + ladder][-1]))]
         out[cls] = {}
         for ti, tree in enumerate(trees):
             for idx, t in enumerate(tree['talents']):
@@ -383,6 +402,33 @@ def talent_ranks(spells, ladders):
         firebolt=rows('warlock.Firebolt', hit), lashOfPain=rows('warlock.LashOfPain', hit),
         instantPoison=rows('rogue.InstantPoison', hit),
         iceBarrier=rows('mage.IceBarrier', lambda s: dict(mana=r4(s['cost']), manaPct=r4(s['pct']))))
+
+
+def heals(spells, ladders):
+    out = {}
+    for cls, rows in HEALS.items():
+        out[cls] = {}
+        for key, ladder, name, icon in rows:
+            ranks = []
+            for s in sorted((spells[i] for i in ladders[cls + '.' + ladder]), key=lambda s: s['lvl']):
+                row = dict(rank=len(ranks) + 1, minLvl=max(1, s['lvl']), cast=r4(s['cast']), mana=r4(s['cost']))
+                add_direct(row, find(s, 'HEAL'))
+                hot = find(s, 'PERIODIC_HEAL')
+                if hot:
+                    row['hotDur'] = r4(s['dur'])
+                    row['hot'], row['hotSp'] = r4(hot['bp'] * s['dur'] / hot['every']), r4(hot['sp'] * s['dur'] / hot['every'])
+                ranks.append(row)
+            out[cls][key] = dict(name=name, icon=icon, ranks=ranks)
+    return out
+
+
+def stance_threat(root):
+    src = open(os.path.join(root, 'sim/core/spelldata/spells_auto_gen.go'), encoding='utf8').read()
+    out = {}
+    for key, (sid, mask) in STANCE_THREAT.items():
+        body = re.search(r'^\t\{ID: %d, .*?(?=^\t\{ID: )' % sid, src, re.S | re.M)[0]
+        out[key] = next(num(l, 'BasePoints') for l in body.split('\n') if 'A_MOD_THREAT,' in l and int(num(l, 'Misc')) == mask)
+    return out
 
 
 def creature_dps(root):
@@ -605,6 +651,9 @@ def main():
         f'      {k}: [\n' + ',\n'.join('        ' + js(r) for r in v) + '\n      ]' for k, v in imbues(spells, ladders).items()) + '\n    };\n'
     data += '    const CREATURE_ARMOR_BY_LEVEL = ' + json.dumps(creature_armor(root)) + ';\n'
     data += '    const CREATURE_DPS_BY_LEVEL = ' + json.dumps(creature_dps(root)) + ';\n'
+    data += '    const HEAL_RANKS = {\n' + ',\n'.join(f'      {c}: {{\n' + ',\n'.join('        ' + k + ': ' + json.dumps(v) for k, v in rows.items()) + '\n      }'
+                                               for c, rows in heals(spells, ladders).items()) + '\n    };\n'
+    data += '    const STANCE_THREAT = ' + json.dumps(stance_threat(root)) + ';\n'
     data += '    const TALENT_RANKS = {\n' + ',\n'.join(f'      {k}: ' + json.dumps(v) for k, v in talent_ranks(spells, ladders).items()) + '\n    };\n'
     data += '    // Per talent: at = [tree, index]; v = value of each effect at rank 1, 2, 3...; mods = [field, values, abilities];\n'
     data += '    // auras = [stat, misc, values]; equip = [item class, subclass mask, slot mask] it needs; cd / dur = activated ability\n'
