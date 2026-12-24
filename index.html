@@ -1383,7 +1383,7 @@
       border-radius: 20px;
     }
     .diff-up { background: rgba(46, 204, 113, 0.2); color: #2ecc71; border: 1px solid #2ecc71; }
-    .diff-down { background: rgba(231, 76, 60, 0.2); color: #e74c3c; border: 1px solid #e74c3c; }
+    .diff-down { background: rgba(231, 76, 60, 0.2); color: #ff8a7a; border: 1px solid #e74c3c; }
 
     .breakdown-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
     .breakdown-table th {
@@ -9748,6 +9748,201 @@
         shieldSlam: {"at": [2, 17], "v": [[1], [430]], "cd": 6, "equip": [4, 64, 0]}
       }
     };
+    // Item sets: bonuses = { pieces: { stats, versus: [creature types and stats], mods: [field, value, abilities] } }
+    const SET_BONUSES = {
+      1: {"name": "The Gladiator", "bonuses": {"3": {"stats": {"AP": 20}}, "5": {"stats": {"Crit": 1.0}}}},
+      41: {"name": "Dal'Rend's Arms", "bonuses": {"2": {"stats": {"AP": 50}}}},
+      81: {"name": "The Postmaster", "bonuses": {"3": {"stats": {"SP": 23}}, "5": {"stats": {"Hit": 1.0}}}},
+      121: {"name": "Cadaverous Garb", "bonuses": {"3": {"stats": {"AP": 10}}, "4": {"stats": {"FireResist": 5, "NatureResist": 5, "FrostResist": 5, "ShadowResist": 5, "ArcaneResist": 5}}, "5": {"stats": {"Hit": 2.0}}}},
+      122: {"name": "Necropile Raiment", "bonuses": {"2": {"stats": {"Hit": 0.5}}, "4": {"stats": {"FireResist": 5, "NatureResist": 5, "FrostResist": 5, "ShadowResist": 5, "ArcaneResist": 5}}, "5": {"stats": {"SP": 23}}}},
+      123: {"name": "Bloodmail Regalia", "bonuses": {"2": {"stats": {"AP": 10}}, "4": {"stats": {"FireResist": 5, "NatureResist": 5, "FrostResist": 5, "ShadowResist": 5, "ArcaneResist": 5}}, "5": {"stats": {"Crit": 1.5}}}},
+      124: {"name": "Deathbone Guardian", "bonuses": {"2": {"stats": {"Def": 3}}, "4": {"stats": {"FireResist": 5, "NatureResist": 5, "FrostResist": 5, "ShadowResist": 5, "ArcaneResist": 5}}, "5": {"stats": {"Exp": 2}}}},
+      142: {"name": "Stormshroud Armor", "bonuses": {"4": {"stats": {"AP": 14}}}},
+      143: {"name": "Devilsaur Armor", "bonuses": {"2": {"stats": {"Hit": 2.0}}}},
+      144: {"name": "Ironfeather Armor", "bonuses": {"2": {"stats": {"SP": 20}}}},
+      161: {"name": "Defias Leather", "bonuses": {"2": {"stats": {"ArcaneResist": 5}}, "3": {"versus": [{"mobs": ["humanoid"], "stats": {"AP": 15}}]}}},
+      162: {"name": "Embrace of the Viper", "bonuses": {"2": {"stats": {"Int": 10}}, "3": {"stats": {"AP": 10}}}},
+      163: {"name": "Chain of the Scarlet Crusade", "bonuses": {"2": {"stats": {"ShadowResist": 10}}, "3": {"versus": [{"mobs": ["undead"], "stats": {"AP": 30}}]}, "5": {"stats": {"Hit": 1.0}}}},
+      182: {"name": "Vestments of the Devout", "bonuses": {"2": {"stats": {"FireResist": 8, "NatureResist": 8, "FrostResist": 8, "ShadowResist": 8, "ArcaneResist": 8}}, "3": {"stats": {"SP": 18}}, "6": {"stats": {"MP5": 8}}}},
+      183: {"name": "Dreadmist Raiment", "bonuses": {"2": {"stats": {"FireResist": 8, "NatureResist": 8, "FrostResist": 8, "ShadowResist": 8, "ArcaneResist": 8}}, "3": {"stats": {"SP": 18}}, "6": {"stats": {"MP5": 8}}}},
+      184: {"name": "Shadowcraft Armor", "bonuses": {"2": {"stats": {"FireResist": 8, "NatureResist": 8, "FrostResist": 8, "ShadowResist": 8, "ArcaneResist": 8}}, "3": {"stats": {"AP": 30}}}},
+      185: {"name": "Wildheart Raiment", "bonuses": {"2": {"stats": {"FireResist": 8, "NatureResist": 8, "FrostResist": 8, "ShadowResist": 8, "ArcaneResist": 8}}, "3": {"stats": {"AP": 30, "SP": 18}}, "6": {"stats": {"MP5": 8}}}},
+      186: {"name": "Beaststalker Armor", "bonuses": {"2": {"stats": {"FireResist": 8, "NatureResist": 8, "FrostResist": 8, "ShadowResist": 8, "ArcaneResist": 8}}, "3": {"stats": {"AP": 30}}, "6": {"stats": {"MP5": 8}}}},
+      187: {"name": "The Elements", "bonuses": {"2": {"stats": {"FireResist": 8, "NatureResist": 8, "FrostResist": 8, "ShadowResist": 8, "ArcaneResist": 8}}, "3": {"stats": {"SP": 18}}, "6": {"stats": {"MP5": 8}}}},
+      188: {"name": "Lightforge Armor", "bonuses": {"2": {"stats": {"FireResist": 8, "NatureResist": 8, "FrostResist": 8, "ShadowResist": 8, "ArcaneResist": 8}}, "3": {"stats": {"SP": 18}}, "6": {"stats": {"MP5": 8}}}},
+      189: {"name": "Battlegear of Valor", "bonuses": {"2": {"stats": {"FireResist": 8, "NatureResist": 8, "FrostResist": 8, "ShadowResist": 8, "ArcaneResist": 8}}, "3": {"stats": {"Str": 15}}}},
+      221: {"name": "Garb of Thero-shan", "bonuses": {"6": {"stats": {"Crit": 1.0}}}},
+      241: {"name": "Scale of the Gods", "bonuses": {"2": {"stats": {"FireResist": 10, "NatureResist": 10, "FrostResist": 10, "ShadowResist": 10, "ArcaneResist": 10}, "versus": [{"mobs": ["dragonkin"], "stats": {"SpellDmg": 53}}]}}},
+      261: {"name": "Spirit of Eskhandar", "bonuses": {"2": {"versus": [{"mobs": ["humanoid"], "stats": {"AP": 30}}]}, "3": {"stats": {"Crit": 1.0}}}},
+      281: {"name": "Champion's Battlegear", "bonuses": {"2": {"stats": {"AP": 40}}, "6": {"stats": {"Sta": 20}}}},
+      282: {"name": "Lieutenant Commander's Battlegear", "bonuses": {"2": {"stats": {"AP": 40}}, "6": {"stats": {"Sta": 20}}}},
+      301: {"name": "Champion's Earthshaker", "bonuses": {"2": {"stats": {"AP": 40}}, "4": {"mods": [["crit", 2, ["earth_shock", "flame_shock", "frost_shock"]]]}, "6": {"stats": {"Sta": 20}}}},
+      321: {"name": "Imperial Plate", "bonuses": {"2": {"stats": {"Def": 7}}, "3": {"stats": {"Hit": 1.0}}, "5": {"stats": {"Str": 20}}, "6": {"stats": {"Crit": 1.0}}}},
+      343: {"name": "Lieutenant Commander's Regalia", "bonuses": {"2": {"stats": {"SP": 23}}, "6": {"stats": {"Sta": 20}}}},
+      348: {"name": "Lieutenant Commander's Vestments", "bonuses": {"2": {"stats": {"AP": 40}}, "6": {"stats": {"Sta": 20}}}},
+      361: {"name": "Champion's Pursuit", "bonuses": {"2": {"stats": {"Agi": 20}}, "6": {"stats": {"Sta": 20}}}},
+      362: {"name": "Lieutenant Commander's Pursuit", "bonuses": {"2": {"stats": {"Agi": 20}}, "6": {"stats": {"Sta": 20}}}},
+      381: {"name": "Lieutenant Commander's Sanctuary", "bonuses": {"2": {"stats": {"AP": 40}}, "6": {"stats": {"Sta": 20}}}},
+      382: {"name": "Champion's Sanctuary", "bonuses": {"2": {"stats": {"AP": 40}}, "6": {"stats": {"Sta": 20}}}},
+      383: {"name": "Warlord's Battlegear", "bonuses": {"2": {"stats": {"Sta": 20}}, "6": {"stats": {"AP": 40}}}},
+      384: {"name": "Field Marshal's Battlegear", "bonuses": {"2": {"stats": {"Sta": 20}}, "6": {"stats": {"AP": 40}}}},
+      386: {"name": "Warlord's Earthshaker", "bonuses": {"2": {"stats": {"Sta": 20}}, "3": {"mods": [["crit", 2, ["earth_shock", "flame_shock", "frost_shock"]]]}, "6": {"stats": {"AP": 40}}}},
+      387: {"name": "Warlord's Regalia", "bonuses": {"2": {"stats": {"Sta": 20}}, "6": {"stats": {"SP": 23}}}},
+      388: {"name": "Field Marshal's Regalia", "bonuses": {"2": {"stats": {"Sta": 20}}, "6": {"stats": {"SP": 23}}}},
+      393: {"name": "Warlord's Vestments", "bonuses": {"2": {"stats": {"Sta": 20}}, "6": {"stats": {"AP": 40}}}},
+      394: {"name": "Field Marshal's Vestments", "bonuses": {"2": {"stats": {"Sta": 20}}, "6": {"stats": {"AP": 40}}}},
+      395: {"name": "Field Marshal's Pursuit", "bonuses": {"2": {"stats": {"Sta": 20}}, "6": {"stats": {"Agi": 20}}}},
+      396: {"name": "Warlord's Pursuit", "bonuses": {"2": {"stats": {"Sta": 20}}, "6": {"stats": {"Agi": 20}}}},
+      397: {"name": "Field Marshal's Sanctuary", "bonuses": {"2": {"stats": {"Sta": 20}}, "6": {"stats": {"AP": 40}}}},
+      398: {"name": "Warlord's Sanctuary", "bonuses": {"2": {"stats": {"Sta": 20}}, "6": {"stats": {"AP": 40}}}},
+      401: {"name": "Lieutenant Commander's Aegis", "bonuses": {"2": {"stats": {"Healing": 44, "SpellDmg": 15}}, "6": {"stats": {"Sta": 20}}}},
+      402: {"name": "Field Marshal's Aegis", "bonuses": {"2": {"stats": {"Sta": 20}}, "6": {"stats": {"Healing": 44, "SpellDmg": 15}}}},
+      421: {"name": "Bloodvine Garb", "bonuses": {"3": {"stats": {"Crit": 2.0}}}},
+      442: {"name": "Blood Tiger Harness", "bonuses": {"2": {"stats": {"Crit": 1.0}}}},
+      443: {"name": "Bloodsoul Embrace", "bonuses": {"3": {"stats": {"MP5": 12}}}},
+      444: {"name": "The Darksoul", "bonuses": {"3": {"stats": {"Def": 20}}}},
+      467: {"name": "The Highlander's Resolution", "bonuses": {"2": {"stats": {"Sta": 5}}, "3": {"stats": {"Crit": 1.0}}}},
+      468: {"name": "The Highlander's Resolve", "bonuses": {"2": {"stats": {"Sta": 5}}, "3": {"stats": {"Crit": 1.0}}}},
+      469: {"name": "The Highlander's Determination", "bonuses": {"2": {"stats": {"Sta": 5}}, "3": {"stats": {"Crit": 1.0}}}},
+      470: {"name": "The Highlander's Fortitude", "bonuses": {"2": {"stats": {"Sta": 5}}, "3": {"stats": {"Crit": 1.0}}}},
+      471: {"name": "The Highlander's Purpose", "bonuses": {"2": {"stats": {"Sta": 5}}, "3": {"stats": {"Crit": 1.0}}}},
+      472: {"name": "The Highlander's Will", "bonuses": {"2": {"stats": {"Sta": 5}}, "3": {"stats": {"Crit": 1.0}}}},
+      473: {"name": "The Highlander's Intent", "bonuses": {"2": {"stats": {"Sta": 5}}, "3": {"stats": {"Crit": 1.0}}}},
+      474: {"name": "Vindicator's Battlegear", "bonuses": {"2": {"stats": {"Block": 2}}, "5": {"mods": [["cost", -30, ["whirlwind"]]]}}},
+      475: {"name": "Freethinker's Armor", "bonuses": {"2": {"stats": {"MP5": 4}}, "3": {"mods": [["castMs", -100, ["holy_light"]]]}}},
+      476: {"name": "Augur's Regalia", "bonuses": {"2": {"stats": {"MP5": 4}}, "3": {"mods": [["durMs", 1000, ["frost_shock"]]]}}},
+      477: {"name": "Predator's Armor", "bonuses": {"2": {"stats": {"AP": 20}}, "5": {"mods": [["durMs", 3000, ["serpent_sting"]]]}}},
+      478: {"name": "Madcap's Outfit", "bonuses": {"2": {"stats": {"AP": 20}}, "5": {"mods": [["cost", -5, ["rupture", "eviscerate"]]]}}},
+      479: {"name": "Haruspex's Garb", "bonuses": {"2": {"stats": {"MP5": 4}}, "3": {"mods": [["durMs", 5000, ["faerie_fire_feral"]]]}, "5": {"mods": [["crit", 3, ["starfire"]]]}}},
+      480: {"name": "Confessor's Raiment", "bonuses": {"2": {"stats": {"Healing": 22}}}},
+      481: {"name": "Demoniac's Threads", "bonuses": {"2": {"stats": {"SP": 12}}, "3": {"mods": [["dotPct", 2, ["corruption"]]]}}},
+      483: {"name": "The Defiler's Determination", "bonuses": {"2": {"stats": {"Sta": 5}}, "3": {"stats": {"Crit": 1.0}}}},
+      484: {"name": "The Defiler's Fortitude", "bonuses": {"2": {"stats": {"Sta": 5}}, "3": {"stats": {"Crit": 1.0}}}},
+      485: {"name": "The Defiler's Intent", "bonuses": {"2": {"stats": {"Sta": 5}}, "3": {"stats": {"Crit": 1.0}}}},
+      486: {"name": "The Defiler's Purpose", "bonuses": {"2": {"stats": {"Sta": 5}}, "3": {"stats": {"Crit": 1.0}}}},
+      487: {"name": "The Defiler's Resolution", "bonuses": {"2": {"stats": {"Sta": 5}}, "3": {"stats": {"Crit": 1.0}}}},
+      488: {"name": "The Defiler's Will", "bonuses": {"2": {"stats": {"Sta": 5}}, "3": {"stats": {"Crit": 1.0}}}},
+      489: {"name": "Black Dragon Mail", "bonuses": {"2": {"stats": {"Hit": 1.0}}, "3": {"stats": {"Crit": 2.0}}}},
+      490: {"name": "Green Dragon Mail", "bonuses": {"2": {"stats": {"MP5": 3}}}},
+      491: {"name": "Blue Dragon Mail", "bonuses": {"2": {"stats": {"FireResist": 4, "NatureResist": 4, "FrostResist": 4, "ShadowResist": 4, "ArcaneResist": 4}}, "3": {"stats": {"SP": 28}}}},
+      493: {"name": "Genesis Raiment", "bonuses": {"3": {"stats": {"Def": 15, "Armor": 150}}}},
+      497: {"name": "Deathdealer's Embrace", "bonuses": {"5": {"mods": [["dmgPct", 15, ["eviscerate"]]]}}},
+      498: {"name": "Emblems of Veiled Shadows", "bonuses": {"3": {"mods": [["cost", -10, ["slice_and_dice"]]]}}},
+      499: {"name": "Doomcaller's Attire", "bonuses": {"5": {"mods": [["costPct", -15, ["shadow_bolt"]]]}}},
+      501: {"name": "Stormcaller's Garb", "bonuses": {"3": {"stats": {"NatureSP": 50}}}},
+      505: {"name": "Avenger's Battlegear", "bonuses": {"5": {"stats": {"SP": 71}}}},
+      509: {"name": "Striker's Garb", "bonuses": {"3": {"mods": [["costPct", -10, ["arcane_shot"]]]}, "5": {"mods": [["cdMs", -120000, ["rapid_fire"]]]}}},
+      520: {"name": "Ironweave Battlesuit", "bonuses": {"2": {"stats": {"Armor": 200}}, "5": {"stats": {"SP": 23}}}},
+      521: {"name": "Dreamwalker Raiment", "bonuses": {"4": {"mods": [["costPct", -3, ["healing_touch", "regrowth"]]]}}},
+      522: {"name": "Champion's Vestments", "bonuses": {"2": {"stats": {"AP": 40}}, "6": {"stats": {"Sta": 20}}}},
+      525: {"name": "Vestments of Faith", "bonuses": {"8": {"stats": {"MP5": 24}}}},
+      527: {"name": "The Earthshatterer", "bonuses": {"2": {"mods": [["costPct", -12, ["searing_totem", "magma_totem", "windfury_totem", "grace_of_air_totem", "strength_of_earth_totem", "mana_spring_totem", "flametongue_totem", "stoneskin_totem", "frost_resist_totem", "fire_resist_totem", "nature_resist_totem", "healing_stream_totem", "poison_cleansing_totem", "disease_cleansing_totem", "tremor_totem", "earthbind_totem", "stoneclaw_totem", "grounding_totem", "windwall_totem"]]]}}},
+      529: {"name": "Plagueheart Raiment", "bonuses": {"4": {"mods": [["dotPct", 12, ["corruption"]]]}}},
+      537: {"name": "Champion's Battlearmor", "bonuses": {"2": {"stats": {"AP": 40}}, "6": {"stats": {"Sta": 20}}}},
+      538: {"name": "Champion's Stormcaller", "bonuses": {"2": {"stats": {"AP": 40}}, "4": {"mods": [["crit", 2, ["earth_shock", "flame_shock", "frost_shock"]]]}, "6": {"stats": {"Sta": 20}}}},
+      539: {"name": "Champion's Refuge", "bonuses": {"2": {"stats": {"Healing": 44, "SpellDmg": 15}}, "6": {"stats": {"Sta": 20}}}},
+      542: {"name": "Champion's Arcanum", "bonuses": {"2": {"stats": {"SP": 23}}, "6": {"stats": {"Sta": 20}}}},
+      543: {"name": "Champion's Pursuance", "bonuses": {"2": {"stats": {"Agi": 20}}, "6": {"stats": {"Sta": 20}}}},
+      544: {"name": "Lieutenant Commander's Redoubt", "bonuses": {"2": {"stats": {"SP": 23}}, "6": {"stats": {"Sta": 20}}}},
+      545: {"name": "Lieutenant Commander's Battlearmor", "bonuses": {"2": {"stats": {"AP": 40}}, "6": {"stats": {"Sta": 20}}}},
+      546: {"name": "Champion's Regalia", "bonuses": {"2": {"stats": {"SP": 23}}, "6": {"stats": {"Sta": 20}}}},
+      548: {"name": "Lieutenant Commander's Guard", "bonuses": {"2": {"stats": {"AP": 40}}, "6": {"stats": {"Sta": 20}}}},
+      550: {"name": "Lieutenant Commander's Pursuance", "bonuses": {"2": {"stats": {"Agi": 20}}, "6": {"stats": {"Sta": 20}}}},
+      551: {"name": "Lieutenant Commander's Refuge", "bonuses": {"2": {"stats": {"Healing": 44, "SpellDmg": 15}}, "6": {"stats": {"Sta": 20}}}},
+      1667: {"name": "Feralheart Raiment", "bonuses": {"2": {"stats": {"FireResist": 8, "NatureResist": 8, "FrostResist": 8, "ShadowResist": 8, "ArcaneResist": 8}}, "3": {"stats": {"MP5": 8}}, "6": {"stats": {"AP": 40, "SP": 23}}}},
+      1669: {"name": "Beastmaster Armor", "bonuses": {"2": {"stats": {"FireResist": 8, "NatureResist": 8, "FrostResist": 8, "ShadowResist": 8, "ArcaneResist": 8}}, "3": {"stats": {"MP5": 8}}, "6": {"stats": {"AP": 40}}}},
+      1671: {"name": "Sorcerer's Regalia", "bonuses": {"2": {"stats": {"FireResist": 8, "NatureResist": 8, "FrostResist": 8, "ShadowResist": 8, "ArcaneResist": 8}}, "3": {"stats": {"MP5": 8}}, "6": {"stats": {"SP": 23}}}},
+      1673: {"name": "Soulforge Armor", "bonuses": {"2": {"stats": {"FireResist": 8, "NatureResist": 8, "FrostResist": 8, "ShadowResist": 8, "ArcaneResist": 8}}, "3": {"stats": {"MP5": 8}}, "6": {"stats": {"SP": 23}}}},
+      1675: {"name": "Vestments of the Virtuous", "bonuses": {"2": {"stats": {"FireResist": 8, "NatureResist": 8, "FrostResist": 8, "ShadowResist": 8, "ArcaneResist": 8}}, "3": {"stats": {"MP5": 8}}, "6": {"stats": {"SP": 23}}}},
+      1676: {"name": "Darkmantle Armor", "bonuses": {"2": {"stats": {"FireResist": 8, "NatureResist": 8, "FrostResist": 8, "ShadowResist": 8, "ArcaneResist": 8}}, "6": {"stats": {"AP": 40}}}},
+      1679: {"name": "The Five Thunders", "bonuses": {"2": {"stats": {"FireResist": 8, "NatureResist": 8, "FrostResist": 8, "ShadowResist": 8, "ArcaneResist": 8}}, "3": {"stats": {"MP5": 8}}, "6": {"stats": {"SP": 23}}}},
+      1681: {"name": "Deathmist Raiment", "bonuses": {"2": {"stats": {"FireResist": 8, "NatureResist": 8, "FrostResist": 8, "ShadowResist": 8, "ArcaneResist": 8}}, "3": {"stats": {"MP5": 8}}, "6": {"stats": {"SP": 23}}}},
+      1778: {"name": "Battlegear of Heroism", "bonuses": {"2": {"stats": {"FireResist": 8, "NatureResist": 8, "FrostResist": 8, "ShadowResist": 8, "ArcaneResist": 8}}, "6": {"stats": {"Str": 20}}}},
+      1968: {"name": "Blessed Plate", "bonuses": {"2": {"stats": {"ShadowResist": 10}}, "3": {"stats": {"Str": 20}}, "5": {"stats": {"Hit": 2.0}}, "6": {"stats": {"HolySP": 29}}}},
+      1972: {"name": "Stormcloth Regalia", "bonuses": {"3": {"stats": {"Spi": 10}}, "6": {"stats": {"Healing": 22, "SpellDmg": 8}}}},
+      2076: {"name": "Warlord's Refuge", "bonuses": {"2": {"stats": {"Sta": 20}}, "6": {"stats": {"Healing": 44, "SpellDmg": 15}}}},
+      2077: {"name": "Field Marshal's Refuge", "bonuses": {"2": {"stats": {"Sta": 20}}, "6": {"stats": {"Healing": 44, "SpellDmg": 15}}}},
+      2078: {"name": "Field Marshal's Wildhide", "bonuses": {"2": {"stats": {"Sta": 20}}, "6": {"stats": {"SP": 23}}}},
+      2079: {"name": "Warlord's Wildhide", "bonuses": {"2": {"stats": {"Sta": 20}}, "6": {"stats": {"SP": 23}}}},
+      2080: {"name": "Champion's Wildhide", "bonuses": {"2": {"stats": {"SP": 23}}, "6": {"stats": {"Sta": 20}}}},
+      2081: {"name": "Lieutenant Commander's Wildhide", "bonuses": {"2": {"stats": {"SP": 23}}, "6": {"stats": {"Sta": 20}}}},
+      2082: {"name": "Champion's Aegis", "bonuses": {"2": {"stats": {"Healing": 44, "SpellDmg": 15}}, "6": {"stats": {"Sta": 20}}}},
+      2083: {"name": "Warlord's Aegis", "bonuses": {"2": {"stats": {"Sta": 20}}, "6": {"stats": {"Healing": 44, "SpellDmg": 15}}}},
+      2084: {"name": "Champion's Vindication", "bonuses": {"2": {"stats": {"SP": 23}}, "6": {"stats": {"Sta": 20}}}},
+      2085: {"name": "Warlord's Vindication", "bonuses": {"2": {"stats": {"Sta": 20}}, "6": {"stats": {"SP": 23}}}},
+      2086: {"name": "Lieutenant Commander's Vindication", "bonuses": {"2": {"stats": {"SP": 23}}, "6": {"stats": {"Sta": 20}}}},
+      2087: {"name": "Field Marshal's Vindication", "bonuses": {"2": {"stats": {"Sta": 20}}, "6": {"stats": {"SP": 23}}}},
+      2088: {"name": "Lieutenant Commander's Earthshaker", "bonuses": {"2": {"stats": {"AP": 40}}, "4": {"mods": [["crit", 2, ["earth_shock", "flame_shock", "frost_shock"]]]}, "6": {"stats": {"Sta": 20}}}},
+      2089: {"name": "Field Marshal's Earthshaker", "bonuses": {"2": {"stats": {"Sta": 20}}, "3": {"mods": [["crit", 2, ["earth_shock", "flame_shock", "frost_shock"]]]}, "6": {"stats": {"AP": 40}}}},
+      2090: {"name": "Champion's Wartide", "bonuses": {"2": {"stats": {"Healing": 44, "SpellDmg": 15}}, "4": {"mods": [["crit", 2, ["earth_shock", "flame_shock", "frost_shock"]]]}, "6": {"stats": {"Sta": 20}}}},
+      2091: {"name": "Warlord's Wartide", "bonuses": {"2": {"stats": {"Sta": 20}}, "3": {"mods": [["crit", 2, ["earth_shock", "flame_shock", "frost_shock"]]]}, "6": {"stats": {"Healing": 44, "SpellDmg": 15}}}},
+      2092: {"name": "Lieutenant Commander's Wartide", "bonuses": {"2": {"stats": {"Healing": 44, "SpellDmg": 15}}, "4": {"mods": [["crit", 2, ["earth_shock", "flame_shock", "frost_shock"]]]}, "6": {"stats": {"Sta": 20}}}},
+      2093: {"name": "Field Marshal's Wartide", "bonuses": {"2": {"stats": {"Sta": 20}}, "3": {"mods": [["crit", 2, ["earth_shock", "flame_shock", "frost_shock"]]]}, "6": {"stats": {"Healing": 44, "SpellDmg": 15}}}},
+      2094: {"name": "Champion's Thunderfist", "bonuses": {"2": {"stats": {"SP": 23}}, "4": {"mods": [["crit", 2, ["earth_shock", "flame_shock", "frost_shock"]]]}, "6": {"stats": {"Sta": 20}}}},
+      2095: {"name": "Warlord's Thunderfist", "bonuses": {"2": {"stats": {"Sta": 20}}, "3": {"mods": [["crit", 2, ["earth_shock", "flame_shock", "frost_shock"]]]}, "6": {"stats": {"SP": 23}}}},
+      2096: {"name": "Lieutenant Commander's Thunderfist", "bonuses": {"2": {"stats": {"SP": 23}}, "4": {"mods": [["crit", 2, ["earth_shock", "flame_shock", "frost_shock"]]]}, "6": {"stats": {"Sta": 20}}}},
+      2097: {"name": "Field Marshal's Thunderfist", "bonuses": {"2": {"stats": {"Sta": 20}}, "3": {"mods": [["crit", 2, ["earth_shock", "flame_shock", "frost_shock"]]]}, "6": {"stats": {"SP": 23}}}},
+      2098: {"name": "Manaflare Regalia", "bonuses": {"2": {"stats": {"Hit": 1.0}}, "4": {"stats": {"SP": 14}, "versus": [{"mobs": ["elemental"], "stats": {"SpellDmg": 21}}]}}},
+      2099: {"name": "Grimstitch Armor", "bonuses": {"2": {"stats": {"Hit": 1.0}}, "4": {"stats": {"AP": 24}, "versus": [{"mobs": ["humanoid"], "stats": {"AP": 36}}]}, "5": {"mods": [["cost", -5, ["eviscerate"]]]}}},
+      2100: {"name": "Demonheart Raiment", "bonuses": {"2": {"stats": {"Hit": 1.0}}, "4": {"stats": {"SP": 14}, "versus": [{"mobs": ["demon"], "stats": {"SpellDmg": 21}}]}}},
+      2101: {"name": "Wildstalker Armor", "bonuses": {"2": {"stats": {"Haste": 1.0}}, "4": {"stats": {"AP": 24}, "versus": [{"mobs": ["beast"], "stats": {"AP": 36}}]}, "5": {"mods": [["cdMs", -1000, ["aimed_shot", "multi_shot"]]]}}},
+      2104: {"name": "Vestments of Conviction", "bonuses": {"2": {"stats": {"Spi": 10}}, "4": {"stats": {"Healing": 26, "SpellDmg": 9}}}},
+      2105: {"name": "Raiments of Conviction", "bonuses": {"2": {"stats": {"Hit": 1.0}}, "4": {"stats": {"SP": 14}, "versus": [{"mobs": ["undead"], "stats": {"SpellDmg": 21}}]}, "5": {"mods": [["cdMs", -3000, ["shadow_word_death"]]]}}},
+      2106: {"name": "Justice Battlegear", "bonuses": {"2": {"stats": {"Haste": 1.0}}, "4": {"stats": {"AP": 24}, "versus": [{"mobs": ["undead"], "stats": {"AP": 36}}]}, "5": {"mods": [["cdMs", -500, ["judgement"]]]}}},
+      2107: {"name": "Justice Armor", "bonuses": {"2": {"stats": {"Spi": 10}}, "4": {"stats": {"Healing": 26, "SpellDmg": 9}}}},
+      2108: {"name": "Justice Battleplate", "bonuses": {"2": {"stats": {"Def": 7}}, "4": {"stats": {"Exp": 1.2}}}},
+      2109: {"name": "The Spiritcaller", "bonuses": {"2": {"stats": {"Spi": 10}}, "4": {"stats": {"Healing": 26, "SpellDmg": 9}}}},
+      2110: {"name": "The Spiritcaller's Rage", "bonuses": {"2": {"stats": {"Haste": 1.0}}, "4": {"stats": {"AP": 24}, "versus": [{"mobs": ["elemental"], "stats": {"AP": 36}}]}, "5": {"mods": [["cdMs", -500, ["stormstrike"]]]}}},
+      2111: {"name": "The Spiritcaller's Storm", "bonuses": {"2": {"stats": {"Hit": 1.0}}, "3": {"mods": [["cdMs", -2000, ["earthbind_totem"]]]}, "4": {"stats": {"SP": 14}, "versus": [{"mobs": ["elemental"], "stats": {"SpellDmg": 21}}]}}},
+      2112: {"name": "Grovekeeper Raiment", "bonuses": {"2": {"stats": {"Spi": 10}}, "4": {"stats": {"Healing": 26, "SpellDmg": 9}}}},
+      2113: {"name": "Grovekeeper Rage", "bonuses": {"2": {"stats": {"Def": 7}}, "4": {"stats": {"Exp": 1.2}}}},
+      2114: {"name": "Grovekeeper Eclipse", "bonuses": {"2": {"stats": {"Hit": 1.0}}, "4": {"stats": {"SP": 14}, "versus": [{"mobs": ["demon"], "stats": {"SpellDmg": 21}}]}, "5": {"mods": [["durMs", 4000, ["insect_swarm"]]]}}},
+      2115: {"name": "Grovekeeper Ferocity", "bonuses": {"2": {"stats": {"Haste": 1.0}}, "4": {"stats": {"AP": 24}, "versus": [{"mobs": ["demon"], "stats": {"AP": 36}}]}, "5": {"mods": [["cdMs", -1000, ["shifting_power"]]]}}},
+      2131: {"name": "Partners in Crime", "bonuses": {"2": {"stats": {"Str": 22}}}},
+      2133: {"name": "Rotmender's Raiment", "bonuses": {"2": {"stats": {"ShadowResist": 5}}, "3": {"stats": {"Int": 10}}}},
+      2134: {"name": "Violet Sorcerer's Vestments", "bonuses": {"2": {"stats": {"ArcaneResist": 5}}, "3": {"stats": {"Spi": 10}}}},
+      2135: {"name": "Krol'dok Battlegear", "bonuses": {"2": {"stats": {"Armor": 100}}, "3": {"stats": {"Def": 5}}}},
+      2136: {"name": "Defias Enforcer's Garb", "bonuses": {"2": {"stats": {"FireResist": 10}}, "3": {"stats": {"Sta": 15}}}}
+    };
+    // Equipment that changes named abilities, in the same form
+    const ITEM_SPELL_MODS = {
+      16403: [["cost", -15, ["arcane_shot"]]],
+      16463: [["dmgPct", 4, ["multi_shot"]]],
+      16530: [["cost", -15, ["arcane_shot"]]],
+      16571: [["dmgPct", 4, ["multi_shot"]]],
+      18608: [["crit", 2, ["smite", "lesser_heal", "heal", "greater_heal", "flash_heal"]]],
+      19601: [["cdMs", -2000, ["frostbolt"]]],
+      19609: [["cost", -20, ["mana_spring_totem", "healing_stream_totem"]]],
+      19613: [["crit", 2, ["starfire", "wrath"]]],
+      22395: [["dmgPct", 2, ["earth_shock", "flame_shock", "frost_shock"]], ["dotPct", 2, ["flame_shock"]]],
+      22397: [["cost", -2, ["claw", "rake"]]],
+      22399: [["castMs", -150, ["healing_touch"]]],
+      22401: [["durMs", 4000, ["seal_of_command", "seal_of_fury"]]],
+      22862: [["dmgPct", 4, ["multi_shot"]]],
+      23198: [["cost", -20, ["maul", "swipe"]]],
+      23279: [["dmgPct", 4, ["multi_shot"]]],
+      220606: [["durMs", 2000, ["rip"]]],
+      228176: [["crit", 1, ["lightning_bolt"]]],
+      249442: [["costPct", -5, ["seal_of_command", "seal_of_fury"]]],
+      249443: [["cdMs", -1000, ["grounding_totem"]]],
+      263411: [["cost", -40, ["shifting_power"]]],
+      263412: [["cost", -5, ["flame_shock", "lightning_bolt"]]],
+      272427: [["cdMs", -500, ["shifting_power"]]],
+      272430: [["durMs", 2000, ["insect_swarm"]]],
+      272431: [["costPct", -5, ["healing_wave"]]],
+      272433: [["durMs", 3000, ["flame_shock"]]],
+      272436: [["costPct", -5, ["holy_light"]]],
+      272495: [["dmgPct", 4, ["multi_shot"]]],
+      272536: [["dmgPct", 4, ["multi_shot"]]],
+      272715: [["dmgPct", 4, ["multi_shot"]]],
+      272772: [["dmgPct", 4, ["multi_shot"]]],
+      273329: [["crit", 2, ["flash_of_light"]]],
+      273363: [["crit", 2, ["flash_of_light"]]],
+      274250: [["crit", 2, ["flash_of_light"]]],
+      274256: [["crit", 2, ["flash_of_light"]]],
+      279249: [["crit", 4, ["lesser_healing_wave"]]],
+      280604: [["dmgPct", 10, ["stormstrike"]]]
+    };
     const MANA_RECOVERY = {
       potion: [
         { minLvl: 5, id: 2455, name: "Minor Mana Potion", icon: "inv_potion_70", min: 140, max: 180 },
@@ -9929,7 +10124,20 @@
 
     // What a class's talents do to one ability. talentRank(tree, index) gives the points spent.
     // Pct fields are multipliers, the others add up: castMs, cdMs, cost (rage x10 or energy), crit, critBonus and hit (%).
-    function getSpellTalentMods(classKey, spellKey, talentRank) {
+    // Item set bonuses the gear earns. An item worn twice counts once.
+    function activeSetBonuses(gear, lookup) {
+      const worn = {}, seen = new Set();
+      for (const slot in gear) {
+        const it = lookup[gear[slot]];
+        if (!it || !it.setId || seen.has(it.id)) continue;
+        seen.add(it.id);
+        worn[it.setId] = (worn[it.setId] || 0) + 1;
+      }
+      return Object.entries(worn).flatMap(([id, count]) => Object.entries(SET_BONUSES[id]?.bonuses || {})
+        .filter(([pieces]) => count >= Number(pieces)).map(([pieces, bonus]) => ({ set: SET_BONUSES[id].name, pieces: Number(pieces), ...bonus })));
+    }
+
+    function getSpellTalentMods(classKey, spellKey, talentRank, gearMods = []) {
       const mods = { castMs: 0, cdMs: 0, cost: 0, crit: 0, critBonus: 0, hit: 0, durMs: 0, gcdMs: 0, cdPct: 1, costPct: 1, dmgPct: 1, dotPct: 1, durPct: 1 };
       const table = TALENT_EFFECTS[classKey] || {};
       for (const name in table) {
@@ -9942,6 +10150,11 @@
           if (field.endsWith('Pct')) mods[field] *= Math.max(0, 1 + v / 100);
           else mods[field] += v;
         }
+      }
+      for (const [field, v, abilities] of gearMods) {
+        if (!abilities.includes(spellKey)) continue;
+        if (field.endsWith('Pct')) mods[field] *= Math.max(0, 1 + v / 100);
+        else mods[field] += v;
       }
       return mods;
     }
@@ -10307,6 +10520,9 @@
           if (lvl >= 6) m2.push({ spellId: 2136, condition: "on_cd", enabled: true });
           m2.push({ spellId: 10151, condition: "continuous", enabled: true });
           pool['fire_direct_nuke'] = m2;
+
+          // Keeps one Arcane Blast charge up for its spell power, as wowsims does
+          if (lvl >= 20) pool['fire_arcane_charge'] = [...m1.slice(0, -1), { spellId: 400574, condition: "buff_not_active", enabled: true }, { spellId: 5143, condition: "on_proc", enabled: true }, m1[m1.length - 1]];
 
           if (lvl >= 22) {
             pool['fire_scorch_filler'] = [
@@ -19036,34 +19252,35 @@
       let damageOnlySP = 0; // Consumables that raise spell damage but not healing
 
       const simWeights = (typeof getEffectiveStatWeights === 'function') ? getEffectiveStatWeights(level) : currentStatWeights;
+      const addStatKey = (k, rawVal, isPercent = false) => {
+        if (!rawVal) return;
+        if (k === 'BonusArmor') { gearStats.Armor += rawVal; return; }
+        if (k.endsWith('Resist')) { const res = k.replace('Resist', ' Res'); gearStats[res] = (gearStats[res] || 0) + rawVal; return; }
+        if (k === 'SpellDmg') {
+          gearStats.FireSP += rawVal;
+          gearStats.NatureSP += rawVal;
+          gearStats.FrostSP += rawVal;
+          gearStats.ShadowSP = (gearStats.ShadowSP || 0) + rawVal;
+          gearStats.HolySP = (gearStats.HolySP || 0) + rawVal;
+          gearStats.ArcaneSP += rawVal;
+          return;
+        }
+        if (gearStats[k] !== undefined) {
+          let v = rawVal;
+          if (isPercent) { /* already a percentage */ }
+          else if (k === 'Crit' && v >= 5) v = v / 14.0;
+          else if (k === 'Hit' && v >= 5) v = v / 10.0;
+          else if (k === 'Dodge' && v >= 4) v = v / 12.0;
+          else if (k === 'Parry' && v >= 5) v = v / 15.0;
+          else if (k === 'Block' && v >= 4) v = v / 5.0;
+          gearStats[k] += v;
+        }
+      };
       for (const slot in gear) {
         const iId = gear[slot];
         if (iId && itemLookup[iId]) {
           const it = itemLookup[iId];
           if (it.armor) gearStats.Armor += it.armor;
-          const addStatKey = (k, rawVal) => {
-            if (!rawVal) return;
-            if (k === 'BonusArmor') { gearStats.Armor += rawVal; return; }
-            if (k.endsWith('Resist')) { const res = k.replace('Resist', ' Res'); gearStats[res] = (gearStats[res] || 0) + rawVal; return; }
-            if (k === 'SpellDmg') {
-              gearStats.FireSP += rawVal;
-              gearStats.NatureSP += rawVal;
-              gearStats.FrostSP += rawVal;
-              gearStats.ShadowSP = (gearStats.ShadowSP || 0) + rawVal;
-              gearStats.HolySP = (gearStats.HolySP || 0) + rawVal;
-              gearStats.ArcaneSP += rawVal;
-              return;
-            }
-            if (gearStats[k] !== undefined) {
-              let v = rawVal;
-              if (k === 'Crit' && v >= 5) v = v / 14.0;
-              else if (k === 'Hit' && v >= 5) v = v / 10.0;
-              else if (k === 'Dodge' && v >= 4) v = v / 12.0;
-              else if (k === 'Parry' && v >= 5) v = v / 15.0;
-              else if (k === 'Block' && v >= 4) v = v / 5.0;
-              gearStats[k] += v;
-            }
-          };
           if (it.parsedStats) {
             for (const k in it.parsedStats) addStatKey(k, it.parsedStats[k]);
           }
@@ -19078,7 +19295,7 @@
             }
           }
           // Simulated Proc / On-Use / Equip Effects (e.g. Bigger Rock on Bigger Stick, trinket procs)
-          if (it.effects && typeof it.effects === 'object' && !Array.isArray(it.effects)) {
+          if (!ITEM_SPELL_MODS[iId] && it.effects && typeof it.effects === 'object' && !Array.isArray(it.effects)) {
             const effCls = (charClass || 'shaman').toUpperCase();
             const effSpecRaw = (typeof resolveForeverModelSpecKey === 'function')
               ? resolveForeverModelSpecKey(charClass, reqBody.spec || currentCharacterSpec, activeWeightProfile)
@@ -19104,6 +19321,14 @@
             }
           }
         }
+      }
+
+      // Set bonuses, and equipment that changes named abilities (idols, librams, totems)
+      const gearMods = Object.values(gear).flatMap(id => ITEM_SPELL_MODS[id] || []);
+      for (const bonus of activeSetBonuses(gear, itemLookup)) {
+        for (const k in bonus.stats || {}) addStatKey(k, bonus.stats[k], true);
+        for (const v of bonus.versus || []) if (v.mobs.includes(reqBody.mob_type)) for (const k in v.stats) addStatKey(k, v.stats[k], true);
+        gearMods.push(...(bonus.mods || []));
       }
 
       // Enchants stats
@@ -19612,6 +19837,7 @@
       };
 
       // Whether the target attacks this character, which gives rage and blocks
+      const retributionAura = charClass === 'paladin' && reqBody.spec === 'protection' ? [[56, 20], [46, 16], [36, 12], [26, 8], [16, 5]].find(([lvl]) => level >= lvl)?.[1] || 0 : 0;
       const isAttacked = reqBody.tank_role === 'main_tank' || (reqBody.tank_role !== 'off_tank' && (hasShield || isBearTank));
       const blockVal = hasShield ? Math.floor(Math.max(0, totalStr / 20 - 1) + gearStats.BlockValue * passive.blockValuePct) : 0;
       let iterationDpsList = [];
@@ -19647,12 +19873,14 @@
 
       // Spell rank, talent changes and final costs do not change during the fight, so resolve them once
       const spellInfoCache = {};
-      const getSpellInfoCached = (sid) => {
-        if (spellInfoCache[sid]) return spellInfoCache[sid];
+      const getSpellInfoCached = (sid, lowerRank = null) => {
+        const cacheKey = lowerRank ? sid + ':' + lowerRank.rank : sid;
+        if (spellInfoCache[cacheKey]) return spellInfoCache[cacheKey];
         const info = getSpellDisplayInfo(sid, level);
+        if (lowerRank) Object.assign(info, { data: { ...info.data, ...resolveRankForLevel(lowerRank, level) }, rank: lowerRank.rank, name: `${info.baseName} (Rank ${lowerRank.rank})` });
         const d = info.data || {};
-        const m = getSpellTalentMods(charClass, info.spellKey, (tree, idx) => getTal([t0, t1, t2][tree], idx));
-        return (spellInfoCache[sid] = {
+        const m = getSpellTalentMods(charClass, info.spellKey, (tree, idx) => getTal([t0, t1, t2][tree], idx), gearMods);
+        return (spellInfoCache[cacheKey] = {
           ...info,
           isUnlocked: info.isUnlocked && (!hasTalents || !TALENT_ABILITIES[sid] || !TAL[TALENT_ABILITIES[sid]] || rankOf(TALENT_ABILITIES[sid]) > 0),
           mana: (d.mana || (d.manaPct || 0) / 100 * classBase.mana) * m.costPct,
@@ -19675,6 +19903,23 @@
       const manaRune = reqMiscCons.demonic_rune ? bestFor(MANA_RECOVERY.rune) : null;
       const manaGems = charClass === 'mage' ? MANA_RECOVERY.gem.filter(g => g.minLvl <= level).reverse() : [];
       const lifeTap = charClass === 'warlock' ? bestFor(MANA_RECOVERY.lifeTap) : null;
+      // Filler spells drop to a cheaper rank when the mana would not last, as upstream's rotations do
+      const fillerRanks = {};
+      for (const step of aplSteps) {
+        const sid = Number(step.spellId), top = getSpellInfoCached(sid);
+        if (lifeTap || step.condition !== 'continuous' || !top.spellKey || !(top.data.minD > 0) || !(top.mana > 0) || !(top.cast > 0)) continue;
+        fillerRanks[sid] = SPELL_RANK_TABLE[top.spellKey].ranks.filter(row => row.minLvl <= level && row.mana > 0 && row.cast > 0)
+          .map(row => row.rank === top.rank ? top : getSpellInfoCached(sid, row));
+      }
+      const affordableRank = (sid, power, mana, left) => {
+        let best = getSpellInfoCached(sid), most = -Infinity;
+        for (const info of fillerRanks[sid]) {
+          const casts = Math.min(left / Math.max(1.5, info.cast), mana / info.mana);
+          const total = casts * ((info.data.minD + info.data.maxD) / 2 + power * (info.data.sp || 0));
+          if (total >= most) { most = total; best = info; }
+        }
+        return best;
+      };
       const manaTide = charClass === 'shaman' && rankOf('manaTideTotem') > 0 ? bestFor(MANA_RECOVERY.manaTide) : null;
       const shieldManaChance = charClass === 'paladin' && hasShield && reqBody.spec === 'protection' && rankOf('shieldSpecialization') > 0 ? TAL.shieldSpecialization.v[1][rankOf('shieldSpecialization') - 1] / 100 : 0;
       const shieldMana = shieldManaChance > 0 ? maxMana * MANA_RECOVERY.shieldSpecPct / 100 : 0;
@@ -19684,6 +19929,10 @@
       const lifeTapFloor = targetLvl - level >= 3 ? 0 : maxHP * 0.30;
       const hasEvocation = charClass === 'mage' && level >= MANA_RECOVERY.evocation.minLvl;
       const hasInnervate = charClass === 'druid' && level >= MANA_RECOVERY.innervate.minLvl && !isCat && !isBearTank;
+      // Shifting Power: energy for mana, used as upstream does once a full refill fits
+      const shiftMods = getSpellTalentMods(charClass, 'shifting_power', () => 0, gearMods);
+      const shift = isCat && rankOf('shiftingPower') > 0
+        ? { energy: tv('shiftingPower'), cost: Math.max(0, classBase.mana * 0.55 + shiftMods.cost), cd: TAL.shiftingPower.cd + shiftMods.cdMs / 1000 } : null;
       const innervateCost = classBase.mana * MANA_RECOVERY.innervate.manaPct / 100;
       // Share of Spirit regeneration that continues within 5 sec of spending mana
       const castingRegen = passive.castingRegen / 100
@@ -19977,6 +20226,27 @@
         let sealCommandUntil = (charClass === 'paladin' && level >= 20 && !furySeal) ? 30.0 : -1;
         let sealFuryUntil = furySeal ? 30.0 : -1;
         let holyShieldUntil = -1;
+        let manaSpent = 0;
+        // Mana the character still has in reserve for the time left
+        const mid = (item) => (item.min + item.max) / 2;
+        const manaToCome = (left) => {
+          let sum = 0;
+          if (hasEvocation && left > MANA_RECOVERY.evocation.dur + 3 && t >= (cdUntil.evocation || 0)) {
+            sum += MANA_RECOVERY.evocation.dur / 2 * 2 * (0.25 * Math.min(totalSpi, 50) + 0.125 * Math.max(0, totalSpi - 50)) * (1 + MANA_RECOVERY.evocation.regen);
+          }
+          if (t < 20 || !cdUntil.conjured) sum += gemsLeft.slice(0, 1 + Math.floor(left / 120)).reduce((n, g) => n + mid(g), 0);
+          if (manaPotion && !cdUntil.mana_pot && left > 5) sum += mid(manaPotion);
+          if (manaRune && !cdUntil.conjured && !gemsLeft.length && left > 5) sum += mid(manaRune);
+          return sum;
+        };
+        let reckoningStored = 0;
+        const furyHit = (chance) => {
+          if (!furySeal || t > sealFuryUntil) return;
+          const furyCrit = Math.random() < chance;
+          const furyDmg = (furySeal.data.swingDmg + holySP * furySeal.data.swingSp) * (1 + tv('improvedSeals') / 100) * schoolMult('Holy') * (furyCrit ? 2.0 : 1.0);
+          iterDamage += furyDmg;
+          recordAction(furySeal.name, 'Holy', furySeal.icon, furyDmg, false, true, furyCrit, false);
+        };
         let overpowerAvailableUntil = 4.0;
         let revengeAvailableUntil = isAttacked && hasShield ? 5.0 : -1;
 
@@ -20058,10 +20328,20 @@
                 cdUntil.manaTide = t + manaTide.cd;
               }
               // Shield Specialization: a Protection Paladin's blocks restore mana, at most every 3 sec (one attack every 2 sec)
-              if (shieldMana > 0 && isAttacked && t >= (cdUntil.shieldMana || 0)
-                && Math.random() < (5 + talentBlockChance + (gearStats.Block || 0) + (t < holyShieldUntil ? tv('holyShield') : 0)) / 100 * shieldManaChance) {
-                curMana = Math.min(maxMana, curMana + shieldMana);
-                cdUntil.shieldMana = t + 3.0;
+              if (charClass === 'paladin' && isAttacked) {
+                const blocked = hasShield && Math.random() < (5 + talentBlockChance + (gearStats.Block || 0) + (t < holyShieldUntil ? tv('holyShield') : 0)) / 100;
+                if (blocked && shieldMana > 0 && t >= (cdUntil.shieldMana || 0) && Math.random() < shieldManaChance) {
+                  curMana = Math.min(maxMana, curMana + shieldMana);
+                  cdUntil.shieldMana = t + 3.0;
+                }
+                // Reckoning: a block can store an extra attack, up to 4, for the next swing
+                if (blocked && Math.random() < tv('reckoning') / 100) reckoningStored = Math.min(4, reckoningStored + 1);
+                // Retribution Aura hurts whatever hits the Paladin. About one attack in six misses or is avoided.
+                if (retributionAura > 0 && Math.random() < 5 / 6) {
+                  const auraDmg = retributionAura * schoolMult('Holy');
+                  iterDamage += auraDmg;
+                  recordAction('Retribution Aura', 'Holy', 'spell_holy_auraoflight', auraDmg, false, true, false, false);
+                }
               }
 
               // Potions, mana gems and runes go as soon as none of their mana would be wasted. Gems and runes share a cooldown.
@@ -20277,12 +20557,7 @@
               } else onMeleeHit(isCrit, true);
 
               // Seal of Fury adds a Holy hit to every swing
-              if (furySeal && t <= sealFuryUntil) {
-                const furyCrit = Math.random() < effCritChance;
-                const furyDmg = (furySeal.data.swingDmg + holySP * furySeal.data.swingSp) * (1 + tv('improvedSeals') / 100) * schoolMult('Holy') * (furyCrit ? 2.0 : 1.0);
-                iterDamage += furyDmg;
-                recordAction(furySeal.name, 'Holy', furySeal.icon, furyDmg, false, true, furyCrit, false);
-              }
+              furyHit(effCritChance);
 
               // Paladin Seal of Command proc
               if (charClass === 'paladin' && t <= sealCommandUntil && Math.random() < socChance) {
@@ -20393,6 +20668,7 @@
               }
             }
             nextSwingTime = t + swingSpeed;
+            if (reckoningStored > 0) { reckoningStored--; nextSwingTime = t + 0.01; }
           }
 
           // 4B. Off-hand weapon swing (Warrior / Rogue)
@@ -20453,6 +20729,14 @@
                 nextGcdTime = evocationUntil;
                 recordAction('Evocation', 'Arcane', 'spell_nature_purge', 0, true, false, false, false);
                 actionCast = true;
+              } else if (shift && energy <= maxEnergy - shift.energy - 7 && curMana >= shift.cost && t >= (cdUntil.shiftingPower || 0)) {
+                curMana -= shift.cost;
+                lastManaCastTime = t;
+                energy += shift.energy;
+                cdUntil.shiftingPower = t + shift.cd;
+                nextGcdTime = t + 1.0;
+                recordAction('Shifting Power', 'Nature', 'spell_nature_wispsplode', 0, true, false, false, false);
+                actionCast = true;
               } else if (hasInnervate && curMana < maxMana * 0.50 && curMana >= innervateCost && left > 10 && t >= (cdUntil.innervate || 0)) {
                 curMana -= innervateCost;
                 innervateUntil = t + MANA_RECOVERY.innervate.dur;
@@ -20494,7 +20778,7 @@
               const sid = Number(step.spellId);
               if (sid === queuedStrike) continue; // Queued on the next melee swing
 
-              const sInfo = getSpellInfoCached(sid);
+              let sInfo = getSpellInfoCached(sid);
               if (!sInfo || !sInfo.isUnlocked) continue; // Locked at current player level
 
               // Check cooldown
@@ -20586,6 +20870,7 @@
                   if (activeDots[sid] && (activeDots[sid].until - t) > overlapSec) continue;
                 } else if (cond === 'buff_not_active') {
                   if (sid === 324 && lsCharges > 0) continue;
+                  if (sid === 400574 && up('arcaneCharges') && buffUntil.arcaneCharges - t > 2.5) continue;
                   if (sid === 6774 && t < sliceDiceActiveUntil) continue;
                   if (sid === 20375 && t < sealCommandUntil) continue;
                   if (sid === 20423 && t < sealFuryUntil) continue;
@@ -20625,6 +20910,11 @@
                 }
               }
 
+              if (fillerRanks[sid] && !clearcasting && !st.freeFocus) {
+                const left = duration - t, gained = manaSpent - (maxMana - curMana);
+                const income = t > 20 ? gained / t : (gearStats.MP5 || 0) / 5;
+                sInfo = affordableRank(sid, SCHOOL_SP[sInfo.school] || 0, Math.max(0, curMana + income * left + manaToCome(left)), left);
+              }
               const rData = sInfo.data || {};
               let rawMana = sInfo.mana;
               if (charClass === 'shaman' && sid === 403 && maelstromStacks > 0) {
@@ -20667,6 +20957,7 @@
               // --- EXECUTE SPELL ---
               if (manaCost > 0) {
                 curMana -= manaCost;
+                manaSpent += manaCost;
                 lastManaCastTime = t + castTime / hasteFactor; // Mana is spent as the cast completes
               }
               if (rageCost > 0) rage -= rageCost;
@@ -21092,6 +21383,14 @@
                 castNoDamage();
               } else if (sid === 679) { // Holy Strike (spell power goes through its weapon percent too)
                 dealPhysical(rollStrike(rData, curAP, holySP * rData.sp));
+                if (!spellMissed) furyHit(critChance);
+                // Shieldsworn: a Holy Strike that lands while Holy Shield is up also deals the shield's damage
+                if (!spellMissed && rankOf('shieldsworn') > 0 && hasShield && t < holyShieldUntil && Math.random() >= spellMissChance) {
+                  const hs = getSpellInfoCached(20925), crit = Math.random() < spellCritChance;
+                  const swornDmg = (hs.data.blockDmg + holySP * hs.data.sp) * hs.dmgMult * schoolMult('Holy') * (crit ? 1.5 : 1);
+                  iterDamage += swornDmg;
+                  recordAction('Holy Shield (Shieldsworn)', 'Holy', hs.icon, swornDmg, false, true, crit, false);
+                }
                 if (!spellMissed && rankOf('shieldsworn') > 0 && Math.random() < shieldManaChance) curMana = Math.min(maxMana, curMana + shieldMana);
               } else if (sid === 20271) { // Judgement (off the global cooldown; Judgement of Command counts as a melee attack)
                 const judged = furySeal && t <= sealFuryUntil ? furySeal.data : rData;
@@ -21116,7 +21415,7 @@
                 buildCombo(rakeCrit);
               } else if (sid === 1079) { // Rip
                 const cpUsed = Math.max(1, comboPoints);
-                startDot(rData.tick + rData.tickPerCp * cpUsed + curAP * rData.tickAp * Math.min(4, cpUsed));
+                startDot((rData.tick + rData.tickPerCp * cpUsed + curAP * rData.tickAp * Math.min(4, cpUsed)) * rendTear);
                 comboPoints = 0;
                 castNoDamage();
               } else if (sid === 22829) { // Ferocious Bite (spends all remaining energy)
@@ -21300,7 +21599,7 @@
       const healOptions = [];
       for (const key in HEAL_RANKS[charClass] || {}) {
         const def = HEAL_RANKS[charClass][key];
-        const m = getSpellTalentMods(charClass, key, (tree, idx) => getTal([t0, t1, t2][tree], idx));
+        const m = getSpellTalentMods(charClass, key, (tree, idx) => getTal([t0, t1, t2][tree], idx), gearMods);
         const known = def.ranks.filter(r => r.minLvl <= level);
         known.forEach((row, i) => {
           const r = resolveRankForLevel(row, level);

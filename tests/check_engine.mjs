@@ -128,6 +128,25 @@ if (!isMainThread) {
       more('opening with a two-hander', (await swap(big, 'opener')).avg, (await swap(dagger, 'opener')).avg);
       none(problems, 'settings without the right effect');
     }],
+    ['set bonuses, idols and class mechanics that only show in the breakdown', async () => {
+      // The same three pieces of Cadaverous Garb (+10 attack power for 3) with and without belonging to the set
+      const problems = [], slots = ['chest', 'hands', 'waist', 'legs', 'feet', 'shoulders', 'head', 'wrist'];
+      const pieces = slots.map(slot => [slot, catalog[slot].find(i => i.setId === 121)]).filter(([, i]) => i).slice(0, 3); must(pieces.length === 3, 'Cadaverous Garb has lost its set');
+      const plain = loadEngine(pieces.map(([slot, i]) => ({ ...i, id: i.id + 9e6, slot, setId: undefined })));
+      const ap = async (shift) => (await plain.simulate({ ...base, ...rotation('warrior', 'arms', 60), talents: '', iterations: 10, gear: Object.fromEntries(pieces.map(([slot, i]) => [slot, i.id + shift])) })).stats.ap;
+      const bonus = await ap(0) - await ap(9e6); if (Math.abs(bonus - 10) > 0.6) problems.push(`3 pieces of Cadaverous Garb give ${bonus} attack power, not 10`);
+      const upstream = json('tests/upstream_level60.json').cases, mechanics = loadEngine(json('tests/upstream_level60.json').items);
+      const run = async (name, rotationName, change = {}) => { const c = upstream.find(x => x.name === name), pool = mechanics.generateCandidateRotationsForLevel(c.characterClass, c.spec, 60);
+        return (await mechanics.simulate({ ...base, characterClass: c.characterClass, characterRace: c.race, spec: c.spec, level: 60, talents: c.talents, enchants: c.enchants, duration: 180, iterations: 60, target_level_offset: 3, custom_rotation: pool[rotationName], rotation_preset: rotationName, ...change, gear: { ...c.gear, ...change.gear } })).actions; };
+      const hits = (actions, name) => actions.filter(a => a.name.startsWith(name)).reduce((n, a) => n + a.hits_per_sim + a.casts_per_sim, 0), perCast = (actions, name) => { const a = actions.find(x => x.name.startsWith(name)); return a.hits_per_sim / (a.casts_per_sim - a.misses_per_sim); };
+      const cat = await run('Feral Cat Druid', 'feral_bleed_shred', { gear: { relic: 220606 } }), noIdol = await run('Feral Cat Druid', 'feral_bleed_shred', { gear: { relic: 0 } });
+      if (!hits(cat, 'Shifting Power')) problems.push('the cat never uses Shifting Power');
+      if (!(perCast(cat, 'Rip') > perCast(noIdol, 'Rip') + 0.4)) problems.push(`Idol of the Dream does not lengthen Rip: ${perCast(cat, 'Rip')} and ${perCast(noIdol, 'Rip')} ticks`);
+      const tank = await run('Protection Paladin', 'prot_seal_of_fury'); for (const name of ['Retribution Aura', 'Holy Shield (Shieldsworn)', 'Seal of Fury']) if (!hits(tank, name)) problems.push(`the Protection Paladin has no ${name}`);
+      const bolts = async (duration) => (await run('Frost Mage', 'frost_lance_chill', { duration })).filter(a => /^Frostbolt/.test(a.name)).length;
+      const long = await bolts(180), short = await bolts(20); if (!(long > 1 && short === 1)) problems.push(`Frostbolt uses ${long} ranks in 3 minutes and ${short} in 20 seconds; expected several and 1`);
+      none(problems, 'missing effects');
+    }],
     ['every combat stat and an off-hand weapon raise DPS', async () => {
       // Made-up trinkets with a lot of one stat, so that a stat the simulator ignores stands out. Two are worn, against a
       // boss 3 levels higher. Percentages stay within what real items have: the simulator reads crit and hit from 5 up as ratings.

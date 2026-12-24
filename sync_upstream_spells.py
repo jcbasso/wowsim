@@ -401,6 +401,123 @@ def talents(root, ladders):
     return out
 
 
+RAW = re.compile(r'^\t\{ID: (\d+), Name: "(?:[^"\\]|\\.)*"(.*?)(?=^\t\{ID: |\Z|^\})', re.S | re.M)
+
+
+def class_flags(text):
+    m = re.search(r'ClassFlags: core.ClassFlags\{Family: (\d+)(?:, Mask: \[4\]uint32\{([^}]*)\})?', text)
+    words = [0] * 4
+    for i, part in enumerate((m[2] or '').split(',') if m else []):
+        if part.strip():
+            at, value = part.split(':') if ':' in part else (i, part)
+            words[int(at)] = int(value, 0)
+    return (int(m[1]) if m else 0), words
+
+
+CREATURES = {0: 'beast', 1: 'dragonkin', 2: 'demon', 3: 'elemental', 4: 'giant', 5: 'undead', 6: 'humanoid', 8: 'mechanical'}
+SCHOOL_STATS = {2: 'HolySP', 4: 'FireSP', 8: 'NatureSP', 16: 'FrostSP', 32: 'ShadowSP', 64: 'ArcaneSP'}
+RESISTANCES = {4: 'FireResist', 8: 'NatureResist', 16: 'FrostResist', 32: 'ShadowResist', 64: 'ArcaneResist'}
+
+
+def set_bonuses(root, ladders, db):
+    """Item sets: {id: {name, bonuses: {pieces: {stats, versus, mods}}}}. Bonuses that are procs are left out."""
+    raw = {int(m[1]): m[2] for m in RAW.finditer(open(os.path.join(root, 'sim/core/spelldata/spells_auto_gen.go'), encoding='utf8').read())}
+    abilities = {}
+    for cls, text in MAP.items():
+        for item in re.split(r'[|\n]', text):
+            key, ladder, _ = item.split()
+            abilities[key] = class_flags(raw[ladders[cls + '.' + ladder][-1]].split('Effects:')[0])
+        for key, ladder, _, _ in HEALS.get(cls, []):
+            abilities[key] = class_flags(raw[ladders[cls + '.' + ladder][-1]].split('Effects:')[0])
+    abilities['shifting_power'] = class_flags(raw[1322605].split('Effects:')[0])
+    procs = [0]
+
+    def bonus_of(ids):
+        bonus = dict(stats={}, versus=[], mods=[])
+        add = lambda k, v, to=None: (bonus['stats'] if to is None else to).__setitem__(k, r4((bonus['stats'] if to is None else to).get(k, 0) + v))
+        for i in dict.fromkeys(ids):
+            for line in (raw.get(i) or '').split('\n'):
+                aura = re.search(r'Aura: dbcenums\.A_(\w+)', line)
+                if not line.strip().startswith('{ID:') or not aura:
+                    continue
+                aura, v, misc = aura[1], num(line, 'BasePoints'), int(num(line, 'Misc'))
+                if aura == 'MOD_STAT':
+                    for k in (['Str', 'Agi', 'Sta', 'Int', 'Spi'] if misc < 0 else [['Str', 'Agi', 'Sta', 'Int', 'Spi'][misc]]):
+                        add(k, v)
+                elif aura == 'MOD_DAMAGE_DONE':
+                    if misc & 126 == 126:
+                        add('SpellDmg', v)
+                    elif misc in SCHOOL_STATS:
+                        add(SCHOOL_STATS[misc], v)
+                elif aura == 'MOD_HEALING_DONE':
+                    add('Healing', v)
+                elif aura == 'MOD_RATING':
+                    for mask, key, per in ((224, 'Hit', 10), (1792, 'Crit', 14), (8388608, 'Exp', 10)):
+                        if misc & mask:
+                            add(key, v / per)
+                elif aura in ('MOD_HIT_CHANCE', 'MOD_WEAPON_CRIT_PERCENT', 'MOD_SPELL_HIT_CHANCE', 'MOD_SPELL_CRIT_CHANCE', 'MOD_CRIT_PCT'):
+                    # The catalogue has one crit and one hit, so a bonus to spells and weapons counts once
+                    key = 'Hit' if 'HIT' in aura else 'Crit'
+                    bonus['stats'][key] = max(bonus['stats'].get(key, 0), v)
+                elif aura in ('MOD_MELEE_RANGED_HASTE_2', 'MOD_CASTING_SPEED_NOT_STACK'):
+                    bonus['stats']['Haste'] = max(bonus['stats'].get('Haste', 0), v)
+                elif aura == 'MOD_ATTACK_POWER':
+                    add('AP', v)
+                elif aura == 'MOD_POWER_REGEN' and misc == 0:
+                    add('MP5', v)
+                elif aura == 'MOD_SKILL' and misc == 95:
+                    add('Def', v)
+                elif aura in ('MOD_RESISTANCE', 'MOD_ARMOR_NO_MODS'):
+                    if misc & 1:
+                        add('Armor', v)
+                    for bit, key in RESISTANCES.items():
+                        if misc & bit:
+                            add(key, v)
+                elif aura in ('MOD_BLOCK_PERCENT', 'MOD_EXPERTISE'):
+                    add('Block' if 'BLOCK' in aura else 'Exp', v)
+                elif aura in ('MOD_MELEE_ATTACK_POWER_VERSUS', 'MOD_DAMAGE_DONE_CREATURE', 'MOD_FLAT_SPELL_DAMAGE_VERSUS'):
+                    bonus['versus'].append(dict(mobs=[n for b, n in CREATURES.items() if misc >> b & 1], stats={'AP' if 'ATTACK' in aura else 'SpellDmg': r4(v)}))
+                elif (aura, misc) in MODS:
+                    fam, mask = class_flags(line)
+                    hit = [k for k, (f, w) in abilities.items() if f == fam and any(a & b for a, b in zip(mask, w))]
+                    if hit:
+                        bonus['mods'].append([MODS[aura, misc], r4(v), hit])
+                elif 'PROC' in aura:
+                    procs[0] += 1
+        st = bonus['stats']
+        if st.get('SpellDmg') and st.get('SpellDmg') == st.get('Healing'):
+            st['SP'] = st.pop('SpellDmg')
+            st.pop('Healing')
+        return bonus
+
+    used = {i['setId']: i['setName'] for i in db['items'] if i.get('setId')}
+    out = {}
+    for folder in {os.path.dirname(f) for f in glob.glob(os.path.join(root, 'sim/*/*.go')) + glob.glob(os.path.join(root, 'sim/common/*/*.go'))}:
+        code = '\n'.join(re.sub(r'^\s*//.*$', '', open(f, encoding='utf8').read(), flags=re.M) for f in glob.glob(os.path.join(folder, '*.go')) if not f.endswith('_test.go'))
+        named = {m[1]: int(m[2]) for m in re.finditer(r'\b(\w+)\s*=\s*spelldata\.MustFind\((\d+)\)', code)}
+        blocks = [(int(m[1] or m[2]), m[3]) for m in re.finditer(
+            r'(?:NewItemSet\(core\.ItemSet\{\s*ID:\s*(\d+),|New\w*ItemSet\((\d+), )(.*?)(?=^\}\)|^\t\}\))', code, re.S | re.M)]
+        for m in re.finditer(r'^func (\w+)\(id int32, name string\) \*core\.ItemSet \{(.*?)^\}', code, re.S | re.M):
+            body = re.sub(r'^\t', '', m[2], flags=re.M)
+            blocks += [(int(i), body) for i in re.findall(m[1] + r'\((\d+), "', code)]
+        for sid, body in blocks:
+            parts = re.split(r'^\t\t(\d+):', body, flags=re.M)
+            for pieces, text in zip(parts[1::2], parts[2::2]):
+                ids = [int(x) for x in re.findall(r'\b(\d{4,7})\b', text)] + [named[w] for w in re.findall(r'\b\w+\b', text) if w in named]
+                bonus = bonus_of(ids)
+                bonus = {k: v for k, v in bonus.items() if v}
+                if bonus and sid in used:
+                    out.setdefault(sid, dict(name=used[sid], bonuses={}))['bonuses'][int(pieces)] = bonus
+    print(f'{len(out)} of {len(used)} item sets have bonuses the simulator can apply, {procs[0]} set procs left out')
+    # Equipment that changes named abilities: idols, librams, totems and a few others
+    items = {}
+    for i in db['items']:
+        mods = bonus_of([e['buffId'] for e in i.get('itemEffects', []) if e.get('buffId') and 'onUse' not in e and 'proc' not in e])['mods']
+        if mods:
+            items[i['id']] = mods
+    return dict(sorted(out.items())), dict(sorted(items.items()))
+
+
 def talent_ranks(spells, ladders):
     """Level-ranked spells that only exist through a talent, an aspect or a pet."""
     def rows(name, fn):
@@ -679,6 +796,11 @@ def main():
     data += '    // auras = [stat, misc, values]; equip = [item class, subclass mask, slot mask] it needs; cd / dur = activated ability\n'
     data += '    const TALENT_EFFECTS = {\n' + ',\n'.join(
         f'      {c}: {{\n' + ',\n'.join('        ' + n + ': ' + json.dumps(r) for n, r in rows.items()) + '\n      }' for c, rows in talents(root, ladders).items()) + '\n    };\n'
+    data += '    // Item sets: bonuses = { pieces: { stats, versus: [creature types and stats], mods: [field, value, abilities] } }\n'
+    sets, item_mods = set_bonuses(root, ladders, db)
+    data += '    const SET_BONUSES = {\n' + ',\n'.join(f'      {k}: ' + json.dumps(v) for k, v in sets.items()) + '\n    };\n'
+    data += '    // Equipment that changes named abilities, in the same form\n'
+    data += '    const ITEM_SPELL_MODS = {\n' + ',\n'.join(f'      {k}: ' + json.dumps(v) for k, v in item_mods.items()) + '\n    };\n'
     data += '    const MANA_RECOVERY = {\n' + ',\n'.join(
         f'      {k}: ' + ('[\n' + ',\n'.join('        ' + js(x) for x in v) + '\n      ]' if isinstance(v, list) else js(v))
         for k, v in mana_recovery(spells, db, ladders).items()) + '\n    };\n    // </upstream-stats>\n'

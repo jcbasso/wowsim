@@ -171,6 +171,8 @@ def catalog_rows(root, wanted):
                    isUnique=bool(it.get('unique')), limitCategory=it.get('limitCategory'), notTank=False, isBoP=it.get('bindType') == 1,
                    isBoE=it.get('bindType') == 2, classAllowlist=it.get('classAllowlist'), raceMask=None, factionRestriction=it.get('factionRestriction'),
                    requiredProfessionName=None, requiredProfessionSkill=None, craftedProfession=src.get('prof'), craftedSkill=src.get('skill'))
+        if it.get('setId'):
+            row['setId'] = it['setId']
         if situational_of(sc):
             row['situational'] = situational_of(sc)
         yield slots, row
@@ -194,9 +196,10 @@ def main():
                 continue
             if refresh(mine, theirs):
                 changed.add(mine['id'])
-            mine.pop('situational', None)
-            if 'situational' in theirs:
-                mine['situational'] = theirs['situational']
+            for key in ('situational', 'setId'):
+                mine.pop(key, None)
+                if key in theirs:
+                    mine[key] = theirs[key]
     print(f'{len(changed)} items updated, {sum("situational" in r for r in current.values())} with situational bonuses')
     with open(CATALOG, 'w', encoding='utf8', newline='') as f:
         f.write(json.dumps(catalog, ensure_ascii=False))

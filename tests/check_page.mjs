@@ -24,6 +24,8 @@ async function settle(p, ms = 60000) { // wait until no simulation has run for h
 async function visit(options) { const p = await browser.page(options); await p.open(site.url); await settle(p); return p; }
 const choose = (p, id, value) => p.run((id, value) => { const e = document.getElementById(id); e.value = value; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }, id, value);
 const dps = (p) => p.run(`parseFloat(document.getElementById('res-dps').innerText.replace(/,/g, ''))`);
+// The shown result comes from 200 fights and varies by a few percent. This one is precise enough to compare gear.
+const precise = (p) => p.run(async () => +primaryMetric(await simulateCombatInBrowser({ ...buildSimRequest(), iterations: 2000 })).toFixed(1));
 const text = (p, selector) => p.run((s) => document.querySelector(s)?.innerText || '', selector);
 const tab = async (p, name) => { await p.click('#btn-build-' + name); await sleep(250); };
 const warrior60 = async (p) => { await choose(p, 'cfg-active-class', 'warrior'); await choose(p, 'cfg-level', 60); await settle(p); };
@@ -41,13 +43,13 @@ async function classes(names) {
       await sleep(500); await settle(p);
       for (const spec of specs[name]) { await p.click('#spec-btn-' + spec); await settle(p); must(await p.run('currentCharacterSpec') === spec, `the ${spec} button did not switch spec`); }
       await p.click('#spec-btn-' + specs[name][0]); await settle(p);
-      const before = await dps(p);
+      const before = await precise(p);
       await autoBuild(p);
       const now = await p.run(() => ({
         gear: Object.values(currentGear).filter(Boolean).length, scenarios: suiteResultsData?.results?.length || 0, over: Object.entries(currentGear).filter(([, id]) => id).filter(([slot, id]) => Object.values(catalog).flat().find(i => i.id === id)?.reqLvl > getCurrentPlayerLevel()).map(([s]) => s),
         spent: getTotalSpentPoints(), bad: JSON.stringify(suiteResultsData?.results || []).match(/NaN|undefined|Infinity/)?.[0]
       }));
-      const after = await dps(p);
+      const after = await precise(p);
       must(now.gear >= (level >= 20 ? 12 : 6), `Auto-Build equipped only ${now.gear} items`);
       must(!now.over.length, `Auto-Build equipped items above level ${level} in ${now.over}`);
       must(now.scenarios === 12, `${now.scenarios} of 12 scenarios have a result`);
@@ -264,7 +266,7 @@ const ux = [
 ];
 // One failure must not make the next steps fail too: close whatever it left open
 const fresh = (checks) => checks.map(([name, check]) => [name, async () => {
-  if (main) await main.run(() => { document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open')); document.querySelectorAll('dialog[open]').forEach(d => d.close()); });
+  if (main) await main.run(() => { document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open')); document.querySelectorAll('dialog[open]').forEach(d => d.close()); toggleBuildSubPanel('gear'); });
   return check();
 }]);
 const speed = Object.entries({
@@ -275,8 +277,8 @@ const speed = Object.entries({
 
 // --only <text>: just the feature steps whose name contains the text, for use while building
 const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1].toLowerCase() : '';
-if (!only) {
-job('desktop', () => inspect(1440, 900)); job('phone', () => inspect(390, 844, true)); job('tablet', () => inspect(768, 1024));
+if (!only) { job('desktop', () => inspect(1440, 900)); job('phone', () => inspect(390, 844, true)); job('tablet', () => inspect(768, 1024)); }
+if (!only || 'all classes and specs'.includes(only)) {
 job('class 1', () => classes([['warrior', 60], ['mage', 60], ['rogue', 19]])); job('class 2', () => classes([['paladin', 60], ['priest', 60], ['hunter', 35]])); job('class 3', () => classes([['shaman', 60], ['warlock', 60], ['druid', 45]]));
 }
 let failed = 0;
