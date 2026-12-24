@@ -70,6 +70,8 @@ export async function launch() {
       await Promise.all(['Runtime', 'Page', 'Network'].map(d => call(d + '.enable')));
       const size = (w, h, m = false) => call('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: m });
       await size(width, height, mobile);
+      // Returning visitors do not get the tour. The check for the tour itself removes this mark.
+      await call('Page.addScriptToEvaluateOnNewDocument', { source: `try { if (!sessionStorage.firstVisit) localStorage.setItem('wowsim_tour_seen_v1', '1'); } catch (e) {}` });
       const page = {
         errors, failed, size,
         // Runs an expression or a function in the page and returns its value

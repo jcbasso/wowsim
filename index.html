@@ -6369,6 +6369,9 @@
           <button id="btn-open-armory" type="button" class="ws-nav-action" style="border-color:rgba(59,130,246,0.5);color:#93c5fd;" onclick="openArmoryImportModal()" title="Import WoW Forever Character">
             <i class="fa-solid fa-file-import"></i> Import
           </button>
+          <button id="btn-open-compare" type="button" class="ws-nav-action" onclick="openCompareModal()" title="Compare gear and stats by simulating them">
+            <i class="fa-solid fa-scale-balanced"></i> Compare
+          </button>
           <button id="btn-open-simlab" type="button" class="ws-nav-action" onclick="openSimLabDialog()" title="Open SimLab Combat Log Validator">
             <i class="fa-solid fa-flask"></i> SimLab
           </button>
@@ -6436,8 +6439,11 @@
                   <span id="ws-gear-kpi-ilvl" class="wow-pd-kpi-pill gold">Avg iLvl --</span>
                   <span id="ws-gear-kpi-enc" class="wow-pd-kpi-pill">Enchants --/--</span>
                   <div class="dropdown-wrapper">
-                    <button class="btn btn-secondary btn-sm" onclick="toggleGearActionsMenu(event)">Actions ▾</button>
+                    <button id="btn-gear-actions" class="btn btn-secondary btn-sm" onclick="toggleGearActionsMenu(event)">Actions ▾</button>
                     <div class="dropdown-menu" id="gear-actions-menu">
+                      <div class="dropdown-item" onclick="openCompareModal(); closeGearActionsMenu();">🔬 Compare Gear &amp; Stats</div>
+                      <div class="dropdown-item" onclick="startTour(); closeGearActionsMenu();">👋 Show the Tour</div>
+                      <div class="dropdown-divider"></div>
                       <div class="dropdown-item" onclick="autoEquipLevelingBiS(); closeGearActionsMenu();">⚡ Equip BiS Gear Only</div>
                       <div class="dropdown-item" onclick="autoEnchantAllSlots(); closeGearActionsMenu();">✨ Equip BiS Enchants Only</div>
                       <div class="dropdown-divider"></div>
@@ -12328,6 +12334,7 @@
       } finally {
         isInitializing = false;
       }
+      startTourOnFirstVisit();
     }
 
     // --- WORKBENCH TABS ---
@@ -16873,6 +16880,7 @@
       if (e.key !== 'Escape') return;
       const armory = document.getElementById('armory-import-modal');
       if (armory && getComputedStyle(armory).display !== 'none') return closeArmoryImportModal();
+      if (document.getElementById('tour-card').style.display !== 'none') return endTour();
       const open = [...document.querySelectorAll('.modal-overlay.open')].pop();
       if (open) open.querySelector('.modal-close').click();
       else if (typeof wsToggleMobileSidebar === 'function') wsToggleMobileSidebar(false);
@@ -21657,14 +21665,10 @@
       }, 200);
     }
 
-    async function runSimulation(onProgress) {
-      clearTimeout(_refreshTimer);
-      const thisRun = ++_simRun;
-      const btn = document.getElementById('btn-simulate');
-      const btnText = document.getElementById('btn-text');
-
+    // The current character and settings as the simulator takes them
+    function buildSimRequest() {
       const wsEncCfg = (typeof wsGetEncounterAndExtraSettings === 'function') ? wsGetEncounterAndExtraSettings() : {};
-      const reqBody = {
+      return {
         characterClass: activeCharacterClass,
         characterRace: activeCharacterRace,
         spec: currentCharacterSpec,
@@ -21690,6 +21694,214 @@
         enchants: currentEnchants,
         buffs: activeBuffs || {}
       };
+    }
+
+    // --- COMPARE: gear candidates and stat sweeps, on the current character and settings ---
+    let _compareRun = 0; // a newer run, or closing the dialog, stops the one in progress
+    const compareSim = (changes = {}) => simulateCombatInBrowser({ ...buildSimRequest(), seed: 42, fastMode: true, ...changes }, catalog, enchantsCatalog, buffsCatalog);
+    function primaryMetric(res) {
+      const role = getActiveCharacterRoleMode();
+      if (role === 'tank' && res.tank && res.tank.tps > 0) return res.tank.tps;
+      if (role === 'healer' && res.healing && res.healing.primary_hps > 0) return res.healing.primary_hps;
+      return res.dps.avg;
+    }
+    const primaryUnitName = () => ({ tank: 'TPS', healer: 'HPS' }[getActiveCharacterRoleMode()] || 'DPS');
+    const SLOT_NAMES = { head: 'Head', neck: 'Neck', shoulders: 'Shoulders', back: 'Back', chest: 'Chest', wrist: 'Wrist', hands: 'Hands', waist: 'Waist', legs: 'Legs', feet: 'Feet', ring1: 'Ring 1', ring2: 'Ring 2', trinket1: 'Trinket 1', trinket2: 'Trinket 2', mainhand: 'Main hand', offhand: 'Off hand', relic: 'Ranged / Relic' };
+
+    function openCompareModal(tab = 'gear') {
+      const slots = document.getElementById('cmp-slot');
+      if (slots.options.length === 1) for (const k in SLOT_NAMES) slots.add(new Option(SLOT_NAMES[k], k));
+      document.getElementById('cmp-source').options[1].disabled = !getAllOwnedItemIdsSet().size;
+      if (!getAllOwnedItemIdsSet().size) document.getElementById('cmp-source').value = 'best';
+      const stats = document.getElementById('sweep-stat'), caster = ['mage', 'priest', 'warlock'].includes(activeCharacterClass) || ['elemental', 'balance', 'resto', 'holy'].includes(currentCharacterSpec);
+      const list = caster ? ['SP', 'Healing', 'Int', 'Spi', 'Crit', 'Hit', 'Haste', 'MP5', 'Sta'] : ['Str', 'Agi', 'AP', 'Crit', 'Hit', 'Haste', 'Sta', 'Armor', 'Def', 'SP', 'Int'];
+      const chosen = stats.value; stats.replaceChildren(...list.map(k => new Option(SWEEP_STATS[k][0], k))); if (list.includes(chosen)) stats.value = chosen;
+      setSweepRange();
+      showCompareTab(tab);
+      document.getElementById('compare-modal').classList.add('open');
+    }
+    function closeCompareModal() {
+      _compareRun++;
+      document.getElementById('compare-modal').classList.remove('open');
+      document.getElementById('cmp-run').disabled = document.getElementById('sweep-run').disabled = false;
+    }
+    function showCompareTab(tab) {
+      for (const t of ['gear', 'sweep']) {
+        document.getElementById('cmp-' + t).style.display = t === tab ? '' : 'none';
+        document.getElementById('cmp-tab-' + t).classList.toggle('active', t === tab);
+        document.getElementById('cmp-tab-' + t).setAttribute('aria-selected', t === tab);
+      }
+    }
+
+    // The gear that results from putting an item in a slot, or null if it cannot be worn there
+    function gearWith(gear, slot, item) {
+      const next = { ...gear, [slot]: item.id }, partner = { ring1: 'ring2', ring2: 'ring1', trinket1: 'trinket2', trinket2: 'trinket1', mainhand: 'offhand', offhand: 'mainhand' }[slot];
+      const other = partner && catalog[getCatalogSlotName(partner)].find(i => i.id === gear[partner]);
+      if (other && (other.id === item.id || other.name === item.name) && (isUniqueItem(item) || !slot.endsWith('hand'))) return null;
+      if (slot === 'mainhand' && item.is2H) next.offhand = 0;
+      if (slot === 'offhand') {
+        if (other && other.is2H) return null;
+        if (item.itemClass === 2 && !(DUAL_WIELD_LEVEL_BY_CLASS[WOW_CLASS_IDS[activeCharacterClass]] <= getCurrentPlayerLevel())) return null;
+      }
+      return next;
+    }
+    function compareCandidates(slots, source, count) {
+      const lvl = getCurrentPlayerLevel(), owned = source === 'owned' ? getAllOwnedItemIdsSet() : null, out = [];
+      for (const slot of slots) {
+        const scored = [];
+        for (const item of catalog[getCatalogSlotName(slot)] || []) {
+          if (!item.id || item.id === currentGear[slot] || (owned && !owned.has(item.id))) continue;
+          const sc = calculateItemScore(item, lvl, { slotContext: slot });
+          if (sc.isOverlevel || sc.isUnobtainableForChar || sc.isProfessionIneligible || (!owned && (sc.isFilteredOutBySource || sc.score <= 0))) continue;
+          const gear = gearWith(currentGear, slot, item);
+          if (gear) scored.push({ slot, item, gear, score: sc.score });
+        }
+        out.push(...scored.sort((a, b) => b.score - a.score).slice(0, owned ? 50 : count));
+      }
+      return out;
+    }
+    const compareError = (res) => (res.dps.avg > 0 ? res.dps.stdev / res.dps.avg : 0) / Math.sqrt(res.iterations || 1); // relative
+
+    async function runGearComparison() {
+      const run = ++_compareRun, stopped = () => run !== _compareRun;
+      const btn = document.getElementById('cmp-run'), status = document.getElementById('cmp-status'), out = document.getElementById('cmp-results');
+      const slot = document.getElementById('cmp-slot').value, unit = primaryUnitName();
+      btn.disabled = true; out.innerHTML = '';
+      try {
+        const list = compareCandidates(slot === 'all' ? Object.keys(SLOT_NAMES) : [slot], document.getElementById('cmp-source').value, +document.getElementById('cmp-count').value);
+        if (!list.length) { status.innerText = 'No candidates for this choice. Check the level and the source filters on the Gear tab.'; return; }
+        const quick = { iterations: 100 }, exact = { iterations: 600 };
+        const start = primaryMetric(await compareSim(quick));
+        for (let i = 0; i < list.length; i++) {
+          if (stopped()) return;
+          status.innerText = `Simulating ${i + 1} of ${list.length}: ${list[i].item.name}`;
+          list[i].value = primaryMetric(await compareSim({ ...quick, gear: list[i].gear })) - start;
+        }
+        // The promising ones again, with more fights
+        const top = list.sort((a, b) => b.value - a.value).slice(0, 12), base = await compareSim(exact), before = primaryMetric(base);
+        for (let i = 0; i < top.length; i++) {
+          if (stopped()) return;
+          status.innerText = `Checking the best ones again, ${i + 1} of ${top.length}`;
+          const res = await compareSim({ ...exact, gear: top[i].gear });
+          top[i].gain = primaryMetric(res) - before;
+          top[i].error = 2 * before * Math.hypot(compareError(base), compareError(res));
+        }
+        top.sort((a, b) => b.gain - a.gain);
+        // Together: add the best of each slot, keeping only what still helps
+        let gear = { ...currentGear }, value = before; const kept = [];
+        for (const c of top.filter(c => c.gain > c.error)) {
+          if (stopped()) return;
+          if (kept.some(k => k.slot === c.slot || (k.item.is2H && c.slot === 'offhand') || (c.item.is2H && k.slot === 'offhand'))) continue;
+          const tryGear = gearWith(gear, c.slot, c.item);
+          if (!tryGear) continue;
+          const v = primaryMetric(await compareSim({ ...exact, gear: tryGear }));
+          if (v > value) { gear = tryGear; value = v; kept.push(c); }
+        }
+        if (stopped()) return;
+        status.innerText = `Now: ${before.toFixed(1)} ${unit}. ${list.length} items simulated.`;
+        const row = (c, i) => {
+          const sure = Math.abs(c.gain) > c.error, pct = 100 * c.gain / Math.max(before, 0.01);
+          return `<div class="cmp-item"><img alt="" src="https://wow.zamimg.com/images/wow/icons/large/${c.item.icon}.jpg">
+            <div><span class="ws-slot-name ${c.item.quality}">${c.item.name}</span><small>${SLOT_NAMES[c.slot]} · ${c.item.sourceLabel || 'Unknown source'}</small></div>
+            <div class="cmp-gain ${sure ? (c.gain < 0 ? 'down' : '') : 'even'}">${c.gain >= 0 ? '+' : ''}${c.gain.toFixed(1)} ${unit}<small>${sure ? `${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%` : 'too close to call'}</small></div>
+            <button type="button" class="chip" onclick="equipCompared(${i})" aria-label="Equip ${c.item.name}">Equip</button></div>`;
+        };
+        _compared = { top, together: gear };
+        out.innerHTML = (kept.length > 1 ? `<div class="cmp-best"><span><strong>${kept.length} together: +${(value - before).toFixed(1)} ${unit}</strong> (${kept.map(k => k.item.name).join(', ')})</span><button type="button" class="chip" onclick="equipCompared(-1)">Equip all</button></div>` : '') + top.map(row).join('');
+      } catch (e) {
+        console.error('Comparison failed:', e);
+        status.innerText = 'The comparison failed: ' + e.message;
+      } finally { if (!stopped()) btn.disabled = false; }
+    }
+    let _compared = null;
+    function equipCompared(i) {
+      currentGear = { ...(i < 0 ? _compared.together : _compared.top[i].gear) };
+      closeCompareModal();
+      renderGearSlots();
+      onSettingChanged();
+    }
+
+    // [name, default range, unit]
+    const SWEEP_STATS = { Str: ['Strength', 50, ''], Agi: ['Agility', 50, ''], Sta: ['Stamina', 50, ''], Int: ['Intellect', 50, ''], Spi: ['Spirit', 50, ''], AP: ['Attack power', 100, ''], SP: ['Spell power', 100, ''], Healing: ['Healing', 150, ''], Crit: ['Crit', 10, '%'], Hit: ['Hit', 10, '%'], Haste: ['Haste', 20, '%'], MP5: ['Mana per 5 s', 30, ''], Armor: ['Armor', 1000, ''], Def: ['Defense', 40, ''] };
+    function setSweepRange() { document.getElementById('sweep-range').value = SWEEP_STATS[document.getElementById('sweep-stat').value][1]; }
+    async function runStatSweep() {
+      const run = ++_compareRun, stopped = () => run !== _compareRun;
+      const btn = document.getElementById('sweep-run'), status = document.getElementById('sweep-status'), stat = document.getElementById('sweep-stat').value;
+      const [name, , pct] = SWEEP_STATS[stat], range = Math.min(1000, Math.max(1, +document.getElementById('sweep-range').value || SWEEP_STATS[stat][1])), unit = primaryUnitName();
+      btn.disabled = true;
+      try {
+        const points = [];
+        for (let i = -5; i <= 5; i++) {
+          if (stopped()) return;
+          status.innerText = `Simulating step ${i + 6} of 11`;
+          const x = Math.round(range * i / 5 * 10) / 10, res = await compareSim({ iterations: 400, bonusStats: { [stat]: x } }), y = primaryMetric(res);
+          points.push({ x, y, e: 2 * y * compareError(res) });
+        }
+        if (stopped()) return;
+        const [lo, mid, hi] = [points[0], points[5], points[10]], each = (hi.y - lo.y) / (hi.x - lo.x), noise = Math.hypot(lo.e, hi.e);
+        status.innerText = Math.abs(hi.y - lo.y) <= noise ? `${name} makes no measurable difference to your ${unit} in this range.`
+          : `Each ${pct ? '1% ' : 'point of '}${name.toLowerCase()} is worth about ${each.toFixed(2)} ${unit}. Less of it: ${((mid.y - lo.y) / (mid.x - lo.x)).toFixed(2)} each. More of it: ${((hi.y - mid.y) / (hi.x - mid.x)).toFixed(2)} each.`;
+        drawSweep(points, `Change in ${name.toLowerCase()}${pct ? ' (%)' : ''}`, unit);
+      } catch (e) {
+        console.error('Stat sweep failed:', e);
+        status.innerText = 'The sweep failed: ' + e.message;
+      } finally { if (!stopped()) btn.disabled = false; }
+    }
+    function drawSweep(points, xName, unit) {
+      const W = 640, H = 300, L = 62, R = 16, T = 26, B = 46;
+      let lo = Math.min(...points.map(p => p.y - p.e)), hi = Math.max(...points.map(p => p.y + p.e)); if (hi - lo < 1) { lo -= 1; hi += 1; }
+      const x = (v) => L + (v - points[0].x) / (points[10].x - points[0].x) * (W - L - R), y = (v) => H - B - (v - lo) / (hi - lo) * (H - T - B);
+      const path = (f) => points.map((p, i) => `${i ? 'L' : 'M'}${x(p.x).toFixed(1)},${y(f(p)).toFixed(1)}`).join('');
+      const band = path(p => p.y + p.e) + points.slice().reverse().map(p => `L${x(p.x).toFixed(1)},${y(p.y - p.e).toFixed(1)}`).join('') + 'Z';
+      const ticks = [0, 1, 2, 3, 4].map(i => lo + (hi - lo) * i / 4);
+      document.getElementById('sweep-chart').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${unit} at each step">
+        ${ticks.map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(148,163,184,0.16)"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v.toFixed(hi - lo < 8 ? 1 : 0)}</text>`).join('')}
+        <line x1="${x(0)}" x2="${x(0)}" y1="${T}" y2="${H - B}" stroke="#94a3b8" stroke-dasharray="4 4"/>
+        <path d="${band}" fill="rgba(96,165,250,0.18)"/><path d="${path(p => p.y)}" fill="none" stroke="#60a5fa" stroke-width="2"/>
+        ${points.map((p, i) => `<circle cx="${x(p.x)}" cy="${y(p.y)}" r="4" fill="#60a5fa"><title>${p.x > 0 ? '+' : ''}${p.x}: ${p.y.toFixed(1)} ${unit}</title></circle>${i % 2 ? '' : `<text x="${x(p.x)}" y="${H - B + 18}" text-anchor="middle">${p.x > 0 ? '+' : ''}${p.x}</text>`}`).join('')}
+        <text x="${L}" y="14">${unit}</text><text x="${(L + W - R) / 2}" y="${H - 6}" text-anchor="middle">${xName}</text></svg>`;
+    }
+
+    // --- FIRST-VISIT TOUR ---
+    const TOUR_KEY = 'wowsim_tour_seen_v1';
+    const TOUR = [
+      ['#cfg-active-class, .ws-mobile-topbar .ws-mob-icon-btn', 'Start with your character', 'Choose class, race and level here, or press Import to load your real character from the armory.'],
+      ['.ws-quick-icon-btn.gold', 'Get the best gear for your level', 'BiS picks gear, enchants, talents and rotation for the level you chose.'],
+      ['#btn-simulate, .ws-mob-icon-btn.primary', 'Simulate', 'Runs the fight a few hundred times. Changing gear or talents updates the result by itself.'],
+      ['#btn-gear-subview-roadmap', 'Plan your upgrades', 'The roadmap lists which items to get next and at what level.'],
+      ['#btn-open-compare, #btn-gear-actions', 'Compare', 'Find out which item or stat really helps your character most.']
+    ];
+    let _tourStep = -1;
+    function startTour() { _tourStep = -1; toggleBuildSubPanel('gear'); nextTourStep(); }
+    function nextTourStep() {
+      const seen = (sel) => [...document.querySelectorAll(sel)].find(e => { const b = e.getBoundingClientRect(); return e.checkVisibility() && b.width && b.right > 0 && b.left < innerWidth; });
+      do _tourStep++; while (_tourStep < TOUR.length && !seen(TOUR[_tourStep][0])); // steps hidden on a phone are skipped
+      if (_tourStep >= TOUR.length) return endTour();
+      const [sel, title, text] = TOUR[_tourStep], target = seen(sel), card = document.getElementById('tour-card'), ring = document.getElementById('tour-ring');
+      target.scrollIntoView({ block: 'center' });
+      const b = target.getBoundingClientRect();
+      document.getElementById('tour-title').innerText = title; document.getElementById('tour-text').innerText = text;
+      document.getElementById('tour-count').innerText = `${_tourStep + 1} of ${TOUR.length}`;
+      document.getElementById('tour-next').innerText = _tourStep === TOUR.length - 1 ? 'Done' : 'Next';
+      Object.assign(ring.style, { display: 'block', left: b.left - 5 + 'px', top: b.top - 5 + 'px', width: b.width + 6 + 'px', height: b.height + 6 + 'px' });
+      card.style.display = 'block';
+      const below = b.bottom + 14 + card.offsetHeight < innerHeight;
+      card.style.top = Math.max(12, below ? b.bottom + 14 : b.top - 14 - card.offsetHeight) + 'px';
+      card.style.left = Math.max(12, Math.min(b.left, innerWidth - card.offsetWidth - 12)) + 'px';
+    }
+    function endTour() {
+      document.getElementById('tour-card').style.display = document.getElementById('tour-ring').style.display = 'none';
+      try { localStorage.setItem(TOUR_KEY, '1'); } catch (e) {}
+    }
+    function startTourOnFirstVisit() { try { if (!localStorage.getItem(TOUR_KEY)) startTour(); } catch (e) {} }
+
+    async function runSimulation(onProgress) {
+      clearTimeout(_refreshTimer);
+      const thisRun = ++_simRun;
+      const btn = document.getElementById('btn-simulate');
+      const btnText = document.getElementById('btn-text');
+
+      const reqBody = buildSimRequest();
 
       // Monte Carlo simulation runs fresh iterations on every click
       const simKey = `wowsim_last_result_${reqBody.level}_${reqBody.characterRace}_${reqBody.imbue}_${reqBody.talents}_${reqBody.rotation_preset}_${reqBody.duration}_${reqBody.iterations}`;
@@ -26101,6 +26313,81 @@
 
     window.addEventListener('DOMContentLoaded', init);
   </script>
+
+  <!-- COMPARE GEAR AND STAT SWEEPS -->
+  <div class="modal-overlay" id="compare-modal" onclick="if (event.target === this) closeCompareModal()">
+    <div class="modal-box" style="max-width: 860px;" role="dialog" aria-label="Compare gear and stats">
+      <div class="modal-header">
+        <h3 style="color: var(--gold-bright);">🔬 Compare</h3>
+        <button class="modal-close" onclick="closeCompareModal()" aria-label="Close">✕</button>
+      </div>
+      <div style="padding: 14px 18px; overflow-y: auto;">
+        <div class="cmp-tabs" role="tablist">
+          <button type="button" class="chip" role="tab" id="cmp-tab-gear" onclick="showCompareTab('gear')">Compare gear</button>
+          <button type="button" class="chip" role="tab" id="cmp-tab-sweep" onclick="showCompareTab('sweep')">Stat sweep</button>
+        </div>
+
+        <div id="cmp-gear">
+          <p class="cmp-help">Simulates your character once with each candidate item, everything else unchanged, and lists the real gains. Then it tries the best ones together.</p>
+          <div class="cmp-row">
+            <label>Slots <select id="cmp-slot"><option value="all">All slots</option></select></label>
+            <label>Candidates <select id="cmp-source"><option value="best">Best scored items</option><option value="owned">Items I own (imported)</option></select></label>
+            <label>Per slot <select id="cmp-count"><option>3</option><option selected>5</option><option>10</option><option>20</option></select></label>
+            <button type="button" class="btn-sim cmp-go" id="cmp-run" onclick="runGearComparison()">Compare</button>
+          </div>
+          <div id="cmp-status" class="cmp-help" role="status"></div>
+          <div id="cmp-results"></div>
+        </div>
+
+        <div id="cmp-sweep" style="display: none;">
+          <p class="cmp-help">Adds and removes one stat in steps, to show how much it is worth and where it stops helping.</p>
+          <div class="cmp-row">
+            <label>Stat <select id="sweep-stat" onchange="setSweepRange()"></select></label>
+            <label>Up to +/- <input type="number" id="sweep-range" min="1" max="1000" value="50"></label>
+            <button type="button" class="btn-sim cmp-go" id="sweep-run" onclick="runStatSweep()">Run sweep</button>
+          </div>
+          <div id="sweep-status" class="cmp-help" role="status"></div>
+          <div id="sweep-chart"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FIRST-VISIT TOUR -->
+  <div id="tour-ring" aria-hidden="true"></div>
+  <div id="tour-card" role="dialog" aria-label="Tour of the simulator" style="display: none;">
+    <strong id="tour-title"></strong>
+    <p id="tour-text"></p>
+    <div class="tour-buttons">
+      <span id="tour-count"></span>
+      <button type="button" class="chip" onclick="endTour()">Skip</button>
+      <button type="button" class="btn-sim" id="tour-next" onclick="nextTourStep()">Next</button>
+    </div>
+  </div>
+
+  <style>
+    .cmp-tabs { display: flex; gap: 8px; margin-bottom: 10px; }
+    .cmp-help { font-size: 0.8rem; color: #a8b5c8; line-height: 1.5; margin: 6px 0 10px; }
+    .cmp-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+    .cmp-row label { display: flex; flex-direction: column; gap: 4px; font-size: 0.74rem; font-weight: 700; color: #cbd5e1; }
+    .cmp-row select, .cmp-row input { background: #0b0e14; border: 1px solid #334155; color: #f8fafc; border-radius: 6px; padding: 7px 8px; font-size: 0.84rem; min-width: 90px; max-width: 220px; }
+    .cmp-go { padding: 8px 16px; font-size: 0.84rem; min-height: 34px; }
+    .cmp-item { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 7px 0; border-bottom: 1px solid rgba(148, 163, 184, 0.14); font-size: 0.82rem; }
+    .cmp-item img { width: 30px; height: 30px; border-radius: 4px; }
+    .cmp-item small { display: block; color: #a8b5c8; font-size: 0.72rem; }
+    .cmp-gain { text-align: right; font-weight: 700; color: #4ade80; white-space: nowrap; }
+    .cmp-gain.down { color: #f87171; }
+    .cmp-gain.even { color: #cbd5e1; }
+    .cmp-best { margin: 12px 0; padding: 10px 12px; border: 1px solid rgba(74, 222, 128, 0.45); border-radius: 8px; background: rgba(20, 83, 45, 0.25); font-size: 0.84rem; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+    #sweep-chart svg { width: 100%; height: auto; display: block; }
+    #sweep-chart text { fill: #a8b5c8; font-size: 12px; }
+    #tour-ring { display: none; position: fixed; z-index: 10000; pointer-events: none; border: 2px solid #fbbf24; border-radius: 8px; box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.25); }
+    #tour-card { position: fixed; z-index: 10001; width: min(320px, calc(100vw - 24px)); background: #111622; border: 1px solid #fbbf24; border-radius: 10px; padding: 14px; color: #e2e8f0; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.7); font-size: 0.84rem; }
+    #tour-card p { margin: 6px 0 12px; line-height: 1.5; color: #cbd5e1; }
+    .tour-buttons { display: flex; gap: 8px; align-items: center; justify-content: flex-end; }
+    #tour-count { margin-right: auto; color: #a8b5c8; font-size: 0.74rem; }
+    #tour-next { padding: 6px 14px; }
+  </style>
 
   <!-- WOW FOREVER PATCH NOTES MODAL -->
   <div class="modal-overlay" id="patch-notes-modal" onclick="closePatchNotesModal(event)">

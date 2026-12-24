@@ -26,6 +26,7 @@ const choose = (p, id, value) => p.run((id, value) => { const e = document.getEl
 const dps = (p) => p.run(`parseFloat(document.getElementById('res-dps').innerText.replace(/,/g, ''))`);
 const text = (p, selector) => p.run((s) => document.querySelector(s)?.innerText || '', selector);
 const tab = async (p, name) => { await p.click('#btn-build-' + name); await sleep(250); };
+const warrior60 = async (p) => { await choose(p, 'cfg-active-class', 'warrior'); await choose(p, 'cfg-level', 60); await settle(p); };
 const noErrors = (p) => none(p.errors, 'errors in the browser console');
 async function autoBuild(p) { await p.click('.ws-quick-icon-btn.gold'); await sleep(400); await settle(p); }
 
@@ -162,6 +163,28 @@ const features = [
     none(wrong, `differences (${got.message})`); noErrors(p); await p.close();
     return `level ${c.level} ${c.class}`;
   }],
+  ['compare gear: finds real upgrades and equips them', async () => {
+    const p = main; await warrior60(p); await autoBuild(p); await p.run(`currentGear.mainhand = 0; currentGear.chest = 0; renderGearSlots(); onSettingChanged()`); await settle(p); const before = await dps(p);
+    await p.click('#btn-open-compare'); await choose(p, 'cmp-count', 3); await p.click('#cmp-run'); await p.until(`!document.getElementById('cmp-run').disabled`, 'the comparison', 90000);
+    const rows = await p.run(`_compared.top.map(c => ({ slot: c.slot, gain: c.gain, name: c.item.name }))`), result = await text(p, '#cmp-status');
+    must(rows.length >= 5, `only ${rows.length} results: ${result}`); must(rows[0].slot === 'mainhand' && rows[0].gain > before * 0.2, `an empty main hand should be the largest upgrade, not ${JSON.stringify(rows[0])}`);
+    await p.click('#cmp-results .cmp-item button'); await settle(p); const after = await dps(p);
+    must(Math.abs(after - before - rows[0].gain) < 0.12 * after, `predicted +${rows[0].gain.toFixed(1)}, the page went from ${before} to ${after}`); noErrors(p);
+    return `${rows[0].name} +${rows[0].gain.toFixed(0)}`;
+  }],
+  ['stat sweep: attack power helps, stamina does not', async () => {
+    const p = main; await warrior60(p); await autoBuild(p); const result = {};
+    for (const stat of ['AP', 'Sta']) { await p.run(`openCompareModal('sweep')`); await choose(p, 'sweep-stat', stat); await p.click('#sweep-run'); await p.until(`!document.getElementById('sweep-run').disabled`, 'the sweep'); result[stat] = await text(p, '#sweep-status'); }
+    must(/Each point of attack power is worth about 0\.[1-9]/.test(result.AP), result.AP); must(/no measurable difference/.test(result.Sta), result.Sta);
+    must(await p.run(`document.querySelectorAll('#sweep-chart circle').length`) === 11, 'the chart does not have 11 points'); await p.key('Escape'); noErrors(p); return result.AP.split('.  ')[0].slice(0, 60);
+  }],
+  ['first visit: the tour shows once and can be skipped or finished', async () => {
+    const p = await visit({ width: 390, height: 844, mobile: true });
+    await p.run(`sessionStorage.firstVisit = '1'; localStorage.removeItem('wowsim_tour_seen_v1')`); await p.open(site.url);
+    const shown = () => p.run(`document.getElementById('tour-card').checkVisibility()`);
+    must(await shown(), 'no tour on the first visit'); let steps = 0; while (await shown() && steps < 9) { must(await p.run(() => { const b = document.getElementById('tour-card').getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth && b.top >= 0 && b.bottom <= innerHeight; }), 'the tour card is partly off the screen'); await p.click('#tour-next'); steps++; await sleep(100); }
+    must(steps >= 2 && steps < 9, `the tour had ${steps} steps`); await p.open(site.url); must(!await shown(), 'the tour came back on the second visit'); noErrors(p); await p.close(); return `${steps} steps on a phone`;
+  }],
   ['gear set and character survive a reload', async () => {
     const p = main; await autoBuild(p); await p.run(`document.getElementById('ws-gear-set-name').value = 'Check Set'`); await p.click(`[onclick^="wsSaveCurrentGearSet"]`);
     const state = `JSON.stringify([activeCharacterClass, currentCharacterSpec, getCurrentPlayerLevel(), currentGear])`, before = await p.run(state);
@@ -183,7 +206,7 @@ const features = [
 ];
 
 // ---- LOOK AND USABILITY
-const DIALOGS = { items: `openPickerModal('head')`, enchants: `openEnchantPickerModal('head')`, weights: 'openWeightsModal()', 'patch notes': 'openPatchNotesModal()', SimLab: 'openSimLabDialog()', import: 'openArmoryImportModal()' };
+const DIALOGS = { items: `openPickerModal('head')`, enchants: `openEnchantPickerModal('head')`, weights: 'openWeightsModal()', 'patch notes': 'openPatchNotesModal()', SimLab: 'openSimLabDialog()', import: 'openArmoryImportModal()', compare: 'openCompareModal()', sweep: `openCompareModal('sweep')` };
 const DIALOG_OPEN = `[...document.querySelectorAll('.modal-overlay.open, dialog[open], #armory-import-modal')].some(e => e.checkVisibility())`;
 const found = {}, notClosing = [], pageErrors = [];
 async function inspect(width, height, mobile) {
