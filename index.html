@@ -10681,6 +10681,8 @@
       let bestTps = 0;
       const scores = {};
       let totalSimsRun = 0;
+      let prunedCount = 0; // Declared here because the summary after the try block reads them
+      let swapsCount = 0;
 
       // Helper to evaluate a rotation in the Monte Carlo engine with CRN
       const evalSteps = async (stepsToTest, imbueOverride) => {
@@ -10734,7 +10736,6 @@
       }
 
       // Phase 2: Greedy Leave-One-Out Step Pruning (Drops low-value fillers/bleeds if omitting them increases DPS!)
-      let prunedCount = 0;
       if (bestSteps.length > 1 && roleMode !== 'healer') {
         let improved = true;
         while (improved && bestSteps.length > 1) {
@@ -10756,7 +10757,6 @@
       }
 
       // Phase 3: Adjacent Priority Swap Hill-Climbing (P[i] <-> P[i+1])
-      let swapsCount = 0;
       if (bestSteps.length > 1 && roleMode !== 'healer') {
         for (let i = 0; i < bestSteps.length - 1; i++) {
           const swapped = JSON.parse(JSON.stringify(bestSteps));
@@ -11547,6 +11547,10 @@
       if (typeof autoOptimizeBiSConsumables === 'function') {
         autoOptimizeBiSConsumables();
       }
+      // The simulated weights are only for picking consumables. Restore the model weights that score gear, so the
+      // weights dialog shows what is really used and saving it cannot lock in simulated values.
+      syncModelWeightsToCurrentStatWeights();
+      renderWeightsModalInputs();
       if (typeof renderEquipmentSlots === 'function') renderEquipmentSlots();
       if (typeof runOneStopSimulate === 'function') {
         await runOneStopSimulate();
@@ -11554,7 +11558,7 @@
         await runSimulation();
       }
       if (typeof showToast === 'function') {
-        showToast(`⏱️ Fight duration set to <strong>${dur}s</strong> — Rotation, Totems &amp; Stat Weights updated for ${dur}s sustain. Click <strong>Auto-Build BiS</strong> to re-gear for ${dur}s!`);
+        showToast(`⏱️ Fight duration set to <strong>${dur}s</strong> — Rotation, Totems &amp; Consumables updated for ${dur}s sustain.`);
       }
     }
 
@@ -11590,6 +11594,7 @@
     }
 
     async function computeDynamicStatWeights(roleMode) {
+      if (userCustomizedStatWeights) return currentStatWeights; // Never overwrite weights the user set by hand
       const currentLvl = getCurrentPlayerLevel();
       const currentImbueVal = (activeCharacterClass === 'shaman') ? currentImbue : 'None';
       const talStr = (typeof getSerializedTalents === 'function') ? getSerializedTalents() : '--';
@@ -11830,33 +11835,24 @@
       autoOptimizeBiSConsumables();
 
       if (progBar) progBar.style.width = '25%';
-      if (badge) badge.innerText = '🔬 Simulating Dynamic Stat Weights (Pass 1)...';
 
-      // Step 2: Coordinate Ascent Pass 1 - Compute Dynamic Stat Weights
-      await computeDynamicStatWeights(roleMode);
-
-      if (progBar) progBar.style.width = '45%';
-      if (badge) badge.innerText = '🛡️ Re-evaluating Armor with Sim Weights...';
-
-      // Step 3: Re-equip Armor with Dynamic Weights
-      autoEquipLevelingBiS();
-
+      // Gear is scored with the per-level model weights on purpose. Weights measured by the browser sim
+      // (computeDynamicStatWeights) are too noisy, and too far from the reference sim, to pick gear with.
       if (badge) badge.innerText = '⚔️ Direct Weapon Shootout in Monte Carlo Sim...';
 
-      // Step 4: Direct Weapon Shootout in Sim
+      // Step 2: Direct Weapon Shootout in Sim
       await runDirectWeaponShootout(roleMode);
 
       if (progBar) progBar.style.width = '70%';
       if (badge) badge.innerText = '📜 Benchmarking Rotation Presets in Sim...';
 
-      // Step 5: Optimize Rotation & Talents in Sim
+      // Step 3: Optimize Rotation & Talents in Sim
       await optimizeTalentsAndRotationInSim(roleMode);
 
-      if (badge) badge.innerText = '⚡ Coordinate Ascent Pass 2: Refinement...';
+      if (badge) badge.innerText = '🛡️ Final Armor, Enchant & Consumable Pass...';
 
-      // Step 6: Coordinate Ascent Pass 2 - Refine Weights and Final Armor Verification
-      await computeDynamicStatWeights(roleMode);
-      autoEquipLevelingBiS(true); // Preserve the sim-optimized weapon from Step 4!
+      // Step 4: Final armor pass around the chosen weapon
+      autoEquipLevelingBiS(true); // Preserve the sim-optimized weapon from Step 2!
       autoEnchantAllSlots();
       autoOptimizeBiSConsumables();
       await optimizeTalentsAndRotationInSim(roleMode); // Final rotation re-sync against fully converged armor, enchants & consumes
@@ -11868,7 +11864,7 @@
       updateTalentHeader();
       onSettingChanged();
 
-      // Step 7: Final full Monte Carlo simulation to populate dashboards and breakdown
+      // Step 5: Final full Monte Carlo simulation to populate dashboards and breakdown
       await runOneStopSimulate();
 
       if (progBar) {
@@ -18095,8 +18091,8 @@
       let gearStats = {
         Str: 0, Agi: 0, Sta: 0, Int: 0, Spi: 0,
         AP: 0, Crit: 0, Hit: 0, Armor: 0,
-        Healing: 0, SP: 0, FireSP: 0, NatureSP: 0, FrostSP: 0,
-        Def: 0, Dodge: 0, Parry: 0, Block: 0, MP5: 0, HP5: 0
+        Healing: 0, SP: 0, FireSP: 0, NatureSP: 0, FrostSP: 0, ShadowSP: 0, HolySP: 0,
+        Def: 0, Dodge: 0, Parry: 0, Block: 0, MP5: 0, HP5: 0, Haste: 0
       };
 
       const simWeights = (typeof getEffectiveStatWeights === 'function') ? getEffectiveStatWeights(level) : currentStatWeights;
@@ -18541,6 +18537,18 @@
       const lvlDiffMiss = Math.max(0, targetLvl - level) * 1.0;
       let missChance = Math.max(0.01, (5.0 + lvlDiffMiss - meleeHitPct) / 100.0);
       let dodgeChance = 0.05 + (reqBody.in_front_of_target ? 0.056 : 0);
+      // Spell miss by target level: 4% / 5% / 6% / 17% at +0 / +1 / +2 / +3, with no 1% floor on Forever
+      const spellLvlDiff = Math.max(0, targetLvl - level);
+      const spellMissChance = Math.max(0, (spellLvlDiff >= 3 ? 17.0 : 4.0 + spellLvlDiff) - meleeHitPct) / 100.0;
+      const hasteFactor = 1.0 + Math.max(0, gearStats.Haste || 0) / 100.0; // Attack speed AND casting speed
+
+      // Off-hand weapon: 50% damage before Dual Wield Specialization, and +19% miss on white hits of both hands
+      const dualWieldLvl = ['warrior', 'rogue'].includes(charClass) ? DUAL_WIELD_LEVEL_BY_CLASS[WOW_CLASS_IDS[charClass]] : 0;
+      const hasOffhandWeapon = Boolean(dualWieldLvl && level >= dualWieldLvl && !is2H && ohItem && ohItem.itemClass === 2 && ohItem.speed > 0 && ohItem.dmgMax > 0);
+      const dwSpecRank = charClass === 'warrior' ? getTal(t1, 8) : (charClass === 'rogue' ? getTal(t1, 14) : 0);
+      const ohDmgMult = 0.5 * (1.0 + dwSpecRank * (charClass === 'rogue' ? 0.25 : 0.05));
+      const ohRageMult = 0.5 * (charClass === 'warrior' ? 1.0 + dwSpecRank * 0.10 : 1.0);
+      const whiteMissChance = hasOffhandWeapon ? Math.max(0.01, (5.0 + lvlDiffMiss + 19.0 - meleeHitPct) / 100.0) : missChance;
       let critChance = Math.min(1.0, Math.max(0.01, meleeCritPct / 100.0));
       let spellCritChance = Math.min(1.0, Math.max(0.01, spellCritPct / 100.0));
       const coeFireMult = reqDebuffs.curse_elements ? 1.10 : 1.0;
@@ -18555,6 +18563,12 @@
       let hasCrusader = (mhEncId === 1900 || mhEncId === 7940 || mhEncName.includes('crusader'));
       let hasFiery = (mhEncId === 803 || mhEncId === 13897 || mhEncName.includes('fiery'));
       let hasLifesteal = (mhEncId === 20007 || mhEncName.includes('lifesteal'));
+      const ohEncId = hasOffhandWeapon ? (enchants.offhand || 0) : 0;
+      const ohEncObj = encLookup[ohEncId] || null;
+      const ohEncName = (ohEncObj ? (ohEncObj.name || ohEncObj.shortName || '') : '').toLowerCase();
+      const ohHasCrusader = (ohEncId === 1900 || ohEncId === 7940 || ohEncName.includes('crusader'));
+      const ohHasFiery = (ohEncId === 803 || ohEncId === 13897 || ohEncName.includes('fiery'));
+      const ohHasLifesteal = (ohEncId === 20007 || ohEncName.includes('lifesteal'));
 
       // Weapon Chance-on-Hit Proc Resolver (Bigger Rock on Bigger Stick & dynamic tooltip parser)
       const KNOWN_WEAPON_PROCS = {
@@ -18633,7 +18647,18 @@
       let currentIterMana = maxMana;
       let isTracingThisIter = false;
 
+      // Damage spells that roll on the spell hit table. Judgement (20271) is resolved as a melee attack.
+      const SPELL_HIT_ROLL_IDS = new Set([
+        421, 403, 8045, 8056, 8052,                     // Shaman
+        10199, 2948, 2136, 120, 10151, 10181,           // Mage
+        17962, 17877, 18265, 11713, 11675, 11668, 11661, // Warlock
+        2944, 10894, 10947, 18807, 10938,               // Priest
+        24275, 20924,                                   // Paladin
+        9835, 2912, 9756                                // Druid
+      ]);
+      let suppressRecord = false;
       const recordAction = (name, school, icon, dmg, isCast, isHit, isCrit, isMiss) => {
+        if (suppressRecord) return;
         if (!actionsMap[name]) {
           actionsMap[name] = {
             name, school, icon,
@@ -18711,6 +18736,7 @@
         let t = 0;
         const isPureCaster = (charClass === 'mage' || charClass === 'priest' || charClass === 'warlock' || (charClass === 'shaman' && reqBody.spec === 'elemental') || (charClass === 'druid' && reqBody.spec === 'balance'));
         let nextSwingTime = isPureCaster ? 999999 : 0;
+        let nextOhSwingTime = hasOffhandWeapon ? 0 : -1;
         let nextGcdTime = 0;
         let nextPetAttackTime = (charClass === 'hunter') ? 0 : -1;
         let totemActiveUntil = -1; // Fire totem timer
@@ -18789,6 +18815,7 @@
           }
           let candidates = [duration];
           if (!isPureCaster && nextSwingTime > t && nextSwingTime <= duration) candidates.push(nextSwingTime);
+          if (nextOhSwingTime > t && nextOhSwingTime <= duration) candidates.push(nextOhSwingTime);
           if (nextResourceTick > t && nextResourceTick <= duration) candidates.push(nextResourceTick);
           if (nextPetAttackTime >= 0 && nextPetAttackTime > t && nextPetAttackTime <= duration) candidates.push(nextPetAttackTime);
           if (nextTotemBoltTime > t && nextTotemBoltTime <= duration) candidates.push(nextTotemBoltTime);
@@ -18809,6 +18836,7 @@
 
           let hasPendingEvent = (
             (!isPureCaster && t >= nextSwingTime) ||
+            (nextOhSwingTime >= 0 && t >= nextOhSwingTime) ||
             (t >= nextResourceTick) ||
             hasPendingDot ||
             (fireNovaExplodeAt > 0 && t >= fireNovaExplodeAt) ||
@@ -18856,6 +18884,7 @@
               if (moveInterval > 0 && t >= (cdUntil['move_next'] || moveInterval)) {
                 cdUntil['move_next'] = t + moveInterval;
                 nextSwingTime = Math.max(nextSwingTime, t + moveDuration);
+                if (nextOhSwingTime >= 0) nextOhSwingTime = Math.max(nextOhSwingTime, t + moveDuration);
                 recordAction('Moving', 'Physical', 'ability_rogue_sprint', 0, true, false, false, false);
               }
             }
@@ -18905,20 +18934,24 @@
           // 1B. Process Fire Nova Totem Detonation
           if (fireNovaExplodeAt > 0 && t >= fireNovaExplodeAt) {
             let fnDmg = fireNovaMin + Math.random() * (fireNovaMax - fireNovaMin) + (fireSP * 0.21);
-            let isCrit = Math.random() < spellCritChance;
+            let isMiss = Math.random() < spellMissChance;
+            let isCrit = !isMiss && Math.random() < spellCritChance;
             if (isCrit) fnDmg *= 1.5;
+            if (isMiss) fnDmg = 0;
             iterDamage += fnDmg;
-            recordAction(fireNovaName, 'Fire', 'spell_fire_sealoffire', fnDmg, false, true, isCrit, false);
+            recordAction(fireNovaName, 'Fire', 'spell_fire_sealoffire', fnDmg, false, !isMiss, isCrit, isMiss);
             fireNovaExplodeAt = -1;
           }
 
           // 2. Process Fire Totem (Searing / Magma) Bolt/Pulse
           if (charClass === 'shaman' && nextTotemBoltTime > 0 && t >= nextTotemBoltTime && t <= totemActiveUntil) {
             let boltDmg = totemMinD + Math.random() * (totemMaxD - totemMinD) + (fireSP * 0.10);
-            let isCrit = Math.random() < spellCritChance;
+            let isMiss = Math.random() < spellMissChance;
+            let isCrit = !isMiss && Math.random() < spellCritChance;
             if (isCrit) boltDmg *= 1.5;
+            if (isMiss) boltDmg = 0;
             iterDamage += boltDmg;
-            recordAction(totemSpellName, 'Fire', totemIcon, boltDmg, false, true, isCrit, false);
+            recordAction(totemSpellName, 'Fire', totemIcon, boltDmg, false, !isMiss, isCrit, isMiss);
             nextTotemBoltTime += totemPulseInterval;
             if (nextTotemBoltTime > totemActiveUntil) nextTotemBoltTime = -1;
           }
@@ -18940,7 +18973,7 @@
           let hasActiveWfTotem = (charClass === 'shaman' && t <= airTotemUntil && activeAirTotem === 'windfury_totem');
           let curAP = (charClass === 'hunter' ? rangedAP : totalAP) + (t <= crusaderActiveUntil ? 200 : 0) + dynamicEarthAP;
           if (!isPureCaster && t >= nextSwingTime && t <= duration) {
-            let hasteMult = 1.0;
+            let hasteMult = hasteFactor;
             if (charClass === 'shaman' && flurryShamanRank > 0 && flurryCharges > 0) {
               hasteMult *= (1.0 + 0.06 * flurryShamanRank);
               flurryCharges -= 1;
@@ -18957,9 +18990,13 @@
             const swingIcon = (charClass === 'hunter') ? (rangedItem && rangedItem.icon ? rangedItem.icon : 'inv_weapon_bow_05') : (mhItem && mhItem.icon ? mhItem.icon : 'inv_sword_04');
             const swingName = (charClass === 'hunter') ? 'Auto Shot' : 'Melee (Auto-Attack)';
 
-            if (roll < missChance) {
+            // A queued Heroic Strike is a special attack, so it skips the dual-wield miss penalty
+            const hsQueued = charClass === 'warrior' && hsStep && rage >= hsRageThreshold;
+            const swingMissChance = hsQueued ? missChance : whiteMissChance;
+
+            if (roll < swingMissChance) {
               recordAction(swingName, 'Physical', swingIcon, 0, true, false, false, true);
-            } else if (roll < missChance + dodgeChance) {
+            } else if (roll < swingMissChance + dodgeChance) {
               recordAction(swingName, 'Physical', swingIcon, 0, true, false, false, true);
               if (charClass === 'warrior') overpowerAvailableUntil = t + 5.0;
             } else {
@@ -19113,6 +19150,46 @@
               }
             }
             nextSwingTime = t + swingSpeed;
+          }
+
+          // 4B. Off-hand weapon swing (Warrior / Rogue)
+          if (nextOhSwingTime >= 0 && t >= nextOhSwingTime && t <= duration) {
+            let ohHaste = hasteFactor;
+            if (charClass === 'rogue' && t <= sliceDiceActiveUntil) ohHaste *= (1.0 + sliceDiceHaste);
+            if (charClass === 'rogue' && t <= bladeFlurryActiveUntil) ohHaste *= 1.20;
+            const ohName = 'Off-Hand (Auto-Attack)';
+            const ohIcon = ohItem.icon || 'inv_sword_04';
+            const ohRoll = Math.random();
+            if (ohRoll < whiteMissChance + dodgeChance) {
+              recordAction(ohName, 'Physical', ohIcon, 0, true, false, false, true);
+              if (charClass === 'warrior' && ohRoll >= whiteMissChance) overpowerAvailableUntil = t + 5.0;
+            } else {
+              const ohAP = totalAP + (t <= crusaderActiveUntil ? 200 : 0);
+              let ohDmg = (ohItem.dmgMin + Math.random() * (ohItem.dmgMax - ohItem.dmgMin) + (ohAP / 14.0) * ohItem.speed) * ohDmgMult;
+              ohDmg = (ohDmg * (1.0 - curArmorDR) + giftArthasBonus) * talentDmgBonus;
+              const ohCrit = Math.random() < critChance;
+              if (ohCrit) ohDmg *= 2.0;
+              iterDamage += ohDmg;
+              recordAction(ohName, 'Physical', ohIcon, ohDmg, true, true, ohCrit, false);
+              if (charClass === 'warrior') {
+                // Same rage rule as the main hand on the un-halved hit, then the off-hand rage penalty
+                const fullHit = ohDmg / ohDmgMult;
+                rage = Math.min(100, rage + Math.min(30, Math.max(6, (fullHit / Math.max(1, level)) * 7.8)) * ohRageMult);
+              }
+              if (ohHasCrusader && Math.random() < (ohItem.speed / 60.0)) {
+                crusaderActiveUntil = t + 15.0;
+                recordAction('Holy Strength (Crusader)', 'Holy', 'spell_holy_blessingofstrength', 0, true, true, false, false);
+              }
+              if (ohHasFiery && Math.random() < 0.15) {
+                iterDamage += 40;
+                recordAction('Fiery Weapon (Proc)', 'Fire', 'spell_fire_fireweapon', 40, false, true, false, false);
+              }
+              if (ohHasLifesteal && Math.random() < 0.15) {
+                iterDamage += 30;
+                recordAction('Lifestealing (Proc)', 'Shadow', 'spell_shadow_lifedrain02', 30, false, true, false, false);
+              }
+            }
+            nextOhSwingTime = t + ohItem.speed / ohHaste;
           }
 
           // 5. TRUE STEP-BY-STEP APL INTERPRETER ON GCD (Evaluates P1 -> P2 -> P3... in exact user/optimizer order!)
@@ -19274,6 +19351,10 @@
               if (energyCost > 0) energy -= energyCost;
 
               let gcdAdvance = (charClass === 'rogue' || (charClass === 'druid' && rData.energy)) ? 1.0 : 1.5;
+
+              const spellMissed = SPELL_HIT_ROLL_IDS.has(sid) && Math.random() < spellMissChance;
+              const preCast = spellMissed ? { iterDamage, dot: activeDots[sid], stormstrikeNatureCharges, scorchStacks } : null;
+              suppressRecord = spellMissed;
 
               // SHAMAN SPELLS
               if (sid === 17364) { // Stormstrike (WoW Forever: 100% weapon dmg, +20% next LB/CL/ES, 10s CD)
@@ -19515,6 +19596,7 @@
                 if (isCrit) slDmg *= 2.0;
                 iterDamage += slDmg;
                 nextSwingTime = Math.max(nextSwingTime, t + 1.5);
+                if (nextOhSwingTime >= 0) nextOhSwingTime = Math.max(nextOhSwingTime, t + 1.5);
                 recordAction(sInfo.name, 'Physical', sInfo.icon, slDmg, true, true, isCrit, false);
               } else if (sid === 7384) { // Overpower
                 let opBonus = rData.bonusDmg || 15;
@@ -19781,7 +19863,7 @@
                 cdUntil[sid] = t + 10.0;
                 recordAction(sInfo.name, 'Holy', sInfo.icon, jDmg, true, true, isCrit, false);
                 if (t <= sealCommandUntil && Math.random() < 0.35) {
-                  let socProc = (minD + Math.random() * (maxD - minD) + (curAP / 14.0) * wpnSpeed) * 0.70 + (holySP * 0.20);
+                  let socProc = (wpnMin + Math.random() * (wpnMax - wpnMin) + (curAP / 14.0) * wpnSpeed) * 0.70 + (holySP * 0.20);
                   let socCrit = Math.random() < critChance;
                   if (socCrit) socProc *= 2.0;
                   iterDamage += socProc;
@@ -19889,6 +19971,19 @@
                 recordAction(sInfo.name, sInfo.school || 'Magic', sInfo.icon, 25 + level * 2, true, true, false, false);
               }
 
+              if (spellMissed) {
+                // The cast still cost its mana, GCD and cooldown; its damage, DoT and debuff changes are undone
+                iterDamage = preCast.iterDamage;
+                stormstrikeNatureCharges = preCast.stormstrikeNatureCharges;
+                scorchStacks = preCast.scorchStacks;
+                if (preCast.dot) activeDots[sid] = preCast.dot;
+                else delete activeDots[sid];
+                suppressRecord = false;
+                recordAction(sInfo.name, sInfo.school || 'Magic', sInfo.icon, 0, true, false, false, true);
+              }
+
+              // Haste shortens casts and the spell GCD (1s floor). Physical abilities keep their GCD.
+              if (hasteFactor > 1.0 && sInfo.school && sInfo.school !== 'Physical') gcdAdvance = Math.max(1.0, gcdAdvance / hasteFactor);
               nextGcdTime = t + gcdAdvance;
               actionCast = true;
               break; // Only 1 GCD action can fire per GCD tick!
