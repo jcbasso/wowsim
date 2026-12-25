@@ -368,10 +368,11 @@ if (!isMainThread) {
       none(left.map(x => x.join(': ')), 'switches that never change a result'); return `${total} switches`;
     }],
     ['party totems, Thorns and Power Infusion are worth what they are in wowsims', async () => {
-      // Gains in wowsims/forever (commit 9cb908d), 4,000 fights each, for the reference characters of upstream_level60.json
+      // Gains in wowsims/forever (commit 9cb908d), 4,000 fights each, for the reference characters of upstream_level60.json.
+      // Its Thorns comes from a druid without spell power (18); in raid logs a hit does 30, so its gain is scaled to that
       const { items, cases } = JSON.parse(fs.readFileSync(new URL('upstream_level60.json', import.meta.url), 'utf8')), ref = loadEngine(items), problems = [];
       const T = [['Combat Rogue', 'windfury_totem_ext', 10.7, 2], ['Combat Rogue', 'flametongue_totem_ext', 4.0, 1.5], ['Feral Cat Druid', 'windfury_totem_ext', 6.8, 2], ['Retribution Paladin', 'windfury_totem_ext', 18.8, 3.5], ['Fury Warrior', 'flametongue_totem_ext', 3.5, 1.5],
-        ['Fury Warrior', 'windfury_totem_ext', 18.3, 6], ['Protection Warrior', 'thorns', 1.3, 1], ['Frost Mage', 'power_infusion', 2.8, 1.5], ['Affliction Warlock', 'power_infusion', 1.5, 1.5], ['Marksmanship Hunter', 'windfury_totem_ext', 0, 0], ['Marksmanship Hunter', 'flametongue_totem_ext', 0, 0]];
+        ['Fury Warrior', 'windfury_totem_ext', 18.3, 6], ['Protection Warrior', 'thorns', 1.3 * 30 / 18, 1], ['Frost Mage', 'power_infusion', 2.8, 1.5], ['Affliction Warlock', 'power_infusion', 1.5, 1.5], ['Marksmanship Hunter', 'windfury_totem_ext', 0, 0], ['Marksmanship Hunter', 'flametongue_totem_ext', 0, 0]];
       for (const [name, id, want, off] of T) {
         const c = cases.find(x => x.name === name), pool = ref.generateCandidateRotationsForLevel(c.characterClass, c.spec, 60);
         const run = async (rotation, extra) => (await ref.simulate({ ...base, characterClass: c.characterClass, characterRace: c.race, spec: c.spec, level: 60, talents: c.talents, gear: c.gear, enchants: c.enchants, no_poison: true, duration: 180, iterations: 400, seed: 7, target_level_offset: 3, custom_rotation: pool[rotation], rotation_preset: rotation, ...extra })).dps.avg;
@@ -379,6 +380,14 @@ if (!isMainThread) {
         const gain = 100 * (await run(best, { party_buffs: { [id]: true } }) / await run(best, {}) - 1);
         if (Math.abs(gain - want) > off + 1e-9) problems.push(`${name}, ${id}: ${gain.toFixed(1)}%, wowsims ${want}%`);
       }
+      // Thorns misses like a spell of the tank: wowsims lands 51.8 of 56.8 on a boss under Thunder Clap, raid logs 6,270 of 6,709
+      const c = cases.find(x => x.name === 'Protection Warrior'), thorns = async (level) => {
+        const r = await ref.simulate({ ...base, characterClass: c.characterClass, characterRace: c.race, spec: c.spec, level, talents: level === 60 ? c.talents : '', gear: level === 60 ? c.gear : {}, enchants: level === 60 ? c.enchants : {}, party_buffs: { thorns: true }, debuffs: { as_reduction: true }, tank_role: 'main_tank', melee_only: true, target_level_offset: 3, duration: 180, iterations: 400, seed: 7, custom_rotation: Object.values(ref.generateCandidateRotationsForLevel(c.characterClass, c.spec, level))[0], fastMode: true });
+        return r.actions.find(a => a.name === 'Thorns');
+      };
+      const at60 = await thorns(60), at40 = await thorns(40);
+      if (Math.abs(at60.hits_per_sim / 51.8 - 1) > 0.05) problems.push(`Thorns lands ${at60.hits_per_sim} times, wowsims 51.8`);
+      if (at60.avg_hit !== 30 || at40.avg_hit !== 12) problems.push(`Thorns hits for ${at60.avg_hit} at 60 and ${at40.avg_hit} at 40, not 30 and 12`);
       none(problems, 'party buffs');
     }],
     ['tanks take what they do in real logs: armor, stance, Righteous Fury and Devotion Aura', async () => {
