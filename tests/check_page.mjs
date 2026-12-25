@@ -87,6 +87,26 @@ const features = [
     await p.click('#pd-slot-chest .ws-slot-clear-btn'); await settle(p);
     must(await p.run('currentGear.chest') === 0 && await armor() === before, 'unequipping did not restore the old stats');
   }],
+  ['item tooltips stay inside the window when the longer Wowhead text arrives', async () => {
+    const p = main;
+    const out = await p.run(async () => {
+      const realFetch = window.fetch, tt = document.getElementById('unified-tooltip'), bad = [];
+      const item = catalog.head.find(i => i.reqLvl === 60), saved = wowheadTooltipCache[item.id];
+      window.fetch = async () => { await new Promise(r => setTimeout(r, 50)); return { ok: true, json: async () => ({ tooltip: Array(28).fill('<div>A line of a long tooltip</div>').join('') }) }; };
+      try {
+        for (const [kind, show] of [['gear', e => showItemTooltip(e, item)], ['settings', e => showSettingsItemTooltip(e, { itemId: item.id, name: item.name })]]) for (const y of [0.3, 0.5, 0.95]) {
+          delete wowheadTooltipCache[item.id];
+          const at = { clientX: 400, clientY: innerHeight * y }; show(at); moveUnifiedTooltip(at); const short = tt.offsetHeight; await new Promise(r => setTimeout(r, 200));
+          const r = tt.getBoundingClientRect();
+          if (r.height <= short) bad.push(`${kind}: the longer text did not show`);
+          else if (r.top < 0 || r.bottom > innerHeight) bad.push(`${kind} tooltip, pointer at ${y * 100}% of the height: from ${Math.round(r.top)} to ${Math.round(r.bottom)} px in a window of ${innerHeight}`);
+          hideUnifiedTooltip();
+        }
+      } finally { window.fetch = realFetch; delete wowheadTooltipCache[item.id]; if (saved) wowheadTooltipCache[item.id] = saved; }
+      return bad;
+    });
+    must(!out.length, out.join('; '));
+  }],
   ['changing gear or talents updates the DPS without pressing Simulate', async () => {
     const p = main; await autoBuild(p); const full = await dps(p);
     await p.click('#pd-slot-mainhand .ws-slot-clear-btn'); await settle(p); const bare = await dps(p); must(bare < full * 0.8, `without a weapon the DPS shows ${bare}, with one ${full}`);

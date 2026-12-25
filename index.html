@@ -18631,6 +18631,7 @@
 
     const wowheadTooltipCache = {};
     let activeTooltipItemId = null;
+    let lastTooltipPointer = null; // where the tooltip was last placed, to place it again when its text grows
 
     function buildItemTooltipHtml(item) {
       const qClass = item.quality || 'common';
@@ -18764,6 +18765,7 @@
                 wowheadTooltipCache[item.id] = data.tooltip;
                 if (activeTooltipItemId === item.id) {
                   tt.innerHTML = buildFullWowheadTooltipHtml(item, data.tooltip);
+                  moveUnifiedTooltip(lastTooltipPointer);
                 }
               }
             })
@@ -18771,8 +18773,8 @@
         }
       }
 
-      moveUnifiedTooltip(e);
       tt.style.display = 'block';
+      moveUnifiedTooltip(e);
     }
 
     function showImbueTooltip(e, imbueKey) {
@@ -18974,8 +18976,10 @@
 
     function moveUnifiedTooltip(e) {
       const tt = document.getElementById('unified-tooltip');
-      if (!tt || tt.style.display === 'none') return;
-      
+      if (!tt || !e) return;
+      lastTooltipPointer = { clientX: e.clientX, clientY: e.clientY };
+      if (tt.style.display === 'none') return;
+
       const offset = 14;
       let x = e.clientX + offset;
       let y = e.clientY + offset;
@@ -27083,6 +27087,7 @@
                 wowheadTooltipCache[itemId] = data.tooltip;
                 if (activeTooltipItemId === itemId && tt.style.display !== 'none') {
                   tt.innerHTML = buildFullWowheadTooltipHtml({ id: itemId, name: item.name, quality: 'uncommon', sourceDetail: item.category ? item.category.toUpperCase() : 'Consumable' }, data.tooltip);
+                  moveUnifiedTooltip(lastTooltipPointer);
                 }
               }
             }).catch(() => {});
