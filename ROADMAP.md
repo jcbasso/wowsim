@@ -74,7 +74,7 @@ wowsims differs on purpose: demon melee crit (EV-0081), low-rank healing of pala
 ### 8. Weakest spots after sections 1 to 7
 
 - [x] Item scores against wowsims' item order, now measured there with raid buffs like the scores: Marksmanship 0.95, Demonology 0.95 (was 0.91), Shadow Priest 0.91 (0.90), Destruction 0.89 (0.87), the others 0.96 to 1.00. Wand damage counted fully although nobody uses a wand in a raid, Destruction's Intellect weight was a local dip, and about 65 item effects were far off (Arcanite Champion, Brain Hacker, The Needler, Ironfoe). Blackhand's Breadth gives physical crit only and Eye of the Beast spell crit only. Not fixed: one hit weight cannot say that hit is worth 10 before the cap and 1.5 after it; Auto-Build knows, a single score does not. wowsims does not simulate Barov Peasant Caller, Defender of the Barkskin and Baron Charr's Sceptre.
-- [ ] Protection Warrior threat is 1.08 of wowsims.
-- [ ] Healer gear picks, tested again now that potions, Innervate and Mana Tide count.
+- [x] Protection Warrior threat, 1.08 of wowsims, was measured against an old number typed into `compare_upstream.mjs` (1,128.8). The reference with the same DPS makes 1,259.8, so the site is at 0.97. Threat per landed ability agrees within 2%. The check now reads `upstream_roles.json`.
+- [x] Healer gear picks, tested again with potions, Innervate and Mana Tide: weights measured anew give the same druid set, and sets within about 1% for paladins and shamans, both ways. Discipline gains in fights over 3 minutes and loses in shorter ones. Holy Priest would gain 1 to 3% here in raid fights, but in wowsims 1% with raid buffs against a loss of 2.6% alone. The weights stay.
 - [ ] Dungeon damage at 41 to 50: search the Forever-only dungeons (Alcaz Prison, The Drowned City, Krol'dok Stronghold).
 - [ ] Shaman tanks and Restoration Druids against real logs.

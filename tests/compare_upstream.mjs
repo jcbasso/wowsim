@@ -13,8 +13,8 @@ const WORKERS = 4;
 const here = (name) => new URL(name, import.meta.url);
 const read = (name) => JSON.parse(fs.readFileSync(here(name), 'utf8'));
 const { items, cases } = read('upstream_level60.json');
-// Threat per second from the same wowsims tests as the DPS
-const UPSTREAM_TPS = { 'Protection Warrior': 1128.8, 'Feral Bear Druid': 965.5, 'Protection Paladin': 601.4 };
+// Threat per second of the same characters, 3,000 fights each
+const UPSTREAM_TPS = Object.fromEntries(read('upstream_roles.json').tanks.filter(t => cases.some(c => c.name === t.name)).map(t => [t.name, t.tps]));
 
 if (!isMainThread) {
   const engine = loadEngine(items);
