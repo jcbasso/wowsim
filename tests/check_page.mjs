@@ -87,6 +87,20 @@ const features = [
     await p.click('#pd-slot-chest .ws-slot-clear-btn'); await settle(p);
     must(await p.run('currentGear.chest') === 0 && await armor() === before, 'unequipping did not restore the old stats');
   }],
+  ['tank priority: only tanks see it, and survival picks more stamina than threat', async () => {
+    const p = main, shown = () => p.run(`getComputedStyle(document.getElementById('tank-priority-field')).display !== 'none'`);
+    must(!await shown(), 'a damage spec shows the tank priority');
+    const out = await p.run(async () => {
+      const cls = activeCharacterClass, spec = currentCharacterSpec, gear = { ...currentGear }, field = document.getElementById('tank-priority-field'), select = document.getElementById('cfg-tank-priority');
+      activeCharacterClass = 'warrior'; currentCharacterSpec = 'protection'; const profile = activeWeightProfile; activeWeightProfile = 'warrior_protection'; const level = document.getElementById('cfg-level'), wasLevel = level.value; level.value = 60;
+      const sta = () => Object.values(currentGear).reduce((n, id) => n + (Object.values(catalog).flat().find(i => i.id === id)?.parsedStats?.Sta || 0), 0), got = {};
+      try { showTankPriority(); got.shown = field.style.display !== 'none'; for (const v of ['threat', 'survival']) { select.value = v; autoEquipLevelingBiS(false, true); got[v] = sta(); } }
+      finally { select.value = 'balanced'; level.value = wasLevel; activeCharacterClass = cls; currentCharacterSpec = spec; activeWeightProfile = profile; currentGear = gear; syncModelWeightsToCurrentStatWeights(); renderGearSlots(); }
+      return got;
+    });
+    must(out.shown, 'a Protection Warrior does not see the tank priority');
+    must(out.survival > out.threat, `stamina with survival first ${out.survival}, threat first ${out.threat}`);
+  }],
   ['item tooltips stay inside the window when the longer Wowhead text arrives', async () => {
     const p = main;
     const out = await p.run(async () => {

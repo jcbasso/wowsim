@@ -257,6 +257,27 @@ if (!isMainThread) {
       const share = (await regrowth(1000) - await regrowth(0)) / 1000 / 0.286; if (!(Math.abs(share - 0.651) < 0.01)) problems.push(`Regrowth rank 5 keeps ${share.toFixed(3)} of its healing power, the combat log 0.651`);
       none(problems, 'weights and heal ranks');
     }],
+    ['Auto-Build looks at the whole set: no wasted hit or mana, set bonuses, and tanks choose threat or survival', async () => {
+      const problems = [], byId = Object.fromEntries(Object.values(engine.catalog).flat().map(i => [i.id, i]));
+      const cases = JSON.parse(fs.readFileSync(new URL('upstream_level60.json', import.meta.url), 'utf8')).cases, named = (n) => cases.find(c => c.name === n);
+      const raid = Object.fromEntries(['buff_wisdom', 'buff_intellect', 'buff_divine_spirit', 'buff_motw', 'buff_kings'].map(k => [k, 1]));
+      const sum = (set, stat) => Object.values(set).reduce((n, id) => n + (byId[id]?.parsedStats[stat] || 0), 0);
+      // The most hit that still helps, measured in wowsims with these talents. A little over is fine: items come in steps
+      for (const [name, cap] of [['Arms Warrior', 8], ['Balance Druid', 13], ['Elemental Shaman', 12], ['Shadow Priest', 12], ['Fire Mage', 11], ['Beast Mastery Hunter', 8]]) {
+        const hit = sum(engine.buildSet({ ...named(name), buffs: raid }), 'Hit');
+        if (hit > cap + 1.6) problems.push(`${name}: ${hit.toFixed(1)}% hit on gear, more than ${cap}% does nothing`);
+      }
+      const shadow = named('Shadow Priest'), mana = (set) => sum(set, 'MP5') + 0.48 * sum(set, 'Int') + 0.4 * sum(set, 'Spi');
+      const full = mana(engine.buildSet({ ...shadow, buffs: raid })), alone = mana(engine.buildSet(shadow));
+      if (full > 125) problems.push(`Shadow Priest: ${full.toFixed(0)} mana per 5 sec from gear in a raid, about 97 is enough`);
+      if (!(alone > full + 10)) problems.push(`Shadow Priest: without buffs the set should have more mana (${alone.toFixed(0)}, in a raid ${full.toFixed(0)})`);
+      const stamina = (priority) => sum(engine.buildSet({ ...named('Feral Bear Druid'), priority }), 'Sta');
+      const [threat, balanced, survival] = ['threat', 'balanced', 'survival'].map(stamina);
+      if (!(threat < balanced && balanced < survival)) problems.push(`Bear stamina by priority: threat ${threat}, balanced ${balanced}, survival ${survival}`);
+      const trinket = (name) => engine.scoreItem(byId[18371], 'trinket1', named(name));
+      if (!(trinket('Shadow Priest') > 40)) problems.push(`Mindtap Talisman scores ${trinket('Shadow Priest')} for a Shadow Priest: its mana is not counted`);
+      none(problems, 'sets');
+    }],
     ['raid bosses hurt with more than melee, Mindtap Talisman costs Intellect, Right Tusk needs a Demon', async () => {
       const problems = [], tank = { ...base, characterClass: 'druid', characterRace: 'nightelf', spec: 'feral_tank', level: 60, talents: '', tank_role: 'main_tank', target_level_offset: 3, iterations: 20 };
       const pool = engine.generateCandidateRotationsForLevel('druid', 'feral_tank', 60), name = Object.keys(pool)[0];
