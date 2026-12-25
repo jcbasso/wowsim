@@ -200,7 +200,7 @@
     "targetLevelOffset": 0,
     "duration": 45,
     "enemyType": "boss",
-    "incomingDps": 85,
+    "incomingDps": 45,
     "hasInterruptCheck": false,
     "hasGhostWolfCheck": false,
     "rotationOverride": "resto_sustain",
