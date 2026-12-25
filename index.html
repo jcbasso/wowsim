@@ -10943,17 +10943,17 @@
             { spellId: 7384, condition: "on_proc", enabled: true },
             { spellId: 25289, condition: "rage_gt_40", enabled: true }
           ];
-          // Rend feeds Overpower through Bloodthrill. Whirlwind is left out where it would cost a stance change
+          // Rend feeds Overpower through Bloodthrill. For Fury, Whirlwind goes before Bloodthirst: it strikes with both weapons.
+          // For Arms it is left out, where it would cost a stance change
           pool['war_overpower_rend'] = [
             { spellId: 11597, condition: "stack_lt_5", enabled: true },
             { spellId: 7384, condition: "on_proc", enabled: true },
-            ...(specKey === 'fury' ? [] : [{ spellId: 1464, condition: "on_cd", enabled: true }]),
-            { spellId: primaryStrike, condition: "on_cd", enabled: true },
-            { spellId: 5308, condition: "execute_phase", enabled: true },
+            ...(specKey === 'fury'
+              ? [{ spellId: 1680, condition: "on_cd", enabled: true }, { spellId: 5308, condition: "execute_phase", enabled: true }, { spellId: primaryStrike, condition: "on_cd", enabled: true }]
+              : [{ spellId: 1464, condition: "on_cd", enabled: true }, { spellId: primaryStrike, condition: "on_cd", enabled: true }, { spellId: 5308, condition: "execute_phase", enabled: true }]),
             { spellId: 11574, condition: "dot_not_active", enabled: true },
-            ...(specKey === 'fury' ? [{ spellId: 1680, condition: "on_cd", enabled: true }] : []),
             { spellId: 1310222, condition: "on_cd", enabled: true },
-            { spellId: 25289, condition: "rage_gt_60", enabled: true }
+            { spellId: 25289, condition: specKey === 'fury' ? "rage_gt_40" : "rage_gt_60", enabled: true }
           ];
           pool['war_endgame_with_rend'] = [
             { spellId: primaryStrike, condition: "on_cd", enabled: true },
@@ -15639,9 +15639,11 @@
     // What item effects add at level 60 with raid buffs, for the specs the catalogue has no value for. Measured in wowsims:
     // the item against the same slot with only its plain stats. Same shape as the catalogue's own effects.
     const ITEM_VALUES = {
+      11809: {"DRUID": {"feral": {"atkpwr": 13.0}}},
       13171: {"SHAMAN": {"elemental": {"spldmg": 5.5}}},
       13353: {"WARRIOR": {"fury": {"atkpwr": 79.4}}, "MAGE": {"fire": {"spldmg": 38.0}, "frost": {"spldmg": 36.6}}, "WARLOCK": {"destruction": {"spldmg": 18.0}, "affliction": {"spldmg": 15.0}}, "DRUID": {"balance": {"spldmg": 17.0}}, "PRIEST": {"shadow": {"spldmg": 23.3}}, "SHAMAN": {"elemental": {"spldmg": 29.9}}},
       13375: {"SHAMAN": {"elemental": {"spldmg": 8.5}}},
+      15418: {"DRUID": {"feral": {"atkpwr": 31.0}}},
       17067: {"WARRIOR": {"fury": {"atkpwr": 79.4}}, "MAGE": {"arcane": {"spldmg": 47.0}, "fire": {"spldmg": 38.0}, "frost": {"spldmg": 36.1}}, "WARLOCK": {"destruction": {"spldmg": 18.3}, "affliction": {"spldmg": 15.0}, "demonology": {"spldmg": 18.7}}, "DRUID": {"balance": {"spldmg": 16.6}}, "PRIEST": {"shadow": {"spldmg": 23.3}}, "SHAMAN": {"elemental": {"spldmg": 31.1}}},
       18202: {"ROGUE": {"assassination": {"offHand": {"atkpwr": 25.7}}, "combat": {"offHand": {"atkpwr": 25.7}}, "subtlety": {"offHand": {"atkpwr": 25.7}}}},
       18203: {"WARRIOR": {"fury": {"atkpwr": 26.2}}, "ROGUE": {"assassination": {"atkpwr": 23.1}, "combat": {"atkpwr": 23.1}, "subtlety": {"atkpwr": 23.1}}},
@@ -15660,6 +15662,7 @@
       278661: {"PALADIN": {"retribution": {"atkpwr": 50.1}}},
       278665: {"WARRIOR": {"fury": {"atkpwr": 39.7}}, "ROGUE": {"assassination": {"atkpwr": 43.5, "offHand": {"atkpwr": 26.9}}, "combat": {"atkpwr": 43.5, "offHand": {"atkpwr": 26.9}}, "subtlety": {"atkpwr": 43.5, "offHand": {"atkpwr": 26.9}}}},
       278957: {"HUNTER": {"marksmanship": {"rgdatkpwr": 18.5}, "beastmastery": {"rgdatkpwr": 38.0}, "survival": {"rgdatkpwr": 38.0}}},
+      278969: {"DRUID": {"feral": {"atkpwr": 94.7}}},
       280071: {"WARRIOR": {"fury": {"atkpwr": 7.7}}},
       280207: {"WARRIOR": {"fury": {"atkpwr": 18.4}}, "ROGUE": {"assassination": {"atkpwr": 19.2, "offHand": {"atkpwr": 15.8}}, "combat": {"atkpwr": 19.2, "offHand": {"atkpwr": 15.8}}, "subtlety": {"atkpwr": 19.2, "offHand": {"atkpwr": 15.8}}}}
     };
@@ -20339,8 +20342,9 @@
       if (isCat || isBearTank) {
         wpnSpeed = isCat ? 1.0 : 2.5;
         const pawDmg = (mhItem && mhItem.dps > 0 ? mhItem.dps : 1) * wpnSpeed;
-        wpnMin = Math.max(1, Math.floor(pawDmg * 0.8));
-        wpnMax = Math.max(1, Math.round(pawDmg * 1.2));
+        const flatDmg = weaponDmgBonus.mainhand || 0; // Weapon enchants add their full damage to every paw swing
+        wpnMin = Math.max(1, Math.floor(pawDmg * 0.8)) + flatDmg;
+        wpnMax = Math.max(1, Math.round(pawDmg * 1.2)) + flatDmg;
       }
       // Attack power on normalized strikes uses a fixed speed per weapon type
       const normSpeed = (isCat || isBearTank) ? wpnSpeed : (is2H ? 3.3 : (mhItem && mhItem.subclass === 15 ? 1.7 : 2.4));
@@ -20451,7 +20455,7 @@
         const row = { ...e, slot, key, name: e.name || it.name || 'Item effect', icon: it.icon || 'inv_misc_questionmark' };
         if (e.use) itemUses.push(row);
         else if (e.below) lateBuffs.push(row);
-        else if (e.on !== 'w' || (!inFeralForm && charClass !== 'hunter') || slot === 'relic') itemProcs.push(row);
+        else if (e.on !== 'w' || charClass !== 'hunter' || slot === 'relic') itemProcs.push(row);
       }
       for (const bonus of activeSetBonuses(gear, itemLookup)) Object.assign(talentBonus, bonus.talents);
       for (const bonus of activeSetBonuses(gear, itemLookup)) for (const p of (bonus.procs || [])) {
@@ -20869,7 +20873,7 @@
           rollShamanMeleeProcs(crit);
           if (charClass === 'warrior' || isBearTank) rage = Math.min(100, rage + swingRage(wpnSpeed, is2H || isBearTank) * (crit ? 2 : 1));
           onMeleeHit(crit, true);
-          rollItemProcs('m', wpnSpeed, 'mainhand');
+          rollItemProcs(inFeralForm ? 'f' : 'm', wpnSpeed, 'mainhand');
         };
         // Flametongue Totem: fire damage by weapon speed on every landed main-hand swing. Nothing under a Windfury Totem (EV-0102)
         const flametongueHit = () => {
@@ -20895,9 +20899,13 @@
           flametongueHit();
         };
         // kind: m = melee, r = ranged, s = spell, t = being hit. slot: the weapon that hit
+        // kind: m melee, r ranged, s spell, t tick, f a druid's ability or Windfury Totem hit in a form, which rolls everything but weapon procs and
+        // weapon enchants (EV-0311)
         const rollItemProcs = (kind, speed, slot, skip = '') => {
+          const inForm = kind === 'f';
+          if (inForm) kind = 'm';
           for (const p of itemProcs) {
-            if (p.key === skip || !(p.on === kind || (p.on === 'a' && (kind === 'm' || kind === 'r')) || (p.on === 'd' && kind !== 't') || (p.on === 'w' && (kind === 'm' || kind === 'r') && p.slot === slot))) continue;
+            if (p.key === skip || (inForm && p.on === 'w') || !(p.on === kind || (p.on === 'a' && (kind === 'm' || kind === 'r')) || (p.on === 'd' && kind !== 't') || (p.on === 'w' && (kind === 'm' || kind === 'r') && p.slot === slot))) continue;
             if (t < (cdUntil[p.key] || 0) || Math.random() >= (p.ppm ? p.ppm * speed / 60 : p.pct / 100)) continue;
             if (p.icd) cdUntil[p.key] = t + p.icd;
             if (p.mana || p.energy) {
@@ -21029,6 +21037,14 @@
         const addRage = (x) => { rage = Math.min(100, rage + x); };
         const addCombo = (n) => { comboPoints = Math.min(5, comboPoints + n); };
 
+        // Omen of Clarity: 2 procs a minute, rolled by every landed hit at the paw's speed or the spell's cast time (1.5 sec for an instant),
+        // at most every 10 sec. Moonkin Form doubles the chance and halves the wait
+        const omenProcs = (seconds) => {
+          if (charClass !== 'druid' || level < 20 || t < (cdUntil.omen || 0) || Math.random() >= (inMoonkinForm ? 4.0 : 2.0) * seconds / 60) return false;
+          cdUntil.omen = t + (inMoonkinForm ? 5.0 : 10.0);
+          return true;
+        };
+
         // Everything a landed weapon attack can trigger. white: auto-attacks and Heroic Strike
         const onMeleeHit = (isCrit, white, offhand = false, skip = '') => {
           if (charClass === 'warrior') {
@@ -21044,11 +21060,7 @@
             if (up('recklessSwings') && st.reckless > 0) { st.reckless -= 1; addRage(5); }
             if (white && !offhand && activeDots[11574] && activeDots[11574].until >= t && Math.random() < tv('bloodthrill') / 100) overpowerAvailableUntil = t + 5.0;
           } else if (charClass === 'paladin' && isCrit) onCritVengeance();
-          else if (inFeralForm && level >= 20 && t >= (cdUntil.omen || 0) && Math.random() < 2.0 * Math.min(10, t - (st.omenRoll || 0)) / 60) {
-            st.omen = true;
-            cdUntil.omen = t + 10.0;
-          }
-          st.omenRoll = t;
+          else if (inFeralForm && omenProcs(wpnSpeed)) st.omen = true;
           if (poison && Math.random() < poisonChance && Math.random() >= spellMissChance) {
             let dmg = (rollHit(poison) + natureSP * (poison.sp || 0) + meleeAP() * (poison.ap || 0)) * (1 + tv('vilePoisons') / 100) * schoolMult('Nature');
             const crit = Math.random() < spellCritChance;
@@ -21139,6 +21151,7 @@
         let scorchStacks = 0;
         let sunderStacks = reqDebuffs.major_armor ? 5 : 0; // Every warrior's Sunder Armor is the same debuff
         let sunderArmorPerStack = 0;
+        let sunderUntil = reqDebuffs.major_armor ? Infinity : -1; // Your own lasts 30 seconds and is renewed with 5 left
         let sealCommandUntil = (charClass === 'paladin' && level >= 20 && !furySeal) ? 30.0 : -1;
         let sealFuryUntil = furySeal ? 30.0 : -1;
         let holyShieldUntil = -1;
@@ -21346,6 +21359,7 @@
           // Dynamic Target Mitigation (Sunder Armor reduces enemy armor!)
           let itemArmorTaken = 0;
           for (const k in itemArmor) if (itemArmor[k].until >= t) itemArmorTaken += itemArmor[k].amount;
+          if (t > sunderUntil) sunderStacks = 0;
           let curTargetArmor = Math.max(0, targetArmor - (sunderStacks * sunderArmorPerStack) - itemArmorTaken) * armorKept;
           curArmorDR = Math.min(0.75, Math.max(0.0, curTargetArmor / (curTargetArmor + 400 + 85 * level)));
           const physMult = schoolMult('Physical');
@@ -21365,8 +21379,10 @@
               recordAction(d.name, d.school, d.icon, tickDmg, false, true, isCrit, false);
               if (dKey === '11675' && Math.random() < tv('nightfall') / 100) st.nightfall = true;
               if (charClass === 'priest' && d.school === 'Shadow') addShadowWeaving();
+              if (d.wholeEnd) d.lastTick = d.nextTick;
               d.nextTick += d.interval;
-              if (d.nextTick > d.until) d.nextTick = -1;
+              if (d.wholeEnd) d.nextTick = d.until - d.lastTick > 0.01 ? Math.min(d.nextTick, d.until - 0.0005) : -1;
+              else if (d.nextTick > d.until) d.nextTick = -1;
             }
           }
 
@@ -21566,11 +21582,11 @@
                 }
               }
 
-              rollItemProcs(charClass === 'hunter' ? 'r' : 'm', charClass === 'hunter' ? rangedSpeed : wpnSpeed, charClass === 'hunter' ? 'relic' : 'mainhand');
+              rollItemProcs(charClass === 'hunter' ? 'r' : hsQueued && inFeralForm ? 'f' : 'm', charClass === 'hunter' ? rangedSpeed : wpnSpeed, charClass === 'hunter' ? 'relic' : 'mainhand');
 
 
               // Main-Hand Weapon Chance-on-Hit Proc (e.g. Bigger Rock on Bigger Stick bleed DoT)
-              if (mhWeaponProc && Math.random() < ((mhWeaponProc.ppm / 60.0) * wpnSpeed)) {
+              if (mhWeaponProc && !(hsQueued && inFeralForm) && Math.random() < ((mhWeaponProc.ppm / 60.0) * wpnSpeed)) {
                 if (mhWeaponProc.type === 'dot') {
                   const tickMit = mhWeaponProc.school === 'Physical' ? (1.0 - curArmorDR) : 1.0;
                   activeDots['mh_wpn_proc'] = {
@@ -21848,7 +21864,7 @@
                 } else if (cond === 'cp_gt_3') {
                   if (comboPoints < 3) continue;
                 } else if (cond === 'stack_lt_5') {
-                  if (sid === 11597 && sunderStacks >= 5) continue;
+                  if (sid === 11597 && sunderStacks >= 5 && sunderUntil - t > 5.0) continue;
                   if (sid === 2948 && (rankOf('improvedScorch') === 0 || (scorchStacks >= 5 && buffUntil.scorch - t > 4.0))) continue;
                 } else if (cond === 'execute_phase') {
                   if (t < duration * 0.80) continue;
@@ -21960,7 +21976,7 @@
               let spellCrit = false;
               if (sid === 20904 || sid === 2643) cdUntil[20904] = cdUntil[2643] = t + sInfo.cd; // They share their cooldown
               if (spellMissed && sid === 1310222) rage += 15; // Its rage comes whether it hits or not
-              const preCast = spellMissed ? { iterDamage, dot: activeDots[sid], stormstrikeNatureCharges, scorchStacks, comboPoints, sunderStacks, rage, energy } : null;
+              const preCast = spellMissed ? { iterDamage, dot: activeDots[sid], stormstrikeNatureCharges, scorchStacks, comboPoints, sunderStacks, sunderUntil, rage, energy } : null;
               const cpBefore = comboPoints;
               suppressRecord = spellMissed;
 
@@ -22017,7 +22033,7 @@
                 chance += itemMeleeCrit();
                 // Only Judgement of Command rolls weapon procs (EV-0156), and shield strikes roll none (EV-0155)
                 if (sid !== 23925 && !(sid === 20271 && t > sealCommandUntil)) {
-                  rollItemProcs(charClass === 'hunter' ? 'r' : 'm', charClass === 'hunter' ? rangedSpeed : wpnSpeed, charClass === 'hunter' ? 'relic' : 'mainhand');
+                  rollItemProcs(charClass === 'hunter' ? 'r' : inFeralForm ? 'f' : 'm', charClass === 'hunter' ? rangedSpeed : wpnSpeed, charClass === 'hunter' ? 'relic' : 'mainhand');
                   if (charClass !== 'hunter') rollWindfuryTotem(curAP, effCritChance);
                 }
                 const isCrit = Math.random() < Math.min(1.0, chance + sInfo.crit);
@@ -22204,6 +22220,7 @@
               } else if (sid === 11597) { // Sunder Armor
                 if (!spellMissed) rollWindfuryTotem(curAP, effCritChance); // Lands without damage, and still counts (EV-0008)
                 sunderStacks = Math.min(5, sunderStacks + 1);
+                sunderUntil = Math.max(sunderUntil, t + 30.0);
                 sunderArmorPerStack = reqDebuffs.major_armor ? 0 : rData.armorRed;
                 castNoDamage();
               } else if (sid === 11601) { // Revenge
@@ -22419,6 +22436,7 @@
                 startDot((rData.tick + rData.tickPerCp * cpUsed + curAP * rData.tickAp * Math.min(4, cpUsed)) * selfBleed);
                 comboPoints = 0;
                 castNoDamage();
+                if (!spellMissed && omenProcs(wpnSpeed)) st.omen = true; // Rip's landing rolls it like any other hit
               } else if (sid === 22829) { // Ferocious Bite (spends all remaining energy)
                 const cpUsed = Math.max(1, comboPoints);
                 dealPhysical((rollHit(rData) + (rData.perCp + curAP * rData.ap) * cpUsed + energy * rData.perEnergy) * armorMult * rendTear);
@@ -22456,6 +22474,14 @@
                 recordAction(sInfo.name, 'Physical', sInfo.icon, 0, true, false, false, false);
               } else if (sid === 9830 || sid === 9881) { // Shred / Claw
                 buildCombo(dealPhysical(rollStrike(rData, curAP) * armorMult * rendTear));
+                // Idol of Primal Attraction: a Shred that lands keeps Rake up 1 sec longer, 3 on a Demon, to at most 9 sec left. A Rake that ends
+                // between two ticks deals a whole tick at its end (EV-0331)
+                const rake = sid === 9830 && gear.relic === 278969 && !spellMissed ? activeDots[9827] : null;
+                if (rake && rake.until >= t) {
+                  if (!rake.wholeEnd) { rake.wholeEnd = true; rake.lastTick = rake.nextTick > 0 ? rake.nextTick - rake.interval : rake.until - 0.001; }
+                  rake.until = Math.max(rake.until, Math.min(t + 9.001, rake.until + (reqBody.mob_type === 'demon' ? 3.0 : 1.0)));
+                  rake.nextTick = Math.min(rake.lastTick + rake.interval, rake.until - 0.0005);
+                }
               } else if (sid === 9835) { // Moonfire
                 dealSpell();
                 startDot(spellTick());
@@ -22477,6 +22503,7 @@
                 scorchStacks = preCast.scorchStacks;
                 comboPoints = preCast.comboPoints;
                 sunderStacks = preCast.sunderStacks;
+                sunderUntil = preCast.sunderUntil;
                 rage = preCast.rage;
                 energy = preCast.energy;
                 if (preCast.dot) activeDots[sid] = preCast.dot;
@@ -22492,11 +22519,7 @@
               if (maxMana > 0) {
                 const landed = !spellMissed && iterDamage > damageBefore;
                 if (clearcasting && rawMana > 0 && (landed || spellMissed)) clearcasting = false;
-                // Omen of Clarity in caster form: 2 procs per minute of cast time, at most every 10 sec
-                if (landed && charClass === 'druid' && !inFeralForm && level >= 20 && t >= (cdUntil.omen || 0) && Math.random() < 2.0 * (sInfo.cast || 1.5) / 60) {
-                  clearcasting = true;
-                  cdUntil.omen = t + 10.0;
-                }
+                if (!spellMissed && !inFeralForm && omenProcs(sInfo.cast || 1.5)) clearcasting = true;
                 if (landed && clearcastChance > 0 && sInfo.school !== 'Physical' && Math.random() < clearcastChance) clearcasting = true;
                 if (landed && spellCrit && critManaRefund > 0 && (sInfo.school === 'Fire' || sInfo.school === 'Frost')) {
                   curMana = Math.min(maxMana, curMana + (rData.mana || 0) * critManaRefund);

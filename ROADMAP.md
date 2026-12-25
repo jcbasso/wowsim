@@ -31,10 +31,10 @@ Stop and ask when a task needs a choice only the user can make, when a check can
 - [x] Flametongue Totem, Thorns and Power Infusion under party buffs did nothing; now simulated, and a check switches all 237 buffs, debuffs and consumables on. Windfury Totem was wrong too: it gave melee about half its worth and hunters 13% they never get. Left: Thorns hits 67 times a tank fight, wowsims 52, because wowsims' full blocks reflect nothing (0.4% DPS); a Fury Warrior gains 14% from Windfury, wowsims 18%.
 
 ### 3. Damage specs against wowsims at level 60
-- [ ] Arms, DPS 1.09 of wowsims.
-- [ ] Protection Warrior, DPS 1.07 and threat 1.10.
-- [ ] Feral Cat, 0.93.
-- [ ] Balance, 0.94.
+- [x] Arms, 1.09 to 1.05: Sunder Armor never ran out, now it lasts 30 seconds and is renewed. What is left is rotation: this site casts 3 more abilities in 3 minutes.
+- [x] Protection Warrior, 1.07 to 1.04, threat 1.10 to 1.08: the same Sunder Armor. Fury 0.99 to 0.98, with Whirlwind before Bloodthirst.
+- [x] Feral Cat, 0.93 to 0.96: weapon damage enchants did nothing on a paw, weapon procs never fired in a form, and Idol of Primal Attraction did nothing. Pooling energy for Rip gave under 0.4%, so the rotation stays. Bear 1.01.
+- [x] Balance, 0.94 to 1.01: Moonkin Form doubles Omen of Clarity's chance and halves its wait.
 - [ ] Arcane, 1.06.
 - [ ] Warlock Auto-Build sets trail wowsims' reference sets by 0.5 to 1.8%.
 - [ ] Shadow Priest item order agrees least with wowsims (0.82).

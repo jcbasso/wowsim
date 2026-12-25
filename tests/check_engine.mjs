@@ -209,6 +209,18 @@ if (!isMainThread) {
       await wants('Feral Cat Druid', 'feral_bleed_shred', 'Innervate', 'Faerie Fire');
       await wants('Balance Druid', 'balance_starfire_weave', 'Prism of Duality');
       if (uses(await run('Combat Rogue', 'rogue_slice_and_dice', { no_poison: true }), 'Instant Poison')) problems.push('no_poison leaves the poison on');
+      // Sunder Armor lasts 30 seconds: 5 casts and 5 or more to renew it in 3 minutes (wowsims: 12 land). None when someone else keeps it up
+      const sunders = async (change) => (await run('Arms Warrior', 'war_overpower_rend', change)).actions.filter(a => a.name.startsWith('Sunder')).reduce((n, a) => n + a.hits_per_sim, 0), mine = await sunders({}), theirs = await sunders({ debuffs: { major_armor: true } });
+      if (!(mine > 9 && mine < 14) || theirs) problems.push(`Sunder Armor lands ${mine} times, and ${theirs} times on a target that has it already`);
+      // Weapon enchants count on a paw (wowsims: 118 a swing, 538 a Shred), and Moonkin Form doubles Omen of Clarity (wowsims: 24.4 Starfires)
+      const part = (r, name) => r.actions.find(x => x.name.startsWith(name)) || {}, cat = await run('Feral Cat Druid', 'feral_bleed_shred'), owl = await run('Balance Druid', 'balance_starfire_weave');
+      if (!(part(cat, 'Melee').avg_hit > 113.5 && part(cat, 'Melee').avg_hit < 121)) problems.push(`a cat swings for ${part(cat, 'Melee').avg_hit}, wowsims 118`);
+      if (!(part(owl, 'Starfire').casts_per_sim > 23)) problems.push(`a Moonkin casts ${part(owl, 'Starfire').casts_per_sim} Starfires in 3 minutes, wowsims 24.4`);
+      // In Cat Form weapon procs and enchants roll on white swings alone (wowsims EV-0311), and a Shred lengthens Rake with Idol of Primal Attraction.
+      // In wowsims Crusader adds 1.6%, the idol 2.9%, and Shimmering Platinum Warhammer is 2.2% behind The Unstoppable Force
+      const cc = cases.find(x => x.name === 'Feral Cat Druid'), claws = async (gear, enchants) => (await run('Feral Cat Druid', 'feral_bleed_shred', { iterations: 700, gear: { ...cc.gear, ...gear }, enchants: { ...cc.enchants, ...enchants } })).dps.avg;
+      const [plain, crusader, noIdol, idol, hammer] = await Promise.all([claws({}, { mainhand: null }), claws({}, { mainhand: 1900 }), claws({ relic: null }), claws({ relic: 278969 }), claws({ mainhand: 15418 })]), normal = await claws({});
+      for (const [what, a, b, want] of [['Crusader', crusader, plain, 1.6], ['Idol of Primal Attraction', idol, noIdol, 2.9], ['Shimmering Platinum Warhammer', hammer, normal, -2.2]]) if (Math.abs(100 * (a / b - 1) - want) > 1.1) problems.push(`${what} changes a cat's DPS by ${(100 * (a / b - 1)).toFixed(1)}%, wowsims ${want}%`);
       if (uses(fury, 'Rend') && !uses(fury, 'Whirlwind')) problems.push('Fury never goes back to Berserker Stance');
       const naked = (await engine.simulate({ ...base, ...rotation('warrior', 'fury', 60), talents: '' })).stats; // 160 + 2 per Strength, + 116 from their own Battle Shout
       if (Math.abs(naked.ap - 160 - 2 * naked.str - 116) > 2) problems.push(`a naked Warrior has ${naked.ap} attack power with ${naked.str} Strength; Battle Shout should add 116`);
