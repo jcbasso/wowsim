@@ -125,6 +125,13 @@ const features = [
     });
     must(!out.length, out.join('; '));
   }],
+  ['item tooltips count the worn pieces of a set', async () => {
+    const text = await main.run(() => {
+      const saved = { ...currentGear }, wowhead = '<span class="q"><a href="#">Test Set</a> (0/3)</span><div><span><!--si101:201--><a href="#">One</a></span><span><!--si102--><a href="#">Two</a></span><span><!--si103--><a href="#">Three</a></span></div><span>(2) Set : <a href="#">Two pieces</a></span><span>(3) Set : <a href="#">Three pieces</a></span>';
+      try { currentGear.head = 201; currentGear.hands = 102; const e = document.createElement('div'); e.innerHTML = buildFullWowheadTooltipHtml({ id: 201 }, wowhead); return [e.textContent, e.querySelectorAll('span.tt-green').length]; } finally { Object.assign(currentGear, saved); }
+    });
+    must(text[0].includes('(2/3)') && text[1] === 1 && text[0].includes('(3) Set'), `two of three pieces worn shows "${text[0].slice(0, 90)}" with ${text[1]} active bonuses`);
+  }],
   ['changing gear or talents updates the DPS without pressing Simulate', async () => {
     const p = main; await autoBuild(p); const full = await dps(p);
     await p.click('#pd-slot-mainhand .ws-slot-clear-btn'); await settle(p); const bare = await dps(p); must(bare < full * 0.8, `without a weapon the DPS shows ${bare}, with one ${full}`);

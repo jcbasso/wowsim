@@ -2,8 +2,8 @@
 # Rebuilds the wowsims reference used by the comparisons. Usage: tools/reference/setup.sh <empty folder outside this repository>
 # Leaves <folder>/forever (pinned, with bin/wowsimcli and bin/batchsim) and <folder>/fnew (newer game data for sync_upstream_spells.py)
 set -euo pipefail
-PINNED=01cab7d4ddbcf7286f5e1dbe07d991d0d4273966
-NEWER=81ff9b7
+PINNED=9cb908d22f83f4f351e417b5a84036f649efa7d7
+NEWER=9cb908d22f83f4f351e417b5a84036f649efa7d7
 HERE=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$1"; cd "$1"; ROOT=$PWD
 [ -d forever ] || git clone -q "${WOWSIMS_REPO:-https://github.com/wowsims/forever}" forever

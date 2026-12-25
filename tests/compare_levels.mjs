@@ -1,7 +1,7 @@
 // Levels 22 to 52: is DPS right, and which gear is better? Compares 17 damage specs at four levels with wowsims/forever.
 //   node tests/compare_levels.mjs            check against tests/expected_levels.json
 //   node tests/compare_levels.mjs --update   accept the current results as the new expectation
-// wowsims only plays level 60. upstream_levels.json comes from a copy of it (commit 01cab7d) changed to run at any level:
+// wowsims only plays level 60. upstream_levels.json comes from a copy of it (commit 9cb908d) changed to run at any level:
 // the highest spell ranks learned by then, that level's creatures, pets, ammo and mana gems, and this page's class stats
 // (which are the game's, see CLASS_LEVEL_STATS). At level 60 the copy gives the same results as the original. Its rotations
 // are written for level 60, so a DPS ratio away from 1.00 can also mean that it plays a level badly (Affliction and

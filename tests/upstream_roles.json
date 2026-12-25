@@ -358,6 +358,16 @@
   },
   {
    "name": "Discipline Priest",
+   "heal": "Power Word: Shield (Rank 10)",
+   "size": 1174.9
+  },
+  {
+   "name": "Discipline Priest",
+   "heal": "Power Word: Shield (Rank 8)",
+   "size": 899.9
+  },
+  {
+   "name": "Discipline Priest",
    "heal": "Penance (Rank 4)",
    "size": 1038.4
   },

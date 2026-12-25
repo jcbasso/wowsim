@@ -368,7 +368,7 @@ if (!isMainThread) {
       none(left.map(x => x.join(': ')), 'switches that never change a result'); return `${total} switches`;
     }],
     ['party totems, Thorns and Power Infusion are worth what they are in wowsims', async () => {
-      // Gains in wowsims/forever (commit 01cab7d), 4,000 fights each, for the reference characters of upstream_level60.json
+      // Gains in wowsims/forever (commit 9cb908d), 4,000 fights each, for the reference characters of upstream_level60.json
       const { items, cases } = JSON.parse(fs.readFileSync(new URL('upstream_level60.json', import.meta.url), 'utf8')), ref = loadEngine(items), problems = [];
       const T = [['Combat Rogue', 'windfury_totem_ext', 10.7, 2], ['Combat Rogue', 'flametongue_totem_ext', 4.0, 1.5], ['Feral Cat Druid', 'windfury_totem_ext', 6.8, 2], ['Retribution Paladin', 'windfury_totem_ext', 18.8, 3.5], ['Fury Warrior', 'flametongue_totem_ext', 3.5, 1.5],
         ['Fury Warrior', 'windfury_totem_ext', 18.3, 6], ['Protection Warrior', 'thorns', 1.3, 1], ['Frost Mage', 'power_infusion', 2.8, 1.5], ['Affliction Warlock', 'power_infusion', 1.5, 1.5], ['Marksmanship Hunter', 'windfury_totem_ext', 0, 0], ['Marksmanship Hunter', 'flametongue_totem_ext', 0, 0]];

@@ -1,5 +1,5 @@
 // Level 60 tanks and healers: damage taken, threat, what survival stats are worth, and the size and staying power of heals,
-// compared with wowsims/forever (commit 01cab7d).
+// compared with wowsims/forever (commit 9cb908d).
 //   node tests/compare_roles.mjs
 // Tanks: the reference characters of upstream_level60.json against a level 63 boss for 180 seconds. "debuffs" are the ones the
 // wowsims rotation keeps on the boss itself. Its boss only swings, so melee_only leaves out this page's boss specials and magic. This page has no Shield Wall, Barkskin or absorb shields, so it takes a little more.

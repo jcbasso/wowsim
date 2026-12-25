@@ -46,5 +46,5 @@ Stop and ask when a task needs a choice only the user can make, when a check can
 
 ### 5. Later
 - [x] In-game addon (`addon/WoWSimLab`): it now values the set as a whole like the site, with set bonuses, hit and mana limits, tank priority (`/simsets tank threat`) and the item effect values, and `check_addon.mjs` compares the two. Also fixed: weapon speed counted a tenth, off-hand weapons were scored as main hand, large hit and crit percentages were taken for ratings, and weapons the class cannot use were called upgrades. The Legacy perk needs nothing here: it changes talents, and the addon reads the real ones. Not tested in the game itself.
-- [ ] Move the reference to the newest wowsims version. Every saved reference has to be measured again.
-- [ ] Item tooltips show set counts as zero, such as "(0/8)".
+- [x] The reference is wowsims of 25 December 2026 (`9cb908d`). Its rules changed in 17 files; 60 characters, 167 item swaps, 34 tank and healer cases and 948 levelling cases give the same result to the last digit, so every saved number stays. New from it: Quel'Shalla's proc, Teebu's rate, two items, and the size of Power Word: Shield, which agrees. Next time: build both versions, replay the saved cases, and measure again only what differs.
+- [x] Item tooltips count the set pieces you wear and light up active bonuses (Wowhead's text always said "(0/8)").

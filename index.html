@@ -10082,7 +10082,7 @@
       1481: [{"on": "w", "dmg": 42, "vary": 0, "name": "Shadow Bolt", "school": "Shadow", "ppm": 2}],
       1482: [{"on": "w", "name": "Shadow Bolt", "school": "Shadow", "dmg": 42, "vary": 0, "ppm": 1.95}],
       1726: [{"on": "w", "tick": 30, "every": 6, "dur": 30, "name": "Poison", "school": "Nature", "ppm": 0.85}],
-      1728: [{"on": "w", "name": "Firebolt", "school": "Fire", "dmg": 140, "vary": 0, "ppm": 1.9}],
+      1728: [{"on": "w", "name": "Firebolt", "school": "Fire", "dmg": 140, "vary": 0, "ppm": 1.95}],
       1982: [{"on": "w", "name": "Shadow Bolt", "school": "Shadow", "dmg": 231, "vary": 0.6087, "ppm": 1.95}],
       2099: [{"on": "w", "name": "Flaming Cannonball", "school": "Fire", "dmg": 49, "vary": 0.3902, "ppm": 4}],
       2163: [{"on": "w", "name": "Shadow Bolt", "school": "Shadow", "dmg": 125, "vary": 0.24, "ppm": 1}],
@@ -10330,6 +10330,7 @@
       275439: [{"on": "w", "name": "Blunderflame", "school": "Fire", "dmg": 56, "vary": 1.95, "ppm": 1.95}],
       275441: [{"on": "w", "name": "Cremate", "school": "Fire", "dmg": 56, "vary": 0, "ppm": 2.3}],
       276419: [{"on": "w", "name": "Smite", "school": "Holy", "dmg": 105, "vary": 0, "ppm": 3.6}],
+      276786: [{"on": "w", "stats": {"AP": 60, "RAP": 60}, "dur": 10.0, "ppm": 2}],
       278217: [{"on": "w", "name": "Rotcleaver", "school": "Nature", "dmg": 126, "vary": 0.33, "ppm": 2}],
       278219: [{"on": "w", "name": "Storm Shot", "school": "Nature", "dmg": 112, "vary": 0.3902, "ppm": 1.95}],
       278224: [{"on": "w", "name": "Yjn'raathma, Sword of the Still Wind", "school": "Frost", "dmg": 84, "vary": 0, "ppm": 2}],
@@ -19025,8 +19026,22 @@
       return html;
     }
 
+    // Wowhead does not know what is worn: count the set pieces and light up the pieces and bonuses that are active
+    function markWornSetPieces(wowheadHtml) {
+      const worn = new Set(Object.values(currentGear).map(String));
+      let count = 0;
+      const html = wowheadHtml.replace(/<span><!--si([\d:]+)--><a /g, (all, ids) => {
+        if (!ids.split(':').some(id => worn.has(id))) return all;
+        count++;
+        return `<span><!--si${ids}--><a style="color: #ffff98;" `;
+      });
+      if (!count) return wowheadHtml;
+      return html.replace(/\(0\/(\d+)\)/, `(${count}/$1)`)
+        .replace(/<span>\((\d+)\) Set : <a /g, (all, pieces) => Number(pieces) <= count ? `<span class="tt-green">Set : <a class="tt-green" ` : all);
+    }
+
     function buildFullWowheadTooltipHtml(item, wowheadHtml) {
-      let html = `<div class="wh-imported-tt">${wowheadHtml}</div>`;
+      let html = `<div class="wh-imported-tt">${markWornSetPieces(wowheadHtml)}</div>`;
       const srcText = item.sourceDetail || item.source;
       if (srcText) {
         html += `<div class="tt-gold" style="font-size: 0.72rem; margin-top: 6px; border-top: 1px solid rgba(255,255,255,0.12); padding-top: 4px;">Source: ${srcText}</div>`;
