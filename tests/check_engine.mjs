@@ -246,6 +246,17 @@ if (!isMainThread) {
       if (offered.length) problems.push(`a Hunter is offered thrown weapons, which Auto Shot cannot use: ${offered.slice(0, 3).map(i => i.name)}`); if (!ranged.some(i => i.subclass === 2 && lab.scoreItem(i, 'relic', hunts) > 0)) problems.push('a Hunter is offered no bow');
       none(problems, 'rules');
     }],
+    ['bears use their own weights, and a low heal rank keeps part of its healing power', async () => {
+      const problems = [], bear = { characterClass: 'druid', spec: 'feral_tank', race: 'nightelf', level: 60 };
+      const worth = (stat) => engine.scoreItem({ ...catalog.neck[1], id: 9930001, armor: 0, dps: 0, parsedStats: { [stat]: 100 } }, 'neck', bear);
+      const wanted = JSON.parse(fs.readFileSync(new URL('upstream_roles.json', import.meta.url), 'utf8')).tanks.find(t => /Bear/.test(t.name)).weights;
+      const ratio = worth('Sta') / worth('Str'); if (!(Math.abs(ratio / (wanted.Sta / wanted.Str) - 1) < 0.05)) problems.push(`Stamina is worth ${ratio.toFixed(2)} Strength to a bear, expected ${(wanted.Sta / wanted.Str).toFixed(2)}`);
+      // Combat log of a level 60 druid (wowsims' note EV-0274): Regrowth rank 5 takes 0.651 of its healing power bonus
+      const pool = engine.generateCandidateRotationsForLevel('druid', 'restoration', 60), name = Object.keys(pool)[0];
+      const regrowth = async (Healing) => (await engine.simulate({ ...base, characterClass: 'druid', characterRace: 'nightelf', spec: 'restoration', level: 60, talents: '', gear: {}, buffs: {}, bonusStats: { Healing }, duration: 60, iterations: 1, custom_rotation: pool[name], rotation_preset: name, all_heals: true })).healing.ranks.find(h => h.name === 'Regrowth (Rank 5)').min_heal;
+      const share = (await regrowth(1000) - await regrowth(0)) / 1000 / 0.286; if (!(Math.abs(share - 0.651) < 0.01)) problems.push(`Regrowth rank 5 keeps ${share.toFixed(3)} of its healing power, the combat log 0.651`);
+      none(problems, 'weights and heal ranks');
+    }],
     ['every combat stat and an off-hand weapon raise DPS', async () => {
       // Made-up trinkets with a lot of one stat, so that a stat the simulator ignores stands out. Two are worn, against a
       // boss 3 levels higher. Percentages stay within what real items have: the simulator reads crit and hit from 5 up as ratings.

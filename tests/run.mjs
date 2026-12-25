@@ -51,6 +51,8 @@ if (process.argv.includes('--live')) {
   results['gear comparison'] = await run('compare_gear.mjs', [], folder);
   console.log('\nLEVELLING COMPARISON (DPS and item swaps at levels 22 to 52 against wowsims)');
   results['levelling comparison'] = await run('compare_levels.mjs', [], folder);
+  console.log('\nTANKS AND HEALERS (level 60 against wowsims)');
+  results['tanks and healers'] = await run('compare_roles.mjs', [], folder);
   results.page = await run('check_page.mjs', [], folder);
   if (folder !== root) {
     fs.cpSync(path.join(folder, 'tests', 'report'), path.join(root, 'tests', 'report'), { recursive: true });

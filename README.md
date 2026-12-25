@@ -79,6 +79,7 @@ This needs Node 22 or newer and Chrome or Edge, and no packages. It covers:
 - **wowsims** (`compare_upstream.mjs`): level 60 DPS against their engine, see below. `wowsims_reference.json` records their colours and which of their features exist here.
 - **Gear** (`compare_gear.mjs`): whether item swaps change DPS as much as in wowsims, see below.
 - **Levelling** (`compare_levels.mjs`): the same at levels 22 to 52, see below.
+- **Tanks and healers** (`compare_roles.mjs`): damage taken, what survival stats are worth, heal sizes and healing per second at level 60 against wowsims, and that the fixed weights stay close to the measured ones. Takes about 10 seconds.
 - **The page** (`check_page.mjs`): uses each feature in a real browser, then looks for cut-off text, low contrast, missing labels, small buttons, keyboard problems and slowness at three screen sizes. Screenshots go to `tests/report/`.
 
 ### Comparison with wowsims
@@ -107,7 +108,7 @@ node tests/compare_levels.mjs
 
 wowsims only plays level 60. `upstream_levels.json` comes from a copy of it changed to run at any level (spell ranks learned by then, creatures, pets, ammo and base stats of that level), which at 60 gives the same results as the original. It holds 17 specs at levels 22, 32, 42 and 52 and 880 item swaps, each from 4,500 fights. Its rotations are written for level 60, so a few specs score low there (Affliction and Marksmanship below 45, Arcane at 22); `expected_levels.json` holds the ratio each one should keep.
 
-Base mana and the Agility and Intellect per 1% crit come from the game's own `PlayerExpectedStat` table at every level. Health and attributes below 60 are Classic's. The level 1–59 weights of the DPS specs are measured in both simulators; those of tanks and healers are still estimates.
+Base mana and the Agility and Intellect per 1% crit come from the game's own `PlayerExpectedStat` table at every level. Health and attributes below 60 are Classic's. The level 1–59 weights of the DPS specs are measured in both simulators; the tank and healer ones in this simulator, adjusted towards wowsims with rising level. At level 60 they come from wowsims. A tank's weight is 55% threat and 45% survival (health divided by damage taken) at 60, and 45/55 below. Only the Shaman tank's weights are still an estimate: wowsims has no such spec.
 
 ## 🔄 Updating the game data
 

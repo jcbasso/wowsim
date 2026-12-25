@@ -54,7 +54,7 @@ Run it in the background. It waits up to 10 minutes for GitHub Pages to serve th
 
 ## 5. Report
 
-Say what changed, whether every check passed (name any that failed or were skipped), the DPS ratios if they moved, and that the live site was verified. The checks cannot prove levels 1-59, healing or tanking right: wowsims has no results to compare those with.
+Say what changed, whether every check passed (name any that failed or were skipped), the DPS ratios if they moved, and that the live site was verified. The checks cannot prove everything: wowsims only plays level 60, it has no Shaman tank or druid healer rotation, and healing is checked one heal at a time.
 
 ## Addon data
 

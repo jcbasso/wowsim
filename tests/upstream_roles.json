@@ -1,0 +1,333 @@
+{
+ "tanks": [
+  {
+   "name": "Protection Warrior",
+   "debuffs": [
+    "ap_reduction",
+    "as_reduction"
+   ],
+   "tps": 1259.8,
+   "dtps": 434.7,
+   "hp": 6299,
+   "armor": 6514,
+   "survival": {
+    "Agi": [
+     40,
+     3.4
+    ],
+    "Sta": [
+     40,
+     9.7
+    ],
+    "Def": [
+     30,
+     5.2
+    ],
+    "Dodge": [
+     3,
+     4.1
+    ],
+    "Armor": [
+     500,
+     4.4
+    ]
+   },
+   "weights": {
+    "Str": 2.27,
+    "Agi": 2.81,
+    "Sta": 4.83,
+    "AP": 1.0,
+    "Crit": 20.9,
+    "Hit": 27.74,
+    "Exp": 25.4,
+    "Haste": 9.98,
+    "Def": 2.98,
+    "Dodge": 24.97,
+    "Parry": 25.61,
+    "Block": 0.52,
+    "BlockValue": 2.71,
+    "Armor": 0.19,
+    "dps": 4.23
+   }
+  },
+  {
+   "name": "Feral Bear Druid",
+   "debuffs": [
+    "ap_reduction"
+   ],
+   "tps": 972.2,
+   "dtps": 403.6,
+   "hp": 8233,
+   "armor": 12663,
+   "survival": {
+    "Agi": [
+     40,
+     3.6
+    ],
+    "Sta": [
+     40,
+     9.0
+    ],
+    "Def": [
+     30,
+     7.4
+    ],
+    "Dodge": [
+     3,
+     4.4
+    ],
+    "Armor": [
+     500,
+     12.9
+    ]
+   },
+   "weights": {
+    "Str": 2.1,
+    "Agi": 2.65,
+    "Sta": 4.34,
+    "AP": 1.0,
+    "Crit": 24.41,
+    "Hit": 20.03,
+    "Exp": 13.55,
+    "Haste": 7.07,
+    "Def": 3.95,
+    "Dodge": 21.37,
+    "Armor": 0.5,
+    "dps": 14.0
+   }
+  },
+  {
+   "name": "Protection Paladin",
+   "debuffs": [],
+   "tps": 596.8,
+   "dtps": 562.1,
+   "hp": 5061,
+   "armor": 7131,
+   "survival": {
+    "Agi": [
+     40,
+     3.7
+    ],
+    "Sta": [
+     40,
+     11.9
+    ],
+    "Def": [
+     30,
+     7.3
+    ],
+    "Dodge": [
+     3,
+     4.6
+    ],
+    "Armor": [
+     500,
+     4.2
+    ]
+   },
+   "weights": {
+    "Str": 0.53,
+    "Agi": 1.23,
+    "Sta": 2.46,
+    "AP": 0.22,
+    "Crit": 8.01,
+    "Hit": 15.41,
+    "Exp": 10.51,
+    "Haste": 2.86,
+    "Def": 2.19,
+    "Dodge": 12.17,
+    "Parry": 13.19,
+    "Block": 9.01,
+    "BlockValue": 0.41,
+    "Armor": 0.08,
+    "SP": 1.0,
+    "HolySP": 1.0,
+    "Int": 3.44,
+    "MP5": 4.49,
+    "dps": 3.08
+   }
+  }
+ ],
+ "healers": [
+  {
+   "name": "Holy Priest",
+   "characterClass": "priest",
+   "spec": "holy",
+   "race": "dwarf",
+   "talents": "00500502103-33505003030121531",
+   "gear": {
+    "head": 14140,
+    "neck": 22149,
+    "shoulders": 14139,
+    "back": 19527,
+    "chest": 10020,
+    "wrist": 254061,
+    "hands": 254095,
+    "waist": 19047,
+    "legs": 14137,
+    "feet": 275609,
+    "ring1": 275740,
+    "ring2": 275738,
+    "trinket1": 10659,
+    "trinket2": 272439,
+    "mainhand": 249454,
+    "relic": 249385
+   }
+  },
+  {
+   "name": "Discipline Priest",
+   "characterClass": "priest",
+   "spec": "discipline",
+   "race": "dwarf",
+   "talents": "005005031330011531-335020030301",
+   "gear": {
+    "head": 14140,
+    "neck": 22149,
+    "shoulders": 14139,
+    "back": 19527,
+    "chest": 10020,
+    "wrist": 254061,
+    "hands": 254095,
+    "waist": 19047,
+    "legs": 14137,
+    "feet": 275609,
+    "ring1": 275740,
+    "ring2": 275738,
+    "trinket1": 10659,
+    "trinket2": 272439,
+    "mainhand": 249454,
+    "relic": 249385
+   }
+  },
+  {
+   "name": "Holy Paladin",
+   "characterClass": "paladin",
+   "spec": "holy",
+   "race": "human",
+   "talents": "55320015022101251-503020005001",
+   "gear": {
+    "head": 12633,
+    "neck": 15856,
+    "shoulders": 12625,
+    "back": 272413,
+    "chest": 16726,
+    "wrist": 16722,
+    "hands": 250554,
+    "waist": 250574,
+    "legs": 16728,
+    "feet": 16725,
+    "ring2": 272406,
+    "trinket1": 272439,
+    "trinket2": 11811,
+    "mainhand": 20648,
+    "offhand": 276754,
+    "relic": 272436
+   }
+  },
+  {
+   "name": "Restoration Shaman",
+   "characterClass": "shaman",
+   "spec": "restoration",
+   "race": "orc",
+   "talents": "--5533523315513151",
+   "gear": {
+    "head": 278457,
+    "neck": 278495,
+    "shoulders": 278959,
+    "back": 278270,
+    "chest": 278307,
+    "wrist": 279494,
+    "hands": 278988,
+    "waist": 279489,
+    "legs": 278414,
+    "feet": 278301,
+    "ring1": 278981,
+    "ring2": 278395,
+    "trinket1": 272438,
+    "trinket2": 278304,
+    "mainhand": 278209,
+    "offhand": 278658,
+    "relic": 23199
+   }
+  }
+ ],
+ "heals": [
+  {
+   "name": "Holy Priest",
+   "heal": "Greater Heal (Rank 4)",
+   "avg": 2625.3,
+   "hps": 247.9
+  },
+  {
+   "name": "Holy Priest",
+   "heal": "Heal (Rank 4)",
+   "avg": 1081.7,
+   "hps": 198.3
+  },
+  {
+   "name": "Holy Priest",
+   "heal": "Heal (Rank 1)",
+   "avg": 377.9,
+   "hps": 121.8
+  },
+  {
+   "name": "Holy Priest",
+   "heal": "Flash Heal (Rank 7)",
+   "avg": 1247.6,
+   "hps": 166.3
+  },
+  {
+   "name": "Discipline Priest",
+   "heal": "Flash Heal (Rank 7)",
+   "avg": 1106.5,
+   "hps": 147.5
+  },
+  {
+   "name": "Holy Paladin",
+   "heal": "Flash of Light (Rank 6)",
+   "avg": 495.3,
+   "hps": 135.2
+  },
+  {
+   "name": "Holy Paladin",
+   "heal": "Holy Light (Rank 8)",
+   "avg": 1692.3,
+   "hps": 132.1
+  },
+  {
+   "name": "Restoration Shaman",
+   "heal": "Healing Wave (Rank 9)",
+   "avg": 2581.2,
+   "hps": 200.8
+  },
+  {
+   "name": "Restoration Shaman",
+   "heal": "Lesser Healing Wave (Rank 6)",
+   "avg": 1195.5,
+   "hps": 132.8
+  }
+ ],
+ "healWeights": {
+  "Holy Priest": {
+   "Int": 2.54,
+   "Spi": 1.42,
+   "MP5": 3.05,
+   "Crit": 7.09,
+   "Haste": 0.57
+  },
+  "Holy Paladin": {
+   "Int": 2.63,
+   "Spi": 1.14,
+   "MP5": 3.88,
+   "Crit": 17.61,
+   "Haste": 1.07
+  },
+  "Restoration Shaman": {
+   "Int": 1.46,
+   "Spi": 1.17,
+   "MP5": 2.94,
+   "Crit": 4.39,
+   "Haste": 0.16
+  }
+ }
+}
