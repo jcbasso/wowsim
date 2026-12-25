@@ -16,9 +16,20 @@ Stop and ask when a task needs a choice only the user can make, when a check can
 ## Tools
 
 - `tools/reference/setup.sh <folder>` rebuilds the wowsims reference (3 minutes). `batchsim <requests folder> <fights>` then reads one job per line, for example `{"id":"a","req":"wHolyPriest1","iters":4000,"stats":{"Intellect":40}}`.
+- `python3 tools/reference/compare_versions.py <folder>` compares the pinned wowsims with the newest one: every saved request, item swap and levelling character, the catalogue's items and the evidence notes. 2 minutes.
 - `python3 sync_upstream_spells.py <folder>/fnew` refreshes the generated blocks. 
 - `tools/reference/wcl.sh '{ graphql }'` asks Warcraft Logs. The login exists only in the "wowsim" cloud environment. 1,000 points an hour.
 - Never publish player names from logs.
+
+## Weekly wowsims check
+
+1. `tools/reference/setup.sh <folder>` if the folder is gone, then `compare_versions.py <folder>`. "NOTHING NEW": report one line, done.
+2. "SAME RESULTS": set `PINNED` and `NEWER` in `setup.sh` to the new commit, run `sync_upstream_spells.py` on `<folder>/v-<commit>`. If `index.html` changed, treat it like any other change (skill `wowsim-ship`).
+3. "SOMETHING DIFFERS": for each case, find the commit and its evidence note. A rule with data from the live game: bring it into this site, measure the saved numbers of the cases that differ again (never the others), and say old and new values. A rule without evidence, or for an unreleased patch: leave it, write it under "wowsims differs on purpose" below, and do not move the pin past it unless the saved numbers stay valid.
+4. New or changed items: look at what the site shows for them; items missing from the catalogue go through its usual scripts.
+5. More than about an hour of work, or a choice for the user: add a task below, and tell them.
+
+wowsims differs on purpose: demon melee crit (EV-0081), low-rank healing of paladins and shamans, Lapidis Tankard in combat, Thorns without the druid's spell power.
 
 ## Tasks
 
@@ -57,5 +68,5 @@ Stop and ask when a task needs a choice only the user can make, when a check can
 - [x] Thorns: it can miss (439 of 6,709 in raid logs), which this site left out; the rest of the gap was Thunder Clap on wowsims' boss. Now 51 to 52 hits in both. A raid druid's spell power makes it 30 a hit at 60, not 18. A swing that a shield absorbs in full never triggers it (3 of 193).
 
 ### 7. Keeping up with wowsims
-- [ ] A script that replays the saved reference cases in the pinned and the newest wowsims, and lists every case, item and proc that differs.
-- [ ] A weekly scheduled task that runs it, measures again only what differs, moves the pin, and publishes when every check passes.
+- [x] `tools/reference/compare_versions.py` replays the saved cases in the pinned and the newest wowsims and lists what differs. Tried on 01cab7d against 9cb908d: 1,248 cases, and only the one known difference (Discipline's shields) plus three changed proc rates, which this site already has.
+- [x] A scheduled task runs the weekly wowsims check above every Tuesday.

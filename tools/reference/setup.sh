@@ -2,6 +2,7 @@
 # Rebuilds the wowsims reference used by the comparisons. Usage: tools/reference/setup.sh <empty folder outside this repository>
 # Leaves <folder>/forever (pinned, with bin/wowsimcli and bin/batchsim) and <folder>/fnew (newer game data for sync_upstream_spells.py)
 set -euo pipefail
+# Move both with the weekly wowsims check in ROADMAP.md
 PINNED=9cb908d22f83f4f351e417b5a84036f649efa7d7
 NEWER=9cb908d22f83f4f351e417b5a84036f649efa7d7
 HERE=$(cd "$(dirname "$0")" && pwd)
