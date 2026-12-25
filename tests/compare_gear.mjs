@@ -1,5 +1,6 @@
 // Which gear is better? Swaps items on upstream's level 60 test characters and compares the change in DPS with what
-// wowsims/forever measures for the same swap (3,000 fights each, saved in upstream_gear.json).
+// wowsims/forever measures for the same swap (3,000 fights each, saved in upstream_gear.json). The scores, which are made for
+// raids, are compared with about 1,600 swaps measured there with raid buffs (2,500 fights each).
 //   node tests/compare_gear.mjs            check against tests/expected_gear.json
 //   node tests/compare_gear.mjs --update   accept the current results as the new expectation
 // It fails when a swap or the DPS with raid buffs moves further than chance explains, when two items that wowsims

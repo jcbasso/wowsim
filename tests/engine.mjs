@@ -57,7 +57,7 @@ export function loadEngine(extraItems = []) {
     const add = (id, table, scale) => { for (const [cls, specs] of Object.entries(table || {})) if (specs && typeof specs === 'object') for (const [spec, row] of Object.entries(specs)) {
       const to = (effects[id] ||= {})[cls] ||= {}; if (to[spec] || !row) continue; const st = stats(row); if (Object.keys(st).length) { to[spec] = st; if (scale) st.scale = scale; } } };
     for (const it of all) {
-      add(it.id, it.effects, it.effects?.levelScale); add(it.id, ITEM_VALUES[it.id]);
+      add(it.id, ITEM_VALUES[it.id]); add(it.id, it.effects, it.effects?.levelScale); // the first one counts
       if (it.setId) sets[it.id] = it.setId;
       if (it.invType === 28) { const t = (it.summary || '').toLowerCase(), kinds = []; if (/heal|water shield|meditation|mana/.test(t)) kinds.push('heal'); if (/protection|armor|block|threat|stamina/.test(t)) kinds.push('tank'); if (/maelstrom|flame shock|lightning|stormstrike|damage|totem/.test(t)) kinds.push('damage'); if (kinds.length) relics[it.id] = kinds; }
     }

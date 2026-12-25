@@ -543,7 +543,7 @@ local function ScoreInSlot(parsed, setDef, level, slotKey, w)
     local effect = EffectStats(parsed, setDef, level, offhandWeapon)
     if effect then
         local pts = ScoreStats(effect, w, false)
-        if pts > 0 then s = s + pts; hasEffect = true end
+        if pts ~= 0 then s = s + pts; hasEffect = pts > 0 end
         for k, v in pairs(effect) do all[k] = (all[k] or 0) + v end
     end
     -- Totems, Librams and Idols without a measured effect: a small score, so that a better one still wins

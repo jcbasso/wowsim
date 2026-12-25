@@ -157,6 +157,9 @@ def catalog_rows(root, wanted):
         ilvl, req = sc.get('ilvl', 1), it.get('reqLvl', 0)
         min_lvl = req if req > 1 else max(1, min(60, ilvl - 5))
         stats, armor = stats_of(sc), sc.get('stats', {}).get('27', 0)
+        pseudo = it.get('pseudoStats') or []
+        if len(pseudo) > 25 and pseudo[14] and pseudo[14] == pseudo[15] == pseudo[25]:  # melee, spell and ranged crit alike
+            stats['Crit'] = stats.get('Crit', 0) + pseudo[14]
         speed, lo, hi = it.get('weaponSpeed', 0), sc.get('weaponDamageMin', 0), sc.get('weaponDamageMax', 0)
         dps = round((lo + hi) / 2 / speed, 2) if speed else 0
         src = source_of(it, zones, npcs, factions, professions, standings, min_lvl)

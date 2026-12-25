@@ -99,7 +99,7 @@ This runs 20 of wowsims/forever's own level 60 test characters through this simu
 node tests/compare_gear.mjs
 ```
 
-This swaps 240 items on the same characters and compares the change in DPS with wowsims (`upstream_gear.json`: 3,000 fights per swap). It also checks the DPS with raid buffs, and whether the page's fixed stat weights, which the BiS lists and Auto-Build use, put about 1,500 items in the same order. It fails when a swap moves away from wowsims by more than chance explains or two items change places. `--update` accepts the current results into `expected_gear.json`.
+This swaps 240 items on the same characters and compares the change in DPS with wowsims (`upstream_gear.json`: 3,000 fights per swap). It also checks the DPS with raid buffs, and whether the page's fixed stat weights, which the BiS lists and Auto-Build use, put about 1,600 items in the same order as wowsims does with raid buffs. It fails when a swap moves away from wowsims by more than chance explains or two items change places. `--update` accepts the current results into `expected_gear.json`.
 
 The level 60 stat weights of the DPS specs are measured in wowsims: the change in DPS per point with raid buffs. Complete sets chosen with these also did better in wowsims for a character alone than sets chosen with weights measured alone.
 
