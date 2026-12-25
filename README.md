@@ -79,6 +79,7 @@ This needs Node 22 or newer and Chrome or Edge, and no packages. It covers:
 - **wowsims** (`compare_upstream.mjs`): level 60 DPS against their engine, see below. `wowsims_reference.json` records their colours and which of their features exist here.
 - **Gear** (`compare_gear.mjs`): whether item swaps change DPS as much as in wowsims, see below.
 - **Levelling** (`compare_levels.mjs`): the same at levels 22 to 52, see below.
+- **In-game addon** (`check_addon.mjs`): runs the addon's own code and compares its item scores, sets and upgrade arrows with this page, for random bags of every class, and checks that its data file is current. Takes about 40 seconds
 - **Tanks and healers** (`compare_roles.mjs`): damage taken, what survival stats are worth, heal sizes and healing per second at level 60 against wowsims, and that the fixed weights stay close to the measured ones. Takes about 10 seconds.
 - **The page** (`check_page.mjs`): uses each feature in a real browser, then looks for cut-off text, low contrast, missing labels, small buttons, keyboard problems and slowness at three screen sizes. Screenshots go to `tests/report/`.
 

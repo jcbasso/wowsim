@@ -79,16 +79,16 @@ function Sets:ComputeBestOwnedPlan(setDef)
     local lvl = UnitLevel("player") or 1
     local owned = WoWSimLab.Scoring:GetAllOwnedGear()
 
-    local candidatesBySlot = {}
+    local entries = {}
     local rawSkippedBoEs = {}
 
     for _, entry in ipairs(owned) do
         local p = entry.parsed
         if (p.reqLvl or 0) <= lvl then
-            local sc, ok = WoWSimLab.Scoring:ScoreParsedForSet(p, setDef, lvl)
-            if ok and sc > 0 then
-                local skipBoE = (entry.location ~= "equipped") and cfg.skipUnboundBoEOnEquip and IsUnboundBoE(entry.bag, entry.slot, p)
-                if skipBoE then
+            local skipBoE = (entry.location ~= "equipped") and cfg.skipUnboundBoEOnEquip and IsUnboundBoE(entry.bag, entry.slot, p)
+            if skipBoE then
+                local sc, ok = WoWSimLab.Scoring:ScoreParsedForSet(p, setDef, lvl)
+                if ok and sc > 0 then
                     table.insert(rawSkippedBoEs, {
                         link = p.link,
                         name = p.name,
@@ -98,80 +98,17 @@ function Sets:ComputeBestOwnedPlan(setDef)
                         bag = entry.bag,
                         slot = entry.slot,
                     })
-                else
-                    for _, slotKey in ipairs(p.slots) do
-                        candidatesBySlot[slotKey] = candidatesBySlot[slotKey] or {}
-                        table.insert(candidatesBySlot[slotKey], { score = sc, entry = entry })
-                    end
                 end
-            end
-        end
-    end
-
-    for _, list in pairs(candidatesBySlot) do
-        table.sort(list, function(a, b) return a.score > b.score end)
-    end
-
-    local plan = {} -- slotKey -> entry
-    local usedLinks = {}
-
-    local function pickUnique(slotKey, filterFn)
-        local list = candidatesBySlot[slotKey] or {}
-        for _, c in ipairs(list) do
-            local uid = (c.entry.location or "") .. ":" .. tostring(c.entry.bag or c.entry.invSlot or 0) .. ":" .. tostring(c.entry.slot or 0)
-            if not usedLinks[uid] and (not filterFn or filterFn(c.entry.parsed)) then
-                usedLinks[uid] = true
-                return c.entry, c.score
-            end
-        end
-        return nil, 0
-    end
-
-    -- Armor & Jewelry slots
-    for _, slotKey in ipairs({ "head", "neck", "shoulders", "back", "chest", "wrist", "hands", "waist", "legs", "feet", "ring1", "ring2", "trinket1", "trinket2", "relic" }) do
-        local e = pickUnique(slotKey)
-        if e then plan[slotKey] = e end
-    end
-
-    -- Weapons: compare 2H vs 1H + Offhand/Shield according to setDef.weaponSetup
-    local ws = setDef.weaponSetup or "auto"
-    local best2H, sc2H = nil, 0
-    local best1H, sc1H = nil, 0
-    local bestOH, scOH = nil, 0
-
-    for _, c in ipairs(candidatesBySlot["mainhand"] or {}) do
-        if c.entry.parsed.is2H and not best2H then
-            best2H, sc2H = c.entry, c.score
-        elseif (not c.entry.parsed.is2H) and not best1H then
-            best1H, sc1H = c.entry, c.score
-        end
-    end
-    for _, c in ipairs(candidatesBySlot["offhand"] or {}) do
-        local p = c.entry.parsed
-        local isSameAs1H = best1H and (c.entry.bag == best1H.bag and c.entry.slot == best1H.slot and c.entry.invSlot == best1H.invSlot)
-        if not isSameAs1H then
-            if ws == "shield" then
-                if p.isShield and not bestOH then bestOH, scOH = c.entry, c.score end
-            elseif ws == "dualwield" then
-                if (not p.isShield) and (not p.is2H) and not bestOH then bestOH, scOH = c.entry, c.score end
             else
-                if not bestOH then bestOH, scOH = c.entry, c.score end
+                table.insert(entries, entry)
             end
         end
     end
 
-    if ws == "twohand" and best2H then
-        plan["mainhand"] = best2H
-    elseif ws == "shield" or ws == "dualwield" then
-        if best1H then plan["mainhand"] = best1H end
-        if bestOH then plan["offhand"] = bestOH end
-    else
-        if best2H and sc2H >= (sc1H + scOH) then
-            plan["mainhand"] = best2H
-        else
-            if best1H then plan["mainhand"] = best1H end
-            if bestOH then plan["offhand"] = bestOH end
-        end
+    -- The set as a whole, as on the site: set bonuses count, unusable hit and mana do not
+    local plan = {} -- slotKey -> entry
+    for slotKey, chosen in pairs((WoWSimLab.Scoring:PlanSet(setDef, entries, lvl))) do
+        plan[slotKey] = chosen.entry
     end
 
     -- Keep only skipped unbound BoEs that actually beat the chosen bound item for their slot
@@ -655,6 +592,17 @@ function Sets:RegisterOneForAllPlugin()
                 set = function(v) WoWSimLab.Scoring:GetDB().primaryArmorOnly = v; WoWSimLab.Scoring:InvalidateCaches() end,
             },
             {
+                type = "toggle", label = "Count on Raid Buffs (Level 60 Casters)",
+                desc = "On: mana beyond what a buffed raid fight needs is worth nothing. Off: gear with more mana, for playing without raid buffs.",
+                get = function() return not WoWSimLab.Scoring:GetDB().noRaidBuffs end,
+                set = function(v) WoWSimLab.Scoring:GetDB().noRaidBuffs = not v; WoWSimLab.Scoring:InvalidateCaches() end,
+            },
+            {
+                type = "button", label = "Tank Priority", text = "Balanced / Threat / Survival",
+                desc = "Switches what Protection and Bear sets are picked for. Also: /simsets tank threat",
+                onClick = function() Sets:SetTankPriority() end,
+            },
+            {
                 type = "toggle", label = "Skip Unbound BoEs on Auto-Equip",
                 desc = "Never automatically bind BoE items when syncing 4 sets.",
                 get = function() return WoWSimLab.Scoring:GetDB().skipUnboundBoEOnEquip end,
@@ -735,6 +683,16 @@ function Sets:RegisterOneForAllPlugin()
     end
 end
 
+-- Balanced, threat or survival for Protection and Bear sets, as "Tank Priority" on the site. Without a choice: the next one
+function Sets:SetTankPriority(choice)
+    local cfg = WoWSimLab.Scoring:GetDB()
+    local following = { balanced = "threat", threat = "survival", survival = "balanced" }
+    if not following[choice or ""] then choice = following[cfg.tankPriority or "balanced"] or "balanced" end
+    cfg.tankPriority = choice
+    WoWSimLab.Scoring:InvalidateCaches()
+    print("|cff2ecc71[WoWSimLab]|r Tank sets are now picked for: |cffffd100" .. choice .. "|r")
+end
+
 -- Slash Commands: /simset, /simsets, /simimport
 SLASH_SIMSET1 = "/simset"
 SlashCmdList["SIMSET"] = function(msg)
@@ -754,10 +712,12 @@ SlashCmdList["SIMSETS"] = function(msg)
         Sets:SyncAllFourWoWSets()
     elseif cmd == "macros" then
         Sets:CreateOrUpdateSetMacros()
+    elseif cmd == "tank" then
+        Sets:SetTankPriority((msg or ""):lower():match("^%s*%S+%s+(%S+)"))
     elseif OneForAll_API and OneForAll_API.OpenPanel then
         OneForAll_API.OpenPanel("wowsimlab_4set_triage")
     else
-        print("|cff00e5ff[WoWSimLab]|r Commands: |cffffd100/simsets sync|r (build & save 4 WoW sets), |cffffd100/simsets macros|r, |cffffd100/simset 1..4|r")
+        print("|cff00e5ff[WoWSimLab]|r Commands: |cffffd100/simsets sync|r (build & save 4 WoW sets), |cffffd100/simsets macros|r, |cffffd100/simsets tank threat|r (or survival, balanced), |cffffd100/simset 1..4|r")
     end
 end
 

@@ -4,7 +4,7 @@ Single-Source-of-Truth compiler & deployer for WoWSimLab.
 
 Reads:
   - scoring_config.json (4-set defaults, class armor rules, triage defaults)
-  - index.html (extracts FOREVER_TABLES.modelWeights so JS and Lua share identical weights)
+  - index.html (through tools/addon_data.mjs: weights, item effects, set bonuses, hit and mana limits)
 
 Writes:
   - addon/WoWSimLab/SimData.lua (auto-generated, includes deterministic syncHash)
@@ -15,26 +15,30 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 from datetime import datetime, timezone
 
 REPO_DIR = os.path.dirname(os.path.abspath(__file__))
 CONFIG_PATH = os.path.join(REPO_DIR, "scoring_config.json")
-INDEX_PATH = os.path.join(REPO_DIR, "index.html")
 CATALOG_PATH = os.path.join(REPO_DIR, "catalog_full.json")
 ADDON_SRC_DIR = os.path.join(REPO_DIR, "addon", "WoWSimLab")
 SIMDATA_LUA_PATH = os.path.join(ADDON_SRC_DIR, "SimData.lua")
 LIVE_ADDON_DIR = r"F:\Games\World of Warcraft\_forever_\Interface\AddOns\WoWSimLab"
 
 
-def extract_forever_tables(index_html: str) -> dict:
-    m = re.search(r"const\s+FOREVER_TABLES\s*=\s*(\{.*?\});", index_html, re.DOTALL)
-    if not m:
-        raise RuntimeError("Could not find FOREVER_TABLES in index.html")
-    tables = json.loads(m.group(1))
-    if not tables.get("modelWeights"):
-        raise RuntimeError("FOREVER_TABLES.modelWeights missing")
-    return tables
+def page_data() -> dict:
+    """Weights, item effects, set bonuses and limits, as the page itself works them out (needs Node)."""
+    out = subprocess.run(["node", os.path.join(REPO_DIR, "tools", "addon_data.mjs")], capture_output=True, encoding="utf-8")
+    if out.returncode:
+        raise RuntimeError("Could not read the page's gear data: " + out.stderr)
+
+    def numbered(val):  # item, set and talent ids become numbers, as the game has them
+        if isinstance(val, dict):
+            return {int(k) if k.isdigit() else k: numbered(v) for k, v in val.items()}
+        return [numbered(v) for v in val] if isinstance(val, list) else val
+
+    return numbered(json.loads(out.stdout))
 
 
 def to_lua(val, indent=0) -> str:
@@ -62,7 +66,7 @@ def to_lua(val, indent=0) -> str:
         if not val:
             return "{}"
         # Compact single-line for small flat stat dicts
-        if all(isinstance(v, (int, float, str, bool)) for v in val.values()) and len(val) <= 12:
+        if all(isinstance(v, (int, float, str, bool)) for v in val.values()) and len(val) <= 40:
             inner = []
             for k, v in val.items():
                 key_lua = k if re.match(r"^[A-Za-z_][A-Za-z0-9_]*$", str(k)) else f"[{to_lua(k)}]"
@@ -79,39 +83,13 @@ def to_lua(val, indent=0) -> str:
 def build_simdata():
     with open(CONFIG_PATH, "r", encoding="utf-8") as f:
         cfg = json.load(f)
-    with open(INDEX_PATH, "r", encoding="utf-8") as f:
-        index_html = f.read()
 
-    forever_tables = extract_forever_tables(index_html)
-    raw_model_weights = forever_tables["modelWeights"]
-    effect_level_scales = forever_tables.get("effectLevelScales", {})
-
-    # Keep only the exact fields needed for deterministic Lua scoring (upTo, stats, speedRef, setups.shield)
-    slim_weights = {}
-    for cls_name, specs in raw_model_weights.items():
-        slim_weights[cls_name] = {}
-        for spec_key, spec_obj in specs.items():
-            entry = {"brackets": []}
-            for b in spec_obj.get("brackets", []):
-                b_out = {"upTo": b["upTo"], "stats": b.get("stats", {})}
-                if "speedRef" in b:
-                    b_out["speedRef"] = b["speedRef"]
-                entry["brackets"].append(b_out)
-            if "setups" in spec_obj and "shield" in spec_obj["setups"]:
-                sh_brackets = []
-                for b in spec_obj["setups"]["shield"].get("brackets", []):
-                    b_out = {"upTo": b["upTo"], "stats": b.get("stats", {})}
-                    if "speedRef" in b:
-                        b_out["speedRef"] = b["speedRef"]
-                    sh_brackets.append(b_out)
-                if sh_brackets:
-                    entry["shieldBrackets"] = sh_brackets
-            slim_weights[cls_name][spec_key] = entry
+    data = page_data()
 
     canonical_payload = {
         "version": cfg["version"],
-        "config": cfg,
-        "modelWeights": slim_weights,
+        "config": {k: v for k, v in cfg.items() if k != "syncHash"},
+        "data": data,
     }
     sync_hash = hashlib.sha256(
         json.dumps(canonical_payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
@@ -125,17 +103,14 @@ def build_simdata():
 
     generated_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
-    # Build compact Dungeon -> Boss -> ItemIDs AND Item Effects (proc / on-use) tables from catalog_full.json
+    # Build compact Dungeon -> Boss -> ItemIDs from catalog_full.json
     dungeon_loot = []
-    item_effects = {}
     if os.path.exists(CATALOG_PATH):
         with open(CATALOG_PATH, "r", encoding="utf-8") as f:
             cat = json.load(f)
         dg_map = {}
         for slot, items in cat.items():
             for it in items:
-                if it.get("effects") and isinstance(it.get("effects"), dict):
-                    item_effects[int(it["id"])] = it["effects"]
                 if it.get("sourceCategory") in ("dungeon", "raid"):
                     sd = it.get("sourceDetail") or ""
                     m = re.match(r"(?:Dungeon|Raid):\s*([^(]+?)(?:\s*\(([^)]+)\))?$", sd)
@@ -175,9 +150,7 @@ def build_simdata():
         f'  classArmorRules = {to_lua(cfg["classArmorRules"], 1)},',
         f'  defaultFourSets = {to_lua(cfg["defaultFourSets"], 1)},',
         f'  shamanTankCustomWeights = {to_lua(cfg["shamanTankCustomWeights"], 1)},',
-        f'  modelWeights = {to_lua(slim_weights, 1)},',
-        f'  effectLevelScales = {to_lua(effect_level_scales, 1)},',
-        f'  itemEffects = {to_lua(item_effects, 1)},',
+        *(f"  {key} = {to_lua(value, 1)}," for key, value in data.items()),
         f'  dungeonLoot = {to_lua(dungeon_loot, 1)},',
         "}",
         "",

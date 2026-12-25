@@ -16417,7 +16417,7 @@
           character_class: clsUpper,
           syncHash: syncHash,
           sets: baseSets,
-          triageConfig: { primaryArmorOnly, allowOtherProfBoE }
+          triageConfig: { primaryArmorOnly, allowOtherProfBoE, tankPriority: document.getElementById('cfg-tank-priority')?.value || 'balanced' }
         };
 
         if (!isStatic) {

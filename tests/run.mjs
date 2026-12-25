@@ -45,6 +45,8 @@ if (process.argv.includes('--live')) {
   }
   // The simulator checks use every core, so the browser checks come after them
   results['data and simulator'] = await run('check_engine.mjs', [], folder);
+  console.log('\nIN-GAME ADDON (its own code, against the page)');
+  results['in-game addon'] = await run('check_addon.mjs', [], folder);
   console.log('\nWOWSIMS COMPARISON (level 60, no buffs or consumables)');
   results['wowsims comparison'] = await run('compare_upstream.mjs', [], folder);
   console.log('\nGEAR COMPARISON (item swaps at level 60 against wowsims)');

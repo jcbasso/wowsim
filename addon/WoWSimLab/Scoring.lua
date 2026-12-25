@@ -1,6 +1,7 @@
 -- WoWSimLab: Scoring.lua
 -- Deterministic 4-Set Item Scorer, Owned-Best Tracker, and Equip/Keep/DE/AH/Vendor Triage Engine
--- Mirrors calculateItemScore() and FOREVER_TABLES.modelWeights from index.html (via SimData.lua).
+-- Mirrors calculateItemScore() and refineGearSet() from index.html; all numbers come from the page (SimData.lua).
+-- tests/check_addon.mjs runs this file and compares its picks with the page's.
 WoWSimLab = WoWSimLab or {}
 
 local Scoring = {}
@@ -63,6 +64,8 @@ Scoring.EQUIPLOC_TO_SLOTS = EQUIPLOC_TO_SLOTS
 -- Caches
 local parsedItemCache = {}
 local evalCache = {}
+local weightCache = {}
+local planCache = {}
 local ownedBestBySet = {} -- [setIdx][slotKey] = { score, itemID, link, source }
 local ownedBestDirty = true
 local bankIsOpen = false
@@ -78,6 +81,8 @@ end
 
 function Scoring:InvalidateCaches()
     wipe(evalCache)
+    wipe(weightCache)
+    wipe(planCache)
     ownedBestDirty = true
     if WoWSimLab.Overlays and WoWSimLab.Overlays.RequestRefresh then
         WoWSimLab.Overlays:RequestRefresh()
@@ -148,72 +153,43 @@ function Scoring:SetActiveSetIndex(idx)
     self:InvalidateCaches()
 end
 
--- Convert FOREVER_TABLES bracket stats into canonical weight table (identical to convertForeverBracketToWeights in index.html)
-local RAW_TO_CANON = {
-    str = "Str", agi = "Agi", sta = "Sta", int = "Int", spi = "Spi",
-    atkpwr = "AP", rgdatkpwr = "RAP", feratkpwr = "FeralAP",
-    splpwr = "SP", spldmg = "SpellDmg", splheal = "Healing",
-    arcsplpwr = "ArcaneSP", firsplpwr = "FireSP", frosplpwr = "FrostSP",
-    holsplpwr = "HolySP", natsplpwr = "NatureSP", shasplpwr = "ShadowSP",
-    defrtng = "Def", armor = "Armor", armorbonus = "BonusArmor",
-    manargn = "MP5", healthrgn = "HP5", block = "BlockValue",
-    dps = "dps", ohDps = "ohDps", rangedDps = "rangedDps",
-    speed = "speed", ohSpeed = "ohSpeed", rangedSpeed = "rangedSpeed",
-    critPct = "Crit", hitPct = "Hit", rhitPct = "RHit", expPct = "Exp",
-    hastePct = "Haste", dodgePct = "Dodge", parryPct = "Parry", blockPct = "Block",
-    splpen = "SpellPen"
-}
+local function PlayerClass()
+    local _, classFile = UnitClass("player")
+    return (classFile or "SHAMAN"):upper()
+end
 
-function Scoring:GetWeightsForSet(setDef, levelOverride)
+-- "balanced", "threat" or "survival": what Protection and Bear sets are weighed for
+function Scoring:GetTankPriority(setDef)
+    return (setDef and setDef.tankPriority) or self:GetDB().tankPriority or "balanced"
+end
+
+-- Stat weights of a set at a level. setup: "twohand" or "shield" to score weapons for that setup, else the set's own
+function Scoring:GetWeightsForSet(setDef, levelOverride, setup)
     if not setDef then return {} end
     if setDef.customWeights then return setDef.customWeights end
-
-    local _, classFile = UnitClass("player")
-    classFile = (classFile or "SHAMAN"):upper()
     local lvl = levelOverride or UnitLevel("player") or 1
-    local specKey = setDef.specKey or ""
+    setup = setup or setDef.weaponSetup or "auto"
+    local priority = self:GetTankPriority(setDef)
+    local key = table.concat({ tostring(setDef), lvl, setup, priority }, "|")
+    if weightCache[key] then return weightCache[key] end
 
-    if specKey == "SHAMAN_TANK_CUSTOM" and WoWSimLab_Data and WoWSimLab_Data.shamanTankCustomWeights then
-        return WoWSimLab_Data.shamanTankCustomWeights
+    local data = WoWSimLab_Data or {}
+    local base
+    if setDef.specKey == "SHAMAN_TANK_CUSTOM" then
+        base = data.shamanTankCustomWeights
+    else
+        local spec = data.weights and data.weights[PlayerClass()] and data.weights[PlayerClass()][setDef.specKey or ""]
+        local brackets = spec and ((spec.priorities and spec.priorities[priority]) or (setup == "shield" and spec.shield) or spec.auto)
+        for _, b in ipairs(brackets or {}) do
+            base = b.w
+            if lvl <= (b.upTo or 60) then break end
+        end
     end
-
-    local mw = WoWSimLab_Data and WoWSimLab_Data.modelWeights
-    local clsTbl = mw and mw[classFile]
-    local specTbl = clsTbl and clsTbl[specKey]
     local out = {}
-
-    if specTbl then
-        local brackets = specTbl.brackets
-        if setDef.weaponSetup == "shield" and specTbl.shieldBrackets and #specTbl.shieldBrackets > 0 then
-            brackets = specTbl.shieldBrackets
-        end
-        if brackets and #brackets > 0 then
-            local chosen = brackets[#brackets]
-            for _, b in ipairs(brackets) do
-                if lvl <= (b.upTo or 60) then
-                    chosen = b
-                    break
-                end
-            end
-            if chosen and chosen.stats then
-                for rawK, v in pairs(chosen.stats) do
-                    local canon = RAW_TO_CANON[rawK]
-                    if canon then out[canon] = v end
-                end
-            end
-            if chosen and chosen.speedRef then
-                out.speedRef = chosen.speedRef.speed or chosen.speedRef.rangedSpeed or 2.8
-                out.ohSpeedRef = chosen.speedRef.ohSpeed or 2.0
-            end
-        end
-    end
-
-    -- Apply optional per-set weight overrides (e.g. PvP stamina boost)
-    if setDef.weightOverrides then
-        for k, v in pairs(setDef.weightOverrides) do
-            out[k] = v
-        end
-    end
+    for k, v in pairs(base or {}) do out[k] = v end
+    -- Per-set changes (e.g. more Stamina for PvP)
+    for k, v in pairs(setDef.weightOverrides or {}) do out[k] = v end
+    weightCache[key] = out
     return out
 end
 
@@ -239,7 +215,7 @@ function Scoring:ParseItem(itemLink)
     local itemID = tonumber(itemLink:match("item:(%d+)"))
     if not itemID then return nil end
 
-    local name, _, quality, ilvl, reqLvl, itemType, itemSubType, _, equipLoc, icon, sellPrice = GetItemInfoCompat(itemLink)
+    local name, _, quality, ilvl, reqLvl, itemType, itemSubType, _, equipLoc, icon, sellPrice, classID, subclassID = GetItemInfoCompat(itemLink)
     if not name or not equipLoc or equipLoc == "" or equipLoc == "INVTYPE_NON_EQUIP_IGNORE" then
         return nil
     end
@@ -274,10 +250,14 @@ function Scoring:ParseItem(itemLink)
         stats.Haste = (rawStats["ITEM_MOD_HASTE_RATING_SHORT"] or 0)
         stats.Exp = (rawStats["ITEM_MOD_EXPERTISE_RATING_SHORT"] or 0)
         stats.dps = (rawStats["ITEM_MOD_DAMAGE_PER_SECOND_SHORT"] or 0)
+        stats.SpellPen = (rawStats["ITEM_MOD_SPELL_PENETRATION_SHORT"] or 0)
+        stats.RangedHit = (rawStats["ITEM_MOD_HIT_RANGED_RATING_SHORT"] or 0)
     end
 
     -- Tooltip scan for exact DPS, Speed, school SP, % stats, BoP/BoE, and required profession
     local isBoP, isBoE, reqProf = false, false, nil
+    local isUnique, uniqueGroup, onlyClasses = false, nil, nil
+    local percent = {}
     local speed = 0
     local dpsFromTip = 0
     scanTip:ClearLines()
@@ -291,6 +271,15 @@ function Scoring:ParseItem(itemLink)
 
         if ltxt == ITEM_BIND_ON_PICKUP or ltxt == ITEM_SOULBOUND then isBoP = true end
         if ltxt == ITEM_BIND_ON_EQUIP then isBoE = true end
+        if ltxt:match("^Unique%-Equipped") then
+            isUnique = true
+            uniqueGroup = ltxt:match("^Unique%-Equipped: (.-) %(%d+%)") or uniqueGroup
+        end
+        onlyClasses = ltxt:match("^Classes: (.+)$") or onlyClasses
+        local pen = ltxt:match("pierce (%d+) Magical Resistance") or ltxt:match("magical resistances of your spell targets by (%d+)")
+        if pen then stats.SpellPen = math.max(stats.SpellPen or 0, tonumber(pen) or 0) end
+        local weaponDamage = ltxt:match("^%+(%d+) Weapon Damage$")
+        if weaponDamage then stats.WeaponDmg = tonumber(weaponDamage) end
 
         local sp = rtxt:match("Speed%s+([%d%.]+)") or ltxt:match("Speed%s+([%d%.]+)")
         if sp then speed = tonumber(sp) or speed end
@@ -342,15 +331,15 @@ function Scoring:ParseItem(itemLink)
         if hol then stats.HolySP = math.max(stats.HolySP or 0, tonumber(hol) or 0) end
 
         local critPct = ltxt:match("critical strike.- by ([%d%.]+)%%") or ltxt:match("^%+([%d%.]+)%% Critical Strike")
-        if critPct then stats.Crit = math.max(stats.Crit or 0, tonumber(critPct) or 0) end
+        if critPct then percent.Crit = math.max(percent.Crit or 0, tonumber(critPct) or 0) end
         local hitPct = ltxt:match("chance to hit.- by ([%d%.]+)%%") or ltxt:match("^%+([%d%.]+)%% Hit")
-        if hitPct then stats.Hit = math.max(stats.Hit or 0, tonumber(hitPct) or 0) end
+        if hitPct then percent.Hit = math.max(percent.Hit or 0, tonumber(hitPct) or 0) end
         local dodgePct = ltxt:match("chance to dodge.- by ([%d%.]+)%%") or ltxt:match("^%+([%d%.]+)%% Dodge")
-        if dodgePct then stats.Dodge = math.max(stats.Dodge or 0, tonumber(dodgePct) or 0) end
+        if dodgePct then percent.Dodge = math.max(percent.Dodge or 0, tonumber(dodgePct) or 0) end
         local parryPct = ltxt:match("chance to parry.- by ([%d%.]+)%%") or ltxt:match("^%+([%d%.]+)%% Parry")
-        if parryPct then stats.Parry = math.max(stats.Parry or 0, tonumber(parryPct) or 0) end
+        if parryPct then percent.Parry = math.max(percent.Parry or 0, tonumber(parryPct) or 0) end
         local blockPct = ltxt:match("chance to block.- by ([%d%.]+)%%") or ltxt:match("^%+([%d%.]+)%% Block")
-        if blockPct then stats.Block = math.max(stats.Block or 0, tonumber(blockPct) or 0) end
+        if blockPct then percent.Block = math.max(percent.Block or 0, tonumber(blockPct) or 0) end
         local mp5 = ltxt:match("Restores (%d+) mana per 5 sec") or ltxt:match("Restores %+ ?(%d+) mana per 5 sec")
         if mp5 then stats.MP5 = math.max(stats.MP5 or 0, tonumber(mp5) or 0) end
         local ap = ltxt:match("%+ ?(%d+) Attack Power")
@@ -373,12 +362,13 @@ function Scoring:ParseItem(itemLink)
         end
     end
 
-    -- Normalize legacy rating-encoded percentages (matches index.html)
+    -- Ratings instead of percentages
     if (stats.Crit or 0) >= 5 then stats.Crit = stats.Crit / 14.0 end
     if (stats.Hit or 0) >= 3 then stats.Hit = stats.Hit / 10.0 end
     if (stats.Dodge or 0) >= 4 then stats.Dodge = stats.Dodge / 12.0 end
     if (stats.Parry or 0) >= 5 then stats.Parry = stats.Parry / 15.0 end
     if (stats.Block or 0) >= 4 then stats.Block = stats.Block / 5.0 end
+    for k, v in pairs(percent) do stats[k] = v end -- a percentage in the tooltip needs no conversion
 
     local parsed = {
         id = itemID,
@@ -399,6 +389,12 @@ function Scoring:ParseItem(itemLink)
         isShield = (equipLoc == "INVTYPE_SHIELD"),
         speed = speed,
         reqProf = reqProf,
+        classID = classID,
+        subclassID = subclassID,
+        isUnique = isUnique,
+        uniqueGroup = uniqueGroup,
+        onlyClasses = onlyClasses,
+        setId = WoWSimLab_Data and WoWSimLab_Data.itemSets and WoWSimLab_Data.itemSets[itemID],
         stats = stats,
     }
     parsedItemCache[itemLink] = parsed
@@ -421,7 +417,8 @@ function Scoring:CheckEligibility(parsed, levelOverride, setDef)
         specStr:find("elem") or specStr:find("resto") or specStr:find("heal") or
         specStr:find("balance") or specStr:find("holy") or specStr:find("caster") or
         specStr:find("disc") or specStr:find("shadow") or specStr:find("arcane") or
-        specStr:find("fire") or specStr:find("frost")
+        specStr:find("fire") or specStr:find("frost") or specStr:find("affliction") or
+        specStr:find("demonology") or specStr:find("destruction")
     ) and true or false
 
     local rules = WoWSimLab_Data and WoWSimLab_Data.classArmorRules and WoWSimLab_Data.classArmorRules[classFile]
@@ -446,6 +443,26 @@ function Scoring:CheckEligibility(parsed, levelOverride, setDef)
         end
     end
 
+    -- Weapon types the class can use at all, and weapons in the off hand
+    local usable = WoWSimLab_Data and WoWSimLab_Data.weapons and WoWSimLab_Data.weapons[classFile]
+    if parsed.classID == 2 and usable and parsed.subclassID and parsed.subclassID ~= 14 then
+        local found = false
+        for _, sub in ipairs(usable) do if sub == parsed.subclassID and sub ~= 20 then found = true end end
+        if not found then return false, "Cannot use " .. (parsed.itemSubType or "this weapon") end
+    end
+    if parsed.equipLoc == "INVTYPE_WEAPONOFFHAND" and not self:CanDualWield(lvl) then
+        return false, "Cannot dual wield"
+    end
+    if parsed.onlyClasses then
+        local localClass = UnitClass("player") or classFile
+        if not parsed.onlyClasses:lower():find(localClass:lower(), 1, true) then return false, "Other class only" end
+    end
+    if setDef and (setDef.specKey == "protection" or setDef.specKey == "bear" or setDef.specKey == "SHAMAN_TANK_CUSTOM") then
+        for _, id in ipairs(WoWSimLab_Data and WoWSimLab_Data.notForTanks or {}) do
+            if id == parsed.id then return false, "Drops tank threat" end
+        end
+    end
+
     if parsed.reqProf then
         local profs = self:GetPlayerProfessions()
         if not profs[parsed.reqProf] then
@@ -456,78 +473,468 @@ function Scoring:CheckEligibility(parsed, levelOverride, setDef)
     return true, nil
 end
 
--- Deterministic item score for a given set definition (mirrors index.html calculateItemScore)
-function Scoring:ScoreParsedForSet(parsed, setDef, levelOverride)
+function Scoring:CanDualWield(level)
+    local from = WoWSimLab_Data and WoWSimLab_Data.dualWield and WoWSimLab_Data.dualWield[PlayerClass()]
+    return from ~= nil and (level or UnitLevel("player") or 1) >= from
+end
+
+-- Points for a table of stats. onItem: stats of an item, which Humans and Gnomes get a little more from
+local function ScoreStats(stats, w, onItem)
+    local _, race = UnitRace("player")
+    local s = 0
+    for k, val in pairs(stats) do
+        local mult = (onItem and ((race == "Human" and k == "Spi" and 1.10) or (race == "Gnome" and k == "Int" and 1.05))) or 1
+        if k == "WeaponDmg" then
+            s = s + val * (w.dps or 0) / (w.speedRef or 2.8)
+        elseif k == "SpellDmg" then
+            local weight = w.SpellDmg
+            if not weight then
+                local healer = w.Healing and not (w.NatureSP or w.FireSP or w.FrostSP or w.ShadowSP or w.ArcaneSP or w.HolySP)
+                weight = healer and 0 or (w.SP or 0)
+            end
+            s = s + val * weight * mult
+        elseif k ~= "dps" and w[k] then
+            s = s + val * w[k] * mult
+        end
+    end
+    return s
+end
+
+local function EffectSpec(setDef)
+    return (setDef.specKey == "SHAMAN_TANK_CUSTOM") and "enhancement" or (setDef.specKey or "")
+end
+
+-- What procs and on-use effects are worth, as stats at this level, or nil
+local function EffectStats(parsed, setDef, level, inOffhand)
+    local data = WoWSimLab_Data or {}
+    local row = data.effects and data.effects[parsed.id]
+    row = row and row[PlayerClass()] and row[PlayerClass()][EffectSpec(setDef)]
+    if not row then return nil end
+    local scales = row.scale and data.effectScales and data.effectScales[row.scale]
+    local scale = scales and (scales[math.max(1, math.min(#scales, level))] or 1) or 1
+    if inOffhand and row.offHand then row = row.offHand end
+    local out = {}
+    for k, v in pairs(row) do
+        if type(v) == "number" then out[k] = v * scale end
+    end
+    return out
+end
+
+-- Score of an item in one slot, before any check whether the character can wear it. Returns the score and all its stats
+local function ScoreInSlot(parsed, setDef, level, slotKey, w)
+    local st = parsed.stats or {}
+    local s = ScoreStats(st, w, true)
+    local offhandWeapon = slotKey == "offhand" and not parsed.isShield and parsed.equipLoc ~= "INVTYPE_HOLDABLE"
+    local dps, sub = st.dps or 0, parsed.classID == 2 and parsed.subclassID or nil
+    if dps > 0 then
+        local dpsW, speedW, ref, bonus = 0, 0, 2.4, 0
+        if parsed.slots[1] == "relic" then
+            dpsW, speedW, ref = w.rangedDps or 0, w.rangedSpeed or 0, w.rangedSpeedRef or 2.8
+        elseif offhandWeapon then
+            dpsW, speedW, ref = w.ohDps or (w.dps or 0) * 0.5, w.ohSpeed or 0, w.ohSpeedRef or 2.0
+            bonus = (sub == 15 and w.ohDagger) or (sub == 4 and w.ohMace) or 0
+        else
+            dpsW, speedW, ref = w.dps or 0, w.speed or 0, w.speedRef or (parsed.is2H and 3.3 or 2.4)
+            bonus = (sub == 15 and w.dagger) or ((sub == 4 or sub == 5) and w.mace) or 0
+        end
+        local speedPts = (parsed.speed or 0) > 0 and (parsed.speed - ref) * 10 * speedW or 0
+        s = s + math.max(0, dps * dpsW + speedPts + bonus)
+    end
+
+    local all, hasEffect = {}, false
+    for k, v in pairs(st) do all[k] = v end
+    local effect = EffectStats(parsed, setDef, level, offhandWeapon)
+    if effect then
+        local pts = ScoreStats(effect, w, false)
+        if pts > 0 then s = s + pts; hasEffect = true end
+        for k, v in pairs(effect) do all[k] = (all[k] or 0) + v end
+    end
+    -- Totems, Librams and Idols without a measured effect: a small score, so that a better one still wins
+    if parsed.equipLoc == "INVTYPE_RELIC" and not hasEffect then
+        s = s + 2 + (parsed.ilvl > 0 and parsed.ilvl or 10) * 0.08
+        local kinds = {}
+        for _, k in ipairs(WoWSimLab_Data and WoWSimLab_Data.relics and WoWSimLab_Data.relics[parsed.id] or {}) do kinds[k] = true end
+        local spec = setDef.specKey
+        local healer = spec == "restoration" or spec == "holy" or spec == "discipline"
+        local tank = spec == "protection" or spec == "bear" or spec == "SHAMAN_TANK_CUSTOM"
+        if healer and kinds.heal then s = s + 6
+        elseif tank and kinds.tank then s = s + 8
+        elseif not healer and kinds.damage then s = s + 5 end
+    end
+    return math.max(0, math.floor(s * 10 + 0.5) / 10), all
+end
+
+-- Score of one item for a set (mirrors calculateItemScore in index.html)
+function Scoring:ScoreParsedForSet(parsed, setDef, levelOverride, slotKey)
     if not parsed or not setDef then return 0, false, "Invalid" end
     local ok, reason = self:CheckEligibility(parsed, levelOverride, setDef)
     if not ok then return 0, false, reason end
-
-    -- Weapon setup filtering per set
     if setDef.weaponSetup == "twohand" and parsed.equipLoc == "INVTYPE_SHIELD" then
         return 0, false, "2H setup"
     end
     if setDef.weaponSetup == "shield" and parsed.is2H then
         return 0, false, "Shield setup"
     end
+    local lvl = levelOverride or UnitLevel("player") or 1
+    local score = ScoreInSlot(parsed, setDef, lvl, slotKey or parsed.slots[1], self:GetWeightsForSet(setDef, lvl))
+    return score, true, nil
+end
 
-    local w = self:GetWeightsForSet(setDef, levelOverride)
-    local s = 0
-    local st = parsed.stats or {}
-    for k, val in pairs(st) do
-        if val and val ~= 0 and k ~= "dps" then
-            if k == "SpellDmg" then
-                local sw = w.SpellDmg or w.SP or 0
-                s = s + val * sw
-            elseif w[k] then
-                s = s + val * w[k]
-            end
+-- =========================================================================
+-- THE SET AS A WHOLE (mirrors autoEquipLevelingBiS and refineGearSet in index.html)
+-- Set bonuses count, hit and mana beyond what the character can use do not.
+-- =========================================================================
+local SLOT_ORDER = { "mainhand", "offhand", "head", "neck", "shoulders", "back", "chest", "wrist", "hands", "waist", "legs", "feet",
+    "ring1", "ring2", "trinket1", "trinket2", "relic" }
+local CASTER = { balance = true, elemental = true, shadow = true, arcane = true, fire = true, frost = true, affliction = true, demonology = true, destruction = true }
+local WHITE_HIT = { fury = 0.5, assassination = 0.9, combat = 0.9, subtlety = 0.9 } -- what hit above the cap is still worth to auto attacks
+
+-- The most hit (%) gear can add before it does nothing, after talents
+function Scoring:GetHitLimit(level, specKey)
+    local raid, caster = level >= 60, CASTER[specKey]
+    local _, race = UnitRace("player")
+    local hit, someSpells = race == "Dwarf" and 1 or 0, 0
+    for _, t in ipairs(WoWSimLab_Data and WoWSimLab_Data.hitTalents and WoWSimLab_Data.hitTalents[PlayerClass()] or {}) do
+        local _, _, _, _, rank = GetTalentInfo(t.tab, t.index)
+        rank = tonumber(rank) or 0
+        if rank > 0 then
+            local v = t.values[math.min(rank, #t.values)] or 0
+            if t.kind == (caster and "spellHit" or "meleeHit") then hit = hit + v
+            elseif caster and t.kind == "someSpells" then someSpells = math.max(someSpells, v) end
         end
     end
+    return math.max(0, (caster and (raid and 17 or 4) or (raid and 8 or 5)) - hit - someSpells)
+end
 
-    -- Weapon DPS & Speed scoring
-    if (st.dps or 0) > 0 then
-        local isRanged = (parsed.equipLoc == "INVTYPE_RANGED" or parsed.equipLoc == "INVTYPE_RANGEDRIGHT" or parsed.equipLoc == "INVTYPE_THROWN")
-        local dpsW = isRanged and (w.rangedDps or 0) or (w.dps or 0)
-        s = s + (st.dps * dpsW)
-        if (parsed.speed or 0) > 0 and not isRanged and (w.speed or 0) ~= 0 then
-            local ref = w.speedRef or 2.8
-            s = s + ((parsed.speed - ref) * w.speed)
+local function Clash(a, b)
+    if a.key == b.key then return true end -- one item cannot be in two slots
+    local p, q = a.entry.parsed, b.entry.parsed
+    return (p.isUnique and q.isUnique and (p.id == q.id or p.name == q.name)) or (p.uniqueGroup ~= nil and p.uniqueGroup == q.uniqueGroup)
+end
+
+local function EntryKey(entry)
+    return table.concat({ entry.location or "", tostring(entry.bag or entry.invSlot or 0), tostring(entry.slot or 0) }, ":")
+end
+
+-- Everything needed to value whole sets for one set definition at one level
+function Scoring:NewPlanner(setDef, level)
+    local planner = { setDef = setDef, level = level }
+    local specKey = setDef.specKey or ""
+    local w = self:GetWeightsForSet(setDef, level)
+    local hitCap, white = self:GetHitLimit(level, specKey), WHITE_HIT[specKey] or 0
+    local mana = level >= 60 and WoWSimLab_Data and WoWSimLab_Data.manaLimits and WoWSimLab_Data.manaLimits[specKey] or nil
+    local function manaOf(st)
+        return mana and ((st.MP5 or 0) + (st.Int or 0) * mana.int + (st.Spi or 0) * mana.spi) or 0
+    end
+    -- The limits include Blessing of Wisdom, Arcane Intellect, Divine Spirit and Mark of the Wild
+    local need = mana and (mana.need + (self:GetDB().noRaidBuffs and manaOf({ MP5 = 36, Int = 47, Spi = 56 }) or 0))
+
+    local bonusCache = {}
+    local function bonusesOf(id)
+        if not bonusCache[id] then
+            local list = {}
+            for _, b in ipairs(WoWSimLab_Data and WoWSimLab_Data.setBonuses and WoWSimLab_Data.setBonuses[id] or {}) do
+                table.insert(list, { pieces = b.pieces, score = ScoreStats(b.stats, w, false) + (b.extra[specKey] or 0), hit = b.stats.Hit or 0, mana = manaOf(b.stats) })
+            end
+            bonusCache[id] = list
         end
+        return bonusCache[id]
+    end
+    planner.bonusesOf = bonusesOf
+
+    function planner.candidate(entry, slotKey, setup)
+        local p = entry.parsed
+        local weights = setup and Scoring:GetWeightsForSet(setDef, level, setup) or w
+        local score, st = ScoreInSlot(p, setDef, level, slotKey, weights)
+        return { entry = entry, key = EntryKey(entry), score = score, setId = p.setId,
+            hit = (st.Hit or 0) + (specKey == "frost" and (st.SpellPen or 0) / 6 or 0), mana = manaOf(st) }
     end
 
-    -- Simulated Proc / On-Use / Equip Effects (100% synced with index.html calculateItemScore)
-    local effTbl = WoWSimLab_Data and WoWSimLab_Data.itemEffects and WoWSimLab_Data.itemEffects[parsed.id]
-    if effTbl then
-        local _, classFile = UnitClass("player")
-        local clsUpper = (classFile or "SHAMAN"):upper()
-        local effSpecKey = (setDef.specKey == "SHAMAN_TANK_CUSTOM") and "enhancement" or (setDef.specKey or "")
-        local byCls = effTbl[clsUpper]
-        local effRow = byCls and byCls[effSpecKey]
-        if effRow then
-            local lvlScale = 1.0
-            local scKey = effTbl.levelScale
-            local scales = scKey and WoWSimLab_Data.effectLevelScales and WoWSimLab_Data.effectLevelScales[scKey]
-            if scales and #scales > 0 then
-                local lvl = levelOverride or UnitLevel("player") or 1
-                local idx = math.max(1, math.min(#scales, lvl))
-                lvlScale = scales[idx] or 1.0
-            end
-            local effPts = 0
-            for rawK, ev in pairs(effRow) do
-                if type(ev) == "number" then
-                    local canon = RAW_TO_CANON[rawK]
-                    if canon and w[canon] then
-                        effPts = effPts + (ev * w[canon])
+    function planner.total(set)
+        local score, hit, mp, worn, ids = 0, 0, 0, nil, nil
+        for _, slot in ipairs(SLOT_ORDER) do
+            local c = set[slot]
+            if c then
+                score = score + c.score; hit = hit + c.hit; mp = mp + c.mana
+                if c.setId then
+                    worn = worn or {}; ids = ids or {}
+                    if not ids[c.entry.parsed.id] then
+                        ids[c.entry.parsed.id] = true
+                        worn[c.setId] = (worn[c.setId] or 0) + 1
                     end
                 end
             end
-            if effPts > 0 then
-                s = s + (effPts * lvlScale)
+        end
+        for id, n in pairs(worn or {}) do
+            if n > 1 then
+                for _, b in ipairs(bonusesOf(id)) do
+                    if n >= b.pieces then score = score + b.score; hit = hit + b.hit; mp = mp + b.mana end
+                end
+            end
+        end
+        if hit > hitCap then score = score - (hit - hitCap) * (w.Hit or 0) * (1 - white) end
+        if need and mp > need then score = score - (mp - need) * (w.MP5 or 0) end
+        return score
+    end
+
+    function planner.fits(set, slot, c)
+        for _, other in ipairs(SLOT_ORDER) do
+            if other ~= slot and set[other] and Clash(set[other], c) then return false end
+        end
+        return true
+    end
+
+    -- Swap items as long as the set as a whole scores better. locked: a slot to leave alone
+    function planner.climb(set, pools, pairsToo, locked)
+        local best = planner.total(set)
+        for _ = 1, 40 do
+            local gainA, slotA, gainB, slotB
+            local function consider(a, sa, b, sb)
+                local v = planner.total(set)
+                if v > best + 0.05 then best, gainA, slotA, gainB, slotB = v, a, sa, b, sb end
+            end
+            for _, slot in ipairs(SLOT_ORDER) do
+                if set[slot] and pools[slot] and slot ~= locked then
+                    local now = set[slot]
+                    for _, c in ipairs(pools[slot]) do
+                        if c ~= now and planner.fits(set, slot, c) then
+                            set[slot] = c; consider(c, slot); set[slot] = now
+                        end
+                    end
+                end
+            end
+            if not gainA and pairsToo then
+                for i, s1 in ipairs(SLOT_ORDER) do
+                    local now1 = set[s1]
+                    for n = 1, (now1 and pools[s1]) and math.min(10, #pools[s1]) or 0 do
+                        local a = pools[s1][n]
+                        if a ~= now1 and planner.fits(set, s1, a) then
+                            set[s1] = a
+                            for j = i + 1, #SLOT_ORDER do
+                                local s2 = SLOT_ORDER[j]
+                                local now2 = set[s2]
+                                for m = 1, (now2 and pools[s2]) and math.min(10, #pools[s2]) or 0 do
+                                    local b = pools[s2][m]
+                                    if b ~= now2 and planner.fits(set, s2, b) then
+                                        set[s2] = b; consider(a, s1, b, s2); set[s2] = now2
+                                    end
+                                end
+                            end
+                            set[s1] = now1
+                        end
+                    end
+                end
+            end
+            if not gainA then break end
+            set[slotA] = gainA
+            if gainB then set[slotB] = gainB end
+        end
+        return best, set
+    end
+    return planner
+end
+
+local function CopySet(set)
+    local out = {}
+    for k, v in pairs(set) do out[k] = v end
+    return out
+end
+
+-- The best set from the given gear: { slot = candidate }, its total score, the choices per slot and the planner
+function Scoring:PlanSet(setDef, entries, level)
+    local planner = self:NewPlanner(setDef, level)
+    local isWarriorLike = PlayerClass() == "WARRIOR" or PlayerClass() == "PALADIN" or PlayerClass() == "SHAMAN"
+    local shieldTank = isWarriorLike and (setDef.specKey == "protection" or setDef.specKey == "SHAMAN_TANK_CUSTOM")
+    local canDual = self:CanDualWield(level)
+    local ws = setDef.weaponSetup or "auto"
+    if ws == "dualwield" and not canDual then ws = "auto" end
+    local oneHandSetup = not (canDual and ws ~= "shield") and "shield" or nil
+
+    local pools, twoHand, oneHand, offHand = {}, {}, {}, {}
+    local function add(list, entry, slotKey, setup)
+        local c = planner.candidate(entry, slotKey, setup)
+        if c.score > 0 then table.insert(list, c) end
+    end
+    for _, entry in ipairs(entries) do
+        local p = entry.parsed
+        if (p.reqLvl or 0) <= level and self:CheckEligibility(p, level, setDef) then
+            for _, slotKey in ipairs(p.slots) do
+                if slotKey == "mainhand" then
+                    if p.is2H then add(twoHand, entry, slotKey, "twohand") else add(oneHand, entry, slotKey, oneHandSetup) end
+                elseif slotKey == "offhand" then
+                    local weapon = not p.isShield and p.equipLoc ~= "INVTYPE_HOLDABLE"
+                    local fine = canDual or not weapon
+                    if ws == "shield" then fine = p.isShield or (not shieldTank and p.equipLoc == "INVTYPE_HOLDABLE")
+                    elseif ws == "dualwield" then fine = weapon
+                    elseif shieldTank then fine = p.isShield end
+                    if fine then add(offHand, entry, slotKey, oneHandSetup) end
+                else
+                    pools[slotKey] = pools[slotKey] or {}
+                    add(pools[slotKey], entry, slotKey)
+                end
+            end
+        end
+    end
+    local function order(list)
+        for i, c in ipairs(list) do c.n = i end
+        table.sort(list, function(a, b)
+            if a.score ~= b.score then return a.score > b.score end
+            if a.entry.parsed.ilvl ~= b.entry.parsed.ilvl then return a.entry.parsed.ilvl > b.entry.parsed.ilvl end
+            return a.n < b.n
+        end)
+    end
+    for _, list in pairs(pools) do order(list) end
+    order(twoHand); order(oneHand); order(offHand)
+
+    -- Weapons: one two-hander, or a one-hander with something in the off hand
+    local mh, oh = oneHand[1], nil
+    for _, c in ipairs(mh and offHand or {}) do
+        if not Clash(mh, c) then oh = c; break end
+    end
+    local best2 = twoHand[1]
+    local use2 = ws == "twohand"
+    if ws == "auto" and not (shieldTank and mh and oh) then
+        local s2, s1 = best2 and best2.score or 0, (mh and mh.score or 0) + (oh and oh.score or 0)
+        if setDef.specKey == "enhancement" then
+            s2 = s2 * (self:GetWeightsForSet(setDef, level, "twohand")._modelScale or 1)
+            s1 = s1 * (self:GetWeightsForSet(setDef, level, "shield")._modelScale or 1)
+        end
+        use2 = s2 >= s1
+    end
+    local start = {}
+    if best2 and (use2 or not mh) then
+        start.mainhand = best2; pools.mainhand = twoHand
+    elseif mh then
+        start.mainhand = mh; pools.mainhand = oneHand
+        start.offhand = oh; pools.offhand = oh and offHand or nil
+    end
+    for _, slot in ipairs(SLOT_ORDER) do
+        if slot ~= "mainhand" and slot ~= "offhand" then
+            for _, c in ipairs(pools[slot] or {}) do
+                if planner.fits(start, slot, c) then start[slot] = c; break end
             end
         end
     end
 
-    return math.floor(s * 10 + 0.5) / 10, true, nil
+    local best, set = planner.climb(start, pools, true)
+    -- A set bonus needs several pieces at once: also start from each set's pieces
+    local pieces, setIds = {}, {}
+    for _, slot in ipairs(SLOT_ORDER) do
+        for _, c in ipairs(set[slot] and pools[slot] or {}) do
+            if c.setId and slot ~= "ring2" and slot ~= "trinket2" then
+                if not pieces[c.setId] then pieces[c.setId] = {}; table.insert(setIds, c.setId) end
+                if not pieces[c.setId][slot] then pieces[c.setId][slot] = c end
+            end
+        end
+    end
+    table.sort(setIds)
+    for _, id in ipairs(setIds) do
+        for _, bonus in ipairs(planner.bonusesOf(id)) do
+            local own = {}
+            for n, slot in ipairs(SLOT_ORDER) do
+                local c = pieces[id][slot]
+                if c then table.insert(own, { slot = slot, c = c, n = n, gain = c.score - set[slot].score }) end
+            end
+            table.sort(own, function(a, b) if a.gain ~= b.gain then return a.gain > b.gain end return a.n < b.n end)
+            if bonus.score > 0 and #own >= bonus.pieces then
+                local try = CopySet(set)
+                for i = 1, bonus.pieces do
+                    if planner.fits(try, own[i].slot, own[i].c) then try[own[i].slot] = own[i].c end
+                end
+                local v, found = planner.climb(try, pools, false)
+                if v > best + 0.05 then best, set = v, found end
+            end
+        end
+    end
+    best, set = planner.climb(set, pools, true)
+    return set, best, pools, planner
+end
+
+-- The best set from owned gear at a level, remembered until the gear changes
+function Scoring:GetOwnedPlan(setIdx, setDef, level)
+    local key = setIdx .. "|" .. level
+    if not planCache[key] then
+        if ownedBestDirty then self:RebuildOwnedBest() end
+        local entries = self:GetAllOwnedGear()
+        local set, total, pools, planner = self:PlanSet(setDef, entries, level)
+        planCache[key] = { set = set, total = total, pools = pools, planner = planner, entries = entries }
+    end
+    return planCache[key]
+end
+
+-- What wearing an item does to the best owned set: gain in score, and the score of what it replaces
+function Scoring:GetSetGain(parsed, setIdx, setDef, level, isOwned)
+    local plan = self:GetOwnedPlan(setIdx, setDef, level)
+    local entry
+    for _, c in ipairs(isOwned and plan.entries or {}) do
+        if c.parsed.link == parsed.link then entry = c; break end
+    end
+    for _, slot in ipairs(SLOT_ORDER) do
+        local c = plan.set[slot]
+        if c and entry and c.key == EntryKey(entry) then return 0, c.score, true end
+    end
+    local isNew = not entry
+    entry = entry or { parsed = parsed, location = "new" }
+
+    local offhandWeapon = plan.set.offhand and plan.set.offhand.entry.parsed
+    local switchesWeapons = (parsed.is2H and plan.set.offhand ~= nil) or (not plan.set.mainhand)
+        or (plan.set.mainhand.entry.parsed.is2H and not parsed.is2H and (parsed.slots[1] == "mainhand" or parsed.slots[1] == "offhand"))
+        or (not offhandWeapon and parsed.slots[1] == "offhand")
+    switchesWeapons = switchesWeapons and (parsed.slots[1] == "mainhand" or parsed.slots[1] == "offhand")
+    if switchesWeapons and parsed.is2H and plan.set.offhand and plan.set.mainhand then
+        -- Far behind the worn pair: no need to work it out exactly
+        local pair = plan.set.mainhand.score + plan.set.offhand.score
+        local score = plan.planner.candidate(entry, "mainhand", "twohand").score
+        if score < pair * 0.7 then return score - pair, pair, false end
+    end
+    -- Does this piece complete a set bonus?
+    local completes = false
+    if isNew and parsed.setId then
+        local own, count = { [parsed.id] = true }, 1
+        for _, e in ipairs(plan.entries) do
+            if e.parsed.setId == parsed.setId and not own[e.parsed.id] then own[e.parsed.id] = true; count = count + 1 end
+        end
+        for _, b in ipairs(plan.planner.bonusesOf(parsed.setId)) do completes = completes or b.pieces == count end
+    end
+    if isNew and (completes or switchesWeapons) then
+        -- Set pieces and a change between two-handers and pairs: build the whole set again
+        local entries = { entry }
+        for _, e in ipairs(plan.entries) do table.insert(entries, e) end
+        local set, total = self:PlanSet(setDef, entries, level)
+        for _, slot in ipairs(SLOT_ORDER) do
+            if set[slot] and set[slot].key == EntryKey(entry) then
+                local before = plan.set[slot] and plan.set[slot].score or 0
+                if parsed.is2H and plan.set.offhand then before = before + plan.set.offhand.score end
+                return total - plan.total, before, false
+            end
+        end
+    end
+    local bestGain, replaced
+    for _, slot in ipairs(parsed.slots) do
+        local setup = (slot == "mainhand" or slot == "offhand") and (parsed.is2H and "twohand" or (plan.set.offhand and not self:CanDualWield(level) and "shield")) or nil
+        local c = plan.planner.candidate(entry, slot, setup)
+        local try = CopySet(plan.set)
+        local old = try[slot]
+        local allowed = slot ~= "offhand" or parsed.isShield or parsed.equipLoc == "INVTYPE_HOLDABLE" or self:CanDualWield(level)
+        if slot == "offhand" and setDef.weaponSetup == "shield" and not parsed.isShield and offhandWeapon and offhandWeapon.isShield then allowed = false end
+        local before = old and old.score or 0
+        if slot == "mainhand" and parsed.is2H and try.offhand then before = before + try.offhand.score; try.offhand = nil end
+        if slot == "offhand" and try.mainhand and try.mainhand.entry.parsed.is2H then allowed = false end
+        if allowed then
+            try[slot] = c
+            for _, other in ipairs(SLOT_ORDER) do
+                if other ~= slot and try[other] and Clash(try[other], c) then try[other] = nil end
+            end
+            local v = plan.planner.climb(try, plan.pools, false, slot) - plan.total
+            if not bestGain or v > bestGain then bestGain, replaced = v, before end
+        end
+    end
+    if not bestGain then -- the set uses a two-hander: compare one-handers and off hands with their own kind
+        local other = plan.pools[parsed.slots[1]] and plan.pools[parsed.slots[1]][1]
+        local before = other and other.score or 0
+        return -math.max(before, 0.1), before, false
+    end
+    return bestGain, replaced, false
 end
 
 -- Collect all owned gear across Equipped + Bags (+ Bank if open or cached)
@@ -648,16 +1055,16 @@ function Scoring:EvaluateItem(itemLink, isOwnedInBagOrBank)
         local score, ok, reason = self:ScoreParsedForSet(parsed, setDef, evalLvl)
         local primarySlot = parsed.slots[1]
 
-        -- Compare against currently worn (for active set) and best owned (for all 4 sets)
         local wornLink = SLOT_TO_INVSLOT[primarySlot] and GetInventoryItemLink("player", SLOT_TO_INVSLOT[primarySlot])
         local wornParsed = wornLink and self:ParseItem(wornLink)
-        local wornScore = wornParsed and select(1, self:ScoreParsedForSet(wornParsed, setDef, lvl)) or 0
 
         local bestList = ownedBestBySet[setIdx] and ownedBestBySet[setIdx][primarySlot] or {}
-        -- For rings/trinkets, compare against the 2nd-best owned item
         local cmpIdx = (primarySlot == "ring1" or primarySlot == "trinket1") and 2 or 1
-        local bestEntry = bestList[cmpIdx] or bestList[1]
-        local bestOwnedScore = bestEntry and bestEntry.score or 0
+        -- What the item does to the whole set, compared with the best set from owned gear (Equipped + Bags + Cached Bank)
+        local delta, baseline, inPlan = 0, 0, false
+        if ok and score > 0 then
+            delta, baseline, inPlan = self:GetSetGain(parsed, setIdx, setDef, evalLvl, isOwnedInBagOrBank)
+        end
 
         -- Check if THIS exact item IS one of the top-N owned items for this set (match by link OR itemID)
         local isBestOwnedForSet = false
@@ -667,16 +1074,14 @@ function Scoring:EvaluateItem(itemLink, isOwnedInBagOrBank)
                 break
             end
         end
-        -- Also treat currently equipped item as Best Owned if it ties/beats baseline
+        if inPlan then isBestOwnedForSet = true end
+        -- Also treat currently equipped item as Best Owned if it ties with the best set
         local isWornNow = wornLink and (wornLink == itemLink or (wornParsed and wornParsed.id == parsed.id))
-        if isWornNow and ok and score > 0 and score >= (bestOwnedScore - 0.05) then
+        if isWornNow and ok and score > 0 and delta >= -0.05 then
             isBestOwnedForSet = true
         end
 
-        -- Always compare against the Best Owned item for this set (Equipped + Bags + Cached Bank)
-        local baseline = bestOwnedScore
-        local delta = score - baseline
-        local deltaPct = (baseline > 0) and ((delta / baseline) * 100) or (score > 0 and 100 or 0)
+        local deltaPct = (baseline > 0) and ((delta / baseline) * 100) or (delta > 0 and 100 or 0)
         local isUpgrade = ok and score > 0 and (delta > 0.05) and (deltaPct >= (WoWSimLab_Data.upgradeThresholdPct or 0.5))
 
         if ok and score > 0 then

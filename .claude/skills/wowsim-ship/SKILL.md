@@ -58,4 +58,4 @@ Say what changed, whether every check passed (name any that failed or were skipp
 
 ## Addon data
 
-After changing `catalog_full.json`, refresh the addon's data with `python sync_addon.py --no-deploy`. Without the flag it also copies the addon into the WoW folder on this computer: do that only when the user asks.
+After changing `catalog_full.json`, stat weights, item or set effects, hit talents or mana limits, refresh the addon's data with `python sync_addon.py --no-deploy`. Without the flag it also copies the addon into the WoW folder on this computer: do that only when the user asks.

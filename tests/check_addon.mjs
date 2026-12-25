@@ -1,0 +1,168 @@
+// Runs the in-game addon's own Lua files (with fengari, a Lua in JavaScript) against a stand-in for the game, and checks that
+// the addon scores items and picks sets exactly like the page does, for the same character with the same gear in the bags.
+import fs from 'node:fs';
+import os from 'node:os';
+import vm from 'node:vm';
+import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
+import { loadEngine } from './engine.mjs';
+
+const ADDON = new URL('../addon/WoWSimLab/', import.meta.url);
+const file = (name) => fs.readFileSync(new URL(name, ADDON), 'utf8');
+
+function loadAddon() {
+  const box = { console, setTimeout, clearTimeout }; box.window = box.self = box;
+  vm.runInNewContext(fs.readFileSync(new URL('./vendor/fengari-web.js', import.meta.url), 'utf8'), box);
+  const { lua, lauxlib, lualib, to_luastring, to_jsstring } = box.fengari || box.window.fengari;
+  const L = lauxlib.luaL_newstate(); lualib.luaL_openlibs(L);
+  const run = (code, name = 'check') => {
+    lua.lua_settop(L, 0);
+    if (lauxlib.luaL_loadbuffer(L, to_luastring(code), null, to_luastring('@' + name)) || lua.lua_pcall(L, 0, 1, 0)) throw new Error(to_jsstring(lua.lua_tostring(L, -1)));
+    return lua.lua_isnil(L, -1) || lua.lua_gettop(L) === 0 ? null : to_jsstring(lauxlib.luaL_tolstring(L, -1));
+  };
+  // The parts of the game the scoring uses. ME, BAG and ITEMS are filled in by the checks
+  run(`
+    loadstring = load; function wipe(t) for k in pairs(t) do t[k] = nil end end
+    ITEM_BIND_ON_PICKUP, ITEM_SOULBOUND, ITEM_BIND_ON_EQUIP = "Binds when picked up", "Soulbound", "Binds when equipped"
+    ME, BAG, ITEMS, WorldFrame, SlashCmdList, WORN = { talents = {} }, {}, {}, {}, {}, {}
+    local lines = 0
+    function CreateFrame() return setmetatable({
+      SetHyperlink = function(_, link) local it = ITEMS[tonumber(link:match("item:(%d+)"))]; lines = #it.tip
+        for i, text in ipairs(it.tip) do _G["WoWSimLabScanTooltipTextLeft" .. i] = { GetText = function() return text end } end end,
+      NumLines = function() return lines end }, { __index = function() return function() end end }) end
+    function UnitClass() return ME.className, ME.class end
+    function UnitRace() return ME.race, ME.race end
+    function UnitLevel() return ME.level end
+    function UnitName() return "Tester" end
+    function GetRealmName() return "Realm" end
+    function GetNumSkillLines() return 0 end
+    function GetTalentInfo(tab, i) return "t", 0, 0, 0, tonumber(((ME.talents[tab] or ""):sub(i, i))) or 0 end
+    function GetItemInfo(link) local it = ITEMS[tonumber(link:match("item:(%d+)"))]
+      return it.name, link, 3, it.ilvl, it.reqLvl, "", it.subType, 1, it.loc, 0, 1, it.classID, it.subclassID end
+    function GetItemStats(link) return ITEMS[tonumber(link:match("item:(%d+)"))].stats end
+    function GetInventoryItemLink(_, slot) return WORN[slot] end
+    function GetContainerNumSlots(bag) return bag == 0 and #BAG or 0 end
+    function GetContainerItemLink(_, slot) return BAG[slot] end`);
+  for (const name of ['SimData.lua', 'SimProfile.lua', 'Scoring.lua', 'Sets.lua']) run(file(name), name);
+  return run;
+}
+
+const toLua = (v) => v === null || v === undefined ? 'nil' : typeof v === 'object'
+  ? '{' + (Array.isArray(v) ? v.map(toLua) : Object.entries(v).map(([k, x]) => `[${/^\d+$/.test(k) ? k : JSON.stringify(k)}]=${toLua(x)}`)).join(',') + '}'
+  : JSON.stringify(v);
+
+const LOC = { 1: 'HEAD', 2: 'NECK', 3: 'SHOULDER', 5: 'CHEST', 6: 'WAIST', 7: 'LEGS', 8: 'FEET', 9: 'WRIST', 10: 'HAND', 11: 'FINGER', 12: 'TRINKET', 13: 'WEAPON', 14: 'SHIELD', 15: 'RANGED', 16: 'CLOAK', 17: '2HWEAPON', 20: 'ROBE', 21: 'WEAPONMAINHAND', 22: 'WEAPONOFFHAND', 23: 'HOLDABLE', 25: 'THROWN', 26: 'RANGEDRIGHT', 28: 'RELIC' };
+const STAT = { Str: 'STRENGTH', Agi: 'AGILITY', Sta: 'STAMINA', Int: 'INTELLECT', Spi: 'SPIRIT', AP: 'ATTACK_POWER', RAP: 'RANGED_ATTACK_POWER', SP: 'SPELL_POWER', SpellDmg: 'SPELL_DAMAGE_DONE', Healing: 'SPELL_HEALING_DONE', MP5: 'POWER_REGEN0', HP5: 'HEALTH_REGEN', Def: 'DEFENSE_SKILL_RATING', Dodge: 'DODGE_RATING', Parry: 'PARRY_RATING', Block: 'BLOCK_RATING', BlockValue: 'BLOCK_VALUE', Crit: 'CRIT_RATING', Hit: 'HIT_RATING', Haste: 'HASTE_RATING', Exp: 'EXPERTISE_RATING', SpellPen: 'SPELL_PENETRATION', RangedHit: 'HIT_RANGED_RATING' };
+
+// A catalogue item as the game would describe it
+function gameItem(it, unique) {
+  const stats = { RESISTANCE0_NAME: (it.armor || 0) + (it.parsedStats?.BonusArmor || 0), ITEM_MOD_DAMAGE_PER_SECOND_SHORT: it.dps || 0 }, tip = [it.name];
+  for (const [k, v] of Object.entries(it.parsedStats || {})) {
+    if (STAT[k]) stats[`ITEM_MOD_${STAT[k]}_SHORT`] = v;
+    const school = k.match(/^(Shadow|Fire|Frost|Nature|Arcane|Holy)SP$/); if (school) tip.push(`Equip: Increases damage done by ${school[1]} spells and effects by up to ${v}.`);
+    const chance = { Crit: 'get a critical strike', Hit: 'hit', Dodge: 'dodge an attack', Parry: 'parry an attack', Block: 'block attacks with a shield' }[k]; if (chance && v > 0) tip.push(`Equip: ${k === 'Crit' ? 'Improves your chance to get a critical strike' : `Increases your chance to ${chance}`} by ${v}%.`);
+    if (k === 'WeaponDmg') tip.push(`+${v} Weapon Damage`);
+  }
+  if (it.limitCategory) tip.push(`Unique-Equipped: Group ${it.limitCategory} (1)`); else if (unique) tip.push('Unique-Equipped');
+  if (it.speed) tip.push(`Speed ${it.speed.toFixed(2)}`);
+  return { name: it.name, ilvl: it.ilvl || 0, reqLvl: it.itemReqLvl ?? it.reqLvl ?? 0, subType: it.armorType || '', loc: 'INVTYPE_' + LOC[it.invType], classID: it.itemClass ?? 4, subclassID: it.subclass ?? 0, stats, tip };
+}
+
+const SETUP = { auto: 'auto', twohand: 'twohand', shield: 'onehand_shield', dualwield: 'dual_wield' };
+const HIT = { warrior: ['', '', ''], druid: ['0000020000', '', ''], hunter: ['', '', '0000000300'], mage: ['', '', '0030000000'], paladin: ['', '0030000000', ''], priest: ['', '', '5000000000'], rogue: ['', '0000030000', ''], shaman: ['', '', '0300000000'], warlock: ['0300000000', '', ''] };
+
+function compareAddon({ bags = 1, levels = [24, 43, 60], part = 0, parts = 1 } = {}) {
+  const engine = loadEngine(), run = loadAddon(), problems = [], config = JSON.parse(fs.readFileSync(new URL('../scoring_config.json', import.meta.url), 'utf8'));
+  let seed = 7 + part, sets = 0, scores = 0, turn = 0;
+  const random = (n) => { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor(seed / 2147483648 * n); };
+  // What the player owns: where it came from no longer matters, and its random enchantment is already on it
+  const owned = {};
+  for (const [slot, list] of Object.entries(engine.catalog)) owned[slot] = list.filter(i => LOC[i.invType] && !i.rand && !engine.UNAVAILABLE_ITEM_IDS.has(i.id) && !i.classAllowlist && !i.requiredProfessionName).map(i => ({ ...i, obtainSources: null, craftedProfession: null, sourceLabel: '', raceMask: null, factionRestriction: null, isBoP: false, sourceCategory: i.sourceCategory === 'quest' ? 'quest' : 'world' }));
+  for (const [cls, defs] of Object.entries(config.defaultFourSets)) for (const [n, def] of defs.entries()) for (const level of levels) for (let bag = 0; bag < bags; bag++) {
+    if (def.weightOverrides || turn++ % parts !== part) continue; // the page has no sets with changed weights
+    const characterClass = cls.toLowerCase(), tank = def.specKey === 'SHAMAN_TANK_CUSTOM', spec = tank ? 'tank' : def.specKey;
+    const races = engine.CLASS_RACES[characterClass].map(r => r.id || r.key || r), race = races[random(races.length)], priority = ['balanced', 'threat', 'survival'][(bag + turn + n) % 3];
+    const who = { characterClass, spec, race, level, weapons: SETUP[def.weaponSetup], priority, talents: HIT[characterClass].join('-') };
+    // A bag of useful things: per slot a few of the 40 best items at this level, some from the same item set
+    const bagItems = {}, all = new Map();
+    for (const [slot, list] of Object.entries(owned)) {
+      const good = list.filter(i => (i.itemReqLvl ?? i.reqLvl ?? 0) <= level).map(i => [engine.scoreItem(i, slot, who), i]).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0]).slice(0, 40).map(x => x[1]);
+      bagItems[slot] = []; for (let k = 0; k < 3 && good.length; k++) bagItems[slot].push(good.splice(random(good.length), 1)[0]);
+    }
+    const setId = Object.values(owned).flat().filter(i => i.setId && engine.scoreItem(i, i.slot, who) > 0 && (i.itemReqLvl ?? i.reqLvl ?? 0) <= level).map(i => i.setId);
+    if (setId.length) { const id = setId[random(setId.length)]; for (const [slot, list] of Object.entries(owned)) for (const i of list) if (i.setId === id && !bagItems[slot].some(b => b.id === i.id)) bagItems[slot].push(i); }
+    // A weapon that fits both hands is one item in the bag
+    for (const i of [...bagItems.mainhand, ...bagItems.offhand]) for (const slot of ['mainhand', 'offhand']) { const twin = owned[slot].find(x => x.id === i.id); if (twin && !bagItems[slot].some(x => x.id === i.id)) bagItems[slot].push(twin); }
+    for (const list of Object.values(bagItems)) for (const i of list) all.set(i.id, i);
+    const page = engine.buildSet(who, bagItems);
+    const items = {}, links = [];
+    for (const i of all.values()) { items[i.id] = gameItem(i, engine.isUniqueItem(i)); links.push(`item:${i.id}`); if (engine.haveSecondCopyOfItem(i)) links.push(`item:${i.id}`); }
+    const raceName = race === 'undead' ? 'Scourge' : race[0].toUpperCase() + race.slice(1);
+    const out = run(`
+      ME = { class = "${cls}", className = "${cls}", race = "${raceName}", level = ${level}, talents = ${toLua(who.talents.split('-'))} }; ITEMS = ${toLua(items)}; BAG = ${toLua(links)}; WoWSimLabDB = {}
+      local S, out = WoWSimLab.Scoring, {}; S:GetDB().tankPriority = "${priority}"; S:GetDB().noRaidBuffs = true; S:InvalidateCaches()
+      local def = WoWSimLab_Data.defaultFourSets["${cls}"][${n + 1}]
+      for slot, c in pairs((S:PlanSet(def, S:GetAllOwnedGear(), ${level}))) do out[#out + 1] = slot .. "=" .. c.entry.parsed.id .. "=" .. c.score end
+      return table.concat(out, " ")`);
+    const addon = Object.fromEntries(out.split(' ').filter(Boolean).map(x => { const [slot, id, score] = x.split('='); return [slot, { id: Number(id), score: Number(score) }]; }));
+    sets++;
+    const same = (a, b) => ['ring', 'trinket'].every(k => [a[k + 1], a[k + 2]].sort().join() === [b[k + 1], b[k + 2]].sort().join()) && Object.keys(page).every(slot => /ring|trinket/.test(slot) || (a[slot] || 0) === (b[slot] || 0));
+    const ids = Object.fromEntries(Object.entries(addon).map(([slot, c]) => [slot, c.id])), pageIds = Object.fromEntries(Object.keys(page).map(s => [s, page[s] || undefined]));
+    if (!same(pageIds, ids)) problems.push(`${characterClass} ${def.name} level ${level} (${race}, ${priority}): ` + Object.keys(page).filter(s => (page[s] || 0) !== (ids[s] || 0)).map(s => `${s} ${items[page[s]]?.name || '-'} here, ${items[ids[s]]?.name || '-'} in the addon`).join('; '));
+    for (const [slot, c] of Object.entries(addon)) if (!/hand/.test(slot)) { scores++; const want = engine.scoreItem(all.get(c.id), slot, who); if (Math.abs(want - c.score) > 0.11) problems.push(`${characterClass} ${def.name} level ${level}: ${items[c.id].name} scores ${want} here, ${c.score} in the addon`); }
+  }
+  // The arrows on items: worth in the set as a whole, from a quicker calculation than building the whole set again
+  let arrows = 0;
+  for (const [cls, specKey] of [['WARRIOR', 'fury'], ['MAGE', 'frost'], ['SHAMAN', 'enhancement'], ['WARRIOR', 'protection']]) {
+    if (turn++ % parts !== part) continue;
+    const characterClass = cls.toLowerCase(), who = { characterClass, spec: specKey, race: characterClass === 'mage' ? 'gnome' : 'orc', level: 60 }, items = {}, bag = [], fresh = [];
+    for (const [slot, list] of Object.entries(owned)) {
+      const good = list.map(i => [engine.scoreItem(i, slot, who), i]).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0]).slice(0, 30).map(x => x[1]);
+      for (let k = 0; k < 4 && good.length; k++) { const i = good.splice(random(good.length), 1)[0]; if (items[i.id]) continue; items[i.id] = gameItem(i, engine.isUniqueItem(i)); (k < 3 ? bag : fresh).push(`item:${i.id}`); }
+    }
+    const out = run(`ME = { class = "${cls}", className = "${cls}", race = "${who.race === 'gnome' ? 'Gnome' : 'Orc'}", level = 60, talents = {} }; ITEMS = ${toLua(items)}; BAG = ${toLua(bag)}; WoWSimLabDB = {}
+      local S, out, index = WoWSimLab.Scoring, {}, 1; S:InvalidateCaches()
+      local def; for i, d in ipairs(S:GetFourSets()) do if d.specKey == "${specKey}" and not d.weightOverrides then def, index = d, i end end
+      local entries = S:GetAllOwnedGear(); local before, total = S:PlanSet(def, entries, 60)
+      for _, c in pairs(before) do local r = S:EvaluateItem(c.entry.parsed.link, true).setResults[index]; if r.ok and (not r.isBestOwned or r.isUpgrade) then out[#out + 1] = "worn|0|0|" .. c.entry.parsed.name end end
+      local plan = WoWSimLab.Sets:ComputeBestOwnedPlan(def) -- what the addon equips
+      for slot, c in pairs(before) do if not plan[slot] or plan[slot].parsed.id ~= c.entry.parsed.id then out[#out + 1] = "equip|0|0|" .. slot .. " " .. c.entry.parsed.name end end
+      for _, link in ipairs(${toLua(fresh)}) do
+        local p = S:ParseItem(link); local r = S:EvaluateItem(link, false).setResults[index]
+        if r.ok then local with = { { parsed = p, location = "new" } }; for _, e in ipairs(entries) do with[#with + 1] = e end
+          local _, better = S:PlanSet(def, with, 60); out[#out + 1] = table.concat({ "new", better - total, r.delta, p.name }, "|") end
+      end
+      return table.concat(out, "\\n")`);
+    for (const [kind, gain, shown, name] of out.split('\n').filter(Boolean).map(l => l.split('|'))) {
+      arrows++;
+      if (kind === 'equip') problems.push(`${characterClass} ${specKey}: ${name} is in the best set, but the addon would not equip it`);
+      else if (kind === 'worn') problems.push(`${characterClass} ${specKey}: ${name} is in the best set, but not marked as such`);
+      else if (Math.abs(Math.max(0, Number(shown)) - Math.max(0, gain)) > Math.max(1, gain * 0.1)) problems.push(`${characterClass} ${specKey}: ${name} adds ${Number(gain).toFixed(1)} to the set, the arrow says ${Number(shown).toFixed(1)}`);
+    }
+  }
+  return { problems, sets, scores, arrows };
+}
+
+// The addon's copy of the page's data (SimData.lua) is up to date
+function dataIsCurrent() {
+  return loadAddon()(`
+    local function differ(a, b, at)
+      if type(a) ~= "table" or type(b) ~= "table" then return a ~= b and at .. ": " .. tostring(a) .. " on the page, " .. tostring(b) .. " in the addon" or nil end
+      for k, v in pairs(a) do local d = differ(v, b[k], at .. "." .. tostring(k)); if d then return d end end
+      for k in pairs(b) do if a[k] == nil then return at .. "." .. tostring(k) .. " is not on the page" end end
+    end
+    local page = ${toLua(loadEngine().addonData())}
+    for key, v in pairs(page) do local d = differ(v, WoWSimLab_Data[key], key); if d then return d end end`);
+}
+
+if (!isMainThread) parentPort.postMessage(compareAddon(workerData));
+else {
+  // node tests/check_addon.mjs [bags per set, level and class: more finds rarer differences]
+  const began = Date.now(), parts = Math.max(2, Math.min(4, os.availableParallelism())), bags = Number(process.argv[2]) || 1;
+  const stale = dataIsCurrent();
+  const all = await Promise.all(Array.from({ length: parts }, (_, part) => new Promise((done, fail) => new Worker(new URL(import.meta.url), { workerData: { part, parts, bags } }).on('message', done).on('error', fail))));
+  const problems = all.flatMap(r => r.problems), sum = (key) => all.reduce((n, r) => n + r[key], 0);
+  if (stale) problems.unshift(`SimData.lua is out of date (run: python sync_addon.py --no-deploy): ${stale}`);
+  for (const p of problems.slice(0, 40)) console.log('        ' + p.slice(0, 420));
+  console.log(`  ${problems.length ? 'FAIL' : 'ok  '}  the addon picks the same gear as the page  (${sum('sets')} sets, ${sum('scores')} item scores, ${sum('arrows')} arrows, ${problems.length} differences)  ${((Date.now() - began) / 1000).toFixed(1)}s`);
+  process.exit(problems.length ? 1 : 0);
+}

@@ -43,9 +43,38 @@ export function loadEngine(extraItems = []) {
   vm.runInContext(code + `
 ;globalThis.__engine = { simulateCombatInBrowser, simulateSingleScenarioInBrowser, generateCandidateRotationsForLevel, WOW_CLASSES, CLASS_RACES, TALENT_EFFECTS,
   classBaseStats: getClassBaseStats,
+  isUniqueItem, haveSecondCopyOfItem, UNAVAILABLE_ITEM_IDS,
+  // Everything the in-game addon needs to score gear the way the page does (sync_addon.py writes it to SimData.lua)
+  addonData: (items) => {
+    const all = Object.values(items).flat(), weights = {}, effects = {}, relics = {}, sets = {}, hitTalents = {};
+    const rows = (brackets, cls, spec, shield) => brackets.map(b => ({ upTo: b.upTo, w: convertForeverBracketToWeights(b, cls, spec, shield) }));
+    for (const [cls, specs] of Object.entries(FOREVER_TABLES.modelWeights)) for (const [spec, m] of Object.entries(specs)) {
+      const out = (weights[cls] ||= {})[spec] = { auto: rows(m.brackets, cls, spec, false) };
+      if (m.setups?.shield?.brackets) out.shield = rows(m.setups.shield.brackets, cls, spec, true);
+      for (const p in m.priorities || {}) (out.priorities ||= {})[p] = rows(m.priorities[p].brackets, cls, spec, false);
+    }
+    const stats = (row) => { const out = {}; for (const [ek, ev] of Object.entries(row)) { const key = SUFFIX_STAT_KEY_MAP[ek]?.[0] || { critPct: 'Crit', hitPct: 'Hit', hastePct: 'Haste' }[ek]; if (key && typeof ev === 'number') out[key] = ev; } if (row.offHand) out.offHand = stats(row.offHand); return out; };
+    const add = (id, table, scale) => { for (const [cls, specs] of Object.entries(table || {})) if (specs && typeof specs === 'object') for (const [spec, row] of Object.entries(specs)) {
+      const to = (effects[id] ||= {})[cls] ||= {}; if (to[spec] || !row) continue; const st = stats(row); if (Object.keys(st).length) { to[spec] = st; if (scale) st.scale = scale; } } };
+    for (const it of all) {
+      add(it.id, it.effects, it.effects?.levelScale); add(it.id, ITEM_VALUES[it.id]);
+      if (it.setId) sets[it.id] = it.setId;
+      if (it.invType === 28) { const t = (it.summary || '').toLowerCase(), kinds = []; if (/heal|water shield|meditation|mana/.test(t)) kinds.push('heal'); if (/protection|armor|block|threat|stamina/.test(t)) kinds.push('tank'); if (/maelstrom|flame shock|lightning|stormstrike|damage|totem/.test(t)) kinds.push('damage'); if (kinds.length) relics[it.id] = kinds; }
+    }
+    for (const [cls, talents] of Object.entries(TALENT_EFFECTS)) for (const tal of Object.values(talents)) {
+      const put = (kind, values) => (hitTalents[cls.toUpperCase()] ||= []).push({ tab: tal.at[0] + 1, index: tal.at[1] + 1, kind, values });
+      for (const [kind, , values] of tal.auras || []) if ((kind === 'spellHit' || kind === 'meleeHit') && !(tal.equip && tal.equip[2] === 4194304)) put(kind, values);
+      for (const [kind, values, abilities] of tal.mods || []) if (kind === 'hit' && abilities.length > 1) put('someSpells', values);
+    }
+    const bonuses = {}; for (const id of new Set(Object.values(sets))) for (const [pieces, b] of Object.entries(SET_BONUSES[id]?.bonuses || {})) if (Object.keys(b.stats || {}).length || SET_VALUES[id]?.[pieces]) (bonuses[id] ||= []).push({ pieces: Number(pieces), stats: b.stats || {}, extra: SET_VALUES[id]?.[pieces] || {} });
+    const weapons = {}, dualWield = {}; for (const [cls, id] of Object.entries(WOW_CLASS_IDS)) { weapons[cls.toUpperCase()] = FOREVER_TABLES.weaponProficiencies[id] || []; if (DUAL_WIELD_LEVEL_BY_CLASS[id]) dualWield[cls.toUpperCase()] = DUAL_WIELD_LEVEL_BY_CLASS[id]; }
+    return { weights, effects, effectScales: FOREVER_TABLES.effectLevelScales, itemSets: sets, setBonuses: bonuses, relics, hitTalents, weapons, dualWield, manaLimits: MANA_LIMITS, notForTanks: all.filter(i => i.notTank).map(i => i.id) };
+  },
   // How the BiS lists score an item with the page's fixed stat weights
-  scoreItem: (item, slot, { characterClass, spec, race, level = 60 }) => { activeCharacterClass = characterClass; currentCharacterSpec = spec; activeCharacterRace = race; activeWeightProfile = characterClass + '_' + spec;
-    return calculateItemScore(item, level, { slotContext: slot, ignoreSourceFilters: true }).score; },
+  scoreItem: (item, slot, { characterClass, spec, race, level = 60, weapons, priority }) => { activeCharacterClass = characterClass; currentCharacterSpec = spec; activeCharacterRace = race; activeWeightProfile = characterClass + '_' + spec;
+    const fields = { 'cfg-weapon-style': { value: weapons }, 'cfg-tank-priority': { value: priority } }, find = document.getElementById;
+    if (weapons || priority) document.getElementById = (id) => fields[id] || null;
+    try { return calculateItemScore(item, level, { slotContext: slot, ignoreSourceFilters: true }).score; } finally { document.getElementById = find; } },
   // The set Auto-Build equips. talents: '123-45-6', buffs: { id: 1 }, weapons: auto, twohand, onehand_shield or dual_wield
   buildSet: ({ characterClass, spec, race, level = 60, talents = '', buffs = {}, weapons = 'auto', priority = 'balanced' }, items, buffRows) => {
     activeCharacterClass = characterClass; currentCharacterSpec = spec; activeCharacterRace = race; activeWeightProfile = characterClass + '_' + spec; userCustomizedStatWeights = false;
@@ -61,6 +90,7 @@ export function loadEngine(extraItems = []) {
     catalog: data[0],
     scenarios: json('scenarios_data.json'),
     buffs: data[2],
+    addonData: () => engine.addonData(data[0]),
     buildSet: (who, items = data[0]) => engine.buildSet(who, items, data[2]),
     simulate: (request) => engine.simulateCombatInBrowser(request, ...data),
     simulateScenario: (scenario, request) => engine.simulateSingleScenarioInBrowser(scenario, request, ...data)
