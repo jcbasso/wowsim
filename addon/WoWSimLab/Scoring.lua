@@ -175,15 +175,12 @@ function Scoring:GetWeightsForSet(setDef, levelOverride, setup)
 
     local data = WoWSimLab_Data or {}
     local base
-    if setDef.specKey == "SHAMAN_TANK_CUSTOM" then
-        base = data.shamanTankCustomWeights
-    else
-        local spec = data.weights and data.weights[PlayerClass()] and data.weights[PlayerClass()][setDef.specKey or ""]
-        local brackets = spec and ((spec.priorities and spec.priorities[priority]) or (setup == "shield" and spec.shield) or spec.auto)
-        for _, b in ipairs(brackets or {}) do
-            base = b.w
-            if lvl <= (b.upTo or 60) then break end
-        end
+    local specKey = (setDef.specKey == "SHAMAN_TANK_CUSTOM") and "tank" or (setDef.specKey or "")
+    local spec = data.weights and data.weights[PlayerClass()] and data.weights[PlayerClass()][specKey]
+    local brackets = spec and ((spec.priorities and spec.priorities[priority]) or (setup == "shield" and spec.shield) or spec.auto)
+    for _, b in ipairs(brackets or {}) do
+        base = b.w
+        if lvl <= (b.upTo or 60) then break end
     end
     local out = {}
     for k, v in pairs(base or {}) do out[k] = v end

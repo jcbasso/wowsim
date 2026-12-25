@@ -149,7 +149,6 @@ def build_simdata():
         f'  triageDefaults = {to_lua(cfg["triageDefaults"], 1)},',
         f'  classArmorRules = {to_lua(cfg["classArmorRules"], 1)},',
         f'  defaultFourSets = {to_lua(cfg["defaultFourSets"], 1)},',
-        f'  shamanTankCustomWeights = {to_lua(cfg["shamanTankCustomWeights"], 1)},',
         *(f"  {key} = {to_lua(value, 1)}," for key, value in data.items()),
         f'  dungeonLoot = {to_lua(dungeon_loot, 1)},',
         "}",

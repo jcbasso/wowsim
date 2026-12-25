@@ -576,31 +576,5 @@
       }
     ]
   },
-  "shamanTankCustomWeights": {
-    "Sta": 6.5,
-    "Armor": 0.26,
-    "BonusArmor": 0.26,
-    "Def": 4.5,
-    "Dodge": 24.0,
-    "Parry": 24.0,
-    "Block": 11.0,
-    "BlockValue": 4.5,
-    "Agi": 3.2,
-    "Str": 2.3,
-    "Hit": 28.0,
-    "Exp": 40.0,
-    "Crit": 18.0,
-    "dps": 7.5,
-    "speed": -0.5,
-    "speedRef": 2.2,
-    "AP": 1.0,
-    "SP": 1.8,
-    "SpellDmg": 1.8,
-    "NatureSP": 1.8,
-    "FireSP": 1.2,
-    "Int": 1.8,
-    "MP5": 3.2,
-    "Haste": 10.0
-  },
-  "syncHash": "88caca3ae7"
+  "syncHash": "047b635039"
 }

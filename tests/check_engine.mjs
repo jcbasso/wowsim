@@ -401,6 +401,21 @@ if (!isMainThread) {
         if (!trees[c].flatMap(t => t.talents).find(t => t.fancyName === name).rankDescriptions.at(-1).includes(text)) problems.push(`the text of ${name} does not say ${text}, which is what is simulated`);
       none(problems, 'tank damage');
     }],
+    ['a Shaman tank holds threat and survives as in wowsims, and has weights for every level', async () => {
+      // wowsims/forever (commit 9cb908d), 4,000 fights: Rockbiter Weapon, Spirit Weapons, Earth Shock, Lightning Shield, Searing Totem;
+      // 903 damage taken a second with Stoneskin Totem
+      const { items } = JSON.parse(fs.readFileSync(new URL('upstream_level60.json', import.meta.url), 'utf8')), ref = loadEngine(items), problems = [];
+      const gear = {mainhand: 272683, offhand: 278658, head: 278273, neck: 278323, shoulders: 280956, back: 278550, chest: 280210, wrist: 278499, hands: 278924, waist: 279497, legs: 278958, feet: 278409, ring1: 278269, ring2: 275984, trinket1: 278208, trinket2: 278939, relic: 22395};
+      const custom_rotation = ref.generateCandidateRotationsForLevel('shaman', 'tank', 60).tank_threat;
+      const run = (extra = {}) => ref.simulate({ ...base, characterClass: 'shaman', characterRace: 'orc', spec: 'tank', level: 60, talents: '04-055233313551012251', gear, imbue: 'RockbiterWeapon', tank_role: 'main_tank', target_level_offset: 3, melee_only: true, duration: 180, iterations: 300, seed: 7, custom_rotation, rotation_preset: 'tank_threat', fastMode: true, ...extra });
+      const r = await run(), near = (what, got, want, off) => { if (!(Math.abs(got / want - 1) <= off)) problems.push(`${what} ${got.toFixed(0)}, wowsims ${want}`); };
+      near('threat per second', r.metrics.tps, 393.5, 0.05); near('damage taken', r.tank.dtps, 903, 0.02); near('health', r.tank.max_hp, 7390, 0.01); near('armor', r.tank.total_armor, 4812, 0.005);
+      const picks = ref.buildSet({ characterClass: 'shaman', spec: 'tank', race: 'orc', level: 60, weapons: 'onehand_shield' }), better = await run({ gear: picks });
+      if (better.metrics.tps < r.metrics.tps * 1.1) problems.push(`the recommended set makes ${better.metrics.tps.toFixed(0)} threat, not 10% more than the set of the old weights`);
+      const who = { characterClass: 'shaman', spec: 'tank', race: 'orc', weapons: 'onehand_shield' }, low = ref.scoreItem({ parsedStats: { Dodge: 1 } }, 'neck', { ...who, level: 12 }), high = ref.scoreItem({ parsedStats: { Dodge: 1 } }, 'neck', { ...who, level: 60 });
+      if (!(high > 3 * low && low > 0)) problems.push(`1% dodge scores ${low} at 12 and ${high} at 60`);
+      none(problems, 'Shaman tank');
+    }],
     ['raid bosses hurt with more than melee, Mindtap Talisman costs Intellect, Right Tusk needs a Demon', async () => {
       const problems = [], tank = { ...base, characterClass: 'druid', characterRace: 'nightelf', spec: 'feral_tank', level: 60, talents: '', tank_role: 'main_tank', target_level_offset: 3, iterations: 20 };
       const pool = engine.generateCandidateRotationsForLevel('druid', 'feral_tank', 60), name = Object.keys(pool)[0];
