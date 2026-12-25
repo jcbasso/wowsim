@@ -443,15 +443,19 @@ if (!isMainThread) {
       none(problems, 'boss damage and trinkets');
     }],
     ['dungeon enemies hit as hard as in the logs, and a block stops no more than the hit', async () => {
-      // Warcraft Logs, 108 groups of five: what a tank faces per second (46 at 12, 108 at 32, about 350 at 60) and the share that gets through
-      // at 30 to 36: 57% on a bear, 45% on a warrior in the gear they had. A bare character is not that well armored, hence the wide limits
+      // Warcraft Logs, 108 groups of five: what a tank faces per second (46 at 12, 108 at 32) and the share that gets through
+      // at 30 to 36: 57% on a bear, 45% on a warrior in the gear they had. A bare character is not that well armored, hence the wide limits.
+      // 14 runs above 40, 593 pulls: 341 a second in Sunken Temple, about 600 in the level 60 dungeons, of which 171 to 175 got through to two
+      // warriors
       const problems = [], tank = async (cls, spec, level, extra = {}) => { const p = engine.generateCandidateRotationsForLevel(cls, spec, level), n = Object.keys(p)[0], who = { characterClass: cls, spec, race: cls === 'druid' ? 'tauren' : 'orc', level };
         return (await engine.simulate({ ...base, ...who, characterRace: who.race, talents: '', gear: engine.buildSet(who), duration: 60, iterations: 60, target_level_offset: 2, tank_role: 'main_tank', custom_rotation: p[n], rotation_preset: n, ...extra })).tank; };
       const near = (what, got, low, high) => { if (!(got > low && got < high)) problems.push(`${what}: ${got}, expected ${low} to ${high}`); };
       near('damage a level 12 bear takes', (await tank('druid', 'bear', 12)).dtps, 24, 40);
       near('damage a level 32 bear takes', (await tank('druid', 'bear', 32)).dtps, 45, 72);
       near('damage a level 32 warrior takes', (await tank('warrior', 'protection', 32)).dtps, 32, 58);
-      near('damage a level 60 bear takes in a dungeon', (await tank('druid', 'bear', 60)).dtps, 100, 220);
+      near('damage a level 60 bear takes in a dungeon', (await tank('druid', 'bear', 60)).dtps, 200, 310);
+      near('damage a level 60 warrior takes in a dungeon', (await tank('warrior', 'protection', 60)).dtps, 150, 240);
+      near('damage a level 53 warrior takes in Sunken Temple', (await tank('warrior', 'protection', 53)).dtps, 95, 170);
       const wall = await tank('warrior', 'protection', 57, { bonusStats: { BlockValue: 5000 } }), usual = await tank('warrior', 'protection', 57);
       if (!(wall.dtps > usual.dtps * 0.3)) problems.push(`5000 block value brings damage from ${usual.dtps} to ${wall.dtps}`);
       none(problems, 'dungeon damage numbers');
