@@ -381,6 +381,26 @@ if (!isMainThread) {
       }
       none(problems, 'party buffs');
     }],
+    ['tanks take what they do in real logs: armor, stance, Righteous Fury and Devotion Aura', async () => {
+      // 28 raid logs, December 2026: with armor / (armor + 400 + 85 x 63) taken out, melee hits land for 0.900 on Protection Warriors,
+      // 0.880 on Protection Paladins with 3 points in Improved Righteous Fury and 1.000 on Bears (1,341 / 1,989 / 3,175 hits)
+      const problems = [], trees = JSON.parse(fs.readFileSync(new URL('../talents_data.json', import.meta.url), 'utf8'));
+      const run = (characterClass, spec, characterRace, level, talents, party_buffs, offset) => engine.simulate({ ...base, characterClass, characterRace, spec, level, talents, gear: {}, tank_role: 'main_tank', party_buffs, target_level_offset: offset, melee_only: true, duration: 60, iterations: 5, custom_rotation: [], fastMode: true });
+      for (const [c, spec, race, talents, want] of [['warrior', 'protection', 'orc', '', 0.9], ['paladin', 'protection', 'human', '-00000000003', 0.88], ['druid', 'feral_tank', 'tauren', '', 1]]) {
+        const t = (await run(c, spec, race, 60, talents, {}, 3)).tank, left = 100 - t.miss_pct - t.dodge_pct - t.parry_pct, blocked = Math.min(left, t.block_pct), crit = Math.min(left - blocked, 5), crush = Math.min(left - blocked - crit, 15);
+        const share = t.max_hp / t.ehp / (1 - t.armor_dr_pct / 100) / ((left + crit + crush / 2) / 100);
+        if (Math.abs(share - want) > 0.02) problems.push(`${c}: ${share.toFixed(3)} of a hit lands after armor, logs say ${want}`);
+      }
+      for (const [level, armor] of [[60, 735], [33, 390], [12, 160]]) {
+        const [a, b] = [await run('warrior', 'protection', 'orc', level, '', {}, 0), await run('warrior', 'protection', 'orc', level, '', { devotion_aura: true }, 0)];
+        if (b.tank.total_armor - a.tank.total_armor !== armor) problems.push(`Devotion Aura gives ${b.tank.total_armor - a.tank.total_armor} armor at ${level}, not ${armor}`);
+      }
+      const aura = async (offset, on) => (await run('paladin', 'protection', 'human', 60, '', { devotion_aura: on }, offset)).actions.some(x => /Retribution Aura/.test(x.name));
+      if (!(await aura(0, false)) || await aura(0, true) || !(await aura(3, true))) problems.push('a Protection Paladin has the wrong aura');
+      for (const [c, name, text] of [['hunter', 'Lone Wolf', '15%'], ['paladin', 'Improved Righteous Fury', '12%'], ['rogue', 'Aggression', '30%'], ['priest', 'Improved Mind Flay', '35%'], ['rogue', 'Dual Wield Specialization', '100%']])
+        if (!trees[c].flatMap(t => t.talents).find(t => t.fancyName === name).rankDescriptions.at(-1).includes(text)) problems.push(`the text of ${name} does not say ${text}, which is what is simulated`);
+      none(problems, 'tank damage');
+    }],
     ['raid bosses hurt with more than melee, Mindtap Talisman costs Intellect, Right Tusk needs a Demon', async () => {
       const problems = [], tank = { ...base, characterClass: 'druid', characterRace: 'nightelf', spec: 'feral_tank', level: 60, talents: '', tank_role: 'main_tank', target_level_offset: 3, iterations: 20 };
       const pool = engine.generateCandidateRotationsForLevel('druid', 'feral_tank', 60), name = Object.keys(pool)[0];

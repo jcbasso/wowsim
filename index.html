@@ -13001,7 +13001,7 @@
 
         const [catData, talData, encData, scData, buffData] = await Promise.all([
           fetchAsset('/api/catalog?v=bop_fix_v2', './catalog_full.json'),
-          fetchAsset('/api/talents?v=talents_ranks_v4', './talents_data.json?v=talents_ranks_v4'),
+          fetchAsset('/api/talents?v=talents_ranks_v5', './talents_data.json?v=talents_ranks_v5'),
           fetchAsset('/api/enchants?v=bop_fix_v2', './enchants_data.json'),
           fetchAsset('/api/scenarios', './scenarios_data.json'),
           fetchAsset('/api/buffs', './buffs_data.json')
@@ -20256,6 +20256,8 @@
       let totalArmor = (totalAgi * 2) + Math.round((gearStats.Armor * passive.armorPct + (inFeralForm || inMoonkinForm ? level * tv('thickHide', 1) + (gearStats.Def || 0) * tv('thickHide') / 100 : 0)) * (inMoonkinForm ? 4.60 : bearArmorMult));
       for (const [kind, stat, share] of fromStat) if (kind === 'armorFromStat') totalArmor += Math.round((stat === 'spi' ? totalSpi : totalInt) * share);
       if (charRace === 'dwarf') totalArmor = Math.round(totalArmor * 1.10); // Dwarf Stoneform (+10% Armor)
+      const devotionAura = reqBody.party_buffs?.devotion_aura ? [[60, 735], [50, 620], [40, 505], [30, 390], [20, 275], [10, 160], [1, 55]].find(([lvl]) => level >= lvl)[1] : 0;
+      totalArmor += devotionAura; // not multiplied by Bear Form
 
       // Cat paws swing every 1.0s and bear paws every 2.5s, dealing the weapon's DPS
       const apPerStr = ['rogue', 'hunter', 'mage', 'priest', 'warlock'].includes(charClass) ? 1 : 2;
@@ -20611,7 +20613,8 @@
       };
 
       // Whether the target attacks this character, which gives rage and blocks
-      const retributionAura = charClass === 'paladin' && reqBody.spec === 'protection' ? [[56, 20], [46, 16], [36, 12], [26, 8], [16, 5]].find(([lvl]) => level >= lvl)?.[1] || 0 : 0;
+      const ownDevotion = devotionAura > 0 && !(level >= 60 && targetLvl - level >= 3); // one aura per Paladin, and a group of five rarely has two
+      const retributionAura = charClass === 'paladin' && reqBody.spec === 'protection' && !ownDevotion ? [[56, 20], [46, 16], [36, 12], [26, 8], [16, 5]].find(([lvl]) => level >= lvl)?.[1] || 0 : 0;
       const isAttacked = reqBody.tank_role === 'main_tank' || (reqBody.tank_role !== 'off_tank' && (hasShield || isBearTank));
       const blockVal = hasShield ? Math.floor(Math.max(0, totalStr / 20 - 1) + gearStats.BlockValue * passive.blockValuePct) : 0;
       let iterationDpsList = [];
@@ -27593,6 +27596,7 @@
       { id: 'grace_of_air_ext', name: 'Grace of Air Totem', shortStat: '+Agi / Crit (Ext)', category: 'party', icon: 'spell_nature_invisibilitytotem', desc: 'Use: Increases Agility of party members (provided by another Shaman).' },
       { id: 'windfury_totem_ext', name: 'Windfury Totem', shortStat: '20% Extra Attack (Ext)', category: 'party', icon: 'spell_nature_windfury', desc: 'Use: 20% chance on melee hit for an extra attack with bonus Attack Power (External).' },
       { id: 'flametongue_totem_ext', name: 'Flametongue Totem', shortStat: '+Fire On-Hit (Ext)', category: 'party', icon: 'spell_nature_guardianward', desc: 'Use: Adds bonus Fire damage on melee swings (External).' },
+      { id: 'devotion_aura', name: 'Devotion Aura', shortStat: '+Armor', category: 'party', icon: 'spell_holy_devotionaura', desc: 'Increases the Armor of party members by 55 to 735, depending on level. A Protection Paladin outside raids uses it in place of Retribution Aura.' },
       { id: 'thorns', name: 'Thorns', shortStat: 'Reflects Nature Dmg', category: 'party', icon: 'spell_nature_thorns', desc: 'Use: Causes Nature damage to attackers when struck in melee.' },
       { id: 'power_infusion', name: 'Power Infusion', shortStat: '+20% Spell Dmg CD', category: 'party', icon: 'spell_holy_powerinfusion', desc: 'Use: Infuses the target with power, increasing spell damage and healing by 20% for 15 sec.' },
       { id: 'innervate', name: 'Innervate', shortStat: '+400% Mana Regen', category: 'party', icon: 'spell_nature_lightning', desc: 'Use: Increases Mana regeneration by 400% and allows full regen while casting for 20 sec.' }
@@ -27754,7 +27758,7 @@
     function wsApplyFullRaidWithDebuffs() {
       if (typeof applyBuffPreset === 'function') applyBuffPreset('full_raid');
       wsActiveDebuffs = { major_armor: true, minor_armor: true, curse_recklessness: true, curse_elements: true, judgement_wisdom: true, gift_arthas: true };
-      wsActivePartyBuffs = { mana_spring_ext: true, grace_of_air_ext: true };
+      wsActivePartyBuffs = { mana_spring_ext: true, grace_of_air_ext: true, devotion_aura: true };
       wsActiveMiscCons = { dragonbreath_chili: true, major_mana_pot: true };
       wsRenderExtendedSettingsGrids();
       if (typeof onSettingChanged === 'function') onSettingChanged();

@@ -1752,7 +1752,7 @@
           "maxPoints": 1,
           "icon": "ability_mount_whitedirewolf",
           "rankDescriptions": [
-            "You deal 20% increased damage with all attacks while you do not have an active pet."
+            "You deal 15% increased damage with all attacks while you do not have an active pet."
           ],
           "rankSpellIds": [
             415370
@@ -1770,7 +1770,7 @@
           "maxPoints": 1,
           "icon": "ability_trueshot",
           "rankDescriptions": [
-            "Increases the Ranged Attack Power of party or raid members within 45 yds by 20."
+            "Increases the Ranged Attack Power of party or raid members within 45 yds by 15."
           ],
           "rankSpellIds": [
             1299346
@@ -4126,9 +4126,9 @@
           "maxPoints": 3,
           "icon": "spell_holy_sealoffury",
           "rankDescriptions": [
-            "While Righteous Fury is active, all damage taken is reduced by 3%.",
-            "While Righteous Fury is active, all damage taken is reduced by 6%.",
-            "While Righteous Fury is active, all damage taken is reduced by 9%."
+            "While Righteous Fury is active, all damage taken is reduced by 4%.",
+            "While Righteous Fury is active, all damage taken is reduced by 8%.",
+            "While Righteous Fury is active, all damage taken is reduced by 12%."
           ],
           "rankSpellIds": [
             20468,
@@ -5644,8 +5644,8 @@
           },
           "icon": "spell_shadow_soulleech_2",
           "rankDescriptions": [
-            "Each instance of damage of Mind Flay deals 10% more damage than its previous instance of damage.",
-            "Each instance of damage of Mind Flay deals 20% more damage than its previous instance of damage."
+            "Each instance of damage of Mind Flay deals 18% more damage than its previous instance of damage.",
+            "Each instance of damage of Mind Flay deals 35% more damage than its previous instance of damage."
           ],
           "rankSpellIds": [
             1225139,
@@ -6500,9 +6500,9 @@
           "maxPoints": 3,
           "icon": "ability_racial_avatar",
           "rankDescriptions": [
-            "Increases the damage of your Sinister Strike and Eviscerate abilities by 5%.",
             "Increases the damage of your Sinister Strike and Eviscerate abilities by 10%.",
-            "Increases the damage of your Sinister Strike and Eviscerate abilities by 15%."
+            "Increases the damage of your Sinister Strike and Eviscerate abilities by 20%.",
+            "Increases the damage of your Sinister Strike and Eviscerate abilities by 30%."
           ],
           "rankSpellIds": [
             18427,
@@ -6522,8 +6522,8 @@
           "maxPoints": 2,
           "icon": "ability_dualwield",
           "rankDescriptions": [
-            "Increases the damage done by your off-hand weapon by 25%.",
-            "Increases the damage done by your off-hand weapon by 50%."
+            "Increases the damage done by your off-hand weapon by 50%.",
+            "Increases the damage done by your off-hand weapon by 100%."
           ],
           "rankSpellIds": [
             13715,

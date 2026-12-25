@@ -16,7 +16,7 @@ Stop and ask when a task needs a choice only the user can make, when a check can
 ## Tools
 
 - `tools/reference/setup.sh <folder>` rebuilds the wowsims reference (3 minutes). `batchsim <requests folder> <fights>` then reads one job per line, for example `{"id":"a","req":"wHolyPriest1","iters":4000,"stats":{"Intellect":40}}`.
-- `python3 sync_upstream_spells.py <folder>/fnew` refreshes the generated blocks. Use `fnew`, not `forever`: the older one lacks an item effect.
+- `python3 sync_upstream_spells.py <folder>/fnew` refreshes the generated blocks. 
 - `tools/reference/wcl.sh '{ graphql }'` asks Warcraft Logs. The login exists only in the "wowsim" cloud environment. 1,000 points an hour.
 - Never publish player names from logs.
 
@@ -48,3 +48,14 @@ Stop and ask when a task needs a choice only the user can make, when a check can
 - [x] In-game addon (`addon/WoWSimLab`): it now values the set as a whole like the site, with set bonuses, hit and mana limits, tank priority (`/simsets tank threat`) and the item effect values, and `check_addon.mjs` compares the two. Also fixed: weapon speed counted a tenth, off-hand weapons were scored as main hand, large hit and crit percentages were taken for ratings, and weapons the class cannot use were called upgrades. The Legacy perk needs nothing here: it changes talents, and the addon reads the real ones. Not tested in the game itself.
 - [x] The reference is wowsims of 25 December 2026 (`9cb908d`). Its rules changed in 17 files; 60 characters, 167 item swaps, 34 tank and healer cases and 948 levelling cases give the same result to the last digit, so every saved number stays. New from it: Quel'Shalla's proc, Teebu's rate, two items, and the size of Power Word: Shield, which agrees. Next time: build both versions, replay the saved cases, and measure again only what differs.
 - [x] Item tooltips count the set pieces you wear and light up active bonuses (Wowhead's text always said "(0/8)").
+
+### 6. Known weak spots
+- [x] Protection Paladins at 30 to 36 took less in real dungeons (42 to 45%) than here (51 to 62%). Replaying 50 logged tanks with their own gear and talents: miss, dodge, parry, block and block value agree. The difference was Devotion Aura (140 to 300 more armor), which this site did not have and now has as a party buff, and shields such as Power Word: Shield (4 to 10%). Armor formula, Defensive Stance and Improved Righteous Fury match 28 December raid logs to 0.1%. The dungeon logs are from October, when that talent gave 6% instead of 12%: do not fit it to them. Weights stay. Texts of six talents showed old numbers.
+- [ ] Shaman tank: its stat weights are estimates, and wowsims has no such spec. Measure them in this simulator like the other tanks, and look for Shaman tanks in logs to check the damage they take.
+- [ ] Dungeon damage at 41 to 60 rests on ten runs. Search the logs again and refit `DUNGEON_ENEMIES` when there are clearly more.
+- [ ] Windfury Totem gives a Fury Warrior 14% here and 18% in wowsims.
+- [ ] Thorns hits 67 times in a tank fight here and 52 times in wowsims, where a full block reflects nothing. Find out which is right.
+
+### 7. Keeping up with wowsims
+- [ ] A script that replays the saved reference cases in the pinned and the newest wowsims, and lists every case, item and proc that differs.
+- [ ] A weekly scheduled task that runs it, measures again only what differs, moves the pin, and publishes when every check passes.
