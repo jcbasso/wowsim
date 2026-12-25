@@ -45,6 +45,6 @@ Stop and ask when a task needs a choice only the user can make, when a check can
 - [ ] Lowest agreement of levelling weights: Affliction (0.69), Beast Mastery (0.73), Arcane (0.75).
 
 ### 5. Later
-- [?] In-game addon: it scores items one at a time, without set bonuses, hit limits or tank priority. The user asked to leave the addon alone; ask before starting.
+- [ ] In-game addon (`addon/WoWSimLab`): it scores items one at a time, without set bonuses, hit and mana limits, tank priority, the item effect values or the Legacy perk. Bring its advice in line with the site, and add a check that both pick the same items. The user agreed to this on 25 December 2026. Always run `sync_addon.py` with `--no-deploy`: installing it in the game stays with the user.
 - [ ] Move the reference to the newest wowsims version. Every saved reference has to be measured again.
 - [ ] Item tooltips show set counts as zero, such as "(0/8)".
