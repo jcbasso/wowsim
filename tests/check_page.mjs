@@ -149,6 +149,17 @@ const features = [
     }
     none(empty, 'bad tabs'); return '9 tabs';
   }],
+  ['legacy perk Talented: points come up to 5 levels earlier, 51 stays the most, and it is remembered', async () => {
+    const p = await visit(), problems = [];
+    const points = () => p.run(() => [maxTalentPoints, getTotalSpentPoints()]);
+    for (const [rank, level, want] of [[0, 9, 0], [0, 20, 11], [1, 9, 1], [5, 4, 0], [5, 5, 1], [5, 20, 16], [3, 57, 51], [5, 55, 51], [5, 60, 51]]) {
+      await p.run((r, l) => { document.getElementById('cfg-legacy-talented').value = r; document.getElementById('cfg-level').value = l; onLegacyTalentedChanged(); }, String(rank), level);
+      const [max, spent] = await points(); if (max !== want || spent !== want) problems.push(`rank ${rank} at level ${level}: ${max} points, ${spent} spent, not ${want}`);
+    }
+    const kept = await p.run(() => { saveUserSettings(); document.getElementById('cfg-legacy-talented').value = '0'; loadUserSettings(); return legacyTalentedRank(); }); if (kept !== 5) problems.push(`the saved rank came back as ${kept}`);
+    const early = await p.run(() => { document.getElementById('cfg-legacy-talented').value = '0'; setLegacyTalentedFrom(14, 20); return legacyTalentedRank(); }); if (early !== 3) problems.push(`14 points at level 20 means rank 3, not ${early}`);
+    none(problems, 'talent points');
+  }],
   ['talents: add, remove and reset points', async () => {
     const p = main; await tab(p, 'talents');
     const spent = () => p.run('getTotalSpentPoints()');

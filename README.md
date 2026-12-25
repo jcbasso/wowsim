@@ -114,6 +114,8 @@ Auto-Build scores the set as a whole (`refineGearSet`): it counts set bonuses, a
 
 Healers are rated by the best mix of heals, not by one heal repeated. The mix (`bestAmounts`) heals the most after overhealing within the time, mana and cooldowns of the fight. How much is wasted, how many people a heal reaches and how often HoTs and shields are needed (`HEAL_USE`) come from public Warcraft Logs boss kills: 70 healers in raids, but only 7 in dungeons, so the group-of-five numbers are rougher. It uses ranks learned within 26 levels of yours, as healers in the logs do. Heal sizes match wowsims, and for druids, whose heals wowsims does not simulate, the combat logs in its note EV-0274. Not included: Innervate, Mana Tide, Nature's Swiftness, Lightwell, Oath of Light and Holy Word: Serenity.
 
+The Talents tab has the Legacy perk Talented (0 to 5 ranks). Each rank gives talent points one level earlier, and 51 stays the most (reached at 55 with rank 5). This rule comes from published guides. An imported character with more points than its level gives sets it by itself.
+
 wowsims' boss only swings. In 28 raid logs from Hyjal Summit and Barrow Deeps (Warcraft Logs, December 2026), a main tank's damage is 54% melee, 14% special attacks and 32% magic, so this page adds both to a raid boss, and dodge, defense and armor weigh less for tanks at 60 than in wowsims. From 50 to 59 the weights use the split of nine dungeon tanks: 63%, 11% and 26%. The logs also confirm the armor formula, critical strikes (x2), crushing blows (x1.5) and what low heal ranks keep for Paladins and Shamans.
 
 ## 🔄 Updating the game data

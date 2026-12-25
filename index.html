@@ -6615,6 +6615,16 @@
               <span style="color: var(--text-muted);">/</span>
               <span id="calc-max-points">10</span>
             </div>
+            <label for="cfg-legacy-talented" title="The Talented perk in the Legacy tree. Each rank gives your talent points one level earlier; the total stays at 51." style="display: flex; align-items: center; gap: 8px; font-size: 0.78rem; color: var(--text-muted);">Legacy: Talented
+              <select id="cfg-legacy-talented" class="toolbar-select" onchange="onLegacyTalentedChanged()" style="font-size: 0.78rem; padding: 4px 8px;">
+                <option value="0" selected>None (first point at 10)</option>
+                <option value="1">Rank 1 (first point at 9)</option>
+                <option value="2">Rank 2 (first point at 8)</option>
+                <option value="3">Rank 3 (first point at 7)</option>
+                <option value="4">Rank 4 (first point at 6)</option>
+                <option value="5">Rank 5 (first point at 5)</option>
+              </select>
+            </label>
             <div style="font-size: 0.78rem; color: var(--text-muted);">
               🖱 <span style="color: #2ecc71; font-weight: 600;">Left-Click</span> to allocate •
               🖱 <span style="color: #ff7675; font-weight: 600;">Right-Click</span> to refund
@@ -7943,11 +7953,33 @@
     let customScenariosList = [];
     let suiteResultsData = null;
     let activeScenarioCategoryFilter = 'all';
-    // One point per level from 10. An imported character can have earned more, so its own number counts at its level.
+    // One point per level from 10, up to 51. Each rank of the Legacy perk Talented starts them a level earlier.
+    // An imported character's own number counts at its level when it is higher still.
     function talentPointsAtLevel(lvl) {
       const imp = (typeof importedCharacter !== 'undefined') ? importedCharacter : null;
       const own = imp && imp.class === activeCharacterClass && imp.level === lvl && Array.isArray(imp.baselineTalents) ? imp.baselineTalents.flat().reduce((a, b) => a + b, 0) : 0;
-      return Math.max(0, lvl - 9, own);
+      return Math.max(0, Math.min(51, lvl - 9 + legacyTalentedRank()), own);
+    }
+    function legacyTalentedRank() {
+      return Math.max(0, Math.min(5, parseInt(document.getElementById('cfg-legacy-talented')?.value) || 0));
+    }
+    // An imported character with more points than its level gives has the perk
+    function setLegacyTalentedFrom(spent, lvl) {
+      const el = document.getElementById('cfg-legacy-talented'), early = Math.min(5, spent - Math.max(0, lvl - 9));
+      if (el && early > legacyTalentedRank()) el.value = String(early);
+      maxTalentPoints = talentPointsAtLevel(lvl);
+    }
+    // An imported character keeps its own talents and gear while they fit; anyone else gets new ones, as after a level change
+    function onLegacyTalentedChanged() {
+      const lvl = getCurrentPlayerLevel(), imp = importedCharacter;
+      maxTalentPoints = talentPointsAtLevel(lvl);
+      if (imp && imp.class === activeCharacterClass && imp.level === lvl && getTotalSpentPoints() <= maxTalentPoints) {
+        updateTalentHeader();
+        renderTalentTrees();
+        saveUserSettings();
+      } else {
+        onLevelChanged();
+      }
     }
     let talentPoints = [[], [], []];
     let currentImbue = "FlametongueWeapon";
@@ -12774,6 +12806,7 @@
           spec: currentCharacterSpec,
           weaponStyle: wpnEl ? wpnEl.value : 'auto',
           tankPriority: document.getElementById('cfg-tank-priority')?.value || 'balanced',
+          legacyTalented: legacyTalentedRank(),
           prof1: p1El ? p1El.value : (activeCharacterProfessions.prof1 || 'engineering'),
           prof2: p2El ? p2El.value : (activeCharacterProfessions.prof2 || 'leatherworking'),
           sourceFilters: Array.from(activeSourceFilters),
@@ -12803,6 +12836,7 @@
         const cfg = JSON.parse(raw);
         if (!cfg) return false;
 
+        if (cfg.legacyTalented) document.getElementById('cfg-legacy-talented').value = String(cfg.legacyTalented);
         if (cfg.level) {
           const lvl = parseInt(cfg.level) || 1;
           const lvlEl = document.getElementById('cfg-level');
@@ -29622,6 +29656,7 @@
           if (spec) selectCharacterSpec(spec.id, false);
           talentPoints = imported;
           talentsImported = true;
+          setLegacyTalentedFrom(perTree.reduce((a, b) => a + b, 0), lvl);
         }
 
         // Clear active consumables/buffs so imported Armory characters start unbuffed!
