@@ -97,13 +97,16 @@ const features = [
     const out = await p.run(async () => {
       const cls = activeCharacterClass, spec = currentCharacterSpec, gear = { ...currentGear }, field = document.getElementById('tank-priority-field'), select = document.getElementById('cfg-tank-priority');
       activeCharacterClass = 'warrior'; currentCharacterSpec = 'protection'; const profile = activeWeightProfile; activeWeightProfile = 'warrior_protection'; const level = document.getElementById('cfg-level'), wasLevel = level.value; level.value = 60;
-      const sta = () => Object.values(currentGear).reduce((n, id) => n + (Object.values(catalog).flat().find(i => i.id === id)?.parsedStats?.Sta || 0), 0), got = {};
-      try { showTankPriority(); got.shown = field.style.display !== 'none'; for (const v of ['threat', 'survival']) { select.value = v; autoEquipLevelingBiS(false, true); got[v] = sta(); } }
+      const sta = () => Object.values(currentGear).reduce((n, id) => n + (Object.values(catalog).flat().find(i => i.id === id)?.parsedStats?.Sta || 0), 0), all = [];
+      const look = () => { const got = {}; showTankPriority(); got.shown = field.style.display !== 'none'; for (const v of ['threat', 'survival']) { select.value = v; autoEquipLevelingBiS(false, true); got[v] = sta(); } all.push(got); };
+      try { look(); activeCharacterClass = 'shaman'; currentCharacterSpec = 'tank'; activeWeightProfile = 'shaman_tank'; look(); }
       finally { select.value = 'balanced'; level.value = wasLevel; activeCharacterClass = cls; currentCharacterSpec = spec; activeWeightProfile = profile; currentGear = gear; syncModelWeightsToCurrentStatWeights(); renderGearSlots(); }
-      return got;
+      return all;
     });
-    must(out.shown, 'a Protection Warrior does not see the tank priority');
-    must(out.survival > out.threat, `stamina with survival first ${out.survival}, threat first ${out.threat}`);
+    for (const [i, who] of ['Protection Warrior', 'Shaman tank'].entries()) {
+      must(out[i].shown, `a ${who} does not see the tank priority`);
+      must(out[i].survival > out[i].threat, `${who}: stamina with survival first ${out[i].survival}, threat first ${out[i].threat}`);
+    }
   }],
   ['item tooltips stay inside the window when the longer Wowhead text arrives', async () => {
     const p = main;
