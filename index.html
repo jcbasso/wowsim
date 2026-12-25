@@ -11000,6 +11000,8 @@
           if (lvl >= 20) a1.push({ spellId: 400574, condition: "continuous", enabled: true }); // Arcane Blast
           a1.push({ spellId: 10181, condition: "continuous", enabled: true });
           pool['arcane_blast_missiles'] = a1;
+          // Arcane Blast only while mana lasts, Frostbolt otherwise: 13% more DPS over 3 minutes without raid buffs, in wowsims too
+          if (lvl >= 20) pool['arcane_save_mana'] = a1.map(s => s.spellId === 400574 ? { ...s, condition: "mana_gt_50" } : s);
         }
         if (specKey === 'fire') {
           const m1 = [];
@@ -11277,7 +11279,7 @@
         120: { name: "Cone of Cold", icon: "spell_frost_glacier", school: "Frost", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "Instant 10s CD Frost Cone" }, { id: "chill_5", label: "At 5 stacks of Winter's Chill" }] },
         10199: { name: "Pyroblast", icon: "spell_fire_fireball02", school: "Fire", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "Opener / Hot Streak Burst" }] },
         5143: { name: "Arcane Missiles", icon: "spell_nature_starfall", school: "Arcane", defaultCondition: "on_proc", conditions: [{ id: "on_proc", label: "When Missile Barrage procs" }, { id: "continuous", label: "Channel continuously" }] },
-        400574: { name: "Arcane Blast", icon: "spell_arcane_blast", school: "Arcane", defaultCondition: "continuous", conditions: [{ id: "continuous", label: "Continuous Arcane nuke" }] },
+        400574: { name: "Arcane Blast", icon: "spell_arcane_blast", school: "Arcane", defaultCondition: "continuous", conditions: [{ id: "continuous", label: "Continuous Arcane nuke" }, { id: "mana_gt_50", label: "Only above 50% mana" }] },
         1326079: { name: "Arcane Wrath", icon: "spell_nature_wispsplode", school: "Arcane", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "Cast on cooldown" }] },
         1312002: { name: "Ice Lance", icon: "spell_frost_frostblast", school: "Frost", defaultCondition: "on_proc", conditions: [{ id: "on_proc", label: "While the target is frozen (Fingers of Frost)" }, { id: "on_cd", label: "Cast on cooldown" }] }
       },
@@ -21874,6 +21876,8 @@
                   if (sid === 5143 && !up('missileBarrage')) continue;
                   if (sid === 1312002 && !(up('frozen') && st.frozen > 0)) continue;
                   if (sid === 11661 && !st.nightfall) continue;
+                } else if (cond === 'mana_gt_50') {
+                  if (curMana < maxMana * 0.50) continue;
                 } else if (cond === 'before_fire_blast') {
                   if ((cdUntil[2136] || 0) - t < sInfo.cast) continue;
                 } else if (cond === 'chill_5') {

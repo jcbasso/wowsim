@@ -35,9 +35,9 @@ Stop and ask when a task needs a choice only the user can make, when a check can
 - [x] Protection Warrior, 1.07 to 1.04, threat 1.10 to 1.08: the same Sunder Armor. Fury 0.99 to 0.98, with Whirlwind before Bloodthirst.
 - [x] Feral Cat, 0.93 to 0.96: weapon damage enchants did nothing on a paw, weapon procs never fired in a form, and Idol of Primal Attraction did nothing. Pooling energy for Rip gave under 0.4%, so the rotation stays. Bear 1.01.
 - [x] Balance, 0.94 to 1.01: Moonkin Form doubles Omen of Clarity's chance and halves its wait.
-- [ ] Arcane, 1.06.
-- [ ] Warlock Auto-Build sets trail wowsims' reference sets by 0.5 to 1.8%.
-- [ ] Shadow Priest item order agrees least with wowsims (0.82).
+- [x] Arcane, 1.06 to 1.00: the gap was wowsims' test rotation, which runs out of mana. The same rotation gives 479 DPS here and 480 there. It is now one of the rotations the site picks from, and the reference.
+- [x] Warlock Auto-Build sets: with raid buffs and a free choice of weapons they are ahead of wowsims' reference sets (Destruction +0.3%, Demonology +0.8%, Affliction +1.8% without counting its random-enchantment belt). The old test forced the reference's staff on them.
+- [x] Shadow Priest item order: 0.90 when wowsims is measured with raid buffs, as the scores are. The 0.82 compares them with fights without buffs, where mana trinkets are worth far more. The stat weights were measured again with 20,000 fights and are the same; the Auto-Build set is 2.4% ahead of the reference.
 
 ### 4. Levelling
 - [ ] Stat weights below 60 with the extra talent points of the Legacy perk Talented: measure whether picks change enough to matter.

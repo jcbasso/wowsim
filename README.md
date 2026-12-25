@@ -91,7 +91,7 @@ node tests/compare_upstream.mjs
 This runs 20 of wowsims/forever's own level 60 test characters through this simulator and compares the DPS with 3,000 fights of the same characters in their engine. It reports any spec that has moved away from the ratio saved in `tests/expected_ratios.json`. A ratio of 1.00 means both simulators agree; most specs are within 5%, and all within 10%.
 
 - `node tests/compare_upstream.mjs --update` accepts the current results.
-- Where wowsims' own test rotation wastes something, the reference is the better one: Warriors do not refresh Sunder Armor for nothing, Hunters stand at range and do not spend mana on Arcane Shot (Marksmanship also not on Sniper Shot), the Elemental Shaman does not spend mana on Chain Lightning (545 DPS, 489 with it), the Rogue has no poison.
+- Where wowsims' own test rotation wastes something, the reference is the better one: Warriors do not refresh Sunder Armor for nothing, Hunters stand at range and do not spend mana on Arcane Shot (Marksmanship also not on Sniper Shot), the Elemental Shaman does not spend mana on Chain Lightning (545 DPS, 489 with it), the Arcane Mage casts Arcane Blast only above 50% mana and Frostbolt otherwise (480 DPS, 425 with wowsims' rotation; with raid buffs wowsims' own is better and stays the reference), the Rogue has no poison.
 - `python tests/make_upstream_cases.py <wowsims/forever checkout>` rebuilds the test characters.
 
 ```bash

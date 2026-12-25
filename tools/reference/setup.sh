@@ -19,4 +19,9 @@ export PATH="$ROOT/bin:$PATH"
 "$ROOT/venv/bin/python" -m grpc_tools.protoc -I=./proto --go_opt=Mgoogle/protobuf/descriptor.proto=google.golang.org/protobuf/types/descriptorpb --go_out=./sim/core ./proto/*.proto
 go build --tags=with_db -o bin/wowsimcli ./cmd/wowsimcli
 go build --tags=with_db -o bin/batchsim ./cmd/batchsim
+mkdir -p cmd/sheet cmd/res
+cp "$HERE"/sheet/main.go cmd/sheet/
+cp "$HERE"/res/main.go cmd/res/
+go build --tags=with_db -o bin/sheet ./cmd/sheet # character sheet of a request
+go build --tags=with_db -o bin/res ./cmd/res # mana, rage and energy gained, and buff uptimes
 echo "ready: $ROOT/forever/bin/batchsim"
