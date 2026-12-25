@@ -41,7 +41,7 @@ Stop and ask when a task needs a choice only the user can make, when a check can
 
 ### 4. Levelling
 - [ ] Stat weights below 60 with the extra talent points of the Legacy perk Talented: measure whether picks change enough to matter.
-- [ ] Enemy damage in dungeons below level 50, and healing in groups of five (only 7 healers so far). Low-level dungeon logs exist but carry no "Dungeons" tag: find them with `reports(gameZoneID: ...)`, one dungeon per request (3065 Hall of Thanes, 2999 Ruins of Lordaeron, 2998 Wetlands, 2959 Dalaran, 43 Wailing Caverns, 389 Ragefire Chasm, 47 Razorfen Kraul; the Classic ones mix in retail reports). A player's level is not in the logs: talent points give a range of 5 levels, base stats without gear should narrow it.
+- [ ] Enemy damage in dungeons below level 50, and healing in groups of five (only 7 healers so far). Low-level dungeon logs exist but carry no "Dungeons" tag: find them with `reports(gameZoneID: ...)`, one dungeon per request (3065 Hall of Thanes, 2999 Ruins of Lordaeron, 2998 Wetlands, 2959 Dalaran, 43 Wailing Caverns, 389 Ragefire Chasm, 47 Razorfen Kraul; the Classic ones mix in retail reports). 143 Forever reports with about 6,000 fights were found on 25 December 2026. A player's level is not in the logs, but it lies between the highest required level of the worn gear (or talent points + 4) and talent points + 9; this held for 79 of 90 players, and for 26 of them it leaves one or two levels. Base stats do not work: random suffixes hide item stats.
 - [ ] Lowest agreement of levelling weights: Affliction (0.69), Beast Mastery (0.73), Arcane (0.75).
 
 ### 5. Later
