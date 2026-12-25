@@ -330,6 +330,36 @@ if (!isMainThread) {
       }
       none(problems, 'healing');
     }],
+    ['every buff, debuff, party buff and consumable changes something', async () => {
+      const def = (n) => { const i = html.indexOf(`const ${n} = [`); return new Function('return ' + html.slice(html.indexOf('[', i), html.indexOf('\n    ];', i) + 6))(); };
+      const left = [['party_buffs', def('WS_PARTY_BUFFS_DEF')], ['debuffs', def('WS_DEBUFFS_DEF')], ['misc_consumables', def('WS_MISC_CONS_DEF')], ['buffs', Object.values(engine.buffs).flat()]].flatMap(([group, list]) => list.map(x => [group, x.id]));
+      const total = left.length;
+      const people = [['warrior', 'protection', 'human', 'main_tank'], ['priest', 'holy', 'dwarf'], ['mage', 'fire', 'gnome'], ['druid', 'feral', 'nightelf'], ['hunter', 'marksmanship', 'dwarf'], ['paladin', 'retribution', 'human'], ['mage', 'frost', 'gnome'], ['warlock', 'affliction', 'undead'], ['shaman', 'elemental', 'orc']];
+      for (const [characterClass, spec, characterRace, tank_role] of people) {
+        const gear = engine.buildSet({ characterClass, spec, race: characterRace }), custom_rotation = Object.values(engine.generateCandidateRotationsForLevel(characterClass, spec, 60))[0];
+        const run = async (group, id) => { const r = await engine.simulate({ ...base, characterClass, characterRace, spec, level: 60, talents: '', gear, debuffs: {}, party_buffs: {}, tank_role, target_level_offset: 3, duration: 120, iterations: 2, custom_rotation, ...(group ? { [group]: { [id]: group === 'buffs' ? 1 : true } } : {}) });
+          return JSON.stringify([r.dps, r.healing?.primary_hps, r.tank, r.actions, r.stats], (k, v) => (/time_ms|elapsed|timestamp/i.test(k) ? undefined : v)); };
+        const without = await run(), still = [];
+        if (without !== await run()) throw new Error('the same fight gives two results, so nothing can be compared');
+        for (const x of left) if (await run(...x) === without) still.push(x);
+        left.length = 0; left.push(...still); if (!left.length) break;
+      }
+      none(left.map(x => x.join(': ')), 'switches that never change a result'); return `${total} switches`;
+    }],
+    ['party totems, Thorns and Power Infusion are worth what they are in wowsims', async () => {
+      // Gains in wowsims/forever (commit 01cab7d), 4,000 fights each, for the reference characters of upstream_level60.json
+      const { items, cases } = JSON.parse(fs.readFileSync(new URL('upstream_level60.json', import.meta.url), 'utf8')), ref = loadEngine(items), problems = [];
+      const T = [['Combat Rogue', 'windfury_totem_ext', 10.7, 2], ['Combat Rogue', 'flametongue_totem_ext', 4.0, 1.5], ['Feral Cat Druid', 'windfury_totem_ext', 6.8, 2], ['Retribution Paladin', 'windfury_totem_ext', 18.8, 3.5], ['Fury Warrior', 'flametongue_totem_ext', 3.5, 1.5],
+        ['Fury Warrior', 'windfury_totem_ext', 18.3, 6], ['Protection Warrior', 'thorns', 1.3, 1], ['Frost Mage', 'power_infusion', 2.8, 1.5], ['Affliction Warlock', 'power_infusion', 1.5, 1.5], ['Marksmanship Hunter', 'windfury_totem_ext', 0, 0], ['Marksmanship Hunter', 'flametongue_totem_ext', 0, 0]];
+      for (const [name, id, want, off] of T) {
+        const c = cases.find(x => x.name === name), pool = ref.generateCandidateRotationsForLevel(c.characterClass, c.spec, 60);
+        const run = async (rotation, extra) => (await ref.simulate({ ...base, characterClass: c.characterClass, characterRace: c.race, spec: c.spec, level: 60, talents: c.talents, gear: c.gear, enchants: c.enchants, no_poison: true, duration: 180, iterations: 400, seed: 7, target_level_offset: 3, custom_rotation: pool[rotation], rotation_preset: rotation, ...extra })).dps.avg;
+        const [best] = (await Promise.all(Object.keys(pool).map(async n => [n, await run(n, { iterations: 30 })]))).sort((a, b) => b[1] - a[1])[0];
+        const gain = 100 * (await run(best, { party_buffs: { [id]: true } }) / await run(best, {}) - 1);
+        if (Math.abs(gain - want) > off + 1e-9) problems.push(`${name}, ${id}: ${gain.toFixed(1)}%, wowsims ${want}%`);
+      }
+      none(problems, 'party buffs');
+    }],
     ['raid bosses hurt with more than melee, Mindtap Talisman costs Intellect, Right Tusk needs a Demon', async () => {
       const problems = [], tank = { ...base, characterClass: 'druid', characterRace: 'nightelf', spec: 'feral_tank', level: 60, talents: '', tank_role: 'main_tank', target_level_offset: 3, iterations: 20 };
       const pool = engine.generateCandidateRotationsForLevel('druid', 'feral_tank', 60), name = Object.keys(pool)[0];

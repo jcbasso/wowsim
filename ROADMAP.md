@@ -28,7 +28,7 @@ Stop and ask when a task needs a choice only the user can make, when a check can
 - [x] Holy Word: Serenity, Nature's Swiftness and Lightwell: left out on purpose. In 70 logged raid healers Serenity did 0 to 2% of the healing of the 8 who used it, nobody used Lightwell, and Nature's Swiftness saves one cast every 3 to 5 minutes (about 1%).
 
 ### 2. Settings that do nothing
-- [ ] Flametongue Totem, Thorns and Power Infusion under party buffs have no effect. Simulate them, and add a check that switches every buff, debuff and consumable on and expects a result to move.
+- [x] Flametongue Totem, Thorns and Power Infusion under party buffs did nothing; now simulated, and a check switches all 237 buffs, debuffs and consumables on. Windfury Totem was wrong too: it gave melee about half its worth and hunters 13% they never get. Left: Thorns hits 67 times a tank fight, wowsims 52, because wowsims' full blocks reflect nothing (0.4% DPS); a Fury Warrior gains 14% from Windfury, wowsims 18%.
 
 ### 3. Damage specs against wowsims at level 60
 - [ ] Arms, DPS 1.09 of wowsims.

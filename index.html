@@ -20707,6 +20707,23 @@
       const innervateGiven = Boolean(reqPartyBuffs.innervate) && maxMana > 0;
       const tideGiven = reqPartyBuffs.mana_tide_ext ? bestFor(MANA_RECOVERY.manaTide) || MANA_RECOVERY.manaTide[0] : null;
       const tideGivenAt = Math.min(duration / 2, 40);
+      const POWER_INFUSION = { mult: 1.20, dur: 15, cd: 180 };
+      // Flametongue Totem and Thorns from someone else, at your level's rank
+      const flametongueGiven = reqPartyBuffs.flametongue_totem_ext && charClass !== 'hunter' ? (bestFor(SPELL_RANK_TABLE.flametongue_totem.ranks) || SPELL_RANK_TABLE.flametongue_totem.ranks[0]).perSpeed : 0;
+      const windfuryGiven = reqPartyBuffs.windfury_totem_ext && charClass !== 'hunter' ? bestFor(SPELL_RANK_TABLE.windfury_totem.ranks) || SPELL_RANK_TABLE.windfury_totem.ranks[0] : null;
+      const thornsGiven = reqPartyBuffs.thorns ? 3 * Math.max(1, [6, 14, 24, 34, 44, 54].filter(l => l <= level).length) : 0;
+      // How often an enemy's attack lands: upstream's attack table (from the front, one roll)
+      const round1 = (x) => Math.round(x * 10) / 10;
+      const pct = (x) => Math.max(0, x);
+      const defBonus = gearStats.Def * 0.04 - (targetLvl - level) * 0.2;
+      const baseDodge = { paladin: 0.7, priest: 3, shaman: 1.7, mage: 3.2, warlock: 2, druid: 0.9 }[charClass] || 0;
+      const agiDodge = totalAgi / agiPerCrit * (charClass === 'rogue' || charClass === 'hunter' ? 2 : 1);
+      const missPct = round1(pct(5 + defBonus));
+      const dodgePct = round1(pct(baseDodge + agiDodge + defBonus + gearStats.Dodge + (charRace === 'nightelf' ? 1 : 0)));
+      const canParry = !inFeralForm && (['warrior', 'paladin', 'rogue', 'hunter'].includes(charClass) || spiritWpnRank > 0);
+      const parryPct = canParry ? round1(pct(5 + defBonus + gearStats.Parry)) : 0;
+      const enemyOn = (k) => Number(reqDebuffs[k]) > 0;
+      const enemySwing = enemyOn('as_reduction') ? 2.4 : 2; // Thunder Clap slows its attacks by 20% at every rank
       // Share of Spirit regeneration that continues within 5 sec of spending mana
       const castingRegen = passive.castingRegen / 100
         + (charClass === 'mage' && level >= MANA_RECOVERY.mageArmor.minLvl ? MANA_RECOVERY.mageArmor.casting : 0);
@@ -20839,6 +20856,29 @@
         const itemMeleeCrit = () => (itemStat('Crit') + itemStat('Agi') * agiMult / agiPerCrit) / 100;
         const itemSpellCrit = () => (itemStat('Crit') + (classBase.intPerCrit ? itemStat('Int') * statMult.int * allStatsMult / classBase.intPerCrit : 0)) / 100;
         const meleeAP = () => totalAP + itemAP();
+        // Windfury Totem, the Shaman's own or the party's: 20% on a landed main-hand swing or ability for an extra hit (EV-0008), which
+        // armor does reduce (Warcraft Logs, December 2026) and which counts as a swing (EV-0138). wind: { ap, name } while one stands
+        let wind = null, flame = null;
+        const rollWindfuryTotem = (ap, critNow) => {
+          if (!wind || Math.random() >= 0.20) return;
+          if (Math.random() < Math.max(0, missChance - itemStat('Hit') / 100) + dodgeChance) { recordAction(wind.name, 'Physical', 'spell_nature_windfury', 0, false, false, false, true); return; }
+          const crit = Math.random() < critNow;
+          const dmg = (wpnMin + Math.random() * (wpnMax - wpnMin) + (ap + wind.ap) / 14.0 * wpnSpeed) * (1.0 - curArmorDR) * schoolMult('Physical') * (crit ? 2.0 : 1.0);
+          iterDamage += dmg;
+          recordAction(wind.name, 'Physical', 'spell_nature_windfury', dmg, false, true, crit, false);
+          rollShamanMeleeProcs(crit);
+          if (charClass === 'warrior' || isBearTank) rage = Math.min(100, rage + swingRage(wpnSpeed, is2H || isBearTank) * (crit ? 2 : 1));
+          onMeleeHit(crit, true);
+          rollItemProcs('m', wpnSpeed, 'mainhand');
+        };
+        // Flametongue Totem: fire damage by weapon speed on every landed main-hand swing. Nothing under a Windfury Totem (EV-0102)
+        const flametongueHit = () => {
+          if (!flame || wind) return;
+          if (Math.random() < spellMissChance) { recordAction(flame.name, 'Fire', 'spell_nature_guardianward', 0, false, false, false, true); return; }
+          const crit = Math.random() < spellCritChance + itemSpellCrit(), dmg = flame.perSpeed * wpnSpeed * schoolMult('Fire') * (crit ? 1.5 : 1);
+          iterDamage += dmg;
+          recordAction(flame.name, 'Fire', 'spell_nature_guardianward', dmg, false, true, crit, false);
+        };
         // An extra attack is one more white swing of the main hand, which cannot grant itself again
         const extraSwing = (name, icon, key) => {
           const roll = Math.random(), landed = roll - Math.max(0, whiteMissChance - itemStat('Hit') / 100) - dodgeChance;
@@ -20851,6 +20891,8 @@
           if (charClass === 'warrior' || isBearTank) rage = Math.min(100, rage + swingRage(wpnSpeed, is2H || isBearTank) * (crit ? 2 : 1));
           onMeleeHit(crit, true, false, key);
           rollItemProcs('m', wpnSpeed, 'mainhand', key);
+          rollWindfuryTotem(meleeAP(), critChance + itemMeleeCrit());
+          flametongueHit();
         };
         // kind: m = melee, r = ranged, s = spell, t = being hit. slot: the weapon that hit
         const rollItemProcs = (kind, speed, slot, skip = '') => {
@@ -20886,7 +20928,7 @@
         };
         // What raises all damage of a school also raises what an item deals; talents that name spells do not
         const itemDamageMult = (school) => (schoolPct[school] || 1) * (school === 'Physical' ? (up('deathWish') ? 1 + tv('deathWish') / 100 : 1)
-          : (school !== 'Holy' && t <= elementsUntil ? 1 + elementsPct : 1) * (up('powerInfusion') ? 1.20 : 1));
+          : (school !== 'Holy' && t <= elementsUntil ? 1 + elementsPct : 1) * (up('powerInfusion') ? POWER_INFUSION.mult : 1));
         const itemDot = (p) => { // Damage over time. A new proc restarts it
           activeDots[p.key] = { until: t + p.dur + 0.001, nextTick: t + p.every, interval: p.every, tickDmg: p.tick * (p.pet ? (p.school === 'Physical' ? 1 - curArmorDR : 1) : itemDamageMult(p.school)), name: p.name, school: p.school, icon: p.icon, canCrit: false, plain: true };
           recordAction(p.name, p.school, p.icon, 0, true, false, false, false);
@@ -20954,7 +20996,7 @@
           if (school === 'Physical') {
             if (up('deathWish')) m *= 1 + tv('deathWish') / 100;
           } else {
-            if (up('powerInfusion')) m *= 1.20;
+            if (up('powerInfusion')) m *= POWER_INFUSION.mult;
             if (t <= elementsUntil) m *= 1 + elementsPct;
           }
           if (charClass === 'paladin' && (school === 'Holy' || school === 'Physical')) {
@@ -21281,6 +21323,15 @@
                 if (charClass === 'warrior') revengeAvailableUntil = t + 4.0;
               }
             }
+            if (reqPartyBuffs.power_infusion && t >= (cdUntil.powerInfusionGiven || 0) && !up('powerInfusion')) { // used whenever it is ready
+              buffUntil.powerInfusion = t + POWER_INFUSION.dur;
+              cdUntil.powerInfusionGiven = t + POWER_INFUSION.cd;
+            }
+            // Thorns hurts whatever lands an attack, by its own damage alone
+            if (thornsGiven && isAttacked && Math.random() < 2 / enemySwing * Math.max(0, 100 - missPct - dodgePct - parryPct) / 100) {
+              iterDamage += thornsGiven;
+              recordAction('Thorns', 'Nature', 'spell_nature_thorns', thornsGiven, false, true, false, false);
+            }
             if (charClass === 'shaman' && lsCharges > 0 && t >= nextLsProcTime) {
               // Reactive Lightning Shield orb discharge (does not consume Stormstrike debuff in WoW Forever)
               let orbDmg = lsOrbDmg * schoolMult('Nature');
@@ -21380,7 +21431,10 @@
           let dynamicEarthAP = (charClass === 'shaman' && t <= earthTotemUntil && activeEarthTotem === 'strength_of_earth_totem') ? (activeEarthStr * 2) : 0;
           let dynamicAirCrit = (charClass === 'shaman' && t <= airTotemUntil && activeAirTotem === 'grace_of_air_totem') ? (activeAirAgi / (agiPerCrit * 100)) : 0;
           let effCritChance = Math.min(1.0, critChance + (stance === 'berserker' ? 0.03 : 0) + itemMeleeCrit() + dynamicAirCrit + (up('elementalDevastation') ? tv('elementalDevastation') / 100 : 0));
-          let hasActiveWfTotem = (charClass === 'shaman' && t <= airTotemUntil && activeAirTotem === 'windfury_totem');
+          wind = charClass === 'shaman' && t <= airTotemUntil && activeAirTotem === 'windfury_totem' ? { ap: activeAirWfAP, name: `Windfury Totem (Rank ${activeAirWfRank})` }
+            : windfuryGiven ? { ap: windfuryGiven.apBonus, name: 'Windfury Totem (External)' } : null;
+          flame = charClass === 'shaman' && t <= totemActiveUntil && activeFireTotem === 'flametongue_totem' ? { perSpeed: activeFtTotemDmg, name: `Flametongue Totem (Rank ${activeFtTotemRank})` }
+            : flametongueGiven ? { perSpeed: flametongueGiven, name: 'Flametongue Totem (External)' } : null;
           let curAP = (charClass === 'hunter' ? rangedAP + itemAP() : meleeAP()) + dynamicEarthAP;
           if (!isPureCaster && t >= nextSwingTime && t <= duration) {
             let hasteMult = hasteFactor * (1 + (itemStat('Haste') + itemStat('MeleeHaste')) / 100);
@@ -21425,21 +21479,12 @@
                 curMana = Math.min(maxMana, curMana + Math.round(15 + level * 0.75));
               }
               // Dragonbreath Chili Fire breath proc on hit
-              if (reqMiscCons.dragonbreath_chili && Math.random() < 0.08) {
+              if (reqMiscCons.dragonbreath_chili && !isRanged && Math.random() < 0.08) {
                 let chiliDmg = (60 + level * 2.5 + fireSP * 0.2) * coeFireMult;
                 let chiliCrit = Math.random() < spellCritChance;
                 if (chiliCrit) chiliDmg *= 1.5;
                 iterDamage += chiliDmg;
                 recordAction('Dragonbreath Chili', 'Fire', 'inv_misc_food_49', chiliDmg, false, true, chiliCrit, false);
-              }
-              // External Windfury Totem (Party Buff)
-              if (reqPartyBuffs.windfury_totem_ext && !hasActiveWfTotem && Math.random() < 0.20) {
-                let extWfDmg = (minD + Math.random() * (maxD - minD) + ((curAP + level * 4.5) / 14.0) * wpnSpeed) * (1.0 - curArmorDR) * physMult;
-                let extWfCrit = Math.random() < effCritChance;
-                if (extWfCrit) extWfDmg *= 2.0;
-                iterDamage += extWfDmg;
-                recordAction('Windfury Totem (External)', 'Physical', 'spell_nature_windfury', extWfDmg, false, true, extWfCrit, false);
-                rollItemProcs('m', wpnSpeed, 'mainhand');
               }
 
               // Warrior Heroic Strike on swing if enabled in APL and rage >= threshold
@@ -21476,29 +21521,12 @@
                 const socInfo = getSpellDisplayInfo(20375, level);
                 recordAction(socInfo.name, 'Holy', 'ability_warrior_innerrage', socDmg, false, true, socCrit, false);
                 rollItemProcs('m', wpnSpeed, 'mainhand'); // A seal's strike is an attack and rolls weapon procs (EV-0155, EV-0286)
+                rollWindfuryTotem(curAP, effCritChance);
               }
 
-              // Shaman Flametongue Totem on-hit Fire damage (Fire Totem - stacks with Weapon Imbue in WoW Forever!)
-              if (charClass === 'shaman' && t <= totemActiveUntil && activeFireTotem === 'flametongue_totem') {
-                let ftTotemDmg = (activeFtTotemDmg * wpnSpeed) + (fireSP * 0.10 * (wpnSpeed / 2.6));
-                ftTotemDmg *= schoolMult('Fire');
-                let ftTotemCrit = Math.random() < spellCritChance;
-                if (ftTotemCrit) ftTotemDmg *= 1.5;
-                iterDamage += ftTotemDmg;
-                recordAction(`Flametongue Totem (Rank ${activeFtTotemRank})`, 'Fire', 'spell_nature_guardianward', ftTotemDmg, false, true, ftTotemCrit, false);
-              }
-
-              // Shaman Windfury Totem proc (Air Totem - stacks & procs independently from Windfury Weapon imbue in WoW Forever!)
-              if (hasActiveWfTotem) {
-                if (Math.random() < 0.20) {
-                  let wfTotemSwingDmg = (minD + Math.random() * (maxD - minD) + ((curAP + activeAirWfAP) / 14.0) * wpnSpeed) * (1.0 - curArmorDR) * physMult;
-                  let wfTotemCrit = Math.random() < effCritChance;
-                  if (wfTotemCrit) wfTotemSwingDmg *= 2.0;
-                  iterDamage += wfTotemSwingDmg;
-                  rollShamanMeleeProcs(wfTotemCrit);
-                  rollItemProcs('m', wpnSpeed, 'mainhand');
-                  recordAction(`Windfury Totem (Rank ${activeAirWfRank})`, 'Physical', 'spell_nature_windfury', wfTotemSwingDmg, false, true, wfTotemCrit, false);
-                }
+              if (!isRanged) {
+                rollWindfuryTotem(curAP, effCritChance);
+                flametongueHit();
               }
 
               // Shaman Weapon Imbue procs (Windfury = 2 extra physical attacks w/ 2.0x crit, Elemental Weapons +13/27/40% WF & +5/10/15% FT/FB)
@@ -21988,7 +22016,10 @@
                 if (stance === 'berserker') chance += 0.03;
                 chance += itemMeleeCrit();
                 // Only Judgement of Command rolls weapon procs (EV-0156), and shield strikes roll none (EV-0155)
-                if (sid !== 23925 && !(sid === 20271 && t > sealCommandUntil)) rollItemProcs(charClass === 'hunter' ? 'r' : 'm', charClass === 'hunter' ? rangedSpeed : wpnSpeed, charClass === 'hunter' ? 'relic' : 'mainhand');
+                if (sid !== 23925 && !(sid === 20271 && t > sealCommandUntil)) {
+                  rollItemProcs(charClass === 'hunter' ? 'r' : 'm', charClass === 'hunter' ? rangedSpeed : wpnSpeed, charClass === 'hunter' ? 'relic' : 'mainhand');
+                  if (charClass !== 'hunter') rollWindfuryTotem(curAP, effCritChance);
+                }
                 const isCrit = Math.random() < Math.min(1.0, chance + sInfo.crit);
                 if (isCrit) dmg *= 2.0 + sInfo.critBonus;
                 iterDamage += dmg;
@@ -22041,27 +22072,6 @@
                     rollItemProcs('m', wpnSpeed, 'mainhand'); // Windfury strikes roll weapon procs (EV-0119)
                     recordAction('Windfury Weapon (Rank ' + wfRank + ')', 'Physical', 'spell_nature_cyclone', wfSwingDmg, false, true, wfCrit, false);
                   }
-                }
-
-                // Stormstrike weapon hit also triggers Flametongue Totem if active
-                if (charClass === 'shaman' && t <= totemActiveUntil && activeFireTotem === 'flametongue_totem') {
-                  let ftTotemDmg = (activeFtTotemDmg * wpnSpeed) + (fireSP * 0.10 * (wpnSpeed / 2.6));
-                ftTotemDmg *= schoolMult('Fire');
-                  let ftTotemCrit = Math.random() < spellCritChance;
-                  if (ftTotemCrit) ftTotemDmg *= 1.5;
-                  iterDamage += ftTotemDmg;
-                  recordAction(`Flametongue Totem (Rank ${activeFtTotemRank})`, 'Fire', 'spell_nature_guardianward', ftTotemDmg, false, true, ftTotemCrit, false);
-                }
-
-                // Stormstrike weapon hit can ALSO independently proc Windfury Totem!
-                if (hasActiveWfTotem && Math.random() < 0.20) {
-                  let wfTotemSwingDmg = (wpnMin + Math.random() * (wpnMax - wpnMin) + ((curAP + activeAirWfAP) / 14.0) * wpnSpeed) * (1.0 - curArmorDR) * physMult;
-                  let wfTotemCrit = Math.random() < effCritChance;
-                  if (wfTotemCrit) wfTotemSwingDmg *= 2.0;
-                  iterDamage += wfTotemSwingDmg;
-                  rollShamanMeleeProcs(wfTotemCrit);
-                  rollItemProcs('m', wpnSpeed, 'mainhand');
-                  recordAction(`Windfury Totem (Rank ${activeAirWfRank})`, 'Physical', 'spell_nature_windfury', wfTotemSwingDmg, false, true, wfTotemCrit, false);
                 }
               } else if (sid === 421) { // Chain Lightning
                 dealSpell(natureChargeMult());
@@ -22188,9 +22198,11 @@
                   if (nextOhSwingTime >= 0) nextOhSwingTime = Math.max(nextOhSwingTime, t + castTime);
                 }
               } else if (sid === 11574) { // Rend
+                if (!spellMissed) rollWindfuryTotem(curAP, effCritChance); // Lands without damage, and still counts (EV-0008)
                 startDot(rData.tick + curAP * rData.tickAp);
                 castNoDamage();
               } else if (sid === 11597) { // Sunder Armor
+                if (!spellMissed) rollWindfuryTotem(curAP, effCritChance); // Lands without damage, and still counts (EV-0008)
                 sunderStacks = Math.min(5, sunderStacks + 1);
                 sunderArmorPerStack = reqDebuffs.major_armor ? 0 : rData.armorRed;
                 castNoDamage();
@@ -22209,6 +22221,7 @@
                 spendCombo();
                 castNoDamage();
               } else if (sid === 1943) { // Rupture (one more tick per combo point)
+                if (!spellMissed) rollWindfuryTotem(curAP, effCritChance); // Lands without damage, and still counts (EV-0008)
                 const cpUsed = Math.max(1, comboPoints);
                 const apShare = [0, 0.01, 0.02, 0.03, 0.03, 0.03][cpUsed] * 1.175;
                 startDot(rData.tick + rData.tickPerCp * cpUsed + curAP * apShare, rData.dur + cpUsed * rData.tickEvery);
@@ -22388,6 +22401,7 @@
                   iterDamage += socProc;
                   recordAction('Seal of Command (JoC Melee Proc)', 'Holy', 'ability_warrior_innerrage', socProc, false, true, socCrit, false);
                   rollItemProcs('m', wpnSpeed, 'mainhand');
+                  rollWindfuryTotem(curAP, effCritChance);
                 }
               } else if (sid === 20924) { // Consecration
                 startDot(spellTick());
@@ -22601,7 +22615,6 @@
         + (innervateGiven ? innervateMana * uses(30, MANA_RECOVERY.innervate.cd) : 0)
         + (manaTide ? (manaTide.restored - manaTide.mana) * uses(tideGivenAt, manaTide.cd) : 0)
         + (tideGiven ? tideGiven.restored * uses(tideGivenAt, tideGiven.cd) : 0);
-      const round1 = (x) => Math.round(x * 10) / 10;
       const healOptions = [];
       const inRaid = level >= 60 && targetLvl >= 63;
       const healTalent = (name) => !name || rankOf(name) > 0;
@@ -22665,7 +22678,9 @@
       }
       healOptions.sort((a, b) => b.sustained_hps - a.sustained_hps);
       // The mix that heals the most after overhealing, given the time and mana of the fight, cooldowns, and how many people need a heal
-      const useful = (o) => o.mix_heal * (1 - HEAL_USE[o.key].over) + o.bloom * (1 - BLOOM_OVERHEAL);
+      // Power Infusion, your own and someone else's, raises heals but not shields while it lasts
+      const infused = 1 + (POWER_INFUSION.mult - 1) * Math.min(1, ((rankOf('powerInfusion') > 0) + Boolean(reqPartyBuffs.power_infusion)) * Math.ceil(duration / POWER_INFUSION.cd) * POWER_INFUSION.dur / duration);
+      const useful = (o) => (o.mix_heal * (1 - HEAL_USE[o.key].over) + o.bloom * (1 - BLOOM_OVERHEAL)) * (o.key === 'power_word_shield' ? 1 : infused);
       const healKeys = [...new Set(healOptions.map(o => o.key))];
       // Healers in the logs hardly use older ranks. Without this, rank 1 Rejuvenations would win: each still ends in a full Bloom
       const mixable = (o) => o.min_level >= level - 26 || o.topRank;
@@ -22715,21 +22730,11 @@
       };
 
       // Tank calculations: upstream's enemy attack table (attacks from the front, one roll)
-      const pct = (x) => Math.max(0, x);
       const tankArmorDenom = totalArmor + 400 + (85 * targetLvl);
       const armorDr = Math.min(0.75, Math.max(0, totalArmor / tankArmorDenom));
       const armorDrPct = round1(armorDr * 100);
-      const defBonus = gearStats.Def * 0.04 - (targetLvl - level) * 0.2;
-      const baseDodge = { paladin: 0.7, priest: 3, shaman: 1.7, mage: 3.2, warlock: 2, druid: 0.9 }[charClass] || 0;
-      const agiDodge = totalAgi / agiPerCrit * (charClass === 'rogue' || charClass === 'hunter' ? 2 : 1);
-      const missPct = round1(pct(5 + defBonus));
-      const dodgePct = round1(pct(baseDodge + agiDodge + defBonus + gearStats.Dodge + (charRace === 'nightelf' ? 1 : 0)));
-      const canParry = !inFeralForm && (['warrior', 'paladin', 'rogue', 'hunter'].includes(charClass) || spiritWpnRank > 0);
-      const parryPct = canParry ? round1(pct(5 + defBonus + gearStats.Parry)) : 0;
       const holyShieldCasts = Object.keys(actionsMap).filter(n => n.startsWith('Holy Shield')).reduce((n, k) => n + actionsMap[k].casts, 0) / iterations;
       const holyShieldBlock = hasShield ? tv('holyShield') * Math.min(1, holyShieldCasts * 10 / duration) : 0;
-      const enemyOn = (k) => Number(reqDebuffs[k]) > 0;
-      const enemySwing = enemyOn('as_reduction') ? 2.4 : 2; // Thunder Clap slows its attacks by 20% at every rank
       // Shield Block: +75% block for its next 2 blocks
       const shieldBlockCasts = (actionsMap['Shield Block']?.casts || 0) / iterations;
       const shieldBlockBonus = 75 * Math.min(1, shieldBlockCasts * 2 / (duration / enemySwing));
