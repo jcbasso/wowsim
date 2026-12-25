@@ -8,7 +8,8 @@
 // They are the mean of its reference gear and the gear this page picks: with that much mana, Intellect stops helping a Paladin.
 // Healers: one heal cast back to back for 180 seconds, resting for mana when it runs out. healWeights are measured on
 // wowsims' own raid healing setups, the mean of no buffs and raid buffs; the weights in the page have to stay close to them.
-// mixHeals: the heals the best mix adds, per target or per full heal over time (Chain Heal: all three targets, without Riptide).
+// mixHeals: the heals the best mix adds, per target or per full heal over time (Chain Heal: all three targets, without Riptide;
+// Holy Paladin: half of the heals on the ally with Oath of Light).
 import fs from 'node:fs';
 import { loadEngine } from './engine.mjs';
 

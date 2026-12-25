@@ -3766,7 +3766,7 @@
           "maxPoints": 1,
           "icon": "spell_holy_greaterblessingoflight",
           "rankDescriptions": [
-            "Swear an Oath to protect target ally for 5 min, increasing the healing of your Holy Light on them by up to 0, your Flash of Light by up to 0, and your Holy Shock by up to 0. Only one Oath of Light may be sworn by the Paladin at any one time."
+            "Swear an Oath to protect target ally for 1 hour, increasing the healing of your Holy Light on them by up to 0, your Flash of Light by up to 0, and your Holy Shock by up to 0. Only one Oath of Light may be sworn by the Paladin at any one time."
           ],
           "rankSpellIds": [
             1328548

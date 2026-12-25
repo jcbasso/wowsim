@@ -304,7 +304,13 @@ if (!isMainThread) {
         if (!h.mix?.length) { problems.push(`${at}: no mix`); continue; }
         const time = h.mix.reduce((n, m) => n + m.casts * best[m.name].interval, 0);
         if (time > 182) problems.push(`${at}: ${time.toFixed(0)} seconds of casting in a 180 second fight`);
-        if (h.mix.length < 2) problems.push(`${at}: only casts ${h.mix[0].name}`);
+        // Several heals when casting time is the limit. When mana is, one heal alone is right only if none heals more for its mana
+        const short = await heal(who, { duration: 60, bonusStats: { Healing: 500, Int: 300, MP5: 40 } });
+        if (short.mix.length < 2) problems.push(`${at}: only casts ${short.mix[0].name}`);
+        if (h.mix.length < 2) {
+          const left = { flash_of_light: 0.76, holy_light: 0.79, holy_shock: 0.83 }, perMana = (o) => o.mix_heal * (left[o.key] || 1) / o.net_cost, top = best[h.mix[0].name];
+          for (const o of h.ranks) if (perMana(o) > perMana(top) * 1.001) problems.push(`${at}: only casts ${top.name}, but ${o.name} heals more for its mana`);
+        }
         if (Math.abs(h.mix.reduce((n, m) => n + m.hps, 0) - h.primary_hps) > 0.5) problems.push(`${at}: the parts of the mix do not add up`);
         for (const more of [{ MP5: 40 }, { Healing: 100 }, { Crit: 5 }]) { const x = await heal(who, { bonusStats: { Healing: 500 + (more.Healing || 0), Int: 100, MP5: more.MP5 || 0, Crit: more.Crit || 0 } }); if (!(x.primary_hps > h.primary_hps)) problems.push(`${at}: ${JSON.stringify(more)} does not help`); }
         for (const level of [1, 10, 25, 40, 59]) { const x = await heal(who, { level, talents: '', target_level_offset: 0, bonusStats: {} }); if (!(x.primary_hps > 0) || x.group !== 'party') problems.push(`${at} at level ${level}: ${x.primary_hps} healing per second, ${x.group}`); }
@@ -315,6 +321,13 @@ if (!isMainThread) {
         'Wild Growth (Rank 3)': (97 + 0.066 * H) * 1.21 * 35, 'Swiftmend (Rank 1)': (142 + 0.071 * H) * 1.21 * 9, 'Healing Touch (Rank 10)': (1946.5 + H) * 1.1 };
       for (const name in logged) { const r = druid.ranks.find(x => x.name === name), got = r ? r.mix_heal / (1 + 0.5 * r.crit_pct / 100) : 0; if (!(Math.abs(got / logged[name] - 1) < 0.01)) problems.push(`${name}: ${got.toFixed(0)}, combat log ${logged[name].toFixed(0)}`); }
       if (druid.mix?.some(m => m.name === 'Rejuvenation (Rank 1)')) problems.push('the druid casts rank 1 Rejuvenation at level 60');
+      // Oath of Light adds 600 to Holy Light, 350 to Flash of Light and 600 to Holy Shock at 60, on half of the heals, before talents
+      const paladin = healers[2], sworn = await heal(paladin), unsworn = await heal([...paladin.slice(0, 3), '55320015022001251-503020005001']);
+      if (!(sworn.primary_hps > 1.2 * unsworn.primary_hps)) problems.push(`Oath of Light: ${unsworn.primary_hps} to ${sworn.primary_hps} healing per second`);
+      for (const [name, add] of [['Holy Light (Rank 8)', 300], ['Flash of Light (Rank 6)', 175], ['Flash of Light (Rank 4)', 122.5]]) {
+        const [a, b] = [sworn, unsworn].map(h => h.ranks.find(r => r.name === name)?.mix_heal || 0), got = (a - b) / add;
+        if (!(got > 1.1 && got < 1.3)) problems.push(`Oath of Light adds ${(a - b).toFixed(0)} to ${name}, not ${add} and talents`);
+      }
       none(problems, 'healing');
     }],
     ['raid bosses hurt with more than melee, Mindtap Talisman costs Intellect, Right Tusk needs a Demon', async () => {

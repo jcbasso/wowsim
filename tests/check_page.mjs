@@ -160,6 +160,11 @@ const features = [
     const early = await p.run(() => { document.getElementById('cfg-legacy-talented').value = '0'; setLegacyTalentedFrom(14, 20); return legacyTalentedRank(); }); if (early !== 3) problems.push(`14 points at level 20 means rank 3, not ${early}`);
     none(problems, 'talent points');
   }],
+  ['talent text shows what a bonus is worth at your level', async () => {
+    const p = await visit();
+    const text = await p.run(() => { document.getElementById('cfg-active-class').value = 'paladin'; onClassSelected('paladin'); document.getElementById('cfg-level').value = 60; onLevelChanged(); const t = talentTrees[0].talents.find(x => x.fieldName === 'oathOfLight'); return getTalentRankDescription(t, 1); });
+    none([600, 350, 600].every(n => text.includes(`up to ${n}`)) && !/up to 0/.test(text) ? [] : [text], 'Oath of Light');
+  }],
   ['healers: graded on healing only, and one click shows a 3-minute raid boss', async () => {
     const p = await visit(), problems = [];
     await p.run(() => { document.getElementById('cfg-active-class').value = 'priest'; onClassSelected('priest'); document.getElementById('cfg-level').value = 60; onLevelChanged(); }); await settle(p);

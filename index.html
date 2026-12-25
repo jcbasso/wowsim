@@ -9541,7 +9541,7 @@
         holyConduit: {"at": [0, 8], "v": [[-20, -40]], "mods": [["costPct", [-20, -40], ["consecration", "hammer_of_wrath"]]]},
         divinePrecision: {"at": [0, 9], "v": [[4, 8], [-10, -20]], "mods": [["hit", [4, 8], ["consecration", "holy_strike", "holy_shock", "lights_vigil"]]]},
         infusionOfLight: {"at": [0, 10], "v": [[-500, -1000]]},
-        oathOfLight: {"at": [0, 11], "v": [[0], [0], [0]], "dur": 3600},
+        oathOfLight: {"at": [0, 11], "v": [[0], [0], [0]], "dur": 3600, "perLevel": [10, 5.8333, 10]},
         consecratedGround: {"at": [0, 12], "v": [[10, 10]]},
         holyShock: {"at": [0, 13], "v": [[0]], "cd": 10},
         boundlessLight: {"at": [0, 14], "v": [[15, 30]]},
@@ -9742,7 +9742,7 @@
         healingWay: {"at": [2, 12], "v": [[8, 17, 25]], "mods": [["dmgPct", [8, 17, 25], ["healing_wave"]]]},
         naturesSwiftness: {"at": [2, 13], "v": [[-100]], "cd": 180},
         purification: {"at": [2, 14], "v": [[2, 4, 6, 8, 10], [2, 4, 6, 8, 10], [-100, -200, -300, -400, -500]], "mods": [["dmgPct", [2, 4, 6, 8, 10], ["healing_wave", "lesser_healing_wave", "chain_heal", "riptide"]], ["dotPct", [2, 4, 6, 8, 10], ["riptide"]], ["castMs", [-100, -200, -300, -400, -500], ["healing_wave", "chain_heal"]]]},
-        riptide: {"at": [2, 15], "v": [[0], [89], [50]], "cd": 8, "dur": 15}
+        riptide: {"at": [2, 15], "v": [[0], [89], [50]], "cd": 8, "dur": 15, "perLevel": [3.7, 0, 0]}
       },
       warlock: {
         improvedLifeTap: {"at": [0, 0], "v": [[10, 20]]},
@@ -10600,6 +10600,8 @@
       wild_growth: { over: 0.46, raid: 2, party: 0.6, hits: 5, talent: 'wildGrowth' }, swiftmend: { over: 0.09, raid: 1.8, party: 0.6, talent: 'swiftmend' }
     };
     const BLOOM_OVERHEAL = 0.68;
+    // Oath of Light adds to these heals on one sworn ally. Paladins who use it land about half of them there (9 raid healers in the logs)
+    const OATH_OF_LIGHT = { talent: 'oathOfLight', share: 0.5, holy_light: 0, flash_of_light: 1, holy_shock: 2 };
 
     // The amounts x >= 0 with the highest total gain, where every limit { max, use } keeps sum(use[i] * x[i]) <= max (simplex method)
     function bestAmounts(gain, limits) {
@@ -18820,7 +18822,12 @@
       const r = Math.max(1, rank);
       if (talent.rankDescriptions && Array.isArray(talent.rankDescriptions) && talent.rankDescriptions[r - 1]) {
         const d = talent.rankDescriptions[r - 1];
-        if (d && d !== 'undefined') return d;
+        if (d && d !== 'undefined') {
+          // Bonuses that grow with level (Oath of Light) are written as 0 in the game's text
+          const perLevel = TALENT_EFFECTS[activeCharacterClass]?.[talent.fieldName]?.perLevel || [];
+          let n = 0;
+          return d.replace(/up to 0\b/g, () => `up to ${Math.round((perLevel[n++] || 0) * getCurrentPlayerLevel())}`);
+        }
       }
       if (TALENT_FALLBACK_DESCRIPTIONS[talent.fancyName]) {
         return TALENT_FALLBACK_DESCRIPTIONS[talent.fancyName];
@@ -22621,12 +22628,21 @@
           const min = ((r.minD || 0) + bonus * (r.sp || 0)) * mult * boost, max = ((r.maxD || 0) + bonus * (r.sp || 0)) * mult * boost;
           const crit = absorbs ? 0 : Math.max(0, Math.min(1, (spellCritPct + m.crit + (key === 'holy_shock' ? tv('boundlessLight') : 0)) / 100));
           const hits = !use.hits ? 1 : key === 'chain_heal' ? 1 + row.amp + row.amp * row.amp * (use.hits - 2) : use.hits;
-          const critGain = 1 + 0.5 * crit * (charClass === 'paladin' ? 1 + tv('holyPower') / 100 : 1) + (key !== 'chain_heal' && charClass === 'priest' ? crit * 1.5 * tv('divineAegis') / 100 : 0);
+          const critExtra = 0.5 * (charClass === 'paladin' ? 1 + tv('holyPower') / 100 : 1);
+          const critGain = 1 + critExtra * crit + (key !== 'chain_heal' && charClass === 'priest' ? crit * 1.5 * tv('divineAegis') / 100 : 0);
           const hotLength = r.hot ? (r.hotDur + m.durMs / 1000) / r.hotDur : 0;
           const hot = r.hot ? (r.hot + bonus * (r.hotSp || 0)) * hotLength * m.dotPct * passive.healPct * (key === 'wild_growth' ? hits : 1) : 0;
           if (key === 'regrowth' || key === 'rejuvenation') hotSize = Math.max(hotSize, hot);
           const direct = (key === 'swiftmend' ? hotSize : (min + max) / 2 * hits) * critGain, overTime = hot * (1 + 0.5 * crit);
           const cost = Math.max(1, Math.round((r.mana + (r.manaPct || 0) / 100 * classBase.mana + m.cost) * m.costPct));
+          // Oath of Light on the sworn ally: a low rank takes the bonus by its own level (EV-0267), and Boundless Light's crit
+          // for Holy Shock is only for allies without the Oath. Counts in the mix, not for one heal repeated on anyone.
+          let oath = 0;
+          if (charClass === 'paladin' && key in OATH_OF_LIGHT && rankOf(OATH_OF_LIGHT.talent) > 0) {
+            const added = TAL.oathOfLight.perLevel[OATH_OF_LIGHT[key]] * level * Math.max(0, Math.min(1, (32 + r.minLvl - level) / 20)) * mult;
+            const swornCrit = Math.max(0, crit - (key === 'holy_shock' ? tv('boundlessLight') / 100 : 0));
+            oath = (((min + max) / 2 + added) * (1 + critExtra * swornCrit) - direct) * OATH_OF_LIGHT.share;
+          }
           // On one target a new cast restarts the heal over time; in a mix every cast goes to someone who does not have it yet
           const avg = direct + overTime * (key === 'regrowth' ? Math.min(1, interval / (r.hotDur * hotLength)) : 1);
           // Back to back until mana runs out, then one cast each time there is mana for it again
@@ -22642,7 +22658,7 @@
             crit_pct: round1(crit * 100), hps: round1(avg / every), sustained_hps: round1(casts * avg / duration), hpm: Math.round(avg / cost * 100) / 100,
             casts_to_oom: round1(maxMana / cost), time_to_oom: Math.round(maxMana / cost * interval), healing_capacity: Math.round(maxMana / cost * avg),
             // For the mix: size when spread over targets, what is left after overhealing, and the limits
-            mix_heal: direct + overTime, bloom: (key === 'regrowth' || key === 'rejuvenation') && healTalent('bloom') && TAL.bloom ? totalSpi * (1 + 0.5 * crit) : 0,
+            mix_heal: direct + overTime + oath, bloom: (key === 'regrowth' || key === 'rejuvenation') && healTalent('bloom') && TAL.bloom ? totalSpi * (1 + 0.5 * crit) : 0,
             interval, cd, net_cost: cost - (charClass === 'paladin' ? crit * tv('illumination') / 100 * 0.1 * r.mana : 0), hits_per_cast: use.hits || 1
           });
         });
@@ -23802,7 +23818,7 @@
               </tr>`).join('')}</tbody>
           </table>
         </div>
-        <div style="color:var(--text-muted);font-size:0.76rem;margin-block-start:8px;">For healing ${h.group === 'raid' ? 'a raid' : 'a group of five'}. HPS leaves out overhealing, at the rates seen in real combat logs. Casting takes ${h.mix_cast_pct}% of the fight. The table below is the damage this character could do instead.${getCurrentPlayerLevel() === 60 && (h.group !== 'raid' || getCurrentFightDuration() < 120) ? ` <button type="button" class="btn btn-secondary btn-xs" id="heal-raid-fight" onclick="showRaidHealing()">Show a 3-minute raid boss</button>` : ''}</div>`;
+        <div style="color:var(--text-muted);font-size:0.76rem;margin-block-start:8px;">For healing ${h.group === 'raid' ? 'a raid' : 'a group of five'}. HPS leaves out overhealing, at the rates seen in real combat logs. Casting takes ${h.mix_cast_pct}% of the fight. The table below is the damage this character could do instead.${getCurrentPlayerLevel() === 60 && (h.group !== 'raid' || getCurrentFightDuration() < 120) ? ` <button type="button" class="btn btn-secondary btn-xs" style="display:block;margin-block-start:8px;" id="heal-raid-fight" onclick="showRaidHealing()">Show a 3-minute raid boss</button>` : ''}</div>`;
     }
 
     function renderHealingStudio(data) {

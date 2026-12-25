@@ -401,6 +401,8 @@ def talents(root, ladders):
                     vals = [r4(x) for x in (curve[j] if j < len(curve) else [num(line, 'BasePoints')] * n)]
                     vals += [vals[-1]] * (n - len(vals))
                     row['v'].append(vals)
+                    if not passive and not any(vals) and num(line, 'PPL'):  # grows with the caster's level from nothing
+                        row.setdefault('perLevel', [0] * len(lines))[j] = r4(num(line, 'PPL'))
                     aura = re.search(r'Aura: dbcenums\.A_(\w+)', line)
                     aura, misc, misc2 = aura[1] if aura else '', int(num(line, 'Misc')), int(num(line, 'Misc2'))
                     if not passive:

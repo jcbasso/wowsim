@@ -369,7 +369,22 @@
   {
    "name": "Holy Paladin",
    "heal": "Holy Shock (Rank 4)",
-   "size": 1263.6
+   "size": 1508.8
+  },
+  {
+   "name": "Holy Paladin",
+   "heal": "Flash of Light (Rank 6)",
+   "size": 703.5
+  },
+  {
+   "name": "Holy Paladin",
+   "heal": "Flash of Light (Rank 4)",
+   "size": 465.5
+  },
+  {
+   "name": "Holy Paladin",
+   "heal": "Holy Light (Rank 8)",
+   "size": 2048.7
   },
   {
    "name": "Restoration Shaman",
