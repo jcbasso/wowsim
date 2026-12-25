@@ -24,4 +24,7 @@ cp "$HERE"/sheet/main.go cmd/sheet/
 cp "$HERE"/res/main.go cmd/res/
 go build --tags=with_db -o bin/sheet ./cmd/sheet # character sheet of a request
 go build --tags=with_db -o bin/res ./cmd/res # mana, rage and energy gained, and buff uptimes
+# A second copy that plays any level (tools/reference/levels)
+[ -d "$ROOT/flvl" ] || { git worktree add -q "$ROOT/flvl" $PINNED; mkdir -p "$ROOT/flvl/cmd/batchsim"; cp "$HERE"/batchsim/*.go "$ROOT/flvl/cmd/batchsim/"; cp sim/core/proto/*.pb.go "$ROOT/flvl/sim/core/proto/"; git -C "$ROOT/flvl" apply "$HERE/levels/levels.patch"; }
+(cd "$ROOT/flvl" && go build --tags=with_db -o bin/batchsim ./cmd/batchsim)
 echo "ready: $ROOT/forever/bin/batchsim"

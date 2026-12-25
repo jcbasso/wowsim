@@ -20113,7 +20113,9 @@
       if (charClass === 'warlock') {
         const fireDamage = ['conflagrate', 'fireAndBrimstone'].some(n => rankOf(n) > 0) && rankOf('shadowMastery') === 0;
         demon = level >= 20 && rankOf('improvedImp') === 0 ? 'succubus' : 'imp';
-        if (rankOf('demonicSacrifice') > 0) {
+        // Without Demonic Pact it is one or the other. The demon does more below level 50, and at any level once talents strengthen it.
+        const demonWorthKeeping = rankOf('demonicPact') === 0 && (level < 50 || ['soulLink', 'demonicKnowledge', 'masterDemonologist'].some(n => rankOf(n) > 0));
+        if (rankOf('demonicSacrifice') > 0 && !demonWorthKeeping) {
           // The Imp's sacrifice raises Shadow damage, the Succubus' raises Fire damage
           sacrificed = fireDamage || level < 20 ? (level >= 20 ? 'succubus' : 'imp') : 'imp';
           demon = rankOf('demonicPact') > 0 ? (sacrificed === 'imp' ? 'succubus' : 'imp') : null;

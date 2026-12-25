@@ -1,0 +1,1052 @@
+diff --git a/sim/core/base_stats.go b/sim/core/base_stats.go
+index 84584817d9..8d83e653c7 100644
+--- a/sim/core/base_stats.go
++++ b/sim/core/base_stats.go
+@@ -227,6 +227,7 @@ func AddBaseStatsCombo(r proto.Race, c proto.Class) {
+ }
+ 
+ func init() {
++	applyLevelOverride()
+ 	for class, races := range ClassRaceCapabilities {
+ 		for _, race := range races {
+ 			AddBaseStatsCombo(race, class)
+diff --git a/sim/core/base_stats_auto_gen.go b/sim/core/base_stats_auto_gen.go
+index 1e6a1669e0..e2bf098cdd 100644
+--- a/sim/core/base_stats_auto_gen.go
++++ b/sim/core/base_stats_auto_gen.go
+@@ -19,8 +19,8 @@ const CritRatingPerCritPercent = 14.000000
+ const HasteRatingPerHastePercent = 10.000000
+ 
+ // ExpectedStat's creature values at the character level
+-const CreatureHealthMaxLevel = 4365.0
+-const CreatureArmorMaxLevel = 3566.0
++var CreatureHealthMaxLevel = CreatureStatsByLevel[CharacterLevel].Health
++var CreatureArmorMaxLevel = CreatureStatsByLevel[CharacterLevel].Armor
+ 
+ // ExpectedStat's creature values by level
+ type CreatureStats struct {
+diff --git a/sim/core/buffs/buffs_auto_gen.go b/sim/core/buffs/buffs_auto_gen.go
+index 2eb0b413ff..239cb486dd 100644
+--- a/sim/core/buffs/buffs_auto_gen.go
++++ b/sim/core/buffs/buffs_auto_gen.go
+@@ -17,7 +17,7 @@ var PaladinAuraCategory = "PaladinAura"
+ 
+ // Blood Pact
+ var BloodPactCategory = "BloodPact"
+-var bloodPactSpell = spelldata.MustFind(11767)
++var bloodPactSpell = spelldata.AtLevel(11767)
+ var bloodPactMeta = &Meta{
+ 	Label:    "Blood Pact",
+ 	Spell:    bloodPactSpell,
+@@ -36,7 +36,7 @@ func NewSpellDataBloodPactAura(unit *core.Unit, isPlayer bool, talentPoints int3
+ 
+ // Devotion Aura
+ var DevotionAuraCategory = "DevotionAura"
+-var devotionAuraSpell = spelldata.MustFind(10293)
++var devotionAuraSpell = spelldata.AtLevel(10293)
+ var devotionAuraMeta = &Meta{
+ 	Label:          "Devotion Aura",
+ 	Spell:          devotionAuraSpell,
+@@ -58,7 +58,7 @@ func NewSpellDataDevotionAura(unit *core.Unit, isPlayer bool, talentPoints int32
+ 
+ // Mana Spring Totem
+ var ManaSpringTotemCategory = "ManaSpringTotem"
+-var manaSpringTotemSpell = spelldata.MustFind(10494)
++var manaSpringTotemSpell = spelldata.AtLevel(10494)
+ var manaSpringTotemMeta = &Meta{
+ 	Label:        "Mana Spring Totem",
+ 	Spell:        manaSpringTotemSpell,
+@@ -79,11 +79,11 @@ func NewSpellDataManaSpringTotemAura(unit *core.Unit, isPlayer bool, talentPoint
+ 
+ // Mana Tide Totem
+ var ManaTideTotemsCategory = "ManaTideTotem"
+-var manaTideTotemsSpell = spelldata.MustFind(1325257)
++var manaTideTotemsSpell = spelldata.AtLevel(1325257)
+ var manaTideTotemsMeta = &Meta{
+ 	Label:    "Mana Tide Totem",
+ 	Spell:    manaTideTotemsSpell,
+-	Cast:     spelldata.MustFind(1325256),
++	Cast:     spelldata.AtLevel(1325256),
+ 	Category: ManaTideTotemsCategory,
+ }
+ 
+@@ -102,7 +102,7 @@ func NewSpellDataManaTideTotemsAura(unit *core.Unit, isPlayer bool, talentPoints
+ 
+ // Retribution Aura
+ var RetributionAuraCategory = "RetributionAura"
+-var retributionAuraSpell = spelldata.MustFind(10301)
++var retributionAuraSpell = spelldata.AtLevel(10301)
+ var retributionAuraMeta = &Meta{
+ 	Label:          "Retribution Aura",
+ 	Spell:          retributionAuraSpell,
+@@ -128,7 +128,7 @@ func NewSpellDataRetributionAura(unit *core.Unit, isPlayer bool, talentPoints in
+ // Left out: effect 3 A_MECHANIC_DURATION_MOD(232) misc 26
+ // Left out: effect 4 A_MECHANIC_DURATION_MOD(232) misc 9
+ var ConcentrationAuraCategory = "ConcentrationAura"
+-var concentrationAuraSpell = spelldata.MustFind(19746)
++var concentrationAuraSpell = spelldata.AtLevel(19746)
+ var concentrationAuraMeta = &Meta{
+ 	Label:          "Concentration Aura",
+ 	Spell:          concentrationAuraSpell,
+@@ -149,7 +149,7 @@ func NewSpellDataConcentrationAura(unit *core.Unit, isPlayer bool, talentPoints
+ }
+ 
+ // Atiesh - Mage
+-var atieshMageSpell = spelldata.MustFind(28142)
++var atieshMageSpell = spelldata.AtLevel(28142)
+ var atieshMageMeta = &Meta{
+ 	Label: "Atiesh - Mage",
+ 	Spell: atieshMageSpell,
+@@ -166,7 +166,7 @@ func NewSpellDataAtieshMageAura(unit *core.Unit, isPlayer bool, talentPoints int
+ }
+ 
+ // Atiesh - Warlock
+-var atieshWarlockSpell = spelldata.MustFind(28143)
++var atieshWarlockSpell = spelldata.AtLevel(28143)
+ var atieshWarlockMeta = &Meta{
+ 	Label: "Atiesh - Warlock",
+ 	Spell: atieshWarlockSpell,
+@@ -183,7 +183,7 @@ func NewSpellDataAtieshWarlockAura(unit *core.Unit, isPlayer bool, talentPoints
+ }
+ 
+ // Atiesh - Druid
+-var atieshDruidSpell = spelldata.MustFind(28145)
++var atieshDruidSpell = spelldata.AtLevel(28145)
+ var atieshDruidMeta = &Meta{
+ 	Label: "Atiesh - Druid",
+ 	Spell: atieshDruidSpell,
+@@ -200,7 +200,7 @@ func NewSpellDataAtieshDruidAura(unit *core.Unit, isPlayer bool, talentPoints in
+ }
+ 
+ // Atiesh - Priest
+-var atieshPriestSpell = spelldata.MustFind(28144)
++var atieshPriestSpell = spelldata.AtLevel(28144)
+ var atieshPriestMeta = &Meta{
+ 	Label: "Atiesh - Priest",
+ 	Spell: atieshPriestSpell,
+@@ -218,7 +218,7 @@ func NewSpellDataAtieshPriestAura(unit *core.Unit, isPlayer bool, talentPoints i
+ 
+ // Stoneskin Totem
+ var StoneskinTotemCategory = "StoneskinTotem"
+-var stoneskinTotemSpell = spelldata.MustFind(10405)
++var stoneskinTotemSpell = spelldata.AtLevel(10405)
+ var stoneskinTotemMeta = &Meta{
+ 	Label:        "Stoneskin Totem",
+ 	Spell:        stoneskinTotemSpell,
+@@ -240,7 +240,7 @@ func NewSpellDataStoneskinTotemAura(unit *core.Unit, isPlayer bool, talentPoints
+ 
+ // Darkspear
+ var DarkspearCategory = "Darkspear"
+-var darkspearSpell = spelldata.MustFind(16939)
++var darkspearSpell = spelldata.AtLevel(16939)
+ var darkspearMeta = &Meta{
+ 	Label:      "Darkspear",
+ 	Spell:      darkspearSpell,
+@@ -260,7 +260,7 @@ func NewSpellDataDarkspearAura(unit *core.Unit, isPlayer bool, talentPoints int3
+ 
+ // Admiral's Hat
+ var AdmiralsHatCategory = "AdmiralsHat"
+-var admiralsHatSpell = spelldata.MustFind(12022)
++var admiralsHatSpell = spelldata.AtLevel(12022)
+ var admiralsHatMeta = &Meta{
+ 	Label:      "Admiral's Hat",
+ 	Spell:      admiralsHatSpell,
+@@ -280,7 +280,7 @@ func NewSpellDataAdmiralsHatAura(unit *core.Unit, isPlayer bool, talentPoints in
+ 
+ // Dark Inspiration
+ var DarkInspirationCategory = "DarkInspiration"
+-var darkInspirationSpell = spelldata.MustFind(1326168)
++var darkInspirationSpell = spelldata.AtLevel(1326168)
+ var darkInspirationMeta = &Meta{
+ 	Label:         "Dark Inspiration",
+ 	Spell:         darkInspirationSpell,
+@@ -302,7 +302,7 @@ func NewSpellDataDarkInspirationAura(unit *core.Unit, isPlayer bool, talentPoint
+ 
+ // Headmaster's Charge
+ var HeadmastersChargeCategory = "HeadmastersCharge"
+-var headmastersChargeSpell = spelldata.MustFind(18264)
++var headmastersChargeSpell = spelldata.AtLevel(18264)
+ var headmastersChargeMeta = &Meta{
+ 	Label:      "Headmaster's Charge",
+ 	Spell:      headmastersChargeSpell,
+@@ -322,7 +322,7 @@ func NewSpellDataHeadmastersChargeAura(unit *core.Unit, isPlayer bool, talentPoi
+ 
+ // Arcane Intellect
+ var ArcaneIntellectCategory = "StatBuff"
+-var arcaneIntellectSpell = spelldata.MustFind(10157)
++var arcaneIntellectSpell = spelldata.AtLevel(10157)
+ var arcaneIntellectMeta = &Meta{
+ 	Label:          "Arcane Intellect",
+ 	Spell:          arcaneIntellectSpell,
+@@ -342,7 +342,7 @@ func NewSpellDataArcaneIntellectAura(unit *core.Unit, isPlayer bool, talentPoint
+ 
+ // Prayer of Spirit
+ var PrayerOfSpiritCategory = "StatBuff"
+-var prayerOfSpiritSpell = spelldata.MustFind(27681)
++var prayerOfSpiritSpell = spelldata.AtLevel(27681)
+ var prayerOfSpiritMeta = &Meta{
+ 	Label:          "Prayer of Spirit",
+ 	Spell:          prayerOfSpiritSpell,
+@@ -363,7 +363,7 @@ func NewSpellDataPrayerOfSpiritAura(unit *core.Unit, isPlayer bool, talentPoints
+ // Mark of the Wild
+ // Left out: effect 3 A_MOD_RESISTANCE(22) misc 2
+ var MarkOfTheWildCategory = "MarkOfTheWild"
+-var markOfTheWildSpell = spelldata.MustFind(9885)
++var markOfTheWildSpell = spelldata.AtLevel(9885)
+ var markOfTheWildMeta = &Meta{
+ 	Label:    "Mark of the Wild",
+ 	Spell:    markOfTheWildSpell,
+@@ -382,7 +382,7 @@ func NewSpellDataMarkOfTheWildAura(unit *core.Unit, isPlayer bool, talentPoints
+ 
+ // Power Word: Fortitude
+ var PowerWordFortitudeCategory = "StatBuff"
+-var powerWordFortitudeSpell = spelldata.MustFind(10938)
++var powerWordFortitudeSpell = spelldata.AtLevel(10938)
+ var powerWordFortitudeMeta = &Meta{
+ 	Label:          "Power Word: Fortitude",
+ 	Spell:          powerWordFortitudeSpell,
+@@ -401,7 +401,7 @@ func NewSpellDataPowerWordFortitudeAura(unit *core.Unit, isPlayer bool, talentPo
+ }
+ 
+ // Shadow Protection
+-var shadowProtectionSpell = spelldata.MustFind(10958)
++var shadowProtectionSpell = spelldata.AtLevel(10958)
+ var shadowProtectionMeta = &Meta{
+ 	Label: "Shadow Protection",
+ 	Spell: shadowProtectionSpell,
+@@ -419,7 +419,7 @@ func NewSpellDataShadowProtectionAura(unit *core.Unit, isPlayer bool, talentPoin
+ 
+ // Fire Resistance Aura
+ var FireResistanceAuraCategory = "FireResistanceAura"
+-var fireResistanceAuraSpell = spelldata.MustFind(19900)
++var fireResistanceAuraSpell = spelldata.AtLevel(19900)
+ var fireResistanceAuraMeta = &Meta{
+ 	Label:          "Fire Resistance Aura",
+ 	Spell:          fireResistanceAuraSpell,
+@@ -441,7 +441,7 @@ func NewSpellDataFireResistanceAura(unit *core.Unit, isPlayer bool, talentPoints
+ 
+ // Frost Resistance Aura
+ var FrostResistanceAuraCategory = "FrostResistanceAura"
+-var frostResistanceAuraSpell = spelldata.MustFind(19898)
++var frostResistanceAuraSpell = spelldata.AtLevel(19898)
+ var frostResistanceAuraMeta = &Meta{
+ 	Label:          "Frost Resistance Aura",
+ 	Spell:          frostResistanceAuraSpell,
+@@ -463,7 +463,7 @@ func NewSpellDataFrostResistanceAura(unit *core.Unit, isPlayer bool, talentPoint
+ 
+ // Shadow Resistance Aura
+ var ShadowResistanceAuraCategory = "ShadowResistanceAura"
+-var shadowResistanceAuraSpell = spelldata.MustFind(19896)
++var shadowResistanceAuraSpell = spelldata.AtLevel(19896)
+ var shadowResistanceAuraMeta = &Meta{
+ 	Label:          "Shadow Resistance Aura",
+ 	Spell:          shadowResistanceAuraSpell,
+@@ -484,7 +484,7 @@ func NewSpellDataShadowResistanceAura(unit *core.Unit, isPlayer bool, talentPoin
+ }
+ 
+ // Fire Resistance Totem
+-var fireResistanceTotemSpell = spelldata.MustFind(10535)
++var fireResistanceTotemSpell = spelldata.AtLevel(10535)
+ var fireResistanceTotemMeta = &Meta{
+ 	Label: "Fire Resistance Totem",
+ 	Spell: fireResistanceTotemSpell,
+@@ -501,7 +501,7 @@ func NewSpellDataFireResistanceTotemAura(unit *core.Unit, isPlayer bool, talentP
+ }
+ 
+ // Frost Resistance Totem
+-var frostResistanceTotemSpell = spelldata.MustFind(10477)
++var frostResistanceTotemSpell = spelldata.AtLevel(10477)
+ var frostResistanceTotemMeta = &Meta{
+ 	Label: "Frost Resistance Totem",
+ 	Spell: frostResistanceTotemSpell,
+@@ -518,7 +518,7 @@ func NewSpellDataFrostResistanceTotemAura(unit *core.Unit, isPlayer bool, talent
+ }
+ 
+ // Nature Resistance Totem
+-var natureResistanceTotemSpell = spelldata.MustFind(10599)
++var natureResistanceTotemSpell = spelldata.AtLevel(10599)
+ var natureResistanceTotemMeta = &Meta{
+ 	Label: "Nature Resistance Totem",
+ 	Spell: natureResistanceTotemSpell,
+@@ -536,15 +536,15 @@ func NewSpellDataNatureResistanceTotemAura(unit *core.Unit, isPlayer bool, talen
+ 
+ // Strength of Earth Totem
+ var StrengthOfEarthTotemCategory = "StrengthOfEarthTotem"
+-var strengthOfEarthTotemSpell = spelldata.MustFind(10441)
++var strengthOfEarthTotemSpell = spelldata.AtLevel(10441)
+ var strengthOfEarthTotemMeta = &Meta{
+ 	Label:    "Strength of Earth Totem",
+ 	Spell:    strengthOfEarthTotemSpell,
+ 	Category: StrengthOfEarthTotemCategory,
+ }
+ var strengthOfEarthTotemRanks = rankStates{
+-	strengthOfEarthTotemMeta.atRank(spelldata.MustFind(10441)),
+-	strengthOfEarthTotemMeta.atRank(spelldata.MustFind(25362)),
++	strengthOfEarthTotemMeta.atRank(spelldata.AtLevel(10441)),
++	strengthOfEarthTotemMeta.atRank(spelldata.AtLevel(25362)),
+ }
+ 
+ func StrengthOfEarthTotemValue(talentPoints int32) float64 {
+@@ -556,15 +556,15 @@ func StrengthOfEarthTotemDuration(talentPoints int32) time.Duration {
+ 
+ // Grace of Air Totem
+ var GraceOfAirTotemCategory = "GraceOfAirTotem"
+-var graceOfAirTotemSpell = spelldata.MustFind(10626)
++var graceOfAirTotemSpell = spelldata.AtLevel(10626)
+ var graceOfAirTotemMeta = &Meta{
+ 	Label:    "Grace of Air Totem",
+ 	Spell:    graceOfAirTotemSpell,
+ 	Category: GraceOfAirTotemCategory,
+ }
+ var graceOfAirTotemRanks = rankStates{
+-	graceOfAirTotemMeta.atRank(spelldata.MustFind(10626)),
+-	graceOfAirTotemMeta.atRank(spelldata.MustFind(25360)),
++	graceOfAirTotemMeta.atRank(spelldata.AtLevel(10626)),
++	graceOfAirTotemMeta.atRank(spelldata.AtLevel(25360)),
+ }
+ 
+ func GraceOfAirTotemValue(talentPoints int32) float64 {
+@@ -578,7 +578,7 @@ func GraceOfAirTotemDuration(talentPoints int32) time.Duration {
+ // Left out: effect 1 A_PROC_TRIGGER_SPELL(42) misc 0
+ // Left out: effect 2 A_DUMMY(4) misc 0
+ var WindfuryTotemCategory = "WindfuryTotem"
+-var windfuryTotemSpell = spelldata.MustFind(10612)
++var windfuryTotemSpell = spelldata.AtLevel(10612)
+ var windfuryTotemMeta = &Meta{
+ 	Label:    "Windfury Totem",
+ 	Spell:    windfuryTotemSpell,
+@@ -595,7 +595,7 @@ func NewSpellDataWindfuryTotemAura(unit *core.Unit, isPlayer bool, talentPoints
+ // Flametongue Totem
+ // Left out: effect 1 A_PROC_TRIGGER_SPELL(42) misc 0
+ var FlametongueTotemCategory = "FlametongueTotem"
+-var flametongueTotemSpell = spelldata.MustFind(15036)
++var flametongueTotemSpell = spelldata.AtLevel(15036)
+ var flametongueTotemMeta = &Meta{
+ 	Label:    "Flametongue Totem",
+ 	Spell:    flametongueTotemSpell,
+@@ -611,7 +611,7 @@ func NewSpellDataFlametongueTotemAura(unit *core.Unit, isPlayer bool, talentPoin
+ 
+ // Battle Shout
+ var BattleShoutCategory = "BattleShout"
+-var battleShoutSpell = spelldata.MustFind(11551)
++var battleShoutSpell = spelldata.AtLevel(11551)
+ var battleShoutMeta = &Meta{
+ 	Label:      "Battle Shout",
+ 	Spell:      battleShoutSpell,
+@@ -630,7 +630,7 @@ func NewSpellDataBattleShoutAura(unit *core.Unit, isPlayer bool, talentPoints in
+ }
+ 
+ // Trueshot Aura
+-var trueshotAuraSpell = spelldata.MustFind(20906)
++var trueshotAuraSpell = spelldata.AtLevel(20906)
+ var trueshotAuraMeta = &Meta{
+ 	Label: "Trueshot Aura",
+ 	Spell: trueshotAuraSpell,
+@@ -648,7 +648,7 @@ func NewSpellDataTrueshotAura(unit *core.Unit, isPlayer bool, talentPoints int32
+ 
+ // Furious Howl
+ var FuriousHowlCategory = "BattleShout"
+-var furiousHowlSpell = spelldata.MustFind(24597)
++var furiousHowlSpell = spelldata.AtLevel(24597)
+ var furiousHowlMeta = &Meta{
+ 	Label:      "Furious Howl",
+ 	Spell:      furiousHowlSpell,
+@@ -667,7 +667,7 @@ func NewSpellDataFuriousHowlAura(unit *core.Unit, isPlayer bool, talentPoints in
+ }
+ 
+ // Aspect of the Wild
+-var aspectOfTheWildSpell = spelldata.MustFind(20190)
++var aspectOfTheWildSpell = spelldata.AtLevel(20190)
+ var aspectOfTheWildMeta = &Meta{
+ 	Label: "Aspect of the Wild",
+ 	Spell: aspectOfTheWildSpell,
+@@ -685,7 +685,7 @@ func NewSpellDataAspectOfTheWildAura(unit *core.Unit, isPlayer bool, talentPoint
+ 
+ // Leader of the Pack
+ var LeaderOfThePackCategory = "RaidCrit"
+-var leaderOfThePackSpell = spelldata.MustFind(24932)
++var leaderOfThePackSpell = spelldata.AtLevel(24932)
+ var leaderOfThePackMeta = &Meta{
+ 	Label:      "Leader of the Pack",
+ 	Spell:      leaderOfThePackSpell,
+@@ -705,7 +705,7 @@ func NewSpellDataLeaderOfThePackAura(unit *core.Unit, isPlayer bool, talentPoint
+ 
+ // Moonkin Aura
+ var MoonkinAuraCategory = "RaidCrit"
+-var moonkinAuraSpell = spelldata.MustFind(24907)
++var moonkinAuraSpell = spelldata.AtLevel(24907)
+ var moonkinAuraMeta = &Meta{
+ 	Label:      "Moonkin Aura",
+ 	Spell:      moonkinAuraSpell,
+@@ -725,7 +725,7 @@ func NewSpellDataMoonkinAura(unit *core.Unit, isPlayer bool, talentPoints int32)
+ 
+ // Lodestone
+ var CampLodestoneCategory = "BlessingOfMight"
+-var campLodestoneSpell = spelldata.MustFind(1230164)
++var campLodestoneSpell = spelldata.AtLevel(1230164)
+ var campLodestoneMeta = &Meta{
+ 	Label:    "Lodestone",
+ 	Spell:    campLodestoneSpell,
+@@ -744,7 +744,7 @@ func NewSpellDataCampLodestoneAura(unit *core.Unit, isPlayer bool, talentPoints
+ 
+ // Sharpening Wheel
+ var CampSharpeningWheelCategory = "StrengthOfEarthTotem"
+-var campSharpeningWheelSpell = spelldata.MustFind(1230172)
++var campSharpeningWheelSpell = spelldata.AtLevel(1230172)
+ var campSharpeningWheelMeta = &Meta{
+ 	Label:    "Sharpening Wheel",
+ 	Spell:    campSharpeningWheelSpell,
+@@ -763,7 +763,7 @@ func NewSpellDataCampSharpeningWheelAura(unit *core.Unit, isPlayer bool, talentP
+ 
+ // First Aid Kit
+ var CampFirstAidKitCategory = "StatBuff"
+-var campFirstAidKitSpell = spelldata.MustFind(1230124)
++var campFirstAidKitSpell = spelldata.AtLevel(1230124)
+ var campFirstAidKitMeta = &Meta{
+ 	Label:    "First Aid Kit",
+ 	Spell:    campFirstAidKitSpell,
+@@ -782,7 +782,7 @@ func NewSpellDataCampFirstAidKitAura(unit *core.Unit, isPlayer bool, talentPoint
+ 
+ // Incense Candle
+ var CampIncenseCandleCategory = "StatBuff"
+-var campIncenseCandleSpell = spelldata.MustFind(1229513)
++var campIncenseCandleSpell = spelldata.AtLevel(1229513)
+ var campIncenseCandleMeta = &Meta{
+ 	Label:    "Incense Candle",
+ 	Spell:    campIncenseCandleSpell,
+@@ -801,7 +801,7 @@ func NewSpellDataCampIncenseCandleAura(unit *core.Unit, isPlayer bool, talentPoi
+ 
+ // Faction Banner
+ var CampFactionBannerCategory = "StatBuff"
+-var campFactionBannerSpell = spelldata.MustFind(1229718)
++var campFactionBannerSpell = spelldata.AtLevel(1229718)
+ var campFactionBannerMeta = &Meta{
+ 	Label:    "Faction Banner",
+ 	Spell:    campFactionBannerSpell,
+@@ -821,7 +821,7 @@ func NewSpellDataCampFactionBannerAura(unit *core.Unit, isPlayer bool, talentPoi
+ // Enchanted Lute
+ // Left out: effect 3 A_MOD_RESISTANCE(22) misc 2
+ var CampEnchantedLuteCategory = "MarkOfTheWild"
+-var campEnchantedLuteSpell = spelldata.MustFind(1230653)
++var campEnchantedLuteSpell = spelldata.AtLevel(1230653)
+ var campEnchantedLuteMeta = &Meta{
+ 	Label:    "Enchanted Lute",
+ 	Spell:    campEnchantedLuteSpell,
+@@ -840,7 +840,7 @@ func NewSpellDataCampEnchantedLuteAura(unit *core.Unit, isPlayer bool, talentPoi
+ 
+ // Fish Bowl
+ var CampFishBowlCategory = "BlessingOfKings"
+-var campFishBowlSpell = spelldata.MustFind(1230098)
++var campFishBowlSpell = spelldata.AtLevel(1230098)
+ var campFishBowlMeta = &Meta{
+ 	Label:    "Fish Bowl",
+ 	Spell:    campFishBowlSpell,
+@@ -859,7 +859,7 @@ func NewSpellDataCampFishBowlAura(unit *core.Unit, isPlayer bool, talentPoints i
+ 
+ // Mana Well
+ var CampManaWellCategory = "BlessingOfWisdom"
+-var campManaWellSpell = spelldata.MustFind(1230587)
++var campManaWellSpell = spelldata.AtLevel(1230587)
+ var campManaWellMeta = &Meta{
+ 	Label:    "Mana Well",
+ 	Spell:    campManaWellSpell,
+@@ -878,7 +878,7 @@ func NewSpellDataCampManaWellAura(unit *core.Unit, isPlayer bool, talentPoints i
+ 
+ // Camp Chair
+ var CampChairCategory = "RaidCrit"
+-var campChairSpell = spelldata.MustFind(1229519)
++var campChairSpell = spelldata.AtLevel(1229519)
+ var campChairMeta = &Meta{
+ 	Label:      "Camp Chair",
+ 	Spell:      campChairSpell,
+@@ -898,7 +898,7 @@ func NewSpellDataCampChairAura(unit *core.Unit, isPlayer bool, talentPoints int3
+ 
+ // Greater Blessing of Kings
+ var GreaterBlessingOfKingsCategory = "BlessingOfKings"
+-var greaterBlessingOfKingsSpell = spelldata.MustFind(25898)
++var greaterBlessingOfKingsSpell = spelldata.AtLevel(25898)
+ var greaterBlessingOfKingsMeta = &Meta{
+ 	Label:    "Greater Blessing of Kings",
+ 	Spell:    greaterBlessingOfKingsSpell,
+@@ -917,15 +917,15 @@ func NewSpellDataGreaterBlessingOfKingsAura(unit *core.Unit, isPlayer bool, tale
+ 
+ // Greater Blessing of Might
+ var GreaterBlessingOfMightCategory = "BlessingOfMight"
+-var greaterBlessingOfMightSpell = spelldata.MustFind(25782)
++var greaterBlessingOfMightSpell = spelldata.AtLevel(25782)
+ var greaterBlessingOfMightMeta = &Meta{
+ 	Label:    "Greater Blessing of Might",
+ 	Spell:    greaterBlessingOfMightSpell,
+ 	Category: GreaterBlessingOfMightCategory,
+ }
+ var greaterBlessingOfMightRanks = rankStates{
+-	greaterBlessingOfMightMeta.atRank(spelldata.MustFind(25782)),
+-	greaterBlessingOfMightMeta.atRank(spelldata.MustFind(25916)),
++	greaterBlessingOfMightMeta.atRank(spelldata.AtLevel(25782)),
++	greaterBlessingOfMightMeta.atRank(spelldata.AtLevel(25916)),
+ }
+ 
+ func GreaterBlessingOfMightValue(talentPoints int32) float64 {
+@@ -937,15 +937,15 @@ func GreaterBlessingOfMightDuration(talentPoints int32) time.Duration {
+ 
+ // Greater Blessing of Wisdom
+ var GreaterBlessingOfWisdomCategory = "BlessingOfWisdom"
+-var greaterBlessingOfWisdomSpell = spelldata.MustFind(25894)
++var greaterBlessingOfWisdomSpell = spelldata.AtLevel(25894)
+ var greaterBlessingOfWisdomMeta = &Meta{
+ 	Label:    "Greater Blessing of Wisdom",
+ 	Spell:    greaterBlessingOfWisdomSpell,
+ 	Category: GreaterBlessingOfWisdomCategory,
+ }
+ var greaterBlessingOfWisdomRanks = rankStates{
+-	greaterBlessingOfWisdomMeta.atRank(spelldata.MustFind(25894)),
+-	greaterBlessingOfWisdomMeta.atRank(spelldata.MustFind(25918)),
++	greaterBlessingOfWisdomMeta.atRank(spelldata.AtLevel(25894)),
++	greaterBlessingOfWisdomMeta.atRank(spelldata.AtLevel(25918)),
+ }
+ 
+ func GreaterBlessingOfWisdomValue(talentPoints int32) float64 {
+@@ -961,7 +961,7 @@ func GreaterBlessingOfWisdomDuration(talentPoints int32) time.Duration {
+ 
+ // Innervates
+ var InnervatesCategory = "Innervate"
+-var innervatesSpell = spelldata.MustFind(29166)
++var innervatesSpell = spelldata.AtLevel(29166)
+ var innervatesMeta = &Meta{
+ 	Label:        "Innervates",
+ 	Spell:        innervatesSpell,
+@@ -984,7 +984,7 @@ func NewSpellDataInnervatesAura(unit *core.Unit, isPlayer bool, talentPoints int
+ 
+ // Power Infusions
+ var PowerInfusionsCategory = "PowerInfusion"
+-var powerInfusionsSpell = spelldata.MustFind(10060)
++var powerInfusionsSpell = spelldata.AtLevel(10060)
+ var powerInfusionsMeta = &Meta{
+ 	Label:    "Power Infusions",
+ 	Spell:    powerInfusionsSpell,
+@@ -1006,7 +1006,7 @@ func NewSpellDataPowerInfusionsAura(unit *core.Unit, isPlayer bool, talentPoints
+ 
+ // Thorns
+ var ThornsCategory = "Thorns"
+-var thornsSpell = spelldata.MustFind(9910)
++var thornsSpell = spelldata.AtLevel(9910)
+ var thornsMeta = &Meta{
+ 	Label:      "Thorns",
+ 	Spell:      thornsSpell,
+diff --git a/sim/core/buffs/debuffs.go b/sim/core/buffs/debuffs.go
+index 4196c73fd7..e4469f3d15 100644
+--- a/sim/core/buffs/debuffs.go
++++ b/sim/core/buffs/debuffs.go
+@@ -1,6 +1,7 @@
+ package buffs
+ 
+ import (
++	"github.com/wowsims/forever/sim/core/spelldata"
+ 	"github.com/wowsims/forever/sim/core"
+ 	"github.com/wowsims/forever/sim/core/proto"
+ )
+@@ -24,6 +25,11 @@ func applyDebuffs(target *core.Unit, debuffs *proto.Debuffs, raid *proto.Raid) {
+ // where its driver made that the player's copy.
+ func NewSpellDataDebuffAuraBySpell(target *core.Unit, spellID int32) *core.Aura {
+ 	m := debuffMetas[spellID]
++	for id, x := range debuffMetas { // Patched: the keys are the level 60 ranks
++		if m == nil && spelldata.AtLevel(id).ID == spellID {
++			m = x
++		}
++	}
+ 	if m == nil {
+ 		return nil
+ 	}
+diff --git a/sim/core/buffs/debuffs_auto_gen.go b/sim/core/buffs/debuffs_auto_gen.go
+index d1340c3fa6..062b1823f6 100644
+--- a/sim/core/buffs/debuffs_auto_gen.go
++++ b/sim/core/buffs/debuffs_auto_gen.go
+@@ -13,7 +13,7 @@ import (
+ // Hunter's Mark
+ // Left out: effect 1 A_MOD_STALKED(68) misc 0
+ var HuntersMarkCategory = "HuntersMark"
+-var huntersMarkSpell = spelldata.MustFind(14325)
++var huntersMarkSpell = spelldata.AtLevel(14325)
+ var huntersMarkMeta = &Meta{
+ 	Label:    "Hunter's Mark",
+ 	Spell:    huntersMarkSpell,
+@@ -35,7 +35,7 @@ func NewSpellDataHuntersMarkAura(unit *core.Unit, isPlayer bool, talentPoints in
+ 
+ // Judgement of Light
+ // Left out: effect 1 A_PROC_TRIGGER_SPELL(42) misc 0
+-var judgementOfLightSpell = spelldata.MustFind(20346)
++var judgementOfLightSpell = spelldata.AtLevel(20346)
+ var judgementOfLightMeta = &Meta{
+ 	Label: "Judgement of Light",
+ 	Spell: judgementOfLightSpell,
+@@ -50,7 +50,7 @@ func NewSpellDataJudgementOfLightAura(unit *core.Unit, isPlayer bool, talentPoin
+ 
+ // Judgement of Wisdom
+ // Left out: effect 1 A_PROC_TRIGGER_SPELL(42) misc 0
+-var judgementOfWisdomSpell = spelldata.MustFind(20355)
++var judgementOfWisdomSpell = spelldata.AtLevel(20355)
+ var judgementOfWisdomMeta = &Meta{
+ 	Label: "Judgement of Wisdom",
+ 	Spell: judgementOfWisdomSpell,
+@@ -65,7 +65,7 @@ func NewSpellDataJudgementOfWisdomAura(unit *core.Unit, isPlayer bool, talentPoi
+ 
+ // Curse of the Elements
+ var CurseOfElementsCategory = "CurseOfElements"
+-var curseOfElementsSpell = spelldata.MustFind(1311680)
++var curseOfElementsSpell = spelldata.AtLevel(1311680)
+ var curseOfElementsMeta = &Meta{
+ 	Label:    "Curse of the Elements",
+ 	Spell:    curseOfElementsSpell,
+@@ -85,7 +85,7 @@ func NewSpellDataCurseOfElementsAura(unit *core.Unit, isPlayer bool, talentPoint
+ // Curse of Recklessness
+ // Left out: effect 1 A_PREVENTS_FLEEING(92) misc 0
+ var CurseOfRecklessnessCategory = "MinorArmorReduction"
+-var curseOfRecklessnessSpell = spelldata.MustFind(11717)
++var curseOfRecklessnessSpell = spelldata.AtLevel(11717)
+ var curseOfRecklessnessMeta = &Meta{
+ 	Label:    "Curse of Recklessness",
+ 	Spell:    curseOfRecklessnessSpell,
+@@ -106,7 +106,7 @@ func NewSpellDataCurseOfRecklessnessAura(unit *core.Unit, isPlayer bool, talentP
+ // Left out: effect 2 A_DISPEL_IMMUNITY(41) misc 6
+ // Left out: effect 3 A_DISPEL_IMMUNITY(41) misc 5
+ var FaerieFireCategory = "MinorArmorReduction"
+-var faerieFireSpell = spelldata.MustFind(9907)
++var faerieFireSpell = spelldata.AtLevel(9907)
+ var faerieFireMeta = &Meta{
+ 	Label:    "Faerie Fire",
+ 	Spell:    faerieFireSpell,
+@@ -125,7 +125,7 @@ func NewSpellDataFaerieFireAura(unit *core.Unit, isPlayer bool, talentPoints int
+ 
+ // Expose Armor
+ var ExposeArmorCategory = "MajorArmorReduction"
+-var exposeArmorSpell = spelldata.MustFind(11198)
++var exposeArmorSpell = spelldata.AtLevel(11198)
+ var exposeArmorMeta = &Meta{
+ 	Label:           "Expose Armor",
+ 	Spell:           exposeArmorSpell,
+@@ -145,7 +145,7 @@ func NewSpellDataExposeArmorAura(unit *core.Unit, isPlayer bool, talentPoints in
+ 
+ // Sunder Armor
+ var SunderArmorCategory = "MajorArmorReduction"
+-var sunderArmorSpell = spelldata.MustFind(11597)
++var sunderArmorSpell = spelldata.AtLevel(11597)
+ var sunderArmorMeta = &Meta{
+ 	Label:    "Sunder Armor",
+ 	Spell:    sunderArmorSpell,
+@@ -164,7 +164,7 @@ func NewSpellDataSunderArmorAura(unit *core.Unit, isPlayer bool, talentPoints in
+ 
+ // Gift of Arthas
+ var GiftOfArthasCategory = "GiftOfArthasAura"
+-var giftOfArthasSpell = spelldata.MustFind(11374)
++var giftOfArthasSpell = spelldata.AtLevel(11374)
+ var giftOfArthasMeta = &Meta{
+ 	Label:    "Gift of Arthas",
+ 	Spell:    giftOfArthasSpell,
+@@ -183,7 +183,7 @@ func NewSpellDataGiftOfArthasAura(unit *core.Unit, isPlayer bool, talentPoints i
+ 
+ // Demoralizing Roar
+ var DemoralizingRoarCategory = "Demoralizing"
+-var demoralizingRoarSpell = spelldata.MustFind(9898)
++var demoralizingRoarSpell = spelldata.AtLevel(9898)
+ var demoralizingRoarMeta = &Meta{
+ 	Label:    "Demoralizing Roar",
+ 	Spell:    demoralizingRoarSpell,
+@@ -202,7 +202,7 @@ func NewSpellDataDemoralizingRoarAura(unit *core.Unit, isPlayer bool, talentPoin
+ 
+ // Demoralizing Shout
+ var DemoralizingShoutCategory = "Demoralizing"
+-var demoralizingShoutSpell = spelldata.MustFind(11556)
++var demoralizingShoutSpell = spelldata.AtLevel(11556)
+ var demoralizingShoutMeta = &Meta{
+ 	Label:    "Demoralizing Shout",
+ 	Spell:    demoralizingShoutSpell,
+@@ -221,7 +221,7 @@ func NewSpellDataDemoralizingShoutAura(unit *core.Unit, isPlayer bool, talentPoi
+ 
+ // Thunder Clap
+ var ThunderClapCategory = "AtkSpdReduction"
+-var thunderClapSpell = spelldata.MustFind(11581)
++var thunderClapSpell = spelldata.AtLevel(11581)
+ var thunderClapMeta = &Meta{
+ 	Label:    "Thunder Clap",
+ 	Spell:    thunderClapSpell,
+@@ -241,7 +241,7 @@ func NewSpellDataThunderClapAura(unit *core.Unit, isPlayer bool, talentPoints in
+ // Insect Swarm
+ // Left out: effect 1 A_PERIODIC_DAMAGE(3) misc 0
+ var InsectSwarmCategory = "HitChanceReduction"
+-var insectSwarmSpell = spelldata.MustFind(24977)
++var insectSwarmSpell = spelldata.AtLevel(24977)
+ var insectSwarmMeta = &Meta{
+ 	Label:    "Insect Swarm",
+ 	Spell:    insectSwarmSpell,
+@@ -260,7 +260,7 @@ func NewSpellDataInsectSwarmAura(unit *core.Unit, isPlayer bool, talentPoints in
+ 
+ // Scorpid Sting
+ var ScorpidStingCategory = "HitChanceReduction"
+-var scorpidStingSpell = spelldata.MustFind(3043)
++var scorpidStingSpell = spelldata.AtLevel(3043)
+ var scorpidStingMeta = &Meta{
+ 	Label:    "Scorpid Sting",
+ 	Spell:    scorpidStingSpell,
+@@ -279,7 +279,7 @@ func NewSpellDataScorpidStingAura(unit *core.Unit, isPlayer bool, talentPoints i
+ 
+ // Hex of Weakness
+ var HexOfWeaknessCategory = "Demoralizing"
+-var hexOfWeaknessSpell = spelldata.MustFind(19285)
++var hexOfWeaknessSpell = spelldata.AtLevel(19285)
+ var hexOfWeaknessMeta = &Meta{
+ 	Label:    "Hex of Weakness",
+ 	Spell:    hexOfWeaknessSpell,
+@@ -298,7 +298,7 @@ func NewSpellDataHexOfWeaknessAura(unit *core.Unit, isPlayer bool, talentPoints
+ 
+ // Demoralizing Screech
+ var DemoralizingScreechCategory = "Demoralizing"
+-var demoralizingScreechSpell = spelldata.MustFind(24579)
++var demoralizingScreechSpell = spelldata.AtLevel(24579)
+ var demoralizingScreechMeta = &Meta{
+ 	Label:    "Demoralizing Screech",
+ 	Spell:    demoralizingScreechSpell,
+@@ -317,7 +317,7 @@ func NewSpellDataDemoralizingScreechAura(unit *core.Unit, isPlayer bool, talentP
+ 
+ // Curse of Weakness
+ var CurseOfWeaknessCategory = "CurseOfWeakness"
+-var curseOfWeaknessSpell = spelldata.MustFind(11708)
++var curseOfWeaknessSpell = spelldata.AtLevel(11708)
+ var curseOfWeaknessMeta = &Meta{
+ 	Label:    "Curse of Weakness",
+ 	Spell:    curseOfWeaknessSpell,
+@@ -336,7 +336,7 @@ func NewSpellDataCurseOfWeaknessAura(unit *core.Unit, isPlayer bool, talentPoint
+ 
+ // Dust Cloud
+ var DustCloudCategory = "MinorArmorReduction"
+-var dustCloudSpell = spelldata.MustFind(1265904)
++var dustCloudSpell = spelldata.AtLevel(1265904)
+ var dustCloudMeta = &Meta{
+ 	Label:    "Dust Cloud",
+ 	Spell:    dustCloudSpell,
+@@ -355,7 +355,7 @@ func NewSpellDataDustCloudAura(unit *core.Unit, isPlayer bool, talentPoints int3
+ 
+ // Armor Shatter
+ var ArmorShatterCategory = "MinorArmorReduction"
+-var armorShatterSpell = spelldata.MustFind(16928)
++var armorShatterSpell = spelldata.AtLevel(16928)
+ var armorShatterMeta = &Meta{
+ 	Label:    "Armor Shatter",
+ 	Spell:    armorShatterSpell,
+@@ -374,7 +374,7 @@ func NewSpellDataArmorShatterAura(unit *core.Unit, isPlayer bool, talentPoints i
+ 
+ // Vindication
+ var VindicationCategory = "Demoralizing"
+-var vindicationSpell = spelldata.MustFind(440667)
++var vindicationSpell = spelldata.AtLevel(440667)
+ var vindicationMeta = &Meta{
+ 	Label:         "Vindication",
+ 	Spell:         vindicationSpell,
+@@ -395,7 +395,7 @@ func NewSpellDataVindicationAura(unit *core.Unit, isPlayer bool, talentPoints in
+ }
+ 
+ // Thunderfury
+-var thunderfurySpell = spelldata.MustFind(21992)
++var thunderfurySpell = spelldata.AtLevel(21992)
+ var thunderfuryMeta = &Meta{
+ 	Label: "Thunderfury",
+ 	Spell: thunderfurySpell,
+@@ -413,7 +413,7 @@ func NewSpellDataThunderfuryAura(unit *core.Unit, isPlayer bool, talentPoints in
+ 
+ // Puncture Armor
+ var PunctureArmorCategory = "MinorArmorReduction"
+-var punctureArmorSpell = spelldata.MustFind(17315)
++var punctureArmorSpell = spelldata.AtLevel(17315)
+ var punctureArmorMeta = &Meta{
+ 	Label:    "Puncture Armor",
+ 	Spell:    punctureArmorSpell,
+diff --git a/sim/core/constants.go b/sim/core/constants.go
+index 1e65f1f521..8458545105 100644
+--- a/sim/core/constants.go
++++ b/sim/core/constants.go
+@@ -1,12 +1,61 @@
+ package core
+ 
+ import (
++	"encoding/json"
++	"os"
++	"strconv"
++	"strings"
+ 	"time"
+ 
+ 	"github.com/wowsims/forever/sim/core/proto"
++	"github.com/wowsims/forever/sim/core/stats"
+ )
+ 
+-const CharacterLevel = 60
++// Patched: the level comes from WOWSIM_LEVEL, base stats and crit slopes from WOWSIM_LEVEL_STATS.
++var CharacterLevel int32 = levelFromEnv()
++
++func levelFromEnv() int32 {
++	n, err := strconv.Atoi(os.Getenv("WOWSIM_LEVEL"))
++	if err != nil {
++		return 60
++	}
++	return int32(n)
++}
++
++type LevelStats struct {
++	Hp, Mana, Str, Agi, Sta, Int, Spi, Ap, Rap, CritAgi, CritInt, DodgeAgi float64
++}
++
++// "class" -> numbers without the race offset
++var LevelOverride = func() map[string]LevelStats {
++	out := map[string]LevelStats{}
++	if raw := os.Getenv("WOWSIM_LEVEL_STATS"); raw != "" {
++		if err := json.Unmarshal([]byte(raw), &out); err != nil {
++			panic(err)
++		}
++	}
++	return out
++}()
++
++func applyLevelOverride() {
++	for class := range ClassBaseStats {
++		o, ok := LevelOverride[strings.ToLower(strings.TrimPrefix(class.String(), "Class"))]
++		if !ok {
++			continue
++		}
++		s := ClassBaseStats[class]
++		s[stats.Health], s[stats.Strength], s[stats.Agility], s[stats.Stamina], s[stats.Intellect], s[stats.Spirit] = o.Hp, o.Str, o.Agi, o.Sta, o.Int, o.Spi
++		s[stats.AttackPower] = o.Ap
++		if class == proto.Class_ClassHunter {
++			s[stats.RangedAttackPower] = o.Rap
++		}
++		ClassBaseStats[class] = s
++		e := ExtraClassBaseStats[class]
++		e[stats.Mana] = o.Mana
++		ExtraClassBaseStats[class] = e
++		CritPerAgiMaxLevel[class], CritPerIntMaxLevel[class] = o.CritAgi, o.CritInt
++	}
++}
+ const MinIlvl = 60
+ const MaxIlvl = 600
+ 
+diff --git a/sim/core/spell.go b/sim/core/spell.go
+index 7f1d49699d..67ec4a05ff 100644
+--- a/sim/core/spell.go
++++ b/sim/core/spell.go
+@@ -87,6 +87,7 @@ type SpellConfig struct {
+ }
+ 
+ type Spell struct {
++	learnedAt int32
+ 	// ID for this spell.
+ 	ActionID
+ 	SourceActionID ActionID // For a proc spell registered once per source, that source; the metrics report it as source_id.
+@@ -794,7 +795,18 @@ func (spell *Spell) cooldownAfterLanding(sim *Simulation) time.Duration {
+ 
+ // Returns whether a call to Cast() would be successful, without actually
+ // doing a cast.
++// Patched: the level a spell is learned at, 0 when it has none. Set by the spell store.
++var LearnedAt = func(id int32) int32 { return 0 }
++
+ func (spell *Spell) CanCast(sim *Simulation, target *Unit) bool {
++	if CharacterLevel < 60 && spell.Unit.Type == PlayerUnit && spell.ActionID.SpellID != 0 {
++		if spell.learnedAt == 0 {
++			spell.learnedAt = LearnedAt(spell.ActionID.SpellID) + 1
++		}
++		if spell.learnedAt > CharacterLevel+1 {
++			return false
++		}
++	}
+ 	if !spell.canStart(sim, target) {
+ 		return false
+ 	}
+diff --git a/sim/core/spelldata/ladder.go b/sim/core/spelldata/ladder.go
+index bc3e507216..04366d8f3a 100644
+--- a/sim/core/spelldata/ladder.go
++++ b/sim/core/spelldata/ladder.go
+@@ -1,6 +1,9 @@
+ package spelldata
+ 
+ import (
++	"encoding/json"
++	"os"
++	"strconv"
+ 	"fmt"
+ 	"slices"
+ 
+@@ -12,6 +15,7 @@ import (
+ // spell with a curve. Rank 0 is untaken, so the readers below answer 0 there instead of panicking.
+ type Ladder struct {
+ 	ranks []*Spell
++	ranked bool
+ }
+ 
+ // A ladder of one spell per rank, lowest first. Every id has to be in the store: a rank named by typo
+@@ -21,7 +25,7 @@ func Ranked(ids ...int32) Ladder {
+ 	for i, id := range ids {
+ 		ranks[i] = MustFind(id)
+ 	}
+-	return Ladder{ranks: ranks}
++	return Ladder{ranks: ranks, ranked: true}
+ }
+ 
+ // A ladder of a trait-tree talent, which is one spell whose per-rank numbers live in a curve. Each
+@@ -69,12 +73,25 @@ func (l Ladder) Highest() *Spell {
+ 	if len(l.ranks) == 0 {
+ 		return Nil
+ 	}
++	if l.ranked && core.CharacterLevel < 60 {
++		// Patched: the highest rank learned at this level. The first when none is, which the rotations leave out.
++		best := l.ranks[0]
++		for _, s := range l.ranks {
++			if int32(s.SpellLevel) <= core.CharacterLevel && (s.SpellLevel >= best.SpellLevel || int32(best.SpellLevel) > core.CharacterLevel) {
++				best = s
++			}
++		}
++		return best
++	}
+ 	return l.ranks[len(l.ranks)-1]
+ }
+ 
+ // The rank with this spell id. Panics on an id the ladder does not carry, the way MustFind does on a
+ // spell the store does not carry.
+ func (l Ladder) ByID(id int32) *Spell {
++	if l.ranked && core.CharacterLevel < 60 && len(l.ranks) > 0 && id == l.ranks[len(l.ranks)-1].ID && l.ranks[len(l.ranks)-1].Rank != "" {
++		return l.Highest() // Patched
++	}
+ 	for _, s := range l.ranks {
+ 		if s.ID == id {
+ 			return s
+@@ -100,7 +117,7 @@ func (l Ladder) Each(fn func(rank int32, s *Spell)) {
+ 
+ // The ladder without the ranks book_ranks.go lists as taught by a class book.
+ func (l Ladder) Trained() Ladder {
+-	return Ladder{ranks: slices.DeleteFunc(slices.Clone(l.ranks), func(s *Spell) bool { return IsBookRank(s.ID) })}
++	return Ladder{ranked: l.ranked, ranks: slices.DeleteFunc(slices.Clone(l.ranks), func(s *Spell) bool { return IsBookRank(s.ID) })}
+ }
+ 
+ // The rank a class book teaches. Panics on a ladder with no such rank or with several.
+@@ -194,3 +211,42 @@ func (e LadderEffect) at(rank int32) *Effect {
+ 	}
+ 	return e.pick(e.ladder.Rank(rank), rank)
+ }
++
++// Patched: the highest rank of a named spell learned at WOWSIM_LEVEL, for the shared buffs and debuffs.
++func AtLevel(id int32) *Spell {
++	top := MustFind(id)
++	if core.CharacterLevel >= 60 || top.Rank == "" || top.SpellLevel == 0 || int32(top.SpellLevel) <= core.CharacterLevel {
++		return top
++	}
++	best, low := (*Spell)(nil), top
++	for _, s := range all {
++		if s.Name != top.Name || s.Rank == "" || s.SpellLevel == 0 || s.ClassFlags != top.ClassFlags || len(s.Effects) != len(top.Effects) {
++			continue
++		}
++		if s.SpellLevel < low.SpellLevel {
++			low = s
++		}
++		if int32(s.SpellLevel) <= core.CharacterLevel && (best == nil || s.SpellLevel > best.SpellLevel) {
++			best = s
++		}
++	}
++	if best == nil {
++		return low
++	}
++	return best
++}
++
++var learned = map[string]int32{}
++
++func levelOf(s *Spell) int32 {
++	if l, ok := learned[strconv.Itoa(int(s.ID))]; ok {
++		return l
++	}
++	return int32(s.SpellLevel)
++}
++
++func init() {
++	core.LearnedAt = func(id int32) int32 { return levelOf(Find(id)) }
++}
++
++var _ = func() bool { json.Unmarshal([]byte(os.Getenv("WOWSIM_LEARNED")), &learned); return true }()
+diff --git a/sim/core/test_suite.go b/sim/core/test_suite.go
+index 7b108de291..3e75924c66 100644
+--- a/sim/core/test_suite.go
++++ b/sim/core/test_suite.go
+@@ -11,6 +11,7 @@ import (
+ 
+ 	"github.com/wowsims/forever/sim/core/proto"
+ 	"github.com/wowsims/forever/sim/core/stats"
++	"google.golang.org/protobuf/encoding/protojson"
+ 	"google.golang.org/protobuf/encoding/prototext"
+ )
+ 
+@@ -191,6 +192,26 @@ func RunTestSuite(t *testing.T, suiteName string, generators []TestGenerator) {
+ 		}
+ 	}()
+ 
++	if dir := os.Getenv("DUMP_DIR"); dir != "" {
++		Each(generators, func(generator TestGenerator) {
++			for i := range generator.NumTests() {
++				testName, _, _, rsr := generator.GetTest(i)
++				if rsr == nil || !strings.Contains(testName, "Settings-") || !strings.Contains(testName, "LongSingleTarget") {
++					continue
++				}
++				data, err := protojson.Marshal(rsr)
++				if err != nil {
++					panic(err)
++				}
++				name := strings.NewReplacer("/", "_", " ", "_").Replace(suiteName + "-" + testName)
++				if err := os.WriteFile(dir+"/"+name+".json", data, 0644); err != nil {
++					panic(err)
++				}
++			}
++		})
++		return
++	}
++
+ 	expectedResults, err := testSuite.readExpectedResults()
+ 	if err != nil {
+ 		t.Logf("\n\n----- FAILURE LOADING RESULTS FILE TESTS WILL FAIL-----\n%s\n-----\n\n", err)
+diff --git a/sim/mage/mana_gems.go b/sim/mage/mana_gems.go
+index 0287e15432..66d17ff234 100644
+--- a/sim/mage/mana_gems.go
++++ b/sim/mage/mana_gems.go
+@@ -43,6 +43,9 @@ func (mage *Mage) registerManaGems() {
+ 	// The charges of the gems already registered, which are the better ones.
+ 	var betterCharges []*core.Aura
+ 	for _, gem := range manaGems {
++		if core.CharacterLevel < map[int32]int32{8008: 58, 8007: 48, 5513: 38, 5514: 28}[gem.itemID] {
++			continue // Patched
++		}
+ 		gemRank := gem.rank
+ 		actionID := core.ActionID{ItemID: gem.itemID}
+ 		manaMetrics := mage.NewManaMetrics(actionID)
+diff --git a/sim/warlock/pets.go b/sim/warlock/pets.go
+index a12e0f8e78..575814c6a4 100644
+--- a/sim/warlock/pets.go
++++ b/sim/warlock/pets.go
+@@ -79,7 +79,7 @@ var petModels = map[proto.WarlockOptions_Summon]petModel{
+ 		baseStats: meleeDemonStats(1.400 * core.CreatureHealthMaxLevel).Add(stats.Stats{
+ 			stats.Armor: 1.352 * core.CreatureArmorMaxLevel,
+ 			// TODO: 3 × level + 6 as the Sayaad's, read at level 30 only.
+-			stats.AttackPower: 186,
++			stats.AttackPower: float64(3*core.CharacterLevel + 6),
+ 		}),
+ 		healthPerStamina:     0,
+ 		manaPerIntellect:     11.5,
+@@ -95,7 +95,7 @@ var petModels = map[proto.WarlockOptions_Summon]petModel{
+ 		baseStats: meleeDemonStats(0.699 * core.CreatureHealthMaxLevel).Add(stats.Stats{
+ 			stats.Armor: 0.630 * core.CreatureArmorMaxLevel,
+ 			// TODO: 3 × level + 6 (EV-0075), not yet read at 60.
+-			stats.AttackPower: 186,
++			stats.AttackPower: float64(3*core.CharacterLevel + 6),
+ 		}),
+ 		healthPerStamina:     0,
+ 		manaPerIntellect:     11.5,
+@@ -406,7 +406,7 @@ func (pet *WarlockPet) registerFirebolt() {
+ 
+ // The 12s cooldown is the spell's category cooldown, which SpellConfig reads.
+ func (pet *WarlockPet) registerLashOfPain() {
+-	rankedSpell := spellData.LashOfPain.ByID(11780)
++	rankedSpell := spellData.LashOfPain.Highest()
+ 	lashHit := rankedSpell.DamageEffect()
+ 
+ 	pet.MinMana = rankedSpell.Cost()

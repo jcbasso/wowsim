@@ -209,6 +209,12 @@ if (!isMainThread) {
       await wants('Feral Cat Druid', 'feral_bleed_shred', 'Innervate', 'Faerie Fire');
       await wants('Balance Druid', 'balance_starfire_weave', 'Prism of Duality');
       if (uses(await run('Combat Rogue', 'rogue_slice_and_dice', { no_poison: true }), 'Instant Poison')) problems.push('no_poison leaves the poison on');
+      // Demonic Sacrifice without Demonic Pact: below 50 the demon does more than its sacrifice, so the talent must not cost DPS; at 60 Affliction gives its demon up
+      const low = json('tests/upstream_levels.json').find(x => x.name === 'Demonology Warlock' && x.level === 32), lowPool = lab.generateCandidateRotationsForLevel('warlock', 'demonology', 32), lowRotation = Object.keys(lowPool)[0];
+      const warlock = async (rank) => (await lab.simulate({ ...base, characterClass: 'warlock', characterRace: low.race, spec: 'demonology', level: 32, talents: low.talents.replace(/^(\d+-\d{9})\d/, `$1${rank}`), gear: low.gear, duration: 60, iterations: 150, target_level_offset: 0, custom_rotation: lowPool[lowRotation], rotation_preset: lowRotation })).dps.avg;
+      const [kept, given] = [await warlock(0), await warlock(1)];
+      if (!(given > kept * 0.99)) problems.push(`Demonic Sacrifice takes a level 32 warlock from ${kept} to ${given} DPS`);
+      if ((await run('Affliction Warlock', Object.keys(lab.generateCandidateRotationsForLevel('warlock', 'affliction', 60))[0], { talents: '25500020135201351-0050203001-05' })).actions.some(x => /Melee/.test(x.name))) problems.push('a level 60 Affliction Warlock without Demonic Pact keeps the demon it sacrificed');
       // Sunder Armor lasts 30 seconds: 5 casts and 5 or more to renew it in 3 minutes (wowsims: 12 land). None when someone else keeps it up
       const sunders = async (change) => (await run('Arms Warrior', 'war_overpower_rend', change)).actions.filter(a => a.name.startsWith('Sunder')).reduce((n, a) => n + a.hits_per_sim, 0), mine = await sunders({}), theirs = await sunders({ debuffs: { major_armor: true } });
       if (!(mine > 9 && mine < 14) || theirs) problems.push(`Sunder Armor lands ${mine} times, and ${theirs} times on a target that has it already`);
