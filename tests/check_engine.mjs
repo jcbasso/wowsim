@@ -278,6 +278,22 @@ if (!isMainThread) {
       if (!(trinket('Shadow Priest') > 40)) problems.push(`Mindtap Talisman scores ${trinket('Shadow Priest')} for a Shadow Priest: its mana is not counted`);
       none(problems, 'sets');
     }],
+    ['mana from others: Innervate, Mana Tide and Mana Spring help healers and casters, by what they give in the game', async () => {
+      const problems = [], sim = (c, spec, race, talents, party_buffs, misc = {}, duration = 180) => engine.simulate({ characterClass: c, characterRace: race, spec, level: 60, talents, gear: {}, enchants: {}, buffs: {}, debuffs: {}, party_buffs, misc_consumables: misc,
+        bonusStats: { Healing: 500, SpellPower: 300, Spi: 150 }, duration, iterations: 60, seed: 7, target_level_offset: 3, custom_rotation: Object.values(engine.generateCandidateRotationsForLevel(c, spec, 60))[0], fastMode: true });
+      const priest = (party, misc, duration) => sim('priest', 'holy', 'dwarf', '00500502103-33505003030121531', party, misc, duration);
+      const none0 = await priest({}), mage0 = await sim('mage', 'fire', 'gnome', '', {});
+      for (const id of ['innervate', 'mana_tide_ext', 'mana_spring_ext']) {
+        const h = await priest({ [id]: true }), m = await sim('mage', 'fire', 'gnome', '', { [id]: true });
+        if (!(h.healing.primary_hps > none0.healing.primary_hps * 1.01)) problems.push(`${id}: a priest heals ${h.healing.primary_hps}, without it ${none0.healing.primary_hps}`);
+        if (!(m.dps.avg > mage0.dps.avg * 1.005)) problems.push(`${id}: a mage does ${m.dps.avg}, without it ${mage0.dps.avg}`);
+      }
+      // One totem restores 1452 mana in 5 minutes, less than one Major Mana Potion (1800 on average) or two
+      const tide = (await priest({ mana_tide_ext: true })).healing.primary_hps, potion = (await priest({}, { major_mana_pot: true })).healing.primary_hps, short = [(await priest({}, { major_mana_pot: true }, 60)).healing.primary_hps, (await priest({}, {}, 60)).healing.primary_hps];
+      if (!(tide < potion)) problems.push(`Mana Tide (${tide}) is worth more than two potions (${potion})`);
+      if (!((potion - none0.healing.primary_hps) * 180 > (short[0] - short[1]) * 60 * 1.2)) problems.push('a second potion after two minutes adds nothing');
+      none(problems, 'mana');
+    }],
     ['healers cast the best mix of heals: within their time and mana, no better single heal, sizes as in a druid\'s combat log', async () => {
       const problems = [], healers = [['priest', 'holy', 'dwarf', '00500502103-33505003030121531'], ['priest', 'discipline', 'dwarf', '005005031330011531-335020030301'], ['paladin', 'holy', 'human', '55320015022101251-503020005001'],
         ['shaman', 'restoration', 'orc', '--5533523315513151'], ['druid', 'restoration', 'nightelf', '45302001--3553005103113051']];

@@ -1,0 +1,22 @@
+#!/bin/bash
+# Rebuilds the wowsims reference used by the comparisons. Usage: tools/reference/setup.sh <empty folder outside this repository>
+# Leaves <folder>/forever (pinned, with bin/wowsimcli and bin/batchsim) and <folder>/fnew (newer game data for sync_upstream_spells.py)
+set -euo pipefail
+PINNED=01cab7d4ddbcf7286f5e1dbe07d991d0d4273966
+NEWER=81ff9b7
+HERE=$(cd "$(dirname "$0")" && pwd)
+mkdir -p "$1"; cd "$1"; ROOT=$PWD
+[ -d forever ] || git clone -q "${WOWSIMS_REPO:-https://github.com/wowsims/forever}" forever
+cd forever
+git checkout -q $PINNED
+[ -d ../fnew ] || git worktree add -q ../fnew $NEWER
+mkdir -p cmd/batchsim sim/core/proto
+cp "$HERE"/batchsim/*.go cmd/batchsim/
+git apply --check "$HERE/dump_requests.patch" 2>/dev/null && git apply "$HERE/dump_requests.patch"
+[ -x "$ROOT/bin/protoc-gen-go" ] || GOBIN="$ROOT/bin" go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.12
+[ -d "$ROOT/venv" ] || { python3 -m venv "$ROOT/venv"; "$ROOT/venv/bin/pip" -q install grpcio-tools; }
+export PATH="$ROOT/bin:$PATH"
+"$ROOT/venv/bin/python" -m grpc_tools.protoc -I=./proto --go_opt=Mgoogle/protobuf/descriptor.proto=google.golang.org/protobuf/types/descriptorpb --go_out=./sim/core ./proto/*.proto
+go build --tags=with_db -o bin/wowsimcli ./cmd/wowsimcli
+go build --tags=with_db -o bin/batchsim ./cmd/batchsim
+echo "ready: $ROOT/forever/bin/batchsim"

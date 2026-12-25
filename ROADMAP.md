@@ -1,0 +1,50 @@
+# Roadmap
+
+The list of work left on this simulator, in order. Any session can continue it: take the first open task, finish it, tick it, take the next.
+
+## How to work a task
+
+1. Read `CLAUDE.md` and the `wowsim-ship` skill. Start from the newest `main`.
+2. Take the first task marked `[ ]`. Skip `[?]` (needs an answer from the user) and `[w]` (waits for data) unless that changed.
+3. Measure first, against wowsims or real logs, and find the cause before changing anything. Check wowsims' rule against its evidence notes; do not copy it blindly.
+4. Add a check that fails on the old page. Run `node tests/run.mjs`; everything must pass.
+5. Tick the task here with one line on the result, commit, push to `main`, run `node tests/run.mjs --live`.
+6. Report to the user in plain language, then go on with the next task.
+
+Stop and ask when a task needs a choice only the user can make, when a check cannot run, or when the live site breaks. Two failed attempts at the same problem: write down what was tried, mark it `[?]`, and take the next task.
+
+## Tools
+
+- `tools/reference/setup.sh <folder>` rebuilds the wowsims reference (3 minutes). `batchsim <requests folder> <fights>` then reads one job per line, for example `{"id":"a","req":"wHolyPriest1","iters":4000,"stats":{"Intellect":40}}`.
+- `python3 sync_upstream_spells.py <folder>/fnew` refreshes the generated blocks. Use `fnew`, not `forever`: the older one lacks an item effect.
+- `tools/reference/wcl.sh '{ graphql }'` asks Warcraft Logs. The login exists only in the "wowsim" cloud environment. 1,000 points an hour.
+- Never publish player names from logs.
+
+## Tasks
+
+### 1. Healers
+- [x] Mana from Innervate, Mana Tide, Mana Spring and repeated potions; a grade for the healer's own job; a 3-minute raid fight in one click.
+- [ ] Holy Paladin heals too little: 226 a second with a normal raid setup, the middle paladin in logs 327. Likely cause: Oath of Light is not simulated. Then measure its weights again.
+- [ ] Holy Word: Serenity, Nature's Swiftness and Lightwell.
+
+### 2. Settings that do nothing
+- [ ] Flametongue Totem, Thorns and Power Infusion under party buffs have no effect. Simulate them, and add a check that switches every buff, debuff and consumable on and expects a result to move.
+
+### 3. Damage specs against wowsims at level 60
+- [ ] Arms, DPS 1.09 of wowsims.
+- [ ] Protection Warrior, DPS 1.07 and threat 1.10.
+- [ ] Feral Cat, 0.93.
+- [ ] Balance, 0.94.
+- [ ] Arcane, 1.06.
+- [ ] Warlock Auto-Build sets trail wowsims' reference sets by 0.5 to 1.8%.
+- [ ] Shadow Priest item order agrees least with wowsims (0.82).
+
+### 4. Levelling
+- [ ] Stat weights below 60 with the extra talent points of the Legacy perk Talented: measure whether picks change enough to matter.
+- [ ] Enemy damage in dungeons below level 50, and healing in groups of five (only 7 healers so far). Low-level dungeon logs exist but carry no "Dungeons" tag: find them with `reports(gameZoneID: ...)`, one dungeon per request (3065 Hall of Thanes, 2999 Ruins of Lordaeron, 2998 Wetlands, 2959 Dalaran, 43 Wailing Caverns, 389 Ragefire Chasm, 47 Razorfen Kraul; the Classic ones mix in retail reports). A player's level is not in the logs: talent points give a range of 5 levels, base stats without gear should narrow it.
+- [ ] Lowest agreement of levelling weights: Affliction (0.69), Beast Mastery (0.73), Arcane (0.75).
+
+### 5. Later
+- [?] In-game addon: it scores items one at a time, without set bonuses, hit limits or tank priority. The user asked to leave the addon alone; ask before starting.
+- [ ] Move the reference to the newest wowsims version. Every saved reference has to be measured again.
+- [ ] Item tooltips show set counts as zero, such as "(0/8)".

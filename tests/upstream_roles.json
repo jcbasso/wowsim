@@ -298,13 +298,13 @@
    "name": "Restoration Shaman",
    "heal": "Healing Wave (Rank 9)",
    "avg": 2581.2,
-   "hps": 200.8
+   "hps": 244.0
   },
   {
    "name": "Restoration Shaman",
    "heal": "Lesser Healing Wave (Rank 6)",
    "avg": 1195.5,
-   "hps": 132.8
+   "hps": 166.1
   }
  ],
  "healWeights": {

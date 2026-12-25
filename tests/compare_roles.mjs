@@ -41,6 +41,7 @@ for (const t of ref.tanks) {
 console.log(`\n${'heal'.padEnd(48)}  size  wowsims    per second  wowsims`);
 for (const c of ref.healers) {
   // Every heal and rank, not only the best one and the top ranks the page lists
+  // The shaman's references repeat one heal and drop Mana Tide once, after 40 seconds, as wowsims' own healing rotation does
   const all = (await fight(c, { all_heals: true })).healing.ranks;
   for (const h of ref.heals.filter(x => x.name === c.name)) {
     const got = all.find(x => x.name === h.heal);

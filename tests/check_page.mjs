@@ -160,6 +160,17 @@ const features = [
     const early = await p.run(() => { document.getElementById('cfg-legacy-talented').value = '0'; setLegacyTalentedFrom(14, 20); return legacyTalentedRank(); }); if (early !== 3) problems.push(`14 points at level 20 means rank 3, not ${early}`);
     none(problems, 'talent points');
   }],
+  ['healers: graded on healing only, and one click shows a 3-minute raid boss', async () => {
+    const p = await visit(), problems = [];
+    await p.run(() => { document.getElementById('cfg-active-class').value = 'priest'; onClassSelected('priest'); document.getElementById('cfg-level').value = 60; onLevelChanged(); }); await settle(p);
+    await p.click('#spec-btn-holy'); await settle(p); await autoBuild(p);
+    const suite = await p.run(() => ({ score: suiteResultsData.composite_score, own: suiteResultsData.results.filter(r => /healing/.test(r.category)).map(r => r.score) }));
+    if (Math.abs(suite.score - suite.own.reduce((a, b) => a + b, 0) / suite.own.length) > 1 || suite.score < 50) problems.push(`grade ${suite.score} from healing scores ${suite.own}`);
+    await tab(p, 'results'); await p.click('#heal-raid-fight'); await settle(p);
+    const now = await p.run(() => [latestSimData.healing.group, getCurrentFightDuration(), Boolean(document.getElementById('heal-raid-fight'))]);
+    if (now[0] !== 'raid' || now[1] !== 180 || now[2]) problems.push(`after the click: ${now}`);
+    none(problems, 'healer results');
+  }],
   ['talents: add, remove and reset points', async () => {
     const p = main; await tab(p, 'talents');
     const spent = () => p.run('getTotalSpentPoints()');

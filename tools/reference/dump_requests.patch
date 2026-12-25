@@ -1,0 +1,39 @@
+diff --git a/sim/core/test_suite.go b/sim/core/test_suite.go
+index 7b108de291..3e75924c66 100644
+--- a/sim/core/test_suite.go
++++ b/sim/core/test_suite.go
+@@ -11,6 +11,7 @@ import (
+ 
+ 	"github.com/wowsims/forever/sim/core/proto"
+ 	"github.com/wowsims/forever/sim/core/stats"
++	"google.golang.org/protobuf/encoding/protojson"
+ 	"google.golang.org/protobuf/encoding/prototext"
+ )
+ 
+@@ -191,6 +192,26 @@ func RunTestSuite(t *testing.T, suiteName string, generators []TestGenerator) {
+ 		}
+ 	}()
+ 
++	if dir := os.Getenv("DUMP_DIR"); dir != "" {
++		Each(generators, func(generator TestGenerator) {
++			for i := range generator.NumTests() {
++				testName, _, _, rsr := generator.GetTest(i)
++				if rsr == nil || !strings.Contains(testName, "Settings-") || !strings.Contains(testName, "LongSingleTarget") {
++					continue
++				}
++				data, err := protojson.Marshal(rsr)
++				if err != nil {
++					panic(err)
++				}
++				name := strings.NewReplacer("/", "_", " ", "_").Replace(suiteName + "-" + testName)
++				if err := os.WriteFile(dir+"/"+name+".json", data, 0644); err != nil {
++					panic(err)
++				}
++			}
++		})
++		return
++	}
++
+ 	expectedResults, err := testSuite.readExpectedResults()
+ 	if err != nil {
+ 		t.Logf("\n\n----- FAILURE LOADING RESULTS FILE TESTS WILL FAIL-----\n%s\n-----\n\n", err)
