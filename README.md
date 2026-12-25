@@ -78,6 +78,7 @@ This needs Node 22 or newer and Chrome or Edge, and no packages. It covers:
 - **Data and simulator** (`check_engine.mjs`): the game data, all 29 specs at seven levels with every rotation, and every scenario for every class.
 - **wowsims** (`compare_upstream.mjs`): level 60 DPS against their engine, see below. `wowsims_reference.json` records their colours and which of their features exist here.
 - **Gear** (`compare_gear.mjs`): whether item swaps change DPS as much as in wowsims, see below.
+- **Levelling** (`compare_levels.mjs`): the same at levels 22 to 52, see below.
 - **The page** (`check_page.mjs`): uses each feature in a real browser, then looks for cut-off text, low contrast, missing labels, small buttons, keyboard problems and slowness at three screen sizes. Screenshots go to `tests/report/`.
 
 ### Comparison with wowsims
@@ -89,7 +90,7 @@ node tests/compare_upstream.mjs
 This runs 20 of wowsims/forever's own level 60 test characters through this simulator and compares the DPS with 3,000 fights of the same characters in their engine. It reports any spec that has moved away from the ratio saved in `tests/expected_ratios.json`. A ratio of 1.00 means both simulators agree; most specs are within 5%, and all within 10%.
 
 - `node tests/compare_upstream.mjs --update` accepts the current results.
-- Where wowsims' own test rotation wastes something, the reference is the better one: Warriors do not refresh Sunder Armor for nothing, Hunters stand at range and do not spend mana on Arcane Shot (Marksmanship also not on Sniper Shot), the Rogue has no poison.
+- Where wowsims' own test rotation wastes something, the reference is the better one: Warriors do not refresh Sunder Armor for nothing, Hunters stand at range and do not spend mana on Arcane Shot (Marksmanship also not on Sniper Shot), the Elemental Shaman does not spend mana on Chain Lightning (545 DPS, 489 with it), the Rogue has no poison.
 - `python tests/make_upstream_cases.py <wowsims/forever checkout>` rebuilds the test characters.
 
 ```bash
@@ -100,7 +101,13 @@ This swaps 240 items on the same characters and compares the change in DPS with 
 
 The level 60 stat weights of the DPS specs are measured in wowsims: the change in DPS per point with raid buffs. Complete sets chosen with these also did better in wowsims for a character alone than sets chosen with weights measured alone.
 
-Levels 1–59 have no upstream results to compare with, and their base stats are estimates.
+```bash
+node tests/compare_levels.mjs
+```
+
+wowsims only plays level 60. `upstream_levels.json` comes from a copy of it changed to run at any level (spell ranks learned by then, creatures, pets, ammo and base stats of that level), which at 60 gives the same results as the original. It holds 17 specs at levels 22, 32, 42 and 52 and 880 item swaps, each from 4,500 fights. Its rotations are written for level 60, so a few specs score low there (Affliction and Marksmanship below 45, Arcane at 22); `expected_levels.json` holds the ratio each one should keep.
+
+Base mana and the Agility and Intellect per 1% crit come from the game's own `PlayerExpectedStat` table at every level. Health and attributes below 60 are Classic's. The level 1–59 weights of the DPS specs are measured in both simulators; those of tanks and healers are still estimates.
 
 ## 🔄 Updating the game data
 

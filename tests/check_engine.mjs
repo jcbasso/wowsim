@@ -124,6 +124,36 @@ if (!isMainThread) {
       const s = (await best({ ...rotation('shaman', 'resto', c.level), characterRace: c.race, talents, gear: { ...c.gear, offhand: c.wornOffhand }, iterations: 2 })).stats, a = c.armoryStats;
       none([['str', s.str, 0], ['agi', s.agi, 0], ['sta', s.sta, 0], ['int', s.int, 0], ['spi', s.spi, 0], ['armor', s.armor, 0], ['health', s.maxHP, 5], ['mana', s.maxMana, 5]].filter(([k, v, slack]) => Math.abs(v - a[k]) > slack).map(([k, v]) => `${k}: ${v}, armory ${a[k]}`), 'stats differ');
     }],
+    ['class stats at every level follow the game', async () => {
+      // Points per 1% crit and base mana from the game's PlayerExpectedStat table, attributes from Classic's
+      const want = { mage: [20, { int: 48, mana: 371, intPerCrit: 16.86 }], hunter: [30, { agi: 64, mana: 775, agiPerCrit: 23.98 }], rogue: [20, { agiPerCrit: 8.1 }], warrior: [10, { agiPerCrit: 5.2 }], paladin: [60, { mana: 1512, agiPerCrit: 19.76, intPerCrit: 59.88 }], shaman: [51, { str: 74, agi: 45, int: 73, mana: 1289 }] };
+      const problems = [], stats = engine.classBaseStats;
+      for (const [cls, [level, values]] of Object.entries(want)) for (const k in values) if (stats(cls, level)[k] !== values[k]) problems.push(`${cls} level ${level} ${k}: ${stats(cls, level)[k]}, not ${values[k]}`);
+      for (const cls of Object.keys(engine.WOW_CLASSES)) for (let l = 2; l <= 60; l++) {
+        // The base values of health and mana dip at a few levels in the game's tables, what a character has in total does not
+        const total = (level) => { const x = stats(cls, level); return { ...x, hp: x.hp + 10 * x.sta, mana: x.mana && x.mana + 15 * x.int }; }, a = total(l - 1), b = total(l);
+        for (const k of ['str', 'agi', 'sta', 'int', 'spi', 'hp', 'mana', 'agiPerCrit', 'intPerCrit']) if (!(b[k] >= a[k])) problems.push(`${cls} ${k} drops at level ${l}: ${a[k]} to ${b[k]}`);
+      }
+      none(problems, 'class stats off');
+    }],
+    ['items that summon a helper deal its damage', async () => {
+      const problems = [], hit = async (gear, name, low, high) => { // damage per fight of one minute
+        const r = await best({ ...rotation('warrior', 'arms', 60), gear: { mainhand: 19364, ...gear }, duration: 60, iterations: 300 }), a = r.actions.find(x => x.name === name), dmg = a ? a.dps * 60 : 0;
+        if (!(dmg >= low && dmg <= high)) problems.push(`${name}: ${dmg.toFixed(0)} damage, not ${low} to ${high}`);
+      };
+      await hit({ trinket1: 10455 }, 'Cloud of Chained Essence', 1240, 1280); // 9 ticks of 140
+      await hit({ trinket1: 13382 }, 'Scarlet Cannon', 660, 685); // 6 shots of 112
+      await hit({ trinket1: 16022 }, 'Arcanite Dragonling', 1000, 1700); // 115 a swing before armor
+      await hit({ trinket1: 10725 }, 'Battle Chicken', 1100, 1900);
+      await hit({ mainhand: 10847 }, 'Emerald Dragon Whelp', 1050, 2100); // once or twice a minute
+      none(problems, 'summons off');
+    }],
+    ["armor stops damage by the attacker's level, not the target's", async () => {
+      // Auto Shot never glances: its average hit without crits, against a target of the same level and one 3 levels higher
+      const shot = async (offset) => { const a = (await best({ ...rotation('hunter', 'marksmanship', 60), gear: { relic: 18680 }, talents: '', iterations: 1500, target_level_offset: offset })).actions.find(x => x.name === 'Auto Shot'); return a.avg_hit / (1 + a.crit_percent / 100); };
+      const armor = { 0: 3566, 3: 3731 }, through = (o) => 1 - armor[o] / (armor[o] + 400 + 85 * 60), got = await shot(3) / await shot(0), want = through(3) / through(0);
+      must(Math.abs(got / want - 1) < 0.01, `the hit against +3 is ${got.toFixed(3)} of the one against +0, not ${want.toFixed(3)}`);
+    }],
     ['encounter settings change the result: fight length, creature type, place, shield procs, tank role, weapon swap', async () => {
       const top = (list) => list.filter(i => i.dps && i.speed && i.reqLvl <= 60).sort((a, b) => b.dps - a.dps)[0].id;
       const sword = top(catalog.mainhand.filter(i => !i.is2H)), dagger = catalog.mainhand.find(i => i.dps < 15 && i.speed && !i.is2H).id, big = top(catalog.mainhand.filter(i => i.is2H));

@@ -930,6 +930,21 @@ def item_effects(root, db, spells):
                     rows.append(row)
         if item['id'] in (13353, 17067): # Summon Skeleton 17490 (EV-0217): 2 sec of level 60 creature damage a swing, before armor. 103 on average counts misses and glancing blows
             rows.append(dict(use=1, pet=1, name='Summoned Skeleton', school='Physical', tick=103, every=2, dur=60, cd=900))
+        # Summons fight on their own: pet = 1 leaves out the owner's stats and misses. Average damage of a summon in wowsims, misses and glancing blows counted
+        if item['id'] == 10455: # Chained Essence of Eranikus: the cloud's tenth tick never comes (EV-0191)
+            rows.append(dict(use=1, pet=1, name=spells[12766]['name'], school='Nature', tick=140, every=2, dur=18, cd=600))
+        if item['id'] == 10847: # Dragon's Call, a 45 sec cooldown behind its proc (EV-0021): three spits of 300 in 15 sec and a few bites
+            rows.append(dict(on='w', pet=1, name='Emerald Dragon Whelp', school='Nature', tick=350, every=5, dur=15, ppm=4.5, icd=45))
+        if item['id'] == 16022: # Arcanite Dragonling (EV-0270): 115 a swing before armor, Flame Buffet and Flame Breath. What Flame Buffet adds to other fire damage is not simulated
+            rows.append(dict(use=1, pet=1, name='Arcanite Dragonling', school='Physical', tick=69, every=2, dur=60, cd=3600))
+            rows.append(dict(use=1, pet=1, name='Arcanite Dragonling (fire)', school='Fire', tick=20, every=2, dur=60, cd=3600))
+        if item['id'] == 13382: # Cannonball Runner (EV-0288): six shots that always hit
+            rows.append(dict(use=1, pet=1, name='Scarlet Cannon', school='Holy', tick=112, every=1.6, dur=9.6, cd=300))
+        if item['id'] == 10725: # Gnomish Battle Chicken (EV-0241): hits for 101 at twice the speed for 10 sec of every 22, and gives its owner 5% attack speed
+            rows.append(dict(use=1, pet=1, name='Battle Chicken', school='Physical', tick=76, every=2, dur=90, cd=1800))
+            rows.append(dict(use=1, pet=1, name='Battle Squawk', school='Physical', stats=dict(MeleeHaste=5), dur=240, cd=1800))
+        if item['id'] == 6909: # Strike of the Hydra: each proc also deals 42 Fire and 14 Frost damage (EV-0136)
+            rows[0].update(dmg=56, vary=0)
         if item['id'] == 18371: # Mindtap: 125 mana a second for 10 sec, then 60 less Intellect for 2 min, which is not simulated
             rows.append(dict(use=1, mana=1250, cd=420))
         if item['id'] == 278501: # Blackthorne Boots: more crit once the target's health is below a mark
