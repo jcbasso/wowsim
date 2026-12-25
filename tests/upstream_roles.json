@@ -329,5 +329,57 @@
    "Crit": 4.39,
    "Haste": 0.16
   }
- }
+ },
+ "mixHeals": [
+  {
+   "name": "Holy Priest",
+   "heal": "Renew (Rank 9)",
+   "size": 1718.1
+  },
+  {
+   "name": "Holy Priest",
+   "heal": "Renew (Rank 7)",
+   "size": 1301.3
+  },
+  {
+   "name": "Holy Priest",
+   "heal": "Prayer of Mending (Rank 3)",
+   "size": 792.6
+  },
+  {
+   "name": "Holy Priest",
+   "heal": "Prayer of Healing (Rank 4)",
+   "size": 857.1
+  },
+  {
+   "name": "Holy Priest",
+   "heal": "Prayer of Healing (Rank 3)",
+   "size": 661.4
+  },
+  {
+   "name": "Discipline Priest",
+   "heal": "Penance (Rank 4)",
+   "size": 1038.4
+  },
+  {
+   "name": "Discipline Priest",
+   "heal": "Renew (Rank 9)",
+   "size": 1483.9
+  },
+  {
+   "name": "Holy Paladin",
+   "heal": "Holy Shock (Rank 4)",
+   "size": 1263.6
+  },
+  {
+   "name": "Restoration Shaman",
+   "heal": "Chain Heal (Rank 3)",
+   "size": 1700.3
+  },
+  {
+   "name": "Restoration Shaman",
+   "heal": "Riptide (Rank 3)",
+   "size": 1473.7
+  }
+ ]
 }

@@ -324,11 +324,18 @@ AURAS = {
 # Healing spells: key, upstream ladder, name, icon
 HEALS = {
     'priest': [('lesser_heal', 'LesserHeal', 'Lesser Heal', 'spell_holy_lesserheal'), ('heal', 'Heal', 'Heal', 'spell_holy_heal'),
-               ('greater_heal', 'GreaterHeal', 'Greater Heal', 'spell_holy_greaterheal'), ('flash_heal', 'FlashHeal', 'Flash Heal', 'spell_holy_flashheal')],
-    'paladin': [('holy_light', 'HolyLight', 'Holy Light', 'spell_holy_holybolt'), ('flash_of_light', 'FlashOfLight', 'Flash of Light', 'spell_holy_flashheal')],
+               ('greater_heal', 'GreaterHeal', 'Greater Heal', 'spell_holy_greaterheal'), ('flash_heal', 'FlashHeal', 'Flash Heal', 'spell_holy_flashheal'),
+               ('renew', 'Renew', 'Renew', 'spell_holy_renew'), ('prayer_of_mending', 'PrayerOfMending', 'Prayer of Mending', 'spell_holy_prayerofmendingtga'),
+               ('prayer_of_healing', 'PrayerOfHealing', 'Prayer of Healing', 'spell_holy_prayerofhealing02'),
+               ('power_word_shield', 'PowerWordShield', 'Power Word: Shield', 'spell_holy_powerwordshield'), ('penance', 'Penance', 'Penance', 'spell_holy_penance')],
+    'paladin': [('holy_light', 'HolyLight', 'Holy Light', 'spell_holy_holybolt'), ('flash_of_light', 'FlashOfLight', 'Flash of Light', 'spell_holy_flashheal'),
+                ('holy_shock', 'HolyShock', 'Holy Shock', 'spell_holy_searinglight'), ('lights_vigil', 'LightsVigil', "Light's Vigil", 'spell_holy_healingaura')],
     'shaman': [('healing_wave', 'HealingWave', 'Healing Wave', 'spell_nature_magicimmunity'),
-               ('lesser_healing_wave', 'LesserHealingWave', 'Lesser Healing Wave', 'spell_nature_healingwavelesser')],
-    'druid': [('healing_touch', 'HealingTouch', 'Healing Touch', 'spell_nature_healingtouch'), ('regrowth', 'Regrowth', 'Regrowth', 'spell_nature_resistnature')],
+               ('lesser_healing_wave', 'LesserHealingWave', 'Lesser Healing Wave', 'spell_nature_healingwavelesser'),
+               ('chain_heal', 'ChainHeal', 'Chain Heal', 'spell_nature_healingwavegreater'), ('riptide', 'Riptide', 'Riptide', 'spell_nature_riptide')],
+    'druid': [('healing_touch', 'HealingTouch', 'Healing Touch', 'spell_nature_healingtouch'), ('regrowth', 'Regrowth', 'Regrowth', 'spell_nature_resistnature'),
+              ('rejuvenation', 'Rejuvenation', 'Rejuvenation', 'spell_nature_rejuvenation'), ('wild_growth', 'WildGrowth', 'Wild Growth', 'ability_druid_flourish'),
+              ('swiftmend', 'Swiftmend', 'Swiftmend', 'inv_relics_idolofrejuvenation')],
 }
 # Threat a stance or form adds, in percent: spell holding it, school mask
 STANCE_THREAT = {'defensive': (7376, 127), 'battle': (7381, 127), 'bear': (21178, 127), 'righteousFury': (25780, 127), 'righteousFuryHoly': (25780, 2)}
@@ -368,7 +375,11 @@ def talents(root, ladders):
                 ids.append(ladders[cls + '.' + TRIGGERED[key]][-1])
             abilities[key] = [flags(head(i)) for i in ids]
         for key, ladder, _, _ in HEALS.get(cls, []):
-            abilities[key] = [flags(head(ladders[cls + '.' + ladder][-1]))]
+            top = ladders[cls + '.' + ladder][-1]
+            abilities[key] = [flags(head(top))]
+            if key in ('penance', 'holy_shock'):  # the bolt has class flags of its own
+                refs = re.search(r'RefIDs: \[\]int32\{([^}]*)\}', raw[top])
+                abilities[key] += [flags(head(int(refs[1].split(',')[1])))] if refs else []
         out[cls] = {}
         for ti, tree in enumerate(trees):
             for idx, t in enumerate(tree['talents']):
@@ -572,6 +583,21 @@ def talent_ranks(spells, ladders):
         iceBarrier=rows('mage.IceBarrier', lambda s: dict(mana=r4(s['cost']), manaPct=r4(s['pct']))))
 
 
+def heal_effect(key, s, spells):
+    """What a heal's cast lands: its own effect, or the one on the spell it triggers."""
+    if key == 'swiftmend':  # takes the size of the HoT on the target (EV-0274)
+        return None
+    if key == 'prayer_of_mending':  # each jump heals for the first dummy effect
+        return s['effects'][0]
+    if key == 'power_word_shield':
+        return find(s, 'SCHOOL_ABSORB')
+    if key == 'lights_vigil':  # the heal when a Holy Shock ends the vigil
+        return next(find(spells[i], 'HEAL') for i in s['refs'] if find(spells[i], 'HEAL'))
+    if key in ('penance', 'holy_shock'):  # one bolt; the damage half is named first
+        return find(spells[s['refs'][1]], 'HEAL')
+    return find(s, 'HEAL')
+
+
 def heals(spells, ladders):
     out = {}
     for cls, rows in HEALS.items():
@@ -580,10 +606,19 @@ def heals(spells, ladders):
             ranks = []
             for s in sorted((spells[i] for i in ladders[cls + '.' + ladder]), key=lambda s: s['lvl']):
                 row = dict(rank=len(ranks) + 1, minLvl=max(1, s['lvl']), cast=r4(s['cast']), mana=r4(s['cost']))
-                add_direct(row, find(s, 'HEAL'))
+                if s['pct']:
+                    row['manaPct'] = r4(s['pct'])
+                if s['cd']:
+                    row['cd'] = r4(s['cd'])
+                direct = heal_effect(key, s, spells)
+                if direct:
+                    add_direct(row, direct)
+                    if key == 'chain_heal':
+                        row['amp'] = r4(direct['amp'])
                 hot = find(s, 'PERIODIC_HEAL')
                 if hot:
                     row['hotDur'] = r4(s['dur'])
+                    row['maxLvl'] = int(hot['to'])
                     row['hot'], row['hotSp'] = r4(hot['bp'] * s['dur'] / hot['every']), r4(hot['sp'] * s['dur'] / hot['every'])
                 ranks.append(row)
             out[cls][key] = dict(name=name, icon=icon, ranks=ranks)

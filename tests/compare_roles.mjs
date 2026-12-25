@@ -8,6 +8,7 @@
 // They are the mean of its reference gear and the gear this page picks: with that much mana, Intellect stops helping a Paladin.
 // Healers: one heal cast back to back for 180 seconds, resting for mana when it runs out. healWeights are measured on
 // wowsims' own raid healing setups, the mean of no buffs and raid buffs; the weights in the page have to stay close to them.
+// mixHeals: the heals the best mix adds, per target or per full heal over time (Chain Heal: all three targets, without Riptide).
 import fs from 'node:fs';
 import { loadEngine } from './engine.mjs';
 
@@ -46,6 +47,16 @@ for (const c of ref.healers) {
     if (!got) { problems.push(`${c.name} has no ${h.heal}`); continue; }
     console.log(`${`${c.name} ${h.heal}`.padEnd(48)}${String(got.avg_heal).padStart(6)}${h.avg.toFixed(0).padStart(9)}${got.sustained_hps.toFixed(0).padStart(14)}${h.hps.toFixed(0).padStart(9)}`);
     near(`${c.name} ${h.heal}, size`, got.avg_heal / h.avg, 1, 0.02); near(`${c.name} ${h.heal}, per second`, got.sustained_hps / h.hps, 1, 0.08);
+  }
+  for (const h of ref.mixHeals.filter(x => x.name === c.name)) {
+    const got = all.find(x => x.name === h.heal);
+    if (!got) { problems.push(`${c.name} has no ${h.heal}`); continue; }
+    // The page counts a Riptide on the first target (half as much again) and the 2.82 targets a Chain Heal reaches in logs
+    const size = h.heal.startsWith('Chain Heal') ? got.mix_heal / 1.5 * 1.75 / (1.5 + 0.25 * 0.82) : got.mix_heal / got.hits_per_cast;
+    console.log(`${`${c.name} ${h.heal}, each`.padEnd(48)}${size.toFixed(0).padStart(6)}${h.size.toFixed(0).padStart(9)}`);
+    // Divine Aegis is a shield, which wowsims does not count as healing
+    const aegis = h.heal.startsWith('Penance') ? 1.02 : 1;
+    near(`${c.name} ${h.heal}, size`, size / aegis / h.size, 1, 0.02);
   }
   const want = ref.healWeights[c.name], page = last(c.characterClass, c.spec);
   for (const k in want || {}) if (KEYS[k]) near(`${c.name} weight of ${k}`, page[KEYS[k]] || 0, want[k], 0.05 + 0.1 * Math.abs(want[k]));

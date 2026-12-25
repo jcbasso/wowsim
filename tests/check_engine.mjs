@@ -278,6 +278,29 @@ if (!isMainThread) {
       if (!(trinket('Shadow Priest') > 40)) problems.push(`Mindtap Talisman scores ${trinket('Shadow Priest')} for a Shadow Priest: its mana is not counted`);
       none(problems, 'sets');
     }],
+    ['healers cast the best mix of heals: within their time and mana, no better single heal, sizes as in a druid\'s combat log', async () => {
+      const problems = [], healers = [['priest', 'holy', 'dwarf', '00500502103-33505003030121531'], ['priest', 'discipline', 'dwarf', '005005031330011531-335020030301'], ['paladin', 'holy', 'human', '55320015022101251-503020005001'],
+        ['shaman', 'restoration', 'orc', '--5533523315513151'], ['druid', 'restoration', 'nightelf', '45302001--3553005103113051']];
+      const heal = async ([c, spec, race, talents], extra = {}) => (await engine.simulate({ characterClass: c, characterRace: race, spec, level: 60, talents, gear: {}, enchants: {}, buffs: {}, debuffs: {}, misc_consumables: {}, bonusStats: { Healing: 500, Int: 100 },
+        duration: 180, iterations: 1, seed: 7, target_level_offset: 3, custom_rotation: Object.values(engine.generateCandidateRotationsForLevel(c, spec, 60))[0], fastMode: true, all_heals: true, ...extra })).healing;
+      for (const who of healers) {
+        const at = `${who[1]} ${who[0]}`, h = await heal(who), best = Object.fromEntries(h.ranks.map(r => [r.name, r]));
+        if (!h.mix?.length) { problems.push(`${at}: no mix`); continue; }
+        const time = h.mix.reduce((n, m) => n + m.casts * best[m.name].interval, 0);
+        if (time > 182) problems.push(`${at}: ${time.toFixed(0)} seconds of casting in a 180 second fight`);
+        if (h.mix.length < 2) problems.push(`${at}: only casts ${h.mix[0].name}`);
+        if (Math.abs(h.mix.reduce((n, m) => n + m.hps, 0) - h.primary_hps) > 0.5) problems.push(`${at}: the parts of the mix do not add up`);
+        for (const more of [{ MP5: 40 }, { Healing: 100 }, { Crit: 5 }]) { const x = await heal(who, { bonusStats: { Healing: 500 + (more.Healing || 0), Int: 100, MP5: more.MP5 || 0, Crit: more.Crit || 0 } }); if (!(x.primary_hps > h.primary_hps)) problems.push(`${at}: ${JSON.stringify(more)} does not help`); }
+        for (const level of [1, 10, 25, 40, 59]) { const x = await heal(who, { level, talents: '', target_level_offset: 0, bonusStats: {} }); if (!(x.primary_hps > 0) || x.group !== 'party') problems.push(`${at} at level ${level}: ${x.primary_hps} healing per second, ${x.group}`); }
+      }
+      // wowsims' note EV-0274: 20,000 heals of one druid with these talents; sizes without crits
+      const druid = await heal(healers[4]), H = druid.total_healing_power;
+      const logged = { 'Rejuvenation (Rank 10)': (161 + 0.2 * H) * 1.3915 * 5, 'Regrowth (Rank 9)': (1021 + 0.286 * H) * 1.1 + (142 + 0.071 * H) * 1.21 * 9, 'Regrowth (Rank 5)': (414.5 + 0.186 * H) * 1.1 + (52 + 0.0462 * H) * 1.21 * 9,
+        'Wild Growth (Rank 3)': (97 + 0.066 * H) * 1.21 * 35, 'Swiftmend (Rank 1)': (142 + 0.071 * H) * 1.21 * 9, 'Healing Touch (Rank 10)': (1946.5 + H) * 1.1 };
+      for (const name in logged) { const r = druid.ranks.find(x => x.name === name), got = r ? r.mix_heal / (1 + 0.5 * r.crit_pct / 100) : 0; if (!(Math.abs(got / logged[name] - 1) < 0.01)) problems.push(`${name}: ${got.toFixed(0)}, combat log ${logged[name].toFixed(0)}`); }
+      if (druid.mix?.some(m => m.name === 'Rejuvenation (Rank 1)')) problems.push('the druid casts rank 1 Rejuvenation at level 60');
+      none(problems, 'healing');
+    }],
     ['raid bosses hurt with more than melee, Mindtap Talisman costs Intellect, Right Tusk needs a Demon', async () => {
       const problems = [], tank = { ...base, characterClass: 'druid', characterRace: 'nightelf', spec: 'feral_tank', level: 60, talents: '', tank_role: 'main_tank', target_level_offset: 3, iterations: 20 };
       const pool = engine.generateCandidateRotationsForLevel('druid', 'feral_tank', 60), name = Object.keys(pool)[0];

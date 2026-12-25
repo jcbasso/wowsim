@@ -41,7 +41,11 @@ async function classes(names) {
       await choose(p, 'cfg-active-class', name);
       await choose(p, 'cfg-level', level);
       await sleep(500); await settle(p);
-      for (const spec of specs[name]) { await p.click('#spec-btn-' + spec); await settle(p); must(await p.run('currentCharacterSpec') === spec, `the ${spec} button did not switch spec`); }
+      for (const spec of specs[name]) { await p.click('#spec-btn-' + spec); await settle(p); must(await p.run('currentCharacterSpec') === spec, `the ${spec} button did not switch spec`);
+        if (['holy', 'discipline', 'resto', 'restoration'].includes(spec)) { // healers see their healing, and the mix behind it
+          const heal = await p.run(() => ({ card: document.getElementById('heal-mix').style.display, rows: document.querySelectorAll('#heal-mix tbody tr').length }));
+          must(heal.card === 'block' && heal.rows > 0, `${spec}: best mix shown as ${heal.card}, ${heal.rows} heals in the best mix`);
+        } }
       await p.click('#spec-btn-' + specs[name][0]); await settle(p);
       const before = await precise(p);
       await autoBuild(p);
@@ -258,7 +262,7 @@ const features = [
   ['all classes and specs: switch, Auto-Build, 12 scenarios', async () => {
     const done = await Promise.allSettled(Object.keys(started).filter(k => k.startsWith('class')).map(k => started[k]));
     const bad = done.filter(d => d.reason); if (bad.length) throw new Error(bad.map(d => d.reason.message).join('\n'));
-    return '9 classes, 29 specs';
+    return '9 classes, 29 specs, healers see their best mix';
   }],
   ['no errors after all of the above', () => noErrors(main)],
   ['same features as wowsims, as recorded', async () => {
