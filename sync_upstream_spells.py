@@ -945,8 +945,11 @@ def item_effects(root, db, spells):
             rows.append(dict(use=1, pet=1, name='Battle Squawk', school='Physical', stats=dict(MeleeHaste=5), dur=240, cd=1800))
         if item['id'] == 6909: # Strike of the Hydra: each proc also deals 42 Fire and 14 Frost damage (EV-0136)
             rows[0].update(dmg=56, vary=0)
-        if item['id'] == 18371: # Mindtap: 125 mana a second for 10 sec, then 60 less Intellect for 2 min, which is not simulated
-            rows.append(dict(use=1, mana=1250, cd=420))
+        if item['id'] == 18371: # Mindtap: 125 mana a second for 10 sec, and 60 less Intellect for 2 min
+            rows.append(dict(use=1, mana=1250, cd=420, stats=dict(Int=-60), dur=120))
+        if item['id'] == 280573: # Right Tusk of Umbrinoth: Shadowflame, only against Demons (EV-0337)
+            for r in rows:
+                r.update(school='Shadow', mobs=['demon'])
         if item['id'] == 278501: # Blackthorne Boots: more crit once the target's health is below a mark
             e = find(spells[1306900], 'MOD_CRIT_CHANCE_VERSUS_TARGET_HEALTH')
             rows.append(dict(below=25, stats=dict(Crit=r4(e['bp']))))

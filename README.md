@@ -110,6 +110,8 @@ wowsims only plays level 60. `upstream_levels.json` comes from a copy of it chan
 
 Base mana and the Agility and Intellect per 1% crit come from the game's own `PlayerExpectedStat` table at every level. Health and attributes below 60 are Classic's. The level 1–59 weights of the DPS specs are measured in both simulators; the tank and healer ones in this simulator, adjusted towards wowsims with rising level. At level 60 they come from wowsims. A tank's weight is 55% threat and 45% survival (health divided by damage taken) at 60, and 45/55 below. Only the Shaman tank's weights are still an estimate: wowsims has no such spec.
 
+wowsims' boss only swings. In 28 raid logs from Hyjal Summit and Barrow Deeps (Warcraft Logs, December 2026), a main tank's damage is 54% melee, 14% special attacks and 32% magic, so this page adds both to a raid boss, and dodge, defense and armor weigh less for tanks at 60 than in wowsims. From 50 to 59 the weights use the split of nine dungeon tanks: 63%, 11% and 26%. The logs also confirm the armor formula, critical strikes (x2), crushing blows (x1.5) and what low heal ranks keep for Paladins and Shamans.
+
 ## 🔄 Updating the game data
 
 With a checkout of [wowsims/forever](https://github.com/wowsims/forever):

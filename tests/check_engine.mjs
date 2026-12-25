@@ -257,6 +257,23 @@ if (!isMainThread) {
       const share = (await regrowth(1000) - await regrowth(0)) / 1000 / 0.286; if (!(Math.abs(share - 0.651) < 0.01)) problems.push(`Regrowth rank 5 keeps ${share.toFixed(3)} of its healing power, the combat log 0.651`);
       none(problems, 'weights and heal ranks');
     }],
+    ['raid bosses hurt with more than melee, Mindtap Talisman costs Intellect, Right Tusk needs a Demon', async () => {
+      const problems = [], tank = { ...base, characterClass: 'druid', characterRace: 'nightelf', spec: 'feral_tank', level: 60, talents: '', tank_role: 'main_tank', target_level_offset: 3, iterations: 20 };
+      const pool = engine.generateCandidateRotationsForLevel('druid', 'feral_tank', 60), name = Object.keys(pool)[0];
+      const taken = async (extra) => (await engine.simulate({ ...tank, custom_rotation: pool[name], rotation_preset: name, ...extra })).tank.dtps;
+      // Warcraft Logs: melee is 54% of what a main tank takes from the bosses of Hyjal Summit and Barrow Deeps, with 8,000 to 11,000 armor
+      const armor = { Armor: 6000 }, share = await taken({ bonusStats: armor, melee_only: true }) / await taken({ bonusStats: armor });
+      if (!(share > 0.45 && share < 0.65)) problems.push(`melee is ${(100 * share).toFixed(0)}% of a raid boss's damage, the logs say 54%`);
+      const mage = async (trinket1, extra = {}) => { const p = engine.generateCandidateRotationsForLevel('mage', 'fire', 60), n = Object.keys(p)[0];
+        return engine.simulate({ ...base, characterClass: 'mage', spec: 'fire', level: 60, talents: '', gear: trinket1 ? { trinket1 } : {}, duration: 180, iterations: 300, custom_rotation: p[n], rotation_preset: n, ...extra }); };
+      const crits = (r) => { const all = r.actions.filter(a => a.name.startsWith('Fireball') || a.name.startsWith('Scorch')); return 100 * all.reduce((n, a) => n + a.crits_per_sim, 0) / all.reduce((n, a) => n + a.hits_per_sim, 0); };
+      const lost = crits(await mage()) - crits(await mage(18371)); if (!(lost > 0.15)) problems.push(`Mindtap Talisman costs ${lost.toFixed(2)}% spell crit, expected about 0.5%`);
+      const rogue = async (mob_type) => { const p = engine.generateCandidateRotationsForLevel('rogue', 'combat', 60), n = Object.keys(p)[0];
+        return (await engine.simulate({ ...base, characterClass: 'rogue', spec: 'combat', level: 60, talents: '', gear: { mainhand: 19323, trinket1: 280573 }, mob_type, iterations: 60, custom_rotation: p[n], rotation_preset: n })).actions.some(a => a.name === 'Right Tusk of Umbrinoth'); };
+      if (await rogue('none')) problems.push('Right Tusk of Umbrinoth procs against anything');
+      if (!await rogue('demon')) problems.push('Right Tusk of Umbrinoth never procs against a Demon');
+      none(problems, 'boss damage and trinkets');
+    }],
     ['every combat stat and an off-hand weapon raise DPS', async () => {
       // Made-up trinkets with a lot of one stat, so that a stat the simulator ignores stands out. Two are worn, against a
       // boss 3 levels higher. Percentages stay within what real items have: the simulator reads crit and hit from 5 up as ratings.

@@ -2,7 +2,10 @@
 // compared with wowsims/forever (commit 01cab7d).
 //   node tests/compare_roles.mjs
 // Tanks: the reference characters of upstream_level60.json against a level 63 boss for 180 seconds. "debuffs" are the ones the
-// wowsims rotation keeps on the boss itself. This page has no Shield Wall, Barkskin or absorb shields, so it takes a little more.
+// wowsims rotation keeps on the boss itself. Its boss only swings, so melee_only leaves out this page's boss specials and magic. This page has no Shield Wall, Barkskin or absorb shields, so it takes a little more.
+// A tank's weights are wowsims' gains with the special attacks and magic of real raid bosses added to its boss's swings
+// (RAID_BOSS_SPECIALS in the page, measured in Warcraft Logs), so avoidance and armor count for less than in wowsims itself.
+// They are the mean of its reference gear and the gear this page picks: with that much mana, Intellect stops helping a Paladin.
 // Healers: one heal cast back to back for 180 seconds, resting for mana when it runs out. healWeights are measured on
 // wowsims' own raid healing setups, the mean of no buffs and raid buffs; the weights in the page have to stay close to them.
 import fs from 'node:fs';
@@ -17,7 +20,7 @@ const last = (c, spec) => tables[c.toUpperCase()][spec].brackets.at(-1).stats;
 const KEYS = { Str: 'str', Agi: 'agi', Sta: 'sta', Int: 'int', Spi: 'spi', MP5: 'manargn', Def: 'defrtng', Dodge: 'dodgePct', Armor: 'armor', Crit: 'critPct', Exp: 'expPct', Hit: 'hitPct' };
 const fight = (c, extra = {}) => { const pool = engine.generateCandidateRotationsForLevel(c.characterClass, c.spec, 60), name = extra.rotation || Object.keys(pool)[0]; return engine.simulate({
   characterClass: c.characterClass, characterRace: c.race, spec: c.spec, level: 60, talents: c.talents, gear: c.gear, enchants: c.enchants || {}, buffs: {}, debuffs: {}, misc_consumables: {},
-  duration: 180, iterations: 1, seed: 7, target_level_offset: 3, custom_rotation: pool[name], rotation_preset: name, fastMode: true, ...extra }); };
+  duration: 180, iterations: 1, seed: 7, target_level_offset: 3, custom_rotation: pool[name], rotation_preset: name, fastMode: true, melee_only: true, ...extra }); };
 
 console.log(`${'tank'.padEnd(20)}taken  wowsims   survival from +40 Agi, +40 Sta, +30 defense, +3% dodge, +500 armor (wowsims)`);
 for (const t of ref.tanks) {
