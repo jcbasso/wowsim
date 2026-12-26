@@ -836,6 +836,19 @@ def enchants(root, db):
 PROC_SCHOOL = {1: 'Physical', 2: 'Holy', 4: 'Fire', 8: 'Nature', 16: 'Frost', 32: 'Shadow', 64: 'Arcane'}
 
 
+# Chance-on-hit effects the database leaves out or gives no rate: item -> (spell, procs per minute). Rates from tools/database/overrides/weapon_procs.go
+# where it has one. "assumed": nobody has measured it. 172 measured rates in that file cluster at 1, 2 and 3: small effects 2, those of more than
+# 4.5 damage a level 1
+UNLISTED_PROCS = {
+    279876: (1309315, 2), 2000: (18091, 1), 6738: (16403, 1), 8224: (16403, 1), # Plaguefang and Archeus measured (EV-0153); Bleeding Crescent observed, Silithid Ripper shares its spell
+    5182: (18092, 0.5), 17704: (16407, 1.2), # Shiver Blade, Edge of Winter: vanilla rates
+    3854: (13439, 3), # Frost Tiger Blade, assumed: Winter's Bite has the same spell and 3 (EV-0186)
+    1387: (1312438, 1), 11603: (1320808, 1), 284667: (1316865, 1), # assumed, large: Ghoulfang, Vilerend Slicer, Flame Seared Sword
+    286537: (1320498, 2), 2263: (14119, 2), 5815: (20869, 2), 282551: (1314011, 2), 1986: (18090, 2), 9511: (13486, 2), 260186: (16784, 2), # assumed: Thunderstomp's Horn, Phytoblade, Glacial Stone, Golem Fist, Gutrender, Bloodletter Scalpel, Darkblade
+    18671: (13442, 2), 282632: (1314069, 2), 9423: (13533, 1), 9465: (1293005, 2), 11607: (15280, 2), # assumed: Baron Charr's Sceptre, Scalding Staff, The Jackhammer, Digmaster 5000, Dark Iron Sunderer
+}
+
+
 def item_effects(root, db, spells):
     """Equipment effects: damage procs, buff procs and on-use buffs. on: w = hits with that weapon, a = melee and ranged
     hits, m = melee hits, r = ranged hits, s = harmful spells, d = any attack or harmful spell, t = being hit. Rates: ppm or pct. What a row does: dmg = a hit,
@@ -1004,7 +1017,14 @@ def item_effects(root, db, spells):
                 rows.append(dict(on='s', name=spells[e]['name'], school=PROC_SCHOOL.get(spells[e]['school'], 'Arcane'), dmg=r4(hit['bp']), vary=r4(hit['var']), ppm=1.3))
         if rows:
             out[item['id']] = rows
-    return out
+    for item, (spell, ppm) in UNLISTED_PROCS.items():
+        assert not any(r.get('on') for r in out.get(item, [])), f'{item} has a rate now: drop it from UNLISTED_PROCS'
+        row = dict(on='w', **does(spells[spell]), ppm=ppm)
+        if 'armor' in row:
+            row['stacks'] = 1
+        out.setdefault(item, []).append(row)
+    out[10577] = [dict(use=1, dmg=r4(find(spells[13237], *HIT)['bp']), vary=0.3, name='Goblin Mortar', school='Fire', cd=600)]
+    return dict(sorted(out.items()))
 
 
 def main():

@@ -86,3 +86,8 @@ wowsims differs on purpose: demon melee crit (EV-0081), low-rank healing of pala
 - [x] Item list and gear comparison score an item by what it adds to the gear being worn (`getWornGearScorer`): hit cap, mana limit and set bonuses. The upgrade roadmap keeps plain scores, because the other slots change on the way.
 
 Left: bleeds and pets wowsims does not simulate keep the catalogue's value; on-use items keep theirs, averaged over their cooldown.
+
+### 10. Effects wowsims does not simulate
+
+- [x] Weapon procs and bleeds: 23 weapons had no effect in the simulator and an unproven score or none. They are in `UNLISTED_PROCS` in `sync_upstream_spells.py`; their scores and those of 18 more weapons come from this simulator, item against effect alone, corrected by how it compares with wowsims on 112 weapons both have (0.77 to 1.09). Rates marked "assumed" there are not measured
+- [ ] Summoned creatures: hound, peasants, whelp, Barkskin defender. Damage from real logs

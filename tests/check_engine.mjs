@@ -300,6 +300,23 @@ if (!isMainThread) {
       const legs = async (id) => (await best({ ...rotation('mage', 'fire', 60), gear: { legs: id }, iterations: 2 })).stats; const plus = await legs(278970); if (plus.healing !== 88) problems.push(`Legwraps of Gathering Flame give ${plus.healing} healing to someone who stands still, expected 88`);
       none(problems, 'item effects');
     }],
+    ['effects wowsims leaves out: procs, bleeds and summons deal damage here and score what that is worth', async () => {
+      // An item against a copy without its effect in this simulator, in attack power of the same fight, next to what the score gives it
+      const list = json('tests/upstream_levels.json'), of = (name, level) => list.find(c => c.name === name && c.level === level), byId = Object.fromEntries(Object.values(engine.catalog).flat().map(i => [i.id, i])), problems = [];
+      const cases = [['Glacial Stone', 5815, 'Arms Warrior', 32], ['Gutrender', 1986, 'Arms Warrior', 42], ['Darkblade', 260186, 'Retribution Paladin', 52], ['Vilerend Slicer', 11603, 'Fury Warrior', 52], ['Golem Fist', 282551, 'Combat Rogue', 42], ['The Jackhammer', 9423, 'Arms Warrior', 42]];
+      const copy = (id) => ({ ...byId[id], id: id + 5000000, summary: '', effects: null }), ap = { ...catalog.neck[1], id: 9930100, armor: 0, dps: 0, summary: '', effects: null, reqLvl: 1, itemReqLvl: 1, parsedStats: { AP: 100 } }, bare = { ...ap, id: 9930101, parsedStats: {} };
+      const lab = loadEngine([ap, bare, ...cases.map(c => copy(c[1]))]);
+      for (const [name, id, who, level] of cases) {
+        const c = of(who, level);
+        const pool = lab.generateCandidateRotationsForLevel(c.characterClass, c.spec, level), rot = Object.keys(pool)[0];
+        const dps = async (mainhand, neck) => (await lab.simulate({ ...base, characterClass: c.characterClass, characterRace: c.race, spec: c.spec, level, talents: c.talents, gear: { ...c.gear, mainhand, neck, ...(byId[id].is2H ? { offhand: 0 } : {}) }, duration: 120, iterations: 900, target_level_offset: 0, custom_rotation: pool[rot], rotation_preset: rot })).dps.avg;
+        const plain = await dps(id + 5000000, 9930101), worth = (await dps(id, 9930101) - plain) / ((await dps(id + 5000000, 9930100) - plain) / 100);
+        const per = engine.scoreItem({ ...ap, id: -1 }, 'neck', c) / 100, it = { ...byId[id], raceMask: null, factionRestriction: null, obtainSources: null, sourceLabel: '', armorType: '' }, score = (engine.scoreItem(it, 'mainhand', c) - engine.scoreItem({ ...it, id: -1, effects: null }, 'mainhand', c)) / per;
+        if (!(worth > 8)) problems.push(`${name}: its effect is worth ${worth.toFixed(0)} attack power in the fight`);
+        else if (!(score / worth > 0.55 && score / worth < 1.7)) problems.push(`${name}: scores ${score.toFixed(0)} attack power, the fight gives ${worth.toFixed(0)}`);
+      }
+      none(problems, 'effects');
+    }],
     ['bears use their own weights, and a low heal rank keeps part of its healing power', async () => {
       const problems = [], bear = { characterClass: 'druid', spec: 'feral_tank', race: 'nightelf', level: 60 };
       const worth = (stat) => engine.scoreItem({ ...catalog.neck[1], id: 9930001, armor: 0, dps: 0, parsedStats: { [stat]: 100 } }, 'neck', bear);
