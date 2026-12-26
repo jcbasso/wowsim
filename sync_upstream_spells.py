@@ -44,6 +44,7 @@ def load_upstream(root):
         powers = re.search(r'Powers: \[\]Power\{(.*)\}\}', body)
         powers = powers[1] if powers else ''
         attr8 = re.search(r'Attr: \[17\]uint32\{[^}]*\b8: (0x[0-9a-f]+)', head)
+        attr2 = re.search(r'Attr: \[17\]uint32\{[^}]*\b2: (0x[0-9a-f]+)', head)
         spells[int(m[1])] = dict(
             id=int(m[1]), lvl=int(num(head, 'SpellLevel')), cast=num(head, 'CastTimeMs') / 1000,
             dur=num(head, 'DurationMs') / 1000, gcd=num(head, 'GCDMs') / 1000,
@@ -51,7 +52,7 @@ def load_upstream(root):
             power=int(num(powers, 'Type')), cost=num(powers, 'Cost'), pct=num(powers, 'CostPct'),
             threat=num(head, 'FlatThreat'), school=int(num(head, 'School')), chance=num(head, 'ProcChance'), icd=num(head, 'ICDMs') / 1000,
             flags=int((re.search(r'ProcFlags: \[2\]uint32\{0: (0x[0-9a-f]+)', head) or ['', '0'])[1], 16), name=m[2],
-            tick_crit=bool(attr8 and int(attr8[1], 16) & 0x200), effects=effects,
+            tick_crit=bool(attr8 and int(attr8[1], 16) & 0x200), cant_crit=bool(attr2 and int(attr2[1], 16) & 0x20000000), effects=effects,
             refs=[int(x) for x in (re.search(r'RefIDs: \[\]int32\{([^}]*)\}', head) or ['', ''])[1].split(',') if x.strip()])
     # Ranks that only a book teaches. The books are not in the game yet, and upstream's rotations do without them
     books = open(os.path.join(root, 'sim/core/spelldata/book_ranks.go'), encoding='utf8').read()
@@ -70,7 +71,7 @@ MAP = {
     'warrior': '''mortal_strike MortalStrike weapon|bloodthirst Bloodthirst direct|shield_slam ShieldSlam direct
         execute Execute execute|slam Slam weapon|overpower Overpower weapon|heroic_strike HeroicStrike weapon
         rend Rend dot|whirlwind Whirlwind weapon|revenge Revenge direct|sunder_armor SunderArmor armor
-        spearing_strike SpearingStrike weapon''',
+        spearing_strike SpearingStrike weapon|cleave Cleave weapon|thunder_clap ThunderClap direct''',
     'shaman': '''earth_shock EarthShock direct|flame_shock FlameShock both|frost_shock FrostShock direct
         chain_lightning ChainLightning direct|lightning_bolt LightningBolt direct|stormstrike Stormstrike weapon
         searing_totem SearingTotem searing|fire_nova_totem FireNova firenova|magma_totem MagmaTotem magma
@@ -87,15 +88,19 @@ MAP = {
         rupture Rupture dot|blade_flurry BladeFlurry util|eviscerate Eviscerate direct|slice_and_dice SliceAndDice haste''',
     'mage': '''frostbolt Frostbolt direct|fireball Fireball both|fire_blast FireBlast direct|scorch Scorch direct
         cone_of_cold ConeOfCold direct|pyroblast Pyroblast both|arcane_missiles ArcaneMissiles missiles
-        arcane_blast ArcaneBlast direct|arcane_wrath ArcaneWrath direct|ice_lance IceLance direct''',
+        arcane_blast ArcaneBlast direct|arcane_wrath ArcaneWrath direct|ice_lance IceLance direct
+        arcane_explosion ArcaneExplosion direct|blast_wave BlastWave direct|blizzard Blizzard ground|flamestrike Flamestrike bothground''',
     'hunter': '''aimed_shot AimedShot weapon|multi_shot MultiShot weapon|rapid_fire RapidFire haste
-        arcane_shot ArcaneShot direct|serpent_sting SerpentSting dot|sniper_shot SniperShot weapon''',
+        arcane_shot ArcaneShot direct|serpent_sting SerpentSting dot|sniper_shot SniperShot weapon
+        volley Volley ground|explosive_trap ExplosiveTrap trap''',
     'warlock': '''shadow_bolt ShadowBolt direct|corruption Corruption dot|curse_of_agony BaneOfAgony dot
         immolate Immolate both|shadowburn Shadowburn direct|siphon_life SiphonLife dot|conflagrate Conflagrate direct
         incinerate Incinerate direct|bane_of_doom BaneOfDoom dot|wrack Wrack dot
-        searing_pain SearingPain direct|curse_of_the_elements CurseOfTheElements taken''',
+        searing_pain SearingPain direct|curse_of_the_elements CurseOfTheElements taken
+        rain_of_fire RainOfFire ground|hellfire Hellfire ground''',
     'priest': '''shadow_word_pain ShadowWordPain dot|mind_blast MindBlast direct|mind_flay MindFlay dot
-        devouring_plague DevouringPlague dot|smite Smite direct|shadow_word_death ShadowWordDeath direct''',
+        devouring_plague DevouringPlague dot|smite Smite direct|shadow_word_death ShadowWordDeath direct
+        holy_nova HolyNova direct''',
     'paladin': '''seal_of_command SealOfCommand util|consecration Consecration consecration|judgement Judgement judgement
         hammer_of_wrath HammerOfWrath direct|holy_shield HolyShield holyshield
         holy_strike HolyStrike weapon|seal_of_fury SealOfFury sealfury
@@ -103,12 +108,13 @@ MAP = {
     'druid': '''maul Maul weapon|swipe Swipe direct|faerie_fire_feral FaerieFire armor|demoralizing_roar DemoralizingRoar util
         enrage Enrage util|claw Claw weapon|shred Shred weapon|rake Rake both|rip Rip dot
         ferocious_bite FerociousBite bite|moonfire Moonfire both|starfire Starfire direct|wrath Wrath direct
-        insect_swarm InsectSwarm dot|lacerate Lacerate dot|primal_bite PrimalBite weapon''',
+        insect_swarm InsectSwarm dot|lacerate Lacerate dot|primal_bite PrimalBite weapon
+        hurricane Hurricane ground''',
 }
 # Talent abilities whose data row states no useful level
 LEVEL = {'spearing_strike': 25, 'stormstrike': 25, 'blade_flurry': 30}
 # Attack power shares that upstream keeps in code rather than in the spell data (per combo point for Eviscerate)
-CODE_AP = {'arcane_shot': {'ap': 0.105}, 'serpent_sting': {'tickAp': 0.05}, 'eviscerate': {'ap': 0.0323}}
+CODE_AP = {'arcane_shot': {'ap': 0.105}, 'serpent_sting': {'tickAp': 0.05}, 'eviscerate': {'ap': 0.0323}, 'explosive_trap': {'ap': 0.10}}
 
 
 def r4(x):
@@ -238,11 +244,33 @@ def build(key, cls, ladder, shape, spells, ladders):
             row['mp2Gain'] = r4(find(by_level('ManaSpringTotemTriggered', s['lvl'], 'PERIODIC_ENERGIZE'), 'PERIODIC_ENERGIZE')['bp'])
         elif shape == 'fttotem':
             row['perSpeed'] = r4(find(by_level('FlametongueTotemTriggered', s['lvl'], 'DUMMY'), 'DUMMY')['bp'] / 100)
+        elif shape in ('ground', 'bothground', 'trap'):  # an area whose every tick is a spell of its own
+            if shape == 'bothground':
+                add_direct(row, hit)
+            if shape == 'trap':
+                add_direct(row, find(spells[s['refs'][0]], *HIT))
+                wave = spells[s['refs'][1]]
+                every, dur = find(wave, *TICK)['every'], wave['dur']
+            else:
+                name = cls + '.' + ladder + 'Triggered'
+                wave = spells[ladders[name][n - 1] if name in ladders else s['refs'][0]]
+                every, dur = find(s, 'PERIODIC_DUMMY', 'PERIODIC_TRIGGER_SPELL')['every'], s['dur']
+            t = find(wave, *HIT, *TICK)
+            row.update(tick=r4(t['bp']), tickEvery=r4(every), dur=r4(dur))
+            if t['sp']:
+                row['tickSp'] = r4(t['sp'])
+            if key == 'volley':
+                row['tickAp'] = r4(s['effects'][0]['sp'])
+            if not wave['cant_crit'] and (shape != 'trap' or wave['tick_crit']):
+                row['tickCrit'] = True
+            if t['ppl']:
+                row.setdefault('grow', {})['tick'] = r4(t['ppl'])
+                row['growFrom'], row['growTo'] = t['frm'], t['to']
         elif shape == 'consecration':
             t = linked('ConsecrationTriggered')[n - 1]
             a, b = t['effects'][:2]  # the second effect lands on marked targets, which includes the main target
             # Each tick is a direct damage spell of its own, so it crits without the "periodic can crit" flag
-            row.update(tick=r4(a['bp'] + b['bp']), tickSp=r4(a['sp'] + b['sp']), tickEvery=1, dur=r4(s['dur']), tickCrit=True)
+            row.update(tick=r4(a['bp'] + b['bp']), tickSp=r4(a['sp'] + b['sp']), tickEvery=1, dur=r4(s['dur']), tickCrit=True, tickFar=r4(a['bp']), tickFarSp=r4(a['sp']))
         elif shape == 'holyshield':
             e = max((x for x in s['effects'] if x['sp'] or x['bp'] > 40), key=lambda x: x['bp'])
             row.update(blockDmg=r4(e['bp']), sp=r4(e['sp']), dur=r4(s['dur']))
@@ -341,7 +369,7 @@ HEALS = {
 STANCE_THREAT = {'defensive': (7376, 127), 'battle': (7381, 127), 'bear': (21178, 127), 'righteousFury': (25780, 127), 'righteousFuryHoly': (25780, 2)}
 # Damage that comes from a triggered spell carries that spell's class flags, not the button's
 TRIGGERED = {'searing_totem': 'SearingTotemTriggered', 'magma_totem': 'MagmaTotemTriggered', 'fire_nova_totem': 'FireNovaTriggered',
-             'lightning_shield': 'LightningShieldTriggered', 'consecration': 'ConsecrationTriggered', 'arcane_missiles': 'ArcaneMissilesTriggered'}
+             'lightning_shield': 'LightningShieldTriggered', 'consecration': 'ConsecrationTriggered', 'blizzard': 'BlizzardTriggered', 'arcane_missiles': 'ArcaneMissilesTriggered'}
 
 
 def talents(root, ladders):

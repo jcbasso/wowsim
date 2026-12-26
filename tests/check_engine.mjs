@@ -570,6 +570,33 @@ if (!isMainThread) {
       const pooled = casts(await mage([step(SINISTER, when(cmp('energy', '>=', 200)))], cls), 'Sinister Strike'); if (pooled) problems.push('energy');
       none(problems, 'conditions without effect');
     }],
+    ['several enemies: area spells hit each of them as hard and as often as in wowsims, adds come and go', async () => {
+      const { items, cases } = json('tests/upstream_level60.json'), lab = loadEngine(items), problems = [];
+      const run = (name, steps, extra = {}) => { const c = cases.find(x => x.name === name); return lab.simulate({ characterClass: c.characterClass, characterRace: c.race, spec: c.spec, level: 60, talents: c.talents, gear: c.gear, enchants: c.enchants, no_poison: true, buffs: {}, misc_consumables: {}, imbue: 'None',
+        duration: 60, iterations: 150, seed: 3, target_level_offset: 3, rotation_preset: 'x', custom_rotation: steps.map(s => ({ condition: 'on_cd', enabled: true, actionType: 'cast', ...(typeof s === 'number' ? { spellId: s } : s) })), ...extra }); };
+      const part = (r, name) => { const a = r.actions.find(x => x.name.startsWith(name)) || { damage_per_sim: 0, casts_per_sim: 0, hits_per_sim: 0 }; return { dmg: a.damage_per_sim, casts: a.casts_per_sim, hits: a.hits_per_sim }; };
+      // Average hit on four boss-level enemies in wowsims (the Frost Mage with Ice Barrier up), how many it reaches, and whether the cast itself counts as a hit here
+      for (const [who, id, name, size, reach, ground] of [['Elemental Shaman', 421, 'Chain Lightning', 920, 3], ['Arcane Mage', 10202, 'Arcane Explosion', 416, 4], ['Frost Mage', 120, 'Cone of Cold', 913, 4], ['Frost Mage', 10187, 'Blizzard', 239, 4, 1], ['Destruction Warlock', 11678, 'Rain of Fire', 329, 4, 1],
+        ['Destruction Warlock', 11684, 'Hellfire', 252, 4, 1], ['Balance Druid', 17402, 'Hurricane', 236, 4, 1], ['Marksmanship Hunter', 14295, 'Volley', 248, 4, 1], ['Arms Warrior', 11581, 'Thunder Clap', 95, 4], ['Feral Bear Druid', 9908, 'Swipe', 109, 3], ['Protection Paladin', 20924, 'Consecration', 44, 4, 1]]) {
+        const long = { duration: 180, iterations: 80 }, [four, one] = [part(await run(who, [id], { ...long, num_targets: 4 }), name), part(await run(who, [id], long), name)], perHit = four.dmg / (four.hits - (ground ? four.casts : 0));
+        if (!(Math.abs(perHit / size - 1) < 0.08)) problems.push(`${name} hits for ${perHit.toFixed(0)}, ${size} in wowsims`);
+        const times = (four.dmg / four.casts) / (one.dmg / one.casts), full = name === 'Chain Lightning' ? 1 + 0.7 + 0.49 : name === 'Consecration' ? 4 : reach;
+        if (!(Math.abs(times / full - 1) < 0.08)) problems.push(`${name} does ${times.toFixed(2)} times its damage on four enemies, not ${full}`);
+      }
+      const dps = async (who, steps, extra) => (await run(who, steps, extra)).dps.avg, boom = [10202];
+      const plain = await dps('Arcane Mage', boom), there = await dps('Arcane Mage', boom, { enemies: [{ count: 2 }] }), half = await dps('Arcane Mage', boom, { duration: 40, enemies: [{ from: 10, life: 10, gap: 10 }] }), alone = await dps('Arcane Mage', boom, { duration: 40 });
+      if (!(Math.abs(there / plain - 3) < 0.15)) problems.push(`two more enemies: ${(there / plain).toFixed(2)} times the DPS`);
+      if (!(half > alone * 1.3 && half < alone * 1.7)) problems.push(`an enemy that is there half the time: ${(half / alone).toFixed(2)} times the DPS`);
+      const soft = await dps('Arms Warrior', [1680], { enemies: [{ armor: 0 }] }), hard = await dps('Arms Warrior', [1680], { enemies: [{ armor: 9000 }] }); if (!(soft > hard * 1.1)) problems.push('the armor of the other enemy does not matter');
+      const guard = { op: 'compare', metric: 'target_count', cmp: '>=', val: 2 }, wait = part(await run('Arcane Mage', [{ spellId: 10202, condTree: guard }], { duration: 40, enemies: [{ from: 20 }] }), 'Arcane Explosion').casts;
+      if (!(wait > 0 && wait <= 14)) problems.push(`Arcane Explosion with two enemies or more: ${wait} casts in the 20 seconds they are there`);
+      const pain = async (enemies) => part(await run('Shadow Priest', [{ spellId: 10894, condition: 'dot_not_active', actionType: 'multidot', maxDots: 3 }], { enemies }), 'Shadow Word: Pain').dmg;
+      const [p1, p3, dies] = [await pain([]), await pain([{ count: 4 }]), await pain([{ count: 2, life: 9 }])]; if (!(Math.abs(p3 / p1 - 3) < 0.25)) problems.push(`a DoT on up to three enemies does ${(p3 / p1).toFixed(2)} times the damage`); if (!(dies < p3 * 0.6)) problems.push('a DoT outlives its enemy');
+      const flurry = await run('Combat Rogue', [13877, 11294], { num_targets: 2 }), sweep = await run('Arms Warrior', [1680], { num_targets: 2 }); if (!(part(flurry, 'Blade Flurry').dmg > 0)) problems.push('Blade Flurry does not hit a second enemy'); if (!(part(sweep, 'Sweeping Strikes').dmg > 0)) problems.push('Sweeping Strikes does nothing');
+      const cleave = part(await run('Fury Warrior', [20569], { num_targets: 3 }), 'Cleave'); if (!(cleave.hits > cleave.casts * 1.5 && cleave.hits <= cleave.casts * 2)) problems.push(`Cleave: ${cleave.hits} hits in ${cleave.casts} swings`);
+      const execute = async (execute_pct) => part(await run('Arms Warrior', [5308], { execute_pct }), 'Execute').casts, [none0, some, all] = [await execute(0), await execute(20), await execute(100)]; if (!(none0 === 0 && some > 0 && all > some * 2)) problems.push(`Execute by time below 20% health: ${none0}, ${some}, ${all} casts`);
+      none(problems, 'fights with several enemies');
+    }],
     ['every combat stat and an off-hand weapon raise DPS', async () => {
       // Made-up trinkets with a lot of one stat, so that a stat the simulator ignores stands out. Two are worn, against a
       // boss 3 levels higher. Percentages stay within what real items have: the simulator reads crit and hit from 5 up as ratings.

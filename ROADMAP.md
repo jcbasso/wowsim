@@ -115,9 +115,12 @@ Compared on 26 December 2026 with wowsims `9cb908d`. In order of how much they c
 - [x] Rotation: casts before the pull, waits, sequences, and conditions on energy, mana, cooldowns, time, DoT and effect time left, target below
   20% and moving. A condition can name a variable; until now the variables did nothing. The spell effects a condition can ask for are the
   class's own (`AURA_CLASS`, `AURA_KEYS`).
-- [ ] Targets: enemies set one by one (level, type, armor, damage, swing speed), adds that come and go, execute phase length, and presets for
-  Onyxia and Umbrinoth.
+- [x] Targets: groups of extra enemies with their own number, level, armor and times to arrive, die and return, the length of the phase below
+  20% health, and presets for adds, Onyxia and Umbrinoth. Until now only Swipe hit a second enemy. New: twelve area spells, Cleave, Sweeping
+  Strikes, Blade Flurry's second target, DoTs on several enemies, and an automatic rotation that uses them. Hit sizes on four enemies agree with
+  wowsims within 8% for eleven spells. Cooldowns of spells with a cast time now start when the cast ends. The extra enemies do not hit a tank yet: next item.
 - [ ] Tanks: chance of death, burst damage window, health curve, incoming healing, and one simulated death as a log.
+- [ ] Retribution loses 11% of its DPS in wowsims when it moves 14 yards every 10 seconds and almost nothing here: find out why.
 - [ ] Class settings: hunter pet family and pet uptime, warlock soul shards, warrior starting rage and shout choice, cooldown timings chosen by hand.
 - [ ] Missing buffs and debuffs: resistance auras and totems, Furious Howl, Insect Swarm, Scorpid Sting, Curse of Weakness, Atiesh, Stoneskin,
   Concentration Aura, Blessing of Salvation, more than one Innervate or Power Infusion. First check each against `buffs_data.json`.

@@ -237,6 +237,18 @@ const features = [
     await click(`[onclick="wsAplResetToDefault()"]`); await settle(p); must(!(await flat()).some(s => s.prepull || s.type === 'wait'), 'reset left them in');
     await click('[data-apl-tab="groups"]');
   }],
+  ['several enemies: presets fill them in, each can be changed, and the picked rotation uses area spells', async () => {
+    const p = main; await tab(p, 'buffs');
+    const sent = () => p.run(`(({ enemies, execute_pct }) => ({ enemies, execute_pct }))(buildSimRequest())`), rows = () => p.run(`document.querySelectorAll('.ws-enemy-row').length`);
+    await choose(p, 'ws-enc-preset', 'aoe_5'); await settle(p);
+    let s = await sent(); must(s.enemies.length === 1 && s.enemies[0].count === 4, `the pack is ${JSON.stringify(s.enemies)}`); must(await rows() === 1, 'the pack is not shown');
+    await choose(p, 'ws-enemy-count-0', 2); await choose(p, 'ws-enemy-armor-0', 1500); await choose(p, 'ws-enemy-life-0', 20); await choose(p, 'ws-enc-execute', 35); await settle(p);
+    s = await sent(); must(s.enemies[0].count === 2 && s.enemies[0].armor === 1500 && s.enemies[0].life === 20 && s.execute_pct === 35, `the changes did not arrive: ${JSON.stringify(s)}`);
+    await p.click('[onclick="wsAddEnemy()"]'); await settle(p); must(await rows() === 2, 'no second group'); await p.run(`document.querySelector('.ws-enemy-row button').click()`); await settle(p); must(await rows() === 1, 'the group was not removed');
+    must(await p.run(`document.documentElement.scrollWidth <= document.documentElement.clientWidth`), 'the settings are wider than the page');
+    await choose(p, 'ws-enc-preset', 'umbrinoth'); await settle(p); must(await rows() >= 3, 'Umbrinoth has no portal waves'); must(await p.run(`document.getElementById('ws-enc-target-lvl').value`) === '3', 'Umbrinoth is not a boss');
+    await choose(p, 'ws-enc-execute', 20); await choose(p, 'ws-enc-mobtype', 'none'); await choose(p, 'ws-enc-preset', 'st_static'); await settle(p); must(await rows() === 0 && !(await sent()).enemies.length, 'the enemies stayed');
+  }],
   ['upgrade roadmap lists upgrades by level and by slot', async () => {
     const p = main; await choose(p, 'cfg-level', 30); await settle(p); await tab(p, 'gear'); await p.click('#btn-gear-subview-roadmap'); await sleep(300);
     const size = () => p.run(`document.getElementById('roadmap-list-body').innerText.length`);
