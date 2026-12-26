@@ -140,6 +140,15 @@ const features = [
     await p.click('#pd-slot-mainhand .ws-slot-clear-btn'); await settle(p); const bare = await dps(p); must(bare < full * 0.8, `without a weapon the DPS shows ${bare}, with one ${full}`);
     await autoBuild(p); const again = await dps(p); await tab(p, 'talents'); await p.click(`[onclick^="resetAllTalents"]`); await settle(p); must(await dps(p) < again, 'removing all talents did not lower the DPS'); await tab(p, 'gear');
   }],
+  ['the item list agrees with Auto-Build: what it put on is at the top of its list', async () => {
+    // A single score used to count hit above the cap and forget set bonuses: a Frost Mage's best shoulders were 15th in their list
+    const p = main; await choose(p, 'cfg-active-class', 'mage'); await choose(p, 'cfg-level', 60); await settle(p);
+    await p.run(`(() => { const s = document.getElementById('tal-strategy-select'); s.value = 'frost'; s.dispatchEvent(new Event('change', { bubbles: true })); })()`); await settle(p); await p.run('autoEquipLevelingBiS()'); await settle(p);
+    const low = JSON.parse(await p.run(`JSON.stringify(['head', 'neck', 'shoulders', 'back', 'wrist', 'waist', 'legs', 'feet'].map(slot => { activeSlotPicking = slot; modalSourceFilter = 'all'; document.getElementById('modal-search-input').value = ''; renderModalItems();
+      const rows = [...document.querySelectorAll('#modal-items-container .picker-item-row')].slice(1), name = catalog[slot].find(i => i.id === currentGear[slot]).name; activeSlotPicking = null;
+      return [slot, name, rows.findIndex(r => r.innerText.includes(name)) + 1]; }).filter(x => x[2] < 1 || x[2] > 2))`));
+    must(!low.length, low.map(x => `${x[0]}: ${x[1]} is number ${x[2]}`).join(', '));
+  }],
   ['enchants: auto-enchant and the enchant picker', async () => {
     const p = main; await autoBuild(p);
     await p.click(`[onclick^="autoEnchantAllSlots"]`); await settle(p);

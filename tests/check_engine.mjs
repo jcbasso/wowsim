@@ -278,6 +278,28 @@ if (!isMainThread) {
       if (offered.length) problems.push(`a Hunter is offered thrown weapons, which Auto Shot cannot use: ${offered.slice(0, 3).map(i => i.name)}`); if (!ranged.some(i => i.subclass === 2 && lab.scoreItem(i, 'relic', hunts) > 0)) problems.push('a Hunter is offered no bow');
       none(problems, 'rules');
     }],
+    ['item effects score what they are worth in wowsims, from level 12 to 60', async () => {
+      const ref = json('tests/upstream_item_effects.json'), chars = {}, problems = [], byId = Object.fromEntries(Object.values(engine.catalog).flat().map(i => [i.id, i])); let sum = 0, n = 0;
+      for (const c of [...json('tests/upstream_levels.json'), ...json('tests/upstream_roles.json').healers]) chars[c.name] = c;
+      const open = { raceMask: null, factionRestriction: null, armorType: '', obtainSources: null, craftedProfession: null, requiredProfessionName: null, sourceLabel: '', reqLvl: 1, itemReqLvl: 1, classAllowlist: null };
+      const effect = (id, slot, c, stat) => { const it = { ...byId[id], ...open }, relic = it.invType === 28, one = engine.scoreItem({ id: -1, slot: 'trinket', invType: 12, itemClass: 4, summary: '', reqLvl: 1, parsedStats: { [stat]: 100 } }, 'trinket1', c) / 100;
+        return (engine.scoreItem(it, slot, c) - (relic ? 0 : engine.scoreItem({ ...it, id: -1, effects: null }, slot, c))) / one; };
+      for (const who in ref.levels) { const [name, level] = who.split('|'), c = { ...chars[name], level: Number(level) }, caster = ['mage', 'warlock', 'priest'].includes(c.characterClass) || /Balance|Elemental/.test(name);
+        for (const [id, slot, want] of ref.levels[who]) { if (byId[id].invType === 28) continue; const gap = (effect(id, slot, c, caster ? 'SP' : c.characterClass === 'hunter' ? 'RAP' : 'AP') - want) * ref.unit[who]; sum += Math.abs(gap); n++;
+          if (Math.abs(gap) > 3.5) problems.push(`${byId[id].name} for ${who}: ${gap.toFixed(1)}% of DPS from what wowsims measures`); } }
+      // A proc of fixed damage is worth fewer points at 60 than where the item drops: Dragon's Call 182 attack power at 52, 81 at 60
+      for (const name in ref.at60) { const c = { ...json('tests/upstream_level60.json').cases.find(c => c.name === name), level: 60 }, caster = ['mage', 'warlock', 'priest'].includes(c.characterClass) || /Balance|Elemental/.test(name);
+        for (const [id, slot, want, unit] of ref.at60[name]) { if (byId[id].invType === 28) continue; const gap = (effect(id, slot, c, caster ? 'SP' : c.characterClass === 'hunter' ? 'RAP' : 'AP') - want) * unit; if (Math.abs(gap) > 1.5) problems.push(`${byId[id].name} for ${name} at 60: ${gap.toFixed(1)}% of DPS from what wowsims measures`); } }
+      if (sum / n > 0.6) problems.push(`the average effect is ${(sum / n).toFixed(2)}% of DPS off`);
+      for (const name in ref.healers) for (const [id, slot, want] of ref.healers[name]) { if (byId[id].invType === 28) continue; const got = effect(id, slot, { ...chars[name], level: 60 }, 'Healing'); if (Math.abs(got - want) > 8) problems.push(`${byId[id].name} for ${name}: ${got.toFixed(0)} healing power, wowsims ${want}`); }
+      // Tanks: armor and dodge from effects count, and less threat costs
+      for (const [id, slot, name, cls, spec, sign] of [[13243, 'offhand', 'Protection Warrior', 'warrior', 'protection', 1], [19287, 'trinket1', 'Bear', 'druid', 'feral_tank', 1], [278299, 'chest', 'Protection Warrior', 'warrior', 'protection', -1]]) {
+        const got = effect(id, slot, { characterClass: cls, spec, race: 'human', level: 60 }, 'AP'); if (!(got * sign > 15)) problems.push(`${byId[id].name} for ${name}: the effect scores ${got.toFixed(0)} attack power`); }
+      const robe = async (chest) => (await best({ ...rotation('warrior', 'protection', 60), tank_role: 'main_tank', gear: { chest }, iterations: 2 })); const veil = await robe(278299), bare = await robe(0);
+      const perDamage = (r) => r.tank.tps / r.dps.avg; if (!(Math.abs(perDamage(veil) / perDamage(bare) - 0.96) < 0.015)) problems.push(`Robe of Veiled Stars: ${(100 * perDamage(veil) / perDamage(bare)).toFixed(1)}% of the threat, expected 96%`);
+      const legs = async (id) => (await best({ ...rotation('mage', 'fire', 60), gear: { legs: id }, iterations: 2 })).stats; const plus = await legs(278970); if (plus.healing !== 88) problems.push(`Legwraps of Gathering Flame give ${plus.healing} healing to someone who stands still, expected 88`);
+      none(problems, 'item effects');
+    }],
     ['bears use their own weights, and a low heal rank keeps part of its healing power', async () => {
       const problems = [], bear = { characterClass: 'druid', spec: 'feral_tank', race: 'nightelf', level: 60 };
       const worth = (stat) => engine.scoreItem({ ...catalog.neck[1], id: 9930001, armor: 0, dps: 0, parsedStats: { [stat]: 100 } }, 'neck', bear);

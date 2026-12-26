@@ -78,3 +78,11 @@ wowsims differs on purpose: demon melee crit (EV-0081), low-rank healing of pala
 - [x] Healer gear picks, tested again with potions, Innervate and Mana Tide: weights measured anew give the same druid set, and sets within about 1% for paladins and shamans, both ways. Discipline gains in fights over 3 minutes and loses in shorter ones. Holy Priest would gain 1 to 3% here in raid fights, but in wowsims 1% with raid buffs against a loss of 2.6% alone. The weights stay.
 - [x] Dungeon damage at 41 to 50: no public Warcraft Logs report exists for Alcaz Prison, The Drowned City or Krol'dok Stronghold (25 December 2026), and the old dungeons of that range are nearly all retail runs. The numbers stay drawn between the measured levels 40 and 52 to 60. Look again when more people level.
 - [x] Shaman tanks and Restoration Druids against real logs. No Shaman among 130 raid tanks; eight in low-level dungeons (levels 13 to 37) miss and dodge as here (miss 5.2 and 5.0%, dodge 10.2 and 8.4%), and what armor lets through scatters around the site's value. Too few to change anything, and logs do not show threat. 22 raid druids heal for 471 a second in the middle and 628 in the best quarter; the site's mix gives 569 to 686 with raid buffs, with the same heals and Bloom at 100% of Spirit.
+
+### 9. Item values the last round did not cover
+
+- [x] Item effects below level 55, against the levelled wowsims characters: each item against the same item without its effect. About 70 items were off or had no value (Ironforge Greathammer, Duskbringer, Dragon's Call, Cursed Murloc Eye). A proc of fixed damage is worth fewer points at 60, so values can fade (`at60`, `from`). New sets at levels 12 to 57 do 2.3% more in wowsims where they changed.
+- [x] Item effects for tanks and healers at 60: threat-reducing pieces now cost tanks threat, armor, dodge and block from effects count, Legwraps of Gathering Flame give their doubled bonus.
+- [x] Item list and gear comparison score an item by what it adds to the gear being worn (`getWornGearScorer`): hit cap, mana limit and set bonuses. The upgrade roadmap keeps plain scores, because the other slots change on the way.
+
+Left: bleeds and pets wowsims does not simulate keep the catalogue's value; on-use items keep theirs, averaged over their cooldown.

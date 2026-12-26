@@ -987,6 +987,12 @@ def item_effects(root, db, spells):
         if item['id'] == 280573: # Right Tusk of Umbrinoth: Shadowflame, only against Demons (EV-0337)
             for r in rows:
                 r.update(school='Shadow', mobs=['demon'])
+        for e in item.get('itemEffects', []): # Equip: more or less threat from everything
+            m = re.match(r'(Increase|Decrease) Threat All 0(\d)', e.get('buffName', ''))
+            if m:
+                rows.append(dict(always=1, threat=int(m[2]) * (1 if m[1] == 'Increase' else -1)))
+        if item['id'] == 278970: # Legwraps of Gathering Flame: the bonus counts twice after standing still for 5 sec
+            rows.append(dict(always=1, stats=dict(SpellDmg=15, Healing=44)))
         if item['id'] == 278501: # Blackthorne Boots: more crit once the target's health is below a mark
             e = find(spells[1306900], 'MOD_CRIT_CHANCE_VERSUS_TARGET_HEALTH')
             rows.append(dict(below=25, stats=dict(Crit=r4(e['bp']))))

@@ -53,7 +53,7 @@ export function loadEngine(extraItems = []) {
       if (m.setups?.shield?.brackets) out.shield = rows(m.setups.shield.brackets, cls, spec, true);
       for (const p in m.priorities || {}) (out.priorities ||= {})[p] = rows(m.priorities[p].brackets, cls, spec, false);
     }
-    const stats = (row) => { const out = {}; for (const [ek, ev] of Object.entries(row)) { const key = SUFFIX_STAT_KEY_MAP[ek]?.[0] || { critPct: 'Crit', hitPct: 'Hit', hastePct: 'Haste' }[ek]; if (key && typeof ev === 'number') out[key] = ev; } if (row.offHand) out.offHand = stats(row.offHand); return out; };
+    const stats = (row) => { const out = {}; for (const [ek, ev] of Object.entries(row)) { const key = SUFFIX_STAT_KEY_MAP[ek]?.[0] || EFFECT_STAT_KEYS[ek]; if (key && typeof ev === 'number') out[key] = ev; } if (row.at60 !== undefined) { out.at60 = row.at60; out.from = row.from; } if (row.offHand) out.offHand = stats(row.offHand); return out; };
     const add = (id, table, scale) => { for (const [cls, specs] of Object.entries(table || {})) if (specs && typeof specs === 'object') for (const [spec, row] of Object.entries(specs)) {
       const to = (effects[id] ||= {})[cls] ||= {}; if (to[spec] || !row) continue; const st = stats(row); if (Object.keys(st).length) { to[spec] = st; if (scale) st.scale = scale; } } };
     for (const it of all) {

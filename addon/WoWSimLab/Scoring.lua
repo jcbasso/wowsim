@@ -510,9 +510,11 @@ local function EffectStats(parsed, setDef, level, inOffhand)
     local scales = row.scale and data.effectScales and data.effectScales[row.scale]
     local scale = scales and (scales[math.max(1, math.min(#scales, level))] or 1) or 1
     if inOffhand and row.offHand then row = row.offHand end
+    -- Fixed damage is worth less as the character grows: evenly down to the share left at 60
+    if row.at60 then scale = scale * (1 + (row.at60 - 1) * math.max(0, math.min(1, (level - row.from) / (60 - row.from)))) end
     local out = {}
     for k, v in pairs(row) do
-        if type(v) == "number" then out[k] = v * scale end
+        if type(v) == "number" and k ~= "at60" and k ~= "from" then out[k] = v * scale end
     end
     return out
 end
