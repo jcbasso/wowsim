@@ -103,3 +103,27 @@ Left: measure the assumed proc rates when more people wear those weapons. Blade 
 - [x] Random-stats items ("of the Bear") always counted as the best version for the spec. Each one now has a menu for its version
   (`itemSuffixes`), an import reads the owned versions from the item names, and caster versions of a weapon hit less hard in the simulator.
   One version per item: with two different copies, the worn one counts.
+
+### 12. Features wowsims has and this site does not
+
+Compared on 26 December 2026 with wowsims `9cb908d`. In order of how much they change results or decisions.
+
+- [x] Movement: it only paused melee swings, so casters and hunters lost nothing. Now a move waits for the cast under way, then stops casts,
+  channels and auto shots; instants and swings go on. Against wowsims with 14 yards every 10 seconds most specs lose the same within 3%.
+  Marksmanship and Arcane lose about 5 to 7% more here, because their rotations do not save instants for the move. wowsims still lets a channel
+  start on the move (its channels have cast time 0), so Affliction and Shadow lose nothing there; its own comment says only instants are possible.
+- [ ] Rotation: preparing before the pull (precast, prepotion), waiting on purpose, more conditions (energy, health %, cooldown ready, time
+  passed, is moving, buff time left), sequences, and a rotation per move phase.
+- [ ] Targets: enemies set one by one (level, type, armor, damage, swing speed), adds that come and go, execute phase length, and presets for
+  Onyxia and Umbrinoth.
+- [ ] Tanks: chance of death, burst damage window, health curve, incoming healing, and one simulated death as a log.
+- [ ] Class settings: hunter pet family and pet uptime, warlock soul shards, warrior starting rage and shout choice, cooldown timings chosen by hand.
+- [ ] Missing buffs and debuffs: resistance auras and totems, Furious Howl, Insect Swarm, Scorpid Sting, Curse of Weakness, Atiesh, Stoneskin,
+  Concentration Aura, Blessing of Salvation, more than one Innervate or Power Infusion. First check each against `buffs_data.json`.
+- [ ] Batch simulation: every combination of chosen items simulated instead of scored, gain per boss drop, CSV.
+- [ ] Runs until a chosen precision instead of a fixed number of fights. Season (the menu is there but off).
+- [ ] Import and export: Wowhead gear planner, SixtyUpgrades, Pawn, a link that holds the whole setup.
+- [?] Translations and the text form of rotations (SimL import): a lot of work that changes no result.
+
+This site has and wowsims does not: levels 1 to 59, levelling gear lists and the upgrade roadmap, dungeon enemies from real logs, a druid
+healer, the mix of heals, the in-game addon's advice.

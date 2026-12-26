@@ -6993,7 +6993,8 @@
                   <input type="checkbox" id="ws-enc-water" onchange="onSettingChanged()">
                 </label>
 
-                <div class="ws-sub-label" style="margin-top:8px;">Movement Options</div>
+                <div class="ws-sub-label" style="margin-top:8px;">Movement</div>
+                <p style="margin:0 0 6px;font-size:0.72rem;color:#8b9bb3;">How often you have to move, and how far. While moving you cannot cast, channel or auto-shoot. Instant spells and melee swings go on. 0 is standing still.</p>
                 <div class="ws-form-row-2">
                   <div class="ws-form-field">
                     <label for="ws-enc-move-int">Move Interval (s)</label>
@@ -20796,7 +20797,9 @@
       const binaryHit = spellPen / 600; // Spells that also slow, root or interrupt miss 1/6% less per point (upstream evidence note EV-0301)
       const giftArthasBonus = reqDebuffs.gift_arthas ? 8 : 0;
       const moveInterval = Math.max(0, Number(reqBody.movement_interval) || 0);
-      const moveDuration = moveInterval > 0 ? Math.min(3.5, Math.max(0.6, (Number(reqBody.movement_yards) || 5) / 7.0)) : 0;
+      // Yards at 7 a second, faster with boot enchants (4% and 8%) and for Night Elves
+      const runSpeed = 7 * (1 + ({ 911: 0.04, 2939: 0.04, 2940: 0.04, 8737: 0.08 }[(reqBody.enchants || {}).feet] || 0)) * (/^night/.test(charRace || '') ? 1.02 : 1);
+      const moveDuration = moveInterval > 0 ? Math.min(moveInterval, (Number(reqBody.movement_yards) || 5) / runSpeed) : 0;
 
       // Enchants (match by ID, effectId, OR enchant name so Grand Crusader 7940 works!)
       let mhEncId = enchants.mainhand || 0;
@@ -21192,6 +21195,8 @@
         let nextSwingTime = isPureCaster ? 999999 : 0;
         let nextOhSwingTime = hasOffhandWeapon ? 0 : -1;
         let nextGcdTime = 0;
+        // Moving waits for the cast under way. Until it ends there are no casts, channels or auto shots; instants and melee swings go on
+        let nextMoveAt = moveInterval || Infinity, moveFrom = Infinity, movingUntil = -1, castingUntil = -1;
         let nextPetAttackTime = pet ? 0 : -1;
         let nextPetAbility = 0, petFocus = 100, petMana = pet ? pet.mana || 0 : 0, petFrenzyUntil = -1, nextLash = 0, nextBite = 0;
         let totemActiveUntil = -1; // Fire totem timer
@@ -21567,6 +21572,7 @@
             nextManaSampleTime = Math.floor(t) + 1.0;
           }
           let candidates = [duration];
+          if (nextMoveAt <= duration) candidates.push(nextMoveAt);
           if (!isPureCaster && nextSwingTime > t && nextSwingTime <= duration) candidates.push(nextSwingTime);
           if (nextOhSwingTime > t && nextOhSwingTime <= duration) candidates.push(nextOhSwingTime);
           if (nextResourceTick > t && nextResourceTick <= duration) candidates.push(nextResourceTick);
@@ -21605,6 +21611,12 @@
           if (!hasPendingEvent) {
             t = nextFutureEvent; // Exactly the next event: overshooting it would lose the last tick of a DoT
             if (t > duration) break;
+          }
+          if (t >= nextMoveAt) {
+            nextMoveAt = t + moveInterval;
+            moveFrom = Math.max(t, castingUntil);
+            movingUntil = moveFrom + moveDuration;
+            recordAction('Moving', 'Physical', 'ability_rogue_sprint', 0, true, false, false, false);
           }
 
           // Resource regeneration tick every 2.0s (Energy, MP5, Spirit, Periodic Tank Rage/Avoidance procs)
@@ -21669,12 +21681,6 @@
                 iterDamage += dynDmg;
                 cdUntil['dynamite'] = t + 60.0;
                 recordAction('Explosive Dynamite', 'Fire', 'inv_misc_bomb_06', dynDmg, true, true, false, false);
-              }
-              if (moveInterval > 0 && t >= (cdUntil['move_next'] || moveInterval)) {
-                cdUntil['move_next'] = t + moveInterval;
-                nextSwingTime = Math.max(nextSwingTime, t + moveDuration);
-                if (nextOhSwingTime >= 0) nextOhSwingTime = Math.max(nextOhSwingTime, t + moveDuration);
-                recordAction('Moving', 'Physical', 'ability_rogue_sprint', 0, true, false, false, false);
               }
             }
             if (charClass === 'warrior' || isBearTank) {
@@ -21825,6 +21831,7 @@
           flame = charClass === 'shaman' && t <= totemActiveUntil && activeFireTotem === 'flametongue_totem' ? { perSpeed: activeFtTotemDmg, name: `Flametongue Totem (Rank ${activeFtTotemRank})` }
             : flametongueGiven ? { perSpeed: flametongueGiven, name: 'Flametongue Totem (External)' } : null;
           let curAP = (charClass === 'hunter' ? rangedAP + itemAP() : meleeAP()) + dynamicEarthAP;
+          if (charClass === 'hunter' && t >= nextSwingTime && t > moveFrom && t < movingUntil + 0.5) nextSwingTime = movingUntil + 0.5; // Moving stops the shot, and it draws again for half a second
           if (!isPureCaster && t >= nextSwingTime && t <= duration) {
             let hasteMult = hasteFactor * (1 + (itemStat('Haste') + itemStat('MeleeHaste')) / 100);
             if (flurryCharges > 0) {
@@ -22057,10 +22064,10 @@
             if (maxMana > 0 && !clearcasting) {
               const left = duration - t;
               const nearlyEmpty = curMana < Math.max(maxMana * 0.10, dearestSpell);
-              if (hasEvocation && nearlyEmpty && left > MANA_RECOVERY.evocation.dur + 3 && t >= (cdUntil.evocation || 0)) {
+              if (hasEvocation && t >= movingUntil && nearlyEmpty && left > MANA_RECOVERY.evocation.dur + 3 && t >= (cdUntil.evocation || 0)) {
                 evocationUntil = t + MANA_RECOVERY.evocation.dur;
                 cdUntil.evocation = t + MANA_RECOVERY.evocation.cd;
-                nextGcdTime = evocationUntil;
+                nextGcdTime = castingUntil = evocationUntil;
                 recordAction('Evocation', 'Arcane', 'spell_nature_purge', 0, true, false, false, false);
                 actionCast = true;
               } else if (shift && energy <= maxEnergy - shift.energy - 7 && curMana >= shift.cost && t >= (cdUntil.shiftingPower || 0)) {
@@ -22293,6 +22300,8 @@
               const usesInstant = st.instant && castTime > 1.5 && sInfo.school !== 'Physical';
               if (usesInstant || (sid === 11661 && st.nightfall)) castTime = 0;
               const castHaste = hasteFactor * (1 + (itemStat('Haste') + itemStat('CastHaste')) / 100);
+              const isChannel = sid === 18807 || sid === 1316697 || sid === 5143;
+              if ((castTime > 0 || isChannel) && t < movingUntil) continue; // Cannot cast or channel on the move
               if (castTime > 0 && t + castTime / castHaste > duration) continue; // Would not finish before the fight ends
               if (sid === 1329549 && (!hasOffhandWeapon || energy > maxEnergy - 20)) continue;
               if (comboPoints < 1 && [6774, 1943, 11305, 1079, 22829].includes(sid)) continue; // Finishers need a combo point
@@ -22908,15 +22917,15 @@
 
               // Haste shortens casts and the spell GCD (1s floor). Physical abilities keep their GCD.
               // The game files give Mind Flay, Wrack and Arcane Missiles no haste attribute, so a channel keeps its length.
-              const isChannel = sid === 18807 || sid === 1316697 || sid === 5143;
               if (castHaste > 1.0 && gcdAdvance > 0 && !isChannel && sInfo.school && sInfo.school !== 'Physical') gcdAdvance = Math.max(1.0, gcdAdvance / castHaste);
               nextGcdTime = t + gcdAdvance;
+              if (castTime > 0 || isChannel) castingUntil = t + (isChannel ? gcdAdvance : castTime / castHaste);
               actionCast = true;
               break; // Only 1 GCD action can fire per GCD tick!
             }
 
             if (!actionCast) {
-              nextGcdTime = t + 0.5;
+              nextGcdTime = movingUntil > t ? Math.min(t + 0.5, movingUntil) : t + 0.5;
             }
           }
         }
@@ -23015,6 +23024,7 @@
         + (innervateGiven ? innervateMana * uses(30, MANA_RECOVERY.innervate.cd) : 0)
         + (manaTide ? (manaTide.restored - manaTide.mana) * uses(tideGivenAt, manaTide.cd) : 0)
         + (tideGiven ? tideGiven.restored * uses(tideGivenAt, tideGiven.cd) : 0);
+      const standing = moveInterval > 0 ? Math.max(0.05, 1 - Math.floor(duration / moveInterval) * moveDuration / duration) : 1; // Share of the fight in which heals with a cast time are possible
       const healOptions = [];
       const inRaid = level >= 60 && targetLvl >= 63;
       const healTalent = (name) => !name || rankOf(name) > 0;
@@ -23059,7 +23069,7 @@
           // On one target a new cast restarts the heal over time; in a mix every cast goes to someone who does not have it yet
           const avg = direct + overTime * (key === 'regrowth' ? Math.min(1, interval / (r.hotDur * hotLength)) : 1);
           // Back to back until mana runs out, then one cast each time there is mana for it again
-          const every = Math.max(interval, cd);
+          const every = Math.max(cast > 0 ? interval / standing : interval, cd);
           const drain = cost / every - healRegen;
           const untilOom = drain > 0 ? Math.min(duration, healMana / drain) : duration;
           const wait = healRegen * 5 >= cost ? cost / healRegen : 5 + (cost - healRegen * 5) / Math.max(0.01, restRegen);
@@ -23092,6 +23102,7 @@
       // The last amount is seconds without casting: half of it counts for the faster mana regeneration that starts after 5 seconds
       const mixAmounts = healOptions.length ? bestAmounts([...healOptions.map(o => (mixable(o) ? useful(o) : 0)), 0], [
         { max: duration, use: [...healOptions.map(o => o.interval), 1] },
+        ...(standing < 1 ? [{ max: duration * standing, use: [...healOptions.map(o => (o.cast_time > 0 ? o.interval : 0)), 0] }] : []),
         { max: healMana + healRegen * duration, use: [...healOptions.map(o => o.net_cost), -(restRegen - healRegen) / 2] },
         // A Riptide lasts 15 seconds, and every Chain Heal here counts on one
         ...(canRiptide && healKeys.includes('chain_heal') ? [{ max: 0, use: [...healOptions.map(o => (o.key === 'chain_heal' ? o.interval / 15 : o.key === 'riptide' ? -1 : 0)), 0] }] : []),
@@ -28151,6 +28162,7 @@
           setV('ws-enc-target-lvl', enc.targetLvl);
           setV('ws-enc-target-armor', enc.targetArmor);
           setV('ws-enc-move-int', enc.moveInt);
+          setV('ws-enc-move-yds', enc.moveYds);
           if (typeof onSettingChanged === 'function') onSettingChanged();
         };
         host.appendChild(chip);
@@ -28166,7 +28178,8 @@
         preset: document.getElementById('ws-enc-preset')?.value || 'st_static',
         targetLvl: document.getElementById('ws-enc-target-lvl')?.value || '0',
         targetArmor: document.getElementById('ws-enc-target-armor')?.value || 'auto',
-        moveInt: document.getElementById('ws-enc-move-int')?.value || '0'
+        moveInt: document.getElementById('ws-enc-move-int')?.value || '0',
+        moveYds: document.getElementById('ws-enc-move-yds')?.value || '5'
       });
       localStorage.setItem('wowsim_saved_encounters_v1', JSON.stringify(list.slice(0, 10)));
       if (inp) inp.value = '';

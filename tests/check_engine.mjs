@@ -518,6 +518,27 @@ if (!isMainThread) {
       if (!(wall.dtps > usual.dtps * 0.3)) problems.push(`5000 block value brings damage from ${usual.dtps} to ${wall.dtps}`);
       none(problems, 'dungeon damage numbers');
     }],
+    ['moving stops casts, channels and auto shots, and costs what it does in wowsims', async () => {
+      // 14 yards every 10 seconds, 180 s, level 60 reference characters. wowsims' share of the DPS that is left, 2,000 fights each
+      const { items, cases } = json('tests/upstream_level60.json'), e = loadEngine(items), notes = [];
+      for (const [name, rotationName, left] of [['Beast Mastery Hunter', null, 0.936], ['Elemental Shaman', null, 0.960], ['Frost Mage', null, 0.993], ['Fury Warrior', null, 1.0], ['Feral Cat Druid', null, 1.0], ['Shadow Priest', 'channel', null]]) {
+        const c = cases.find(x => x.name === name), pool = e.generateCandidateRotationsForLevel(c.characterClass, c.spec, 60);
+        const run = (key, steps, extra) => e.simulate({ ...base, characterClass: c.characterClass, characterRace: c.race, spec: c.spec, level: 60, talents: c.talents, gear: c.gear, enchants: c.enchants, duration: 180, target_level_offset: 3, custom_rotation: steps, rotation_preset: key, ...extra });
+        if (rotationName === 'channel') { // Always on the move: no Mind Flay after the first one
+          const flay = [{ spellId: 18807, condition: 'continuous', enabled: true }], r = await run('mind', flay, { iterations: 20, movement_interval: 5, movement_yards: 40 });
+          const casts = r.actions.find(a => a.name.startsWith('Mind Flay')).casts_per_sim; must(casts <= 3, `Mind Flay was channelled ${casts} times while running all the time`); continue;
+        }
+        let best = [0]; for (const key in pool) { const d = (await run(key, pool[key], { iterations: 40 })).dps.avg; if (d > best[0]) best = [d, key]; }
+        const still = (await run(best[1], pool[best[1]], { iterations: 400 })).dps.avg, moving = (await run(best[1], pool[best[1]], { iterations: 400, movement_interval: 10, movement_yards: 14 })).dps.avg;
+        must(Math.abs(moving / still - left) < 0.045, `${name} keeps ${(moving / still).toFixed(3)} of the DPS while moving, ${left} in wowsims`);
+        notes.push(`${name} ${(moving / still).toFixed(2)}`);
+      }
+      const heals = async (extra) => (await engine.simulate({ ...base, characterClass: 'priest', spec: 'holy', level: 60, talents: '', duration: 20, ...extra })).healing;
+      const a = await heals({}), b = await heals({ movement_interval: 5, movement_yards: 20 }); // Short enough that time is the limit, not mana
+      const total = (h) => (h.mix || []).reduce((n, o) => n + (o.hps || 0), 0);
+      must(total(b) < total(a) * 0.98, `a healer who runs half the time heals ${total(b).toFixed(0)}, standing ${total(a).toFixed(0)}`);
+      return notes.join(', ');
+    }],
     ['every combat stat and an off-hand weapon raise DPS', async () => {
       // Made-up trinkets with a lot of one stat, so that a stat the simulator ignores stands out. Two are worn, against a
       // boss 3 levels higher. Percentages stay within what real items have: the simulator reads crit and hit from 5 up as ratings.
