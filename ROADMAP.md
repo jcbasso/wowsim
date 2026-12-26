@@ -89,5 +89,7 @@ Left: bleeds and pets wowsims does not simulate keep the catalogue's value; on-u
 
 ### 10. Effects wowsims does not simulate
 
-- [x] Weapon procs and bleeds: 23 weapons had no effect in the simulator and an unproven score or none. They are in `UNLISTED_PROCS` in `sync_upstream_spells.py`; their scores and those of 18 more weapons come from this simulator, item against effect alone, corrected by how it compares with wowsims on 112 weapons both have (0.77 to 1.09). Rates marked "assumed" there are not measured
-- [ ] Summoned creatures: hound, peasants, whelp, Barkskin defender. Damage from real logs
+- [x] Weapon procs and bleeds: 22 weapons had no effect in the simulator and an unproven score or none. They are in `UNLISTED_PROCS` in `sync_upstream_spells.py`; their scores and those of 19 more weapons come from this simulator, item against effect alone, corrected by how it compares with wowsims on 112 weapons both have (0.77 to 1.09). Rates marked "assumed" there are not measured
+- [x] Summoned creatures, from Warcraft Logs: Barov's peasants deal 640 a use (scored two to three times too high), the whelp of Zarla's Snack Pouch 559, the Dog Whistle's hound 3.4 a second for owners around level 32 and under 1 by 44. No log has the Defender of the Barkskin: it counts as hard as Blade of Necromancy's skeleton (30 a second)
+
+Left: measure the assumed proc rates when more people wear those weapons. Blade of Necromancy's skeleton (5% on a kill) and the two dragonlings with an hour's cooldown have no value.

@@ -315,6 +315,14 @@ if (!isMainThread) {
         if (!(worth > 8)) problems.push(`${name}: its effect is worth ${worth.toFixed(0)} attack power in the fight`);
         else if (!(score / worth > 0.55 && score / worth < 1.7)) problems.push(`${name}: scores ${score.toFixed(0)} attack power, the fight gives ${worth.toFixed(0)}`);
       }
+      // Summons deal per use what real logs show, and score that over their cooldown: peasants 640, the whelp of Zarla's Snack Pouch 559
+      const fury = json('tests/upstream_level60.json').cases.find(c => c.name === 'Fury Warrior'), pool = engine.generateCandidateRotationsForLevel('warrior', 'fury', 60), rot = Object.keys(pool)[0], ap_ = ap;
+      for (const [name, id, action, low, high, want] of [['Barov Peasant Caller', 14022, 'Barov Peasants', 500, 800, 10], ["Zarla's Snack Pouch", 276744, 'Black Dragon Whelp', 480, 640, 3.5]]) {
+        const r = await engine.simulate({ ...base, characterClass: 'warrior', characterRace: fury.race, spec: 'fury', level: 60, talents: fury.talents, gear: { ...fury.gear, trinket1: id }, duration: 60, iterations: 20, target_level_offset: 3, custom_rotation: pool[rot], rotation_preset: rot });
+        const dealt = r.actions.find(x => x.name === action)?.damage_per_sim || 0; if (!(dealt > low && dealt < high)) problems.push(`${name}: ${dealt.toFixed(0)} damage a use, expected ${low} to ${high}`);
+        const c = { characterClass: 'warrior', spec: 'fury', race: 'human', level: 60 }, it = { ...byId[id], raceMask: null, factionRestriction: null, obtainSources: null, sourceLabel: '' };
+        const got = (engine.scoreItem(it, 'trinket1', c) - engine.scoreItem({ ...it, id: -1, effects: null }, 'trinket1', c)) / (engine.scoreItem({ ...ap_, id: -1 }, 'neck', c) / 100); if (Math.abs(got - want) > 2) problems.push(`${name} scores ${got.toFixed(0)} attack power, expected ${want}`);
+      }
       none(problems, 'effects');
     }],
     ['bears use their own weights, and a low heal rank keeps part of its healing power', async () => {

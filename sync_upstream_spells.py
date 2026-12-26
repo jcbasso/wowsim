@@ -1023,6 +1023,11 @@ def item_effects(root, db, spells):
         if 'armor' in row:
             row['stacks'] = 1
         out.setdefault(item, []).append(row)
+    # Summons, from Warcraft Logs (December 2026), damage per use. Physical is before armor, misses and glancing blows are in the average
+    for barov in (14022, 14023): # three peasants: 10 full uses in 6 reports, 560 to 710 after armor
+        out[barov] = [dict(use=1, pet=1, name='Barov Peasants', school='Physical', tick=48, every=1, dur=20, cd=360)]
+    out[276744] = [dict(use=1, pet=1, name='Black Dragon Whelp', school='Fire', tick=140, every=3.75, dur=15, cd=900)] # 78 full uses in 40 reports, 559 each
+    out[268873] = [dict(use=1, pet=1, name='Defender of the Barkskin', school='Physical', tick=44, every=1, dur=20, cd=300)] # assumed: no log has it. As hard as the skeleton of Blade of Necromancy, 30 a second after armor
     out[10577] = [dict(use=1, dmg=r4(find(spells[13237], *HIT)['bp']), vary=0.3, name='Goblin Mortar', school='Fire', cd=600)]
     return dict(sorted(out.items()))
 
