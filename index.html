@@ -6722,6 +6722,7 @@
               <button type="button" class="ws-ref-btn" onclick="autoOptimizeRotationForCurrentGear()" style="border-color:rgba(251,191,36,0.45);color:#fde68a;"><i class="fa-solid fa-wand-magic-sparkles" style="margin-right:4px;"></i>Auto-Optimize</button>
             </div>
             <div class="ws-apl-subtabs">
+              <button type="button" class="ws-apl-subtab" data-apl-tab="prepull" onclick="wsSwitchAplSubTab('prepull')">Before the Pull</button>
               <button type="button" class="ws-apl-subtab" data-apl-tab="priority" onclick="wsSwitchAplSubTab('priority')">Priority List</button>
               <button type="button" class="ws-apl-subtab active" data-apl-tab="groups" onclick="wsSwitchAplSubTab('groups')">Action Groups</button>
               <button type="button" class="ws-apl-subtab" data-apl-tab="variables" onclick="wsSwitchAplSubTab('variables')">Variables</button>
@@ -6740,6 +6741,17 @@
                   <span style="font-size: 0.68rem; color: #94a3b8;">1 totem per element • Syncs with Totem Maintenance group</span>
                 </div>
                 <div id="totems-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 8px;"></div>
+              </div>
+
+              <datalist id="ws-apl-variable-names"></datalist>
+              <div id="ws-apl-pane-prepull" style="display:none;">
+                <div style="font-size:0.76rem;color:#94a3b8;margin-bottom:8px;">
+                  Cast before the fight starts. A spell with a cast time set to exactly that many seconds lands as the fight begins, and cooldowns are already running.
+                </div>
+                <div id="ws-apl-prepull-list"></div>
+                <div class="ws-apl-footer">
+                  <button type="button" class="ws-apl-primary-btn" onclick="wsAplAddPrepull()">+ New Action</button>
+                </div>
               </div>
 
               <!-- SUB-TAB 1: PRIORITY LIST -->
@@ -12204,11 +12216,13 @@
 
       const curLvl = getCurrentPlayerLevel();
       activeSteps.forEach((s, i) => {
+        if (s.actionType === 'wait') { banner.innerHTML += `<span class="flow-step-pill">${i + 1}. Wait ${s.wait}s</span><span class="flow-arrow">➔</span>`; return; }
+        if (s.actionType === 'sequence') { banner.innerHTML += `<span class="flow-step-pill">${i + 1}. ${s.spells.map(id => getSpellDisplayInfo(id, curLvl).baseName).join(', then ')}</span><span class="flow-arrow">➔</span>`; return; }
         const sInfo = getSpellDisplayInfo(s.spellId, curLvl);
         const isLocked = !sInfo.isUnlocked;
         const minReqLvl = sInfo.reqLvl || (sInfo.data && sInfo.data.minLvl) || 1;
         const sName = sInfo.baseName + (sInfo.rank ? " R" + sInfo.rank : "");
-        const condLabel = s.condition === 'dot_not_active' ? ' (DoT)' : (s.condition === 'totem_le_1s' ? ' (≤1s)' : (s.condition === 'buff_not_active' ? ' (Buff)' : ''));
+        const condLabel = s.prepull ? ` (${s.prepull}s before)` : s.condition === 'dot_not_active' ? ' (DoT)' : (s.condition === 'totem_le_1s' ? ' (≤1s)' : (s.condition === 'buff_not_active' ? ' (Buff)' : ''));
         
         if (isLocked) {
           banner.innerHTML += `
@@ -20981,6 +20995,8 @@
       // Automatically bypass any abilities requiring higher player level
       aplSteps = aplSteps.filter(s => {
         if (!s) return false;
+        if (s.actionType === 'wait') return true;
+        if (s.actionType === 'sequence') return (s.spells || []).length > 0 && s.spells.every(id => getSpellDisplayInfo(id, level)?.isUnlocked);
         if (typeof getSpellDisplayInfo === 'function') {
           const sInfo = getSpellDisplayInfo(s.spellId, level);
           if (sInfo && !sInfo.isUnlocked) return false;
@@ -20990,8 +21006,11 @@
 
       // Check if Heroic Strike (25289) is in APL and what its rage threshold is
       // Heroic Strike and Maul replace the next swing
+      const prepullSteps = aplSteps.filter(s => s.prepull > 0).sort((a, b) => b.prepull - a.prepull); // Cast before the fight, the earliest first
+      aplSteps = aplSteps.filter(s => !(s.prepull > 0));
+      const castable = aplSteps.flatMap(s => s.actionType === 'sequence' ? s.spells.map(id => ({ spellId: id })) : s.actionType === 'wait' ? [] : [s]);
       const queuedStrike = isBearTank ? 9880 : 25289;
-      const hsStep = aplSteps.find(s => Number(s.spellId) === queuedStrike);
+      const hsStep = castable.find(s => Number(s.spellId) === queuedStrike);
       const hsRageThreshold = hsStep ? (hsStep.condition === 'rage_gt_30' ? 30 : (hsStep.condition === 'on_cd' ? 15 : (hsStep.condition === 'rage_gt_60' ? 60 : 40))) : 999;
       const recklessSwings = charClass === 'warrior' && !isTankStance && rankOf('recklessSwings') > 0;
 
@@ -21018,11 +21037,11 @@
           duration: (sec) => (sec + m.durMs / 1000) * m.durPct
         });
       };
-      const sealInUse = charClass === 'paladin' ? [20375, 20423].find(id => aplSteps.some(s => Number(s.spellId) === id)) : 0;
-      const ripPlanned = aplSteps.some(s => Number(s.spellId) === 1079);
+      const sealInUse = charClass === 'paladin' ? [20375, 20423].find(id => castable.some(s => Number(s.spellId) === id)) : 0;
+      const ripPlanned = castable.some(s => Number(s.spellId) === 1079);
       const stanceRage = 10 + tv('improvedTacticalMastery');
       const hsInfo = getSpellInfoCached(queuedStrike);
-      const furySeal = charClass === 'paladin' && aplSteps.some(s => Number(s.spellId) === 20423) ? getSpellInfoCached(20423) : null;
+      const furySeal = charClass === 'paladin' && castable.some(s => Number(s.spellId) === 20423) ? getSpellInfoCached(20423) : null;
 
       // Mana recovery. Amounts come from MANA_RECOVERY (upstream data); the rules for when to use each follow upstream too.
       const bestFor = (list) => list.filter(x => x.minLvl <= level).pop() || null;
@@ -21032,7 +21051,7 @@
       const lifeTap = charClass === 'warlock' ? bestFor(MANA_RECOVERY.lifeTap) : null;
       // Filler spells drop to a cheaper rank when the mana would not last, as upstream's rotations do
       const fillerRanks = {};
-      for (const step of aplSteps) {
+      for (const step of castable) {
         const sid = Number(step.spellId), top = getSpellInfoCached(sid);
         if (lifeTap || step.condition !== 'continuous' || !top.spellKey || !(top.data.minD > 0) || !(top.mana > 0) || !(top.cast > 0)) continue;
         fillerRanks[sid] = SPELL_RANK_TABLE[top.spellKey].ranks.filter(row => row.minLvl <= level && row.mana > 0 && row.cast > 0)
@@ -21106,7 +21125,7 @@
       const clearcastChance = charClass === 'mage' ? 0.02 * getTal(t0, 5) : (charClass === 'shaman' ? 0.10 * getTal(t0, 6) : 0);
       const critManaRefund = charClass === 'mage' ? 0.10 * getTal(t1, 12) : 0; // Master of Elements
       const sealRefund = charClass === 'paladin' ? [0, 0.33 * 0.20, 0.66 * 0.40, 0.60][Math.min(3, getTal(t2, 4))] * getSpellInfoCached(20375).mana : 0; // Sanctified Judgement, averaged
-      const dearestSpell = Math.max(0, ...aplSteps.map(s => getSpellInfoCached(Number(s.spellId))).map(i => (i && i.isUnlocked ? i.mana : 0)));
+      const dearestSpell = Math.max(0, ...castable.map(s => getSpellInfoCached(Number(s.spellId))).map(i => (i && i.isUnlocked ? i.mana : 0)));
       const socChance = Math.min(1, 7 * wpnSpeed / 60); // Seal of Command: 7 procs per minute
       const wfImbue = getImbueRank('WindfuryWeapon', level);
       const ftImbue = getImbueRank('FlametongueWeapon', level);
@@ -21196,6 +21215,8 @@
         let nextOhSwingTime = hasOffhandWeapon ? 0 : -1;
         let nextGcdTime = 0;
         // Moving waits for the cast under way. Until it ends there are no casts, channels or auto shots; instants and melee swings go on
+        const beforePull = prepullSteps.slice();
+        let sequence = null; // The sequence under way: { step, at, since }
         let nextMoveAt = moveInterval || Infinity, moveFrom = Infinity, movingUntil = -1, castingUntil = -1;
         let nextPetAttackTime = pet ? 0 : -1;
         let nextPetAbility = 0, petFocus = 100, petMana = pet ? pet.mana || 0 : 0, petFrenzyUntil = -1, nextLash = 0, nextBite = 0;
@@ -21368,6 +21389,24 @@
         const buffUntil = {};
         const st = { vengeance: 0, shadowWeaving: 0, wintersChill: 0, frozen: 0, heatingUp: 0, eclipse: 0, arcaneCharges: 0, combustionStacks: 0, combustionCrits: 0, instant: false, freeFocus: false, coldBlood: false, amplify: false, nightfall: false };
         const up = (name) => t <= (buffUntil[name] || -1);
+        // An effect by the name the rotation editor uses: seconds left and stacks, both 0 while it is down
+        const auraState = (label) => {
+          const a = String(label || '').toLowerCase(), key = AURA_KEYS[label];
+          const has = (left, stacks = 1) => (left > 0 && stacks > 0 ? { left, stacks } : { left: 0, stacks: 0 });
+          if (a.includes('stormstrike')) return has(Infinity, stormstrikeNatureCharges);
+          if (a.includes('flurry')) return has(Infinity, flurryCharges);
+          if (a.includes('maelstrom')) return has(Infinity, maelstromStacks);
+          if (a.includes('crusader') || a.includes('holy strength')) return has(Math.max(...['mainhand', 'offhand'].map(h => (itemBuffs['enchant:' + h] || { until: -1 }).until)) - t);
+          if (a.includes('lightning shield')) return has(Infinity, lsCharges);
+          if (a.includes('sunder')) return has(sunderUntil - t, sunderStacks);
+          if (a.includes('slice')) return has(sliceDiceActiveUntil - t);
+          if (a.includes('seal')) return has(Math.max(sealCommandUntil, sealFuryUntil) - t);
+          if (a === 'scorch') return has(buffUntil.scorch - t || 0, scorchStacks);
+          if (a === 'clearcasting') return has(Infinity, clearcasting || st.omen ? 1 : 0);
+          if (a === 'heating up') return has(Infinity, st.heatingUp);
+          if (a === 'nightfall') return has(Infinity, st.nightfall ? 1 : 0);
+          return key && up(key) ? has(buffUntil[key] - t + 0.001, typeof st[key] === 'number' ? st[key] : 1) : { left: 0, stacks: 0 };
+        };
         let elementsUntil = reqDebuffs.curse_elements ? Infinity : -1;
         let crusaderTaken = reqDebuffs.judgement_crusader ? crusaderFlat : 0;
         let faerieUntil = reqDebuffs.minor_armor ? Infinity : -1;
@@ -22030,7 +22069,9 @@
           if (t >= nextGcdTime && t <= duration) {
             let actionCast = false;
 
+            const pulling = beforePull.length > 0;
             for (const u of itemUses) { // On-use effects as soon as they are ready. Two trinkets do not run at the same time
+              if (pulling) break;
               if (t < (cdUntil[u.key] || 0)) continue;
               if (u.mana) { // Used once none of its mana would be wasted
                 if (curMana + u.mana > maxMana) continue;
@@ -22052,7 +22093,7 @@
               itemBuffs[u.key] = { until: t + u.dur, stats: u.stats };
               recordAction(u.name, 'Physical', u.icon, 0, true, false, false, false);
             }
-            if (recklessSwings && rage < 50 && t >= (cdUntil.recklessSwings || 0) && nextSwingTime - t <= 1.0) { // 5 rage from each of the next 4 hits
+            if (!pulling && recklessSwings && rage < 50 && t >= (cdUntil.recklessSwings || 0) && nextSwingTime - t <= 1.0) { // 5 rage from each of the next 4 hits
               cdUntil.recklessSwings = t + 15.0;
               buffUntil.recklessSwings = t + 8.0;
               st.reckless = 4;
@@ -22061,7 +22102,7 @@
               actionCast = true;
             }
             // Mana abilities take the global cooldown before the rotation does
-            if (maxMana > 0 && !clearcasting) {
+            if (maxMana > 0 && !clearcasting && !pulling) {
               const left = duration - t;
               const nearlyEmpty = curMana < Math.max(maxMana * 0.10, dearestSpell);
               if (hasEvocation && t >= movingUntil && nearlyEmpty && left > MANA_RECOVERY.evocation.dur + 3 && t >= (cdUntil.evocation || 0)) {
@@ -22096,7 +22137,7 @@
             }
 
             for (const [name, label, icon] of cooldownTalents) {
-              if (actionCast || t < (cdUntil[name] || 0)) continue;
+              if (pulling || actionCast || t < (cdUntil[name] || 0)) continue;
               if (name === 'iceBarrier') {
                 if (up('iceBarrier') || curMana < iceBarrierRank.mana) continue;
                 curMana -= iceBarrierRank.mana;
@@ -22115,13 +22156,17 @@
               recordAction(label, 'Physical', icon, 0, true, false, false, false);
             }
 
-            for (let sIdx = 0; !actionCast && sIdx < aplSteps.length; sIdx++) {
-              const step = aplSteps[sIdx];
-              const sid = Number(step.spellId);
+            if (sequence && t > sequence.since + 5) sequence = null; // Could not go on for 5 seconds
+            const early = pulling ? beforePull.shift() : null, timers = early && { cd: { ...cdUntil }, buff: { ...buffUntil } };
+            const stepsNow = early ? [early] : sequence ? [sequence.step] : aplSteps;
+            for (let sIdx = 0; !actionCast && sIdx < stepsNow.length; sIdx++) {
+              const step = stepsNow[sIdx];
+              const inSequence = Boolean(sequence), isWait = step.actionType === 'wait';
+              const sid = isWait ? 0 : Number(step.actionType === 'sequence' ? step.spells[inSequence ? sequence.at : 0] : step.spellId);
               if (sid === queuedStrike) continue; // Queued on the next melee swing
 
-              let sInfo = getSpellInfoCached(sid);
-              if (!sInfo || !sInfo.isUnlocked) continue; // Locked at current player level
+              let sInfo = isWait ? {} : getSpellInfoCached(sid);
+              if (!isWait && (!sInfo || !sInfo.isUnlocked)) continue; // Locked at current player level
               if (charClass === 'druid' && (isBearTank ? sInfo.energy > 0 : sInfo.rage > 0)) continue; // Bears cannot use cat abilities, nor the other way round
 
               // Check cooldown
@@ -22130,7 +22175,9 @@
               if (isShock && t < shockCdUntil) continue;
 
               // Check condition (supports BOTH WoWSims compound condTree AND legacy condition strings!)
-              if (step.condTree && step.condTree.op && step.condTree.op !== 'none') {
+              if (early || inSequence) {
+                // Already decided
+              } else if (step.condTree && step.condTree.op && step.condTree.op !== 'none') {
                 const evalCondNode = (node) => {
                   if (!node || !node.op || node.op === 'none') return true;
                   if (node.op === 'all') return (node.clauses || []).every(evalCondNode);
@@ -22143,16 +22190,10 @@
                     if (a.includes('flurry')) return rankOf('flurry') > 0;
                     return true;
                   }
-                  if (node.op === 'aura_active') {
-                    const a = String(node.aura || '').toLowerCase();
-                    if (a.includes('stormstrike')) return stormstrikeNatureCharges > 0;
-                    if (a.includes('flurry')) return flurryCharges > 0;
-                    if (a.includes('crusader') || a.includes('holy strength')) return ['mainhand', 'offhand'].some(h => (itemBuffs['enchant:' + h] || { until: -1 }).until >= t);
-                    if (a.includes('lightning shield')) return lsCharges > 0;
-                    if (a.includes('slice')) return t < sliceDiceActiveUntil;
-                    if (a.includes('seal')) return t < Math.max(sealCommandUntil, sealFuryUntil);
-                    return false;
-                  }
+                  if (node.op === 'aura_active') return auraState(node.aura).stacks > 0;
+                  if (node.op === 'is_moving') return t < movingUntil && t >= moveFrom;
+                  if (node.op === 'execute_phase') return t >= duration * 0.80;
+                  if (node.op === 'spell_ready') return t >= (cdUntil[node.spellId] || 0);
                   if (node.op === 'dot_missing') {
                     const overlapSec = Math.max(0, (Number(step.overlapMs) || 0) / 1000.0);
                     return !(activeDots[sid] && (activeDots[sid].until - t) > overlapSec);
@@ -22167,11 +22208,21 @@
                     let lhs = 0;
                     const m = node.metric || 'aura_stacks';
                     if (m === 'aura_stacks') {
-                      const a = String(node.aura || '').toLowerCase();
-                      if (a.includes('maelstrom')) lhs = maelstromStacks;
-                      else if (a.includes('sunder')) lhs = sunderStacks;
-                      else if (a.includes('scorch')) lhs = scorchStacks;
-                      else if (a.includes('lightning shield')) lhs = lsCharges;
+                      lhs = auraState(node.aura).stacks;
+                    } else if (m === 'aura_left') {
+                      lhs = Math.min(9999, auraState(node.aura).left);
+                    } else if (m === 'cooldown') {
+                      lhs = Math.max(0, (cdUntil[node.spellId] || 0) - t);
+                    } else if (m === 'dot_left') {
+                      lhs = Math.max(0, (activeDots[node.spellId] ? activeDots[node.spellId].until : t) - t);
+                    } else if (m === 'energy') {
+                      lhs = energy;
+                    } else if (m === 'mana') {
+                      lhs = curMana;
+                    } else if (m === 'time_passed') {
+                      lhs = t;
+                    } else if (m === 'time_remaining_pct') {
+                      lhs = (1 - t / duration) * 100;
                     } else if (m === 'mana_pct') {
                       lhs = maxMana > 0 ? (curMana / maxMana) * 100 : 100;
                     } else if (m === 'target_count') {
@@ -22181,17 +22232,14 @@
                     } else if (m === 'time_to_next_auto') {
                       lhs = Math.max(0, nextSwingTime - t);
                     } else if (m === 'talent_rank') {
-                      const a = String(node.aura || '').toLowerCase();
-                      if (a.includes('maelstrom')) lhs = maelstromRank;
-                      else if (a.includes('flurry')) lhs = rankOf('flurry');
-                      else if (a.includes('stormstrike')) lhs = stormstrikeRank;
-                      else if (a.includes('elemental')) lhs = elemWpnRank;
+                      const name = Object.keys(TAL).find(k => k === node.talent || prettyTalentKey(k).toLowerCase() === String(node.aura || '').toLowerCase());
+                      lhs = name ? rankOf(name) : 0;
                     } else if (m === 'rage') {
                       lhs = rage;
                     } else if (m === 'combo_points') {
                       lhs = comboPoints;
                     }
-                    const rhs = Number(node.val || 0);
+                    const rhs = Number(node.val) || 0;
                     const cmp = node.cmp || '>=';
                     if (cmp === '==') return Math.abs(lhs - rhs) < 0.001;
                     if (cmp === '!=') return Math.abs(lhs - rhs) >= 0.001;
@@ -22263,6 +22311,12 @@
                 } else if (cond === 'maelstrom_5') {
                   if (maelstromStacks < 5) continue;
                 }
+              }
+
+              if (isWait) {
+                nextGcdTime = t + Math.max(0.1, Number(step.wait) || 0.5);
+                actionCast = true;
+                break;
               }
 
               if (fillerRanks[sid] && !clearcasting && !st.freeFocus) {
@@ -22920,11 +22974,21 @@
               if (castHaste > 1.0 && gcdAdvance > 0 && !isChannel && sInfo.school && sInfo.school !== 'Physical') gcdAdvance = Math.max(1.0, gcdAdvance / castHaste);
               nextGcdTime = t + gcdAdvance;
               if (castTime > 0 || isChannel) castingUntil = t + (isChannel ? gcdAdvance : castTime / castHaste);
+              if (early) { // Everything it started is already that old when the fight begins
+                nextGcdTime = t + Math.max(0, gcdAdvance - early.prepull);
+                castingUntil = Math.max(t, castingUntil - early.prepull);
+                for (const k in cdUntil) if (cdUntil[k] !== timers.cd[k]) cdUntil[k] -= early.prepull;
+                for (const k in buffUntil) if (buffUntil[k] !== timers.buff[k]) buffUntil[k] -= early.prepull;
+              }
+              if (step.actionType === 'sequence') {
+                const at = (inSequence ? sequence.at : 0) + 1;
+                sequence = at < step.spells.length ? { step, at, since: nextGcdTime } : null;
+              }
               actionCast = true;
               break; // Only 1 GCD action can fire per GCD tick!
             }
 
-            if (!actionCast) {
+            if (!actionCast && !early) {
               nextGcdTime = movingUntil > t ? Math.min(t + 0.5, movingUntil) : t + 0.5;
             }
           }
@@ -27249,10 +27313,14 @@
       ]
     };
 
-    const WS_APL_AURAS = [
-      'Maelstrom Weapon', 'Stormstrike', 'Flurry', 'Holy Strength (Crusader)',
-      'Lightning Shield', 'Sunder Armor', 'Scorch', 'Slice and Dice', 'Seal of Command'
-    ];
+    // Effects the simulator keeps by key. The label is what the rotation editor shows, the class who can have it
+    const AURA_CLASS = { mage: ['Clearcasting', 'Arcane Blast', 'Missile Barrage', 'Heating Up', "Winter's Chill", 'Frozen', 'Arcane Power', 'Scorch'], priest: ['Clearcasting', 'Shadow Weaving', 'Power Infusion', 'Revelation'],
+      warlock: ['Nightfall', 'Improved Shadow Bolt'], druid: ['Clearcasting', 'Eclipse', "Nature's Grace"], hunter: ['Quick Shots', 'Bestial Wrath'], rogue: ['Slice and Dice', 'Adrenaline Rush'],
+      warrior: ['Flurry', 'Sunder Armor', 'Death Wish', 'Bloodrage'], paladin: ['Seal of Command', 'Vengeance'], shaman: ['Maelstrom Weapon', 'Stormstrike', 'Flurry', 'Lightning Shield', 'Clearcasting', 'Elemental Devastation', 'Lightning Mastery'] };
+    const AURA_KEYS = { 'Arcane Blast': 'arcaneCharges', 'Missile Barrage': 'missileBarrage', "Winter's Chill": 'wintersChill', Frozen: 'frozen', 'Arcane Power': 'arcanePower', 'Shadow Weaving': 'shadowWeaving', 'Power Infusion': 'powerInfusion',
+      Revelation: 'revelation', 'Improved Shadow Bolt': 'improvedShadowBolt', Eclipse: 'eclipse', "Nature's Grace": 'naturesGrace', 'Quick Shots': 'quickShots', 'Bestial Wrath': 'bestialWrath', 'Adrenaline Rush': 'adrenalineRush',
+      'Death Wish': 'deathWish', Bloodrage: 'bloodrage', Vengeance: 'vengeance', 'Elemental Devastation': 'elementalDevastation', 'Lightning Mastery': 'lightningMastery' };
+    const prettyTalentKey = (k) => k.replace(/([A-Z])/g, ' $1').replace(/^./, c => c.toUpperCase());
     const WS_APL_TOTEM_IDS = new Set([8512, 8835, 8177, 15107, 25908, 10595, 8075, 8071, 8143, 2484, 5730, 5675, 5394, 8166, 8184, 8170, 3599, 8190, 1535, 8227, 8181]);
     const WS_APL_AOE_IDS = new Set([1535, 8190, 421, 1449, 120, 10, 1680, 845, 26573]);
     const WS_APL_DOT_IDS = new Set([8052, 589, 172, 980, 8921, 5570, 1978, 772, 1943]);
@@ -27286,7 +27354,7 @@
         } else if (c === 'cp_gt_3') {
           condTree = { op: 'compare', metric: 'combo_points', cmp: '>=', val: 3 };
         } else if (c === 'execute_phase') {
-          condTree = { op: 'compare', metric: 'time_remaining', cmp: '<=', val: 20 };
+          condTree = { op: 'execute_phase' };
         }
       }
       return {
@@ -27296,6 +27364,7 @@
         spellId: sid,
         maxDots: step.maxDots || 1,
         overlapMs: step.overlapMs || 0,
+        ...(step.wait ? { wait: step.wait } : {}), ...(step.spells ? { spells: step.spells.slice() } : {}), ...(step.prepull ? { prepull: step.prepull } : {}),
         condition: step.condition || 'on_cd',
         condTree
       };
@@ -27307,7 +27376,8 @@
       const stActs = [];
       const aoeActs = [];
 
-      steps.forEach(st => {
+      wsAplState.prepull = steps.filter(s => s.prepull > 0).map(wsStepToAplAction);
+      steps.filter(s => !(s.prepull > 0)).forEach(st => {
         const sid = Number(st.spellId);
         const act = wsStepToAplAction(st);
         if (activeCharacterClass === 'shaman' && (WS_APL_TOTEM_IDS.has(sid) || sid === 324) && !WS_APL_AOE_IDS.has(sid)) {
@@ -27356,12 +27426,15 @@
       const groupById = {};
       wsAplState.groups.forEach(g => { groupById[g.id] = g; });
 
+      // A condition may name a variable instead of a number
+      const withNumbers = (node) => !node ? node : { ...node, ...(node.op === 'compare' ? { val: Number(wsAplState.variables.find(v => v.name === node.val)?.value ?? node.val) || 0 } : {}), ...(node.clauses ? { clauses: node.clauses.map(withNumbers) } : {}) };
       const pushAction = (act, guardCond) => {
         if (!act || !act.enabled) return;
         if (act.actionType === 'group_ref') {
           const grp = groupById[act.groupId];
           if (!grp) return;
-          const combinedGuard = (act.condTree && act.condTree.op !== 'none') ? act.condTree : guardCond;
+          const own = act.condTree && act.condTree.op !== 'none' ? act.condTree : null;
+          const combinedGuard = own && guardCond ? { op: 'all', clauses: [guardCond, own] } : own || guardCond;
           (grp.actions || []).forEach(child => pushAction(child, combinedGuard));
           return;
         }
@@ -27384,10 +27457,12 @@
           actionType: act.actionType,
           maxDots: act.maxDots || 1,
           overlapMs: act.overlapMs || 0,
-          condTree: mergedCond
+          ...(act.actionType === 'wait' ? { wait: Number(act.wait) || 0.5 } : {}), ...(act.actionType === 'sequence' ? { spells: (act.spells || []).map(Number) } : {}),
+          condTree: withNumbers(mergedCond)
         });
       };
 
+      (wsAplState.prepull || []).filter(a => a.enabled).forEach(a => flat.push({ spellId: Number(a.spellId), condition: 'on_cd', enabled: true, actionType: 'cast', prepull: Math.min(30, Number(a.prepull) || 1.5) }));
       wsAplState.priorityList.forEach(item => pushAction(item, null));
       wsAplInternalSync = true;
       currentRotation = flat;
@@ -27412,7 +27487,7 @@
       document.querySelectorAll('.ws-apl-subtab').forEach(b => {
         b.classList.toggle('active', b.dataset.aplTab === wsActiveAplSubTab);
       });
-      ['priority', 'groups', 'variables'].forEach(k => {
+      ['prepull', 'priority', 'groups', 'variables'].forEach(k => {
         const el = document.getElementById('ws-apl-pane-' + k);
         if (el) el.style.display = (k === wsActiveAplSubTab) ? '' : 'none';
       });
@@ -27430,10 +27505,16 @@
       }).join('');
     }
 
+    function wsAplAuraOptions(selected) {
+      const names = (AURA_CLASS[activeCharacterClass] || []).concat('Holy Strength (Crusader)');
+      if (selected && !names.includes(selected)) names.push(selected);
+      return names.map(a => `<option value="${a}" ${selected === a ? 'selected' : ''}>${a}</option>`).join('');
+    }
+
     function wsRenderCondNodeHtml(node, pathExpr) {
       const n = node || { op: 'none' };
       const opOpts = [
-        ['none', '<None>'],
+        ['none', 'Always'],
         ['all', 'All Of'],
         ['any', 'Any Of'],
         ['not', 'Not'],
@@ -27441,33 +27522,47 @@
         ['aura_active', 'Aura Active'],
         ['aura_known', 'Aura Known'],
         ['dot_missing', 'DoT Missing'],
-        ['totem_expiring', 'Totem <= 1s']
+        ['totem_expiring', 'Totem <= 1s'],
+        ['spell_ready', 'Cooldown Ready'],
+        ['execute_phase', 'Target Below 20%'],
+        ['is_moving', 'You Are Moving']
       ].map(([v, l]) => `<option value="${v}" ${n.op === v ? 'selected' : ''}>${l}</option>`).join('');
 
       let extra = '';
       if (n.op === 'aura_active' || n.op === 'aura_known') {
-        const aOpts = WS_APL_AURAS.map(a => `<option value="${a}" ${n.aura === a ? 'selected' : ''}>${a}</option>`).join('');
+        const aOpts = wsAplAuraOptions(n.aura);
         extra = `<select aria-label="Aura" class="ws-apl-sel" onchange="wsAplSetCondField('${pathExpr}','aura',this.value)">${aOpts}</select>`;
+      } else if (n.op === 'spell_ready') {
+        extra = `<select aria-label="Spell" class="ws-apl-sel" onchange="wsAplSetCondField('${pathExpr}','spellId',Number(this.value))">${wsGetClassSpellOptionsHtml(n.spellId)}</select>`;
       } else if (n.op === 'compare') {
         const mOpts = [
           ['aura_stacks', 'Aura Num Stacks'],
+          ['aura_left', 'Aura Time Left (s)'],
+          ['dot_left', 'DoT Time Left (s)'],
+          ['cooldown', 'Cooldown Left (s)'],
           ['mana_pct', 'Mana %'],
+          ['mana', 'Mana'],
+          ['energy', 'Energy'],
           ['target_count', 'Target Count'],
+          ['time_passed', 'Fight Time Passed (s)'],
           ['time_remaining', 'Fight Remaining (s)'],
+          ['time_remaining_pct', 'Fight Remaining (%)'],
           ['time_to_next_auto', 'Time To Next Auto (s)'],
           ['talent_rank', 'Talent Rank'],
           ['rage', 'Rage'],
           ['combo_points', 'Combo Points']
         ].map(([v, l]) => `<option value="${v}" ${(n.metric || 'aura_stacks') === v ? 'selected' : ''}>${l}</option>`).join('');
         const cmpOpts = ['==', '!=', '>=', '<=', '>', '<'].map(c => `<option value="${c}" ${(n.cmp || '>=') === c ? 'selected' : ''}>${c}</option>`).join('');
-        const needsAura = (n.metric === 'aura_stacks' || n.metric === 'talent_rank' || !n.metric);
-        const auraSel = needsAura ? `<select aria-label="Aura" class="ws-apl-sel" onchange="wsAplSetCondField('${pathExpr}','aura',this.value)">${WS_APL_AURAS.map(a => `<option value="${a}" ${(n.aura || 'Maelstrom Weapon') === a ? 'selected' : ''}>${a}</option>`).join('')}</select>` : '';
+        const pick = (label, field, options) => `<select aria-label="${label}" class="ws-apl-sel" onchange="wsAplSetCondField('${pathExpr}','${field}',${field === 'spellId' ? 'Number(this.value)' : 'this.value'})">${options}</select>`;
+        const m = n.metric || 'aura_stacks';
+        const auraSel = m === 'aura_stacks' || m === 'aura_left' ? pick('Aura', 'aura', wsAplAuraOptions(n.aura))
+          : m === 'cooldown' || m === 'dot_left' ? pick('Spell', 'spellId', wsGetClassSpellOptionsHtml(n.spellId))
+          : m === 'talent_rank' ? pick('Talent', 'talent', Object.keys(TALENT_EFFECTS[activeCharacterClass] || {}).map(k => `<option value="${k}" ${k === n.talent || prettyTalentKey(k) === n.aura ? 'selected' : ''}>${prettyTalentKey(k)}</option>`).join('')) : '';
         extra = `
           <select aria-label="Value to compare" class="ws-apl-sel" onchange="wsAplSetCondField('${pathExpr}','metric',this.value)">${mOpts}</select>
           ${auraSel}
           <select aria-label="Comparison" class="ws-apl-sel" style="width:52px;" onchange="wsAplSetCondField('${pathExpr}','cmp',this.value)">${cmpOpts}</select>
-          <span style="color:#94a3b8;font-size:0.74rem;">Constant</span>
-          <input aria-label="Number" type="number" class="ws-apl-num" value="${n.val ?? 0}" onchange="wsAplSetCondField('${pathExpr}','val',Number(this.value))">
+          <input aria-label="Number or variable" type="text" list="ws-apl-variable-names" class="ws-apl-num" style="width:104px;" value="${n.val ?? 0}" title="A number, or the name of a variable" onchange="wsAplSetCondField('${pathExpr}','val',Number.isFinite(Number(this.value)) ? Number(this.value) : this.value)">
         `;
       } else if (n.op === 'all' || n.op === 'any') {
         const clauses = n.clauses || [];
@@ -27500,10 +27595,18 @@
             <option value="group_ref" selected>Group Reference</option>
             <option value="cast">Cast</option>
             <option value="multidot">Multi Dot</option>
+            <option value="sequence">Sequence</option>
+            <option value="wait">Wait</option>
           </select>
           <span style="color:#60a5fa;font-weight:700;">📁</span>
           <select aria-label="Group" class="ws-apl-sel" style="font-weight:700;color:#93c5fd;" onchange="wsAplUpdateAction('${scope}',${idx},'groupId',this.value)">${grpOpts}</select>
         `;
+      } else if (act.actionType === 'wait' || act.actionType === 'sequence') {
+        const types = [['cast', 'Cast'], ['multidot', 'Multi Dot'], ['sequence', 'Sequence'], ['wait', 'Wait']].concat(scope === 'priority' ? [['group_ref', 'Group Reference']] : []);
+        actionControls = `<select aria-label="Action type" class="ws-apl-sel" onchange="wsAplUpdateAction('${scope}',${idx},'actionType',this.value)">${types.map(([v, l]) => `<option value="${v}" ${v === act.actionType ? 'selected' : ''}>${l}</option>`).join('')}</select>`
+          + (act.actionType === 'wait' ? `<input aria-label="Seconds to wait" type="number" min="0.1" max="30" step="0.1" class="ws-apl-num" value="${act.wait || 0.5}" onchange="wsAplUpdateAction('${scope}',${idx},'wait',Number(this.value))"><span style="color:#94a3b8;font-size:0.75rem;">seconds without casting</span>`
+            : (act.spells || []).map((id, k) => `<span style="color:#94a3b8;">${k + 1}.</span><select aria-label="Spell ${k + 1}" class="ws-apl-sel" onchange="wsAplSetSequence('${scope}',${idx},${k},Number(this.value))">${wsGetClassSpellOptionsHtml(id)}</select>`).join('')
+              + `<button type="button" class="ws-apl-plus-btn" aria-label="Add a spell to the sequence" onclick="wsAplSetSequence('${scope}',${idx},${(act.spells || []).length},${Number((act.spells || [])[0]) || 0})">+</button><button type="button" class="ws-apl-icon-btn" aria-label="Remove the last spell of the sequence" onclick="wsAplSetSequence('${scope}',${idx},-1)">−</button>`);
       } else {
         const sInfo = getSpellDisplayInfo(act.spellId, curLvl);
         isLocked = sInfo && !sInfo.isUnlocked;
@@ -27520,9 +27623,12 @@
           <span style="color: #8b9bb3;font-size:0.72rem;">ms</span>
         ` : '';
         actionControls = `
-          <select aria-label="Action type" class="ws-apl-sel" onchange="wsAplUpdateAction('${scope}',${idx},'actionType',this.value)">
+          ${scope === 'prepull' ? `<input aria-label="Seconds before the pull" type="number" min="0.1" max="30" step="0.1" class="ws-apl-num" value="${act.prepull || 1.5}" onchange="wsAplUpdateAction('prepull',${idx},'prepull',Number(this.value))"><span style="color:#94a3b8;font-size:0.75rem;">seconds before the pull</span>` : ''}
+          <select aria-label="Action type" class="ws-apl-sel" ${scope === 'prepull' ? 'style="display:none;"' : ''} onchange="wsAplUpdateAction('${scope}',${idx},'actionType',this.value)">
             <option value="cast" ${act.actionType === 'cast' ? 'selected' : ''}>Cast</option>
             <option value="multidot" ${act.actionType === 'multidot' ? 'selected' : ''}>Multi Dot</option>
+            <option value="sequence">Sequence</option>
+            <option value="wait">Wait</option>
             ${scope === 'priority' ? `<option value="group_ref">Group Reference</option>` : ''}
           </select>
           <div class="ws-apl-spell-ico" style="background-image:url('${getIconUrl(ico)}');"></div>
@@ -27539,8 +27645,7 @@
           <div class="ws-apl-card-top">
             <div class="ws-apl-if-row">
               <span class="ws-apl-handle">=</span>
-              <span style="color:#94a3b8;font-weight:700;padding-top:3px;">If:</span>
-              ${wsRenderCondNodeHtml(act.condTree, pathExpr)}
+              ${scope === 'prepull' ? '' : `<span style="color:#94a3b8;font-weight:700;padding-top:3px;">If:</span>${wsRenderCondNodeHtml(act.condTree, pathExpr)}`}
             </div>
             <div class="ws-apl-card-tools">
               ${warnHtml}
@@ -27597,6 +27702,13 @@
         }).join('');
       }
 
+      const preHost = document.getElementById('ws-apl-prepull-list'), names = document.getElementById('ws-apl-variable-names');
+      if (names) names.innerHTML = wsAplState.variables.map(v => `<option value="${v.name}">${v.value}</option>`).join('');
+      if (preHost) {
+        const list = wsAplState.prepull || [];
+        preHost.innerHTML = list.map((act, i) => wsRenderAplCardHtml(act, 'prepull', i, list.length)).join('') || '<div style="color:#94a3b8;padding:16px;text-align:center;">Nothing yet. The fight starts with the first action of the rotation.</div>';
+      }
+
       if (varHost) {
         varHost.innerHTML = wsAplState.variables.map((v, vi) => `
           <div class="ws-apl-card" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
@@ -27613,6 +27725,7 @@
 
     function wsResolveAplList(scope) {
       if (scope === 'priority') return wsAplState.priorityList;
+      if (scope === 'prepull') return (wsAplState.prepull = wsAplState.prepull || []);
       if (scope.startsWith('group:')) {
         const gi = Number(scope.split(':')[1]);
         return (wsAplState.groups[gi] && wsAplState.groups[gi].actions) || null;
@@ -27634,19 +27747,26 @@
       return cur;
     }
 
+    // What a menu shows first is what counts, also before anyone picked it
+    function wsAplFillCondition(node) {
+      const m = node.op === 'compare' ? node.metric || 'aura_stacks' : node.op;
+      if (['aura_active', 'aura_known', 'aura_stacks', 'aura_left'].includes(m) && !node.aura) node.aura = AURA_CLASS[activeCharacterClass]?.[0];
+      if (['spell_ready', 'cooldown', 'dot_left'].includes(m) && !node.spellId) node.spellId = Number(Object.keys(availableSpells)[0]);
+      if (m === 'talent_rank' && !node.talent) node.talent = Object.keys(TALENT_EFFECTS[activeCharacterClass] || {})[0];
+    }
+
     function wsAplSetCondOp(pathExpr, newOp) {
       const node = wsResolveCondNode(pathExpr);
       if (!node) return;
       node.op = newOp;
       if ((newOp === 'all' || newOp === 'any') && (!node.clauses || !node.clauses.length)) {
-        node.clauses = [{ op: 'aura_active', aura: 'Stormstrike' }];
+        node.clauses = [{ op: 'aura_active', aura: AURA_CLASS[activeCharacterClass]?.[0] }];
       } else if (newOp === 'not' && (!node.clauses || !node.clauses.length)) {
-        node.clauses = [{ op: 'aura_active', aura: 'Lightning Shield' }];
+        node.clauses = [{ op: 'aura_active', aura: AURA_CLASS[activeCharacterClass]?.[0] }];
       } else if (newOp === 'compare' && !node.metric) {
         node.metric = 'mana_pct'; node.cmp = '>='; node.val = 20;
-      } else if ((newOp === 'aura_active' || newOp === 'aura_known') && !node.aura) {
-        node.aura = 'Maelstrom Weapon';
       }
+      wsAplFillCondition(node);
       wsRenderAplEditor();
       wsFlattenAplToCurrentRotation();
     }
@@ -27655,6 +27775,7 @@
       const node = wsResolveCondNode(pathExpr);
       if (!node) return;
       node[field] = val;
+      wsAplFillCondition(node);
       wsRenderAplEditor();
       wsFlattenAplToCurrentRotation();
     }
@@ -27687,6 +27808,23 @@
         const firstSid = Number(Object.keys(availableSpells || {})[0] || 8045);
         list[idx].spellId = firstSid;
       }
+      if (val === 'wait' && !list[idx].wait) list[idx].wait = 0.5;
+      if (val === 'sequence' && !(list[idx].spells || []).length) list[idx].spells = [list[idx].spellId, list[idx].spellId];
+      wsRenderAplEditor();
+      wsFlattenAplToCurrentRotation();
+    }
+
+    // Sets, adds or (at -1) drops the last spell of a sequence
+    function wsAplSetSequence(scope, idx, at, spellId) {
+      const act = wsResolveAplList(scope)?.[idx];
+      if (!act) return;
+      if (at < 0) { if (act.spells.length > 1) act.spells.pop(); } else act.spells[at] = spellId;
+      wsRenderAplEditor();
+      wsFlattenAplToCurrentRotation();
+    }
+
+    function wsAplAddPrepull() {
+      wsResolveAplList('prepull').push({ id: 'pre_' + Date.now(), enabled: true, actionType: 'cast', spellId: Number(Object.keys(availableSpells || {})[0]), prepull: 1.5, condTree: { op: 'none' } });
       wsRenderAplEditor();
       wsFlattenAplToCurrentRotation();
     }
@@ -27799,6 +27937,8 @@
     function wsAplUpdateVar(vi, f, val) {
       if (!wsAplState.variables[vi]) return;
       wsAplState.variables[vi][f] = val;
+      wsRenderAplEditor();
+      wsFlattenAplToCurrentRotation();
     }
     function wsAplDeleteVar(vi) {
       wsAplState.variables.splice(vi, 1);

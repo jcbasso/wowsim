@@ -220,6 +220,23 @@ const features = [
     await toggle(); await settle(p); must(await on() === before, 'the ability stayed off');
     return rows + ' actions';
   }],
+  ['rotation editor: a cast before the pull, a wait, a sequence and a variable reach the simulator', async () => {
+    const p = main; await tab(p, 'rotation');
+    const click = (sel) => p.run((q) => { const e = [...document.querySelectorAll(q)].find(x => x.checkVisibility()); if (!e) throw new Error('nothing to click: ' + q); e.click(); }, sel);
+    const pick = (sel, value) => p.run((q, v) => { const e = [...document.querySelectorAll(q)].filter(x => x.checkVisibility()).pop(); if (!e) throw new Error('not found: ' + q); e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); }, sel, value);
+    const flat = () => p.run(`currentRotation.map(s => ({ type: s.actionType, prepull: s.prepull, wait: s.wait, spells: s.spells, cond: s.condTree }))`);
+    await click('[data-apl-tab="prepull"]'); await click('[onclick="wsAplAddPrepull()"]'); await pick('[aria-label="Seconds before the pull"]', 3);
+    await click('[data-apl-tab="priority"]');
+    await click(`[onclick="wsAplAddPriorityAction('cast')"]`); await pick('#ws-apl-priority-list [aria-label="Action type"]', 'wait'); await pick('[aria-label="Seconds to wait"]', 2);
+    await pick('#ws-apl-priority-list [aria-label="Condition"]', 'compare'); await pick('#ws-apl-priority-list [aria-label="Number or variable"]', 'mana_reserve_pct');
+    await click(`[onclick="wsAplAddPriorityAction('cast')"]`); await pick('#ws-apl-priority-list [aria-label="Action type"]', 'sequence');
+    const steps = await flat(), wait = steps.find(s => s.type === 'wait');
+    must(steps.some(s => s.prepull === 3), 'the cast before the pull is missing'); must(wait && wait.wait === 2, 'the wait is missing'); must(wait.cond.val === 15, `the variable counted as ${wait.cond.val}, not 15`);
+    must(steps.some(s => s.type === 'sequence' && s.spells.length === 2), 'the sequence is missing');
+    await settle(p); must(await p.run(`document.querySelector('.ws-apl-subtabs').scrollWidth <= document.documentElement.clientWidth`), 'the tabs are wider than the page');
+    await click(`[onclick="wsAplResetToDefault()"]`); await settle(p); must(!(await flat()).some(s => s.prepull || s.type === 'wait'), 'reset left them in');
+    await click('[data-apl-tab="groups"]');
+  }],
   ['upgrade roadmap lists upgrades by level and by slot', async () => {
     const p = main; await choose(p, 'cfg-level', 30); await settle(p); await tab(p, 'gear'); await p.click('#btn-gear-subview-roadmap'); await sleep(300);
     const size = () => p.run(`document.getElementById('roadmap-list-body').innerText.length`);

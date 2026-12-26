@@ -539,6 +539,37 @@ if (!isMainThread) {
       must(total(b) < total(a) * 0.98, `a healer who runs half the time heals ${total(b).toFixed(0)}, standing ${total(a).toFixed(0)}`);
       return notes.join(', ');
     }],
+    ['rotation: casts before the pull, waits, sequences and every condition do what they say', async () => {
+      const mage = (steps, extra = {}) => engine.simulate({ ...base, characterClass: 'mage', spec: 'fire', level: 60, talents: '', duration: 60, iterations: 60, custom_rotation: steps, rotation_preset: 'test', ...extra });
+      const casts = (r, name) => r.actions.filter(a => a.name.startsWith(name)).reduce((n, a) => n + a.casts_per_sim, 0);
+      const step = (spellId, extra = {}) => ({ spellId, condition: 'on_cd', enabled: true, ...extra }), when = (condTree) => ({ condTree });
+      const PYRO = 10199, FIREBALL = 10151, SCORCH = 2948, BLAST = 2136, short = { duration: 20 };
+      const plain = await mage([step(FIREBALL)], short), early = await mage([step(PYRO, { prepull: 6 }), step(FIREBALL)], short);
+      must(casts(early, 'Pyroblast') === 1, `one Pyroblast before the pull was cast ${casts(early, 'Pyroblast')} times`);
+      must(casts(early, 'Fireball') === casts(plain, 'Fireball'), `a cast finished before the pull cost time: ${casts(early, 'Fireball')} Fireballs, ${casts(plain, 'Fireball')} without`);
+      const blast = await mage([step(BLAST, { prepull: 6 }), step(BLAST)], { duration: 11 }), cold = await mage([step(BLAST)], { duration: 11 });
+      must(casts(blast, 'Fire Blast') === casts(cold, 'Fire Blast') + 1, 'a cooldown started before the pull is not ready earlier');
+      const half = casts(await mage([step(BLAST), { actionType: 'wait', wait: 60, enabled: true }, step(FIREBALL)]), 'Fireball');
+      must(half === 0, `cast ${half} Fireballs while told to wait`);
+      const seq = await mage([{ actionType: 'sequence', spells: [SCORCH, SCORCH, FIREBALL], enabled: true }]);
+      must(Math.abs(casts(seq, 'Scorch') / casts(seq, 'Fireball') - 2) < 0.4, `Scorch, Scorch, Fireball became ${casts(seq, 'Scorch')} and ${casts(seq, 'Fireball')}`);
+      // Each condition splits a 60 second fight: Scorch while it holds, otherwise Fireball
+      const share = async (tree, extra) => { const r = await mage([step(SCORCH, when(tree)), step(FIREBALL), ...(extra?.also || [])], extra); return [casts(r, 'Scorch'), casts(r, 'Fireball')]; };
+      const cmp = (metric, c, val, more = {}) => ({ op: 'compare', metric, cmp: c, val, ...more }), problems = [];
+      for (const [name, tree, extra] of [['fight time passed', cmp('time_passed', '<', 30)], ['fight remaining %', cmp('time_remaining_pct', '<', 50)], ['target below 20%', { op: 'execute_phase' }], ['mana', cmp('mana', '>', 700)],
+        ['moving', { op: 'not', clauses: [{ op: 'is_moving' }] }, { movement_interval: 9, movement_yards: 30, also: [step(BLAST)] }]]) {
+        const [a, b] = await share(tree, extra); if (name === 'moving' ? !(a > 0) : !(a > 0 && b > 0)) problems.push(`${name}: ${a} Scorch, ${b} Fireball`);
+      }
+      const rest = await mage([step(BLAST), step(SCORCH, when({ op: 'spell_ready', spellId: BLAST })), step(FIREBALL)]); if (casts(rest, 'Scorch') > 0) problems.push('Fire Blast counts as ready while on cooldown');
+      const soon = await mage([step(BLAST), step(SCORCH, when(cmp('cooldown', '<=', 3, { spellId: BLAST }))), step(FIREBALL)]); if (!(casts(soon, 'Scorch') > 0 && casts(soon, 'Fireball') > 0)) problems.push('cooldown left');
+      const dot = await mage([step(PYRO, when(cmp('dot_left', '<=', 0, { spellId: PYRO }))), step(FIREBALL)]); if (!(casts(dot, 'Pyroblast') > 1 && casts(dot, 'Fireball') > 0)) problems.push(`DoT time left: ${casts(dot, 'Pyroblast')} Pyroblasts`);
+      const cls = { characterClass: 'rogue', spec: 'combat' }, SINISTER = 11294, SLICE = 6774;
+      const rogue = async (tree) => { const r = await mage([step(SLICE, when(tree)), step(SINISTER)], cls); return casts(r, 'Slice and Dice'); };
+      const renew = await rogue({ op: 'all', clauses: [cmp('aura_left', '<=', 2, { aura: 'Slice and Dice' }), cmp('combo_points', '>=', 1)] }), always = await rogue(cmp('combo_points', '>=', 1));
+      if (!(renew > 0 && renew < always)) problems.push(`aura time left: ${renew} Slice and Dice, always ${always}`);
+      const pooled = casts(await mage([step(SINISTER, when(cmp('energy', '>=', 200)))], cls), 'Sinister Strike'); if (pooled) problems.push('energy');
+      none(problems, 'conditions without effect');
+    }],
     ['every combat stat and an off-hand weapon raise DPS', async () => {
       // Made-up trinkets with a lot of one stat, so that a stat the simulator ignores stands out. Two are worn, against a
       // boss 3 levels higher. Percentages stay within what real items have: the simulator reads crit and hit from 5 up as ratings.
