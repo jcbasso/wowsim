@@ -99,4 +99,7 @@ Left: measure the assumed proc rates when more people wear those weapons. Blade 
 - [x] The export came out without talents, professions and reputations, and item tooltips stopped with an error in `GetHitLimit`:
   Forever runs on the modern client, which no longer has `GetTalentInfo`, `GetSkillLineInfo` and `GetFactionInfo`. `Character.lua` now
   reads all of these the modern way (as the WowSims exporter does) with the Classic way as a fallback. `check_addon.mjs` runs the addon
-  against both kinds of client. The export's `client` part lists which functions the game has. Not yet confirmed in the game itself.
+  against both kinds of client. The export's `client` part lists which functions the game has. Confirmed in the game.
+- [x] Random-stats items ("of the Bear") always counted as the best version for the spec. Each one now has a menu for its version
+  (`itemSuffixes`), an import reads the owned versions from the item names, and caster versions of a weapon hit less hard in the simulator.
+  One version per item: with two different copies, the worn one counts.

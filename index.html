@@ -1695,6 +1695,22 @@
       font-size: 0.78rem;
     }
 
+    .random-stats-menu {
+      max-width: 100%;
+      width: 190px;
+      margin-top: 4px;
+      padding: 2px 4px;
+      font-size: 0.7rem;
+      color: #cbd5e1;
+      background: #0b0e14;
+      border: 1px solid #334155;
+      border-radius: 4px;
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
+    .random-stats-menu.chosen { color: #2ecc71; border-color: rgba(46, 204, 113, 0.45); }
+    .ws-slot-left-pills .random-stats-menu { margin-top: 0; width: 130px; }
+
     .loading-spinner {
       display: inline-block;
       width: 16px;
@@ -8185,6 +8201,9 @@
       relic: 0
     };
 
+    // The version of a random-stats item in use: { [item id]: suffix id }. Not listed: the best one for the spec
+    let itemSuffixes = {};
+
     // Default Enchants (None at Level 1)
     let currentEnchants = {
       head: 0,
@@ -12856,6 +12875,7 @@
           allowOtherProfBoE: document.getElementById('src-filter-other-profs') ? document.getElementById('src-filter-other-profs').checked : false,
           gear: currentGear,
           enchants: currentEnchants,
+          suffixes: itemSuffixes,
           talents: talentPoints,
           imbue: currentImbue,
           totems: currentTotems,
@@ -12960,6 +12980,7 @@
         if (cfg.enchants && typeof cfg.enchants === 'object') {
           currentEnchants = Object.assign({}, currentEnchants, cfg.enchants);
         }
+        if (cfg.suffixes && typeof cfg.suffixes === 'object') itemSuffixes = { ...cfg.suffixes };
         if (cfg.talents && Array.isArray(cfg.talents)) {
           cfg.talents.forEach((tree, tIdx) => {
             if (Array.isArray(tree) && talentPoints[tIdx]) {
@@ -15081,53 +15102,96 @@
       return s;
     }
 
-    function getBestRandomSuffixForItem(item, weights, isOffhand = false) {
-      if (!item || !item.rand) return null;
-      const tree = FOREVER_TABLES.suffixTrees[String(item.rand)] || FOREVER_TABLES.suffixTrees[item.rand];
-      if (!Array.isArray(tree) || tree.length === 0) return null;
-      const qNum = item.quality === 'epic' ? 4 : (item.quality === 'rare' ? 3 : 2);
-      const byIlvl = FOREVER_TABLES.statBudget[String(item.ilvl)] || FOREVER_TABLES.statBudget[item.ilvl];
-      const byQual = byIlvl && (byIlvl[String(qNum)] || byIlvl[qNum]);
-      const budget = byQual && byQual[getSuffixSlotType(item)];
-      if (!budget) return null;
-
-      let best = null;
-      let bestTotal = -1e9;
-      const dpsW = isOffhand ? (weights.ohDps || (weights.dps || 0) * 0.5) : ((item.invType === 15 || item.invType === 25 || item.invType === 26) ? (weights.rangedDps || 0) : (weights.dps || 0));
-
-      for (const sufId of tree) {
-        const suf = FOREVER_TABLES.suffixes[String(sufId)] || FOREVER_TABLES.suffixes[sufId];
+    // Every version a random-stats item can have: [{ id, name, stats, summary, casterDps }]
+    function getRandomSuffixes(item) {
+      const tree = item && item.rand && FOREVER_TABLES.suffixTrees[String(item.rand)];
+      if (!Array.isArray(tree)) return [];
+      const quality = item.quality === 'epic' ? 4 : (item.quality === 'rare' ? 3 : 2);
+      const budget = FOREVER_TABLES.statBudget[String(item.ilvl)]?.[String(quality)]?.[getSuffixSlotType(item)];
+      if (!budget) return [];
+      const out = [];
+      for (const id of tree) {
+        const suf = FOREVER_TABLES.suffixes[String(id)];
         if (!suf || !suf.stats) continue;
-        const mappedStats = {};
-        const parts = [];
-        for (const [rawK, share] of Object.entries(suf.stats)) {
-          const v = Math.floor((share * budget) / 10000 + 0.5);
-          if (v !== 0) {
-            const mk = SUFFIX_STAT_KEY_MAP[rawK];
-            if (mk) {
-              mappedStats[mk[0]] = (mappedStats[mk[0]] || 0) + v;
-              parts.push(`${v > 0 ? '+' : ''}${v} ${mk[1]}`);
-            }
-          }
+        const stats = {}, parts = [];
+        for (const [rawKey, share] of Object.entries(suf.stats)) {
+          const v = Math.floor((share * budget) / 10000 + 0.5), key = SUFFIX_STAT_KEY_MAP[rawKey];
+          if (!v || !key) continue;
+          stats[key[0]] = (stats[key[0]] || 0) + v;
+          parts.push(`${v > 0 ? '+' : ''}${v} ${key[1]}`);
         }
-        let sc = scoreSingleStatMap(mappedStats, weights, true);
-        if (suf.caster && item.cdps && item.dps) {
-          sc -= (item.dps - item.cdps) * dpsW;
-        }
-        if (sc > bestTotal) {
-          bestTotal = sc;
-          const sufName = FOREVER_TABLES.suffixNames[String(suf.name)] || FOREVER_TABLES.suffixNames[suf.name] || '';
-          best = {
-            id: sufId,
-            name: sufName,
-            stats: mappedStats,
-            score: sc,
-            casterDps: (suf.caster && item.cdps) ? item.cdps : null,
-            summary: parts.join(', ')
-          };
-        }
+        out.push({ id, name: FOREVER_TABLES.suffixNames[String(suf.name)] || '', stats, summary: parts.join(', '), casterDps: (suf.caster && item.cdps) ? item.cdps : null });
       }
-      return (best && best.score > 0) ? best : null;
+      return out;
+    }
+
+    // The version of a random-stats item that counts: the chosen or owned one, else the best for these weights
+    function getBestRandomSuffixForItem(item, weights, isOffhand = false, ignoreChoice = false) {
+      if (!item || !item.rand) return null;
+      const all = getRandomSuffixes(item), chosen = !ignoreChoice && all.find(x => x.id === itemSuffixes[item.id]);
+      const dpsW = isOffhand ? (weights.ohDps || (weights.dps || 0) * 0.5) : ((item.invType === 15 || item.invType === 25 || item.invType === 26) ? (weights.rangedDps || 0) : (weights.dps || 0));
+      let best = null;
+      for (const suf of chosen ? [chosen] : all) {
+        let score = scoreSingleStatMap(suf.stats, weights, true);
+        if (suf.casterDps && item.dps) score -= (item.dps - suf.casterDps) * dpsW;
+        if (!best || score > best.score) best = { ...suf, score };
+      }
+      return best && (chosen || best.score > 0) ? best : null;
+    }
+
+    // Finds the version in a full item name: "Captain's Breastplate of Healing"
+    function suffixFromName(item, fullName) {
+      const plain = (t) => String(t || '').toLowerCase().trim(), base = plain(item.name), full = plain(fullName);
+      if (!full.startsWith(base + ' ')) return 0;
+      return getRandomSuffixes(item).find(x => plain(x.name) === full.slice(base.length + 1))?.id || 0;
+    }
+
+    // The versions a character owns, from the item names in an import. Worn items count before those in bags.
+    function readOwnedSuffixes(data) {
+      const byId = {}, out = {};
+      for (const list of Object.values(catalog || {})) if (Array.isArray(list)) for (const it of list) if (it.rand) byId[it.id] = it;
+      const owned = [...(data.ownedItems || []).filter(o => o && o.location === 'equipped'), ...Object.values(data.gear || {}), ...(data.bags || []), ...(data.bank || []), ...(data.ownedItems || [])];
+      for (const o of owned) {
+        const item = o && typeof o === 'object' && byId[Number(o.id)], id = item && !out[item.id] && suffixFromName(item, o.name);
+        if (id) out[item.id] = id;
+      }
+      return out;
+    }
+
+    // A saved set brings the versions of its own items; those of other items stay
+    function useSavedSuffixes({ gear, suffixes }) {
+      if (suffixes) for (const id of Object.values(gear || {})) if (suffixes[id]) itemSuffixes[id] = suffixes[id]; else delete itemSuffixes[id];
+    }
+
+    function setItemSuffix(itemId, suffixId) {
+      if (Number(suffixId)) itemSuffixes[itemId] = Number(suffixId); else delete itemSuffixes[itemId];
+      saveUserSettings();
+      renderGearSlots();
+      if (document.getElementById('item-picker-modal').classList.contains('open')) renderModalItems();
+      onSettingChanged();
+    }
+
+    // The menu to choose the version of a random-stats item
+    function randomStatsMenu(item, slot) {
+      const menu = document.createElement('select'), chosen = itemSuffixes[item.id] || 0;
+      const best = getBestRandomSuffixForItem(item, getEffectiveStatWeights(getCurrentPlayerLevel()), slot === 'offhand' && item.itemClass === 2, true);
+      menu.className = 'random-stats-menu' + (chosen ? ' chosen' : '');
+      menu.title = 'Random stats: choose the version of this item';
+      menu.setAttribute('aria-label', `Random stats of ${item.name}`);
+      menu.add(new Option(`Best for your spec${best ? ` (${best.name})` : ''}`, 0));
+      for (const x of getRandomSuffixes(item)) menu.add(new Option(`${x.name}: ${x.summary}`, x.id));
+      menu.value = String(chosen);
+      for (const type of ['click', 'mousedown', 'keydown']) menu.addEventListener(type, e => e.stopPropagation());
+      menu.onchange = () => setItemSuffix(item.id, menu.value);
+      return menu;
+    }
+
+    // For the tooltip: the stats the simulator uses, which Wowhead does not know
+    function randomStatsTooltipHtml(item) {
+      if (!item.rand) return '';
+      const sc = calculateItemScore(item, getCurrentPlayerLevel(), { slotContext: item.slot });
+      if (!sc.suffixName) return '';
+      return `<div class="tt-green" style="font-size: 0.74rem; margin-top: 6px;">${sc.suffixName}: ${sc.suffixSummary}<br><span style="color: #a0aec0;">${itemSuffixes[item.id] ? 'The version you chose or own' : 'The best version for your spec'}</span></div>`;
     }
 
     function pickCharacterDisplaySource(item) {
@@ -16814,6 +16878,8 @@
           meta.appendChild(srcRow);
         }
 
+        if (item.rand) meta.appendChild(randomStatsMenu(item, slot));
+
         // Enchant Badge for Enchantable Slots
         const enchantableSlots = ['head', 'neck', 'shoulders', 'back', 'chest', 'wrist', 'hands', 'legs', 'feet', 'mainhand', 'offhand', 'relic'];
         if (enchantableSlots.includes(slot) && item.id > 0) {
@@ -17333,6 +17399,7 @@
           sc.title = srcInfo.fullTitle;
           leftPills.appendChild(sc);
         }
+        if (item.rand) leftPills.appendChild(randomStatsMenu(item, slot));
         bottomRow.appendChild(leftPills);
 
         const rightMeta = document.createElement('div');
@@ -18345,6 +18412,8 @@
           </div>
         `;
 
+        if (item.rand) row.querySelector('.picker-details').appendChild(randomStatsMenu(item, activeSlotPicking));
+
         row.onclick = () => {
           if (entry.isProfessionIneligible) {
             alert(`Cannot equip "${item.name}": ${entry.profReason || 'Missing required profession'}.`);
@@ -19308,7 +19377,7 @@
     }
 
     function buildFullWowheadTooltipHtml(item, wowheadHtml) {
-      let html = `<div class="wh-imported-tt">${markWornSetPieces(wowheadHtml)}</div>`;
+      let html = `<div class="wh-imported-tt">${markWornSetPieces(wowheadHtml)}</div>${randomStatsTooltipHtml(item)}`;
       const srcText = item.sourceDetail || item.source;
       if (srcText) {
         html += `<div class="tt-gold" style="font-size: 0.72rem; margin-top: 6px; border-top: 1px solid rgba(255,255,255,0.12); padding-top: 4px;">Source: ${srcText}</div>`;
@@ -19328,7 +19397,7 @@
       if (wowheadTooltipCache[item.id]) {
         tt.innerHTML = buildFullWowheadTooltipHtml(item, wowheadTooltipCache[item.id]);
       } else {
-        tt.innerHTML = buildItemTooltipHtml(item);
+        tt.innerHTML = buildItemTooltipHtml(item) + randomStatsTooltipHtml(item);
         if (item.id > 0) {
           fetch(`${WOWHEAD_NETHER_URL}/tooltip/item/${item.id}`)
             .then(res => res.json())
@@ -20279,6 +20348,10 @@
           for (const e of ITEM_EFFECTS[iId] || []) if (e.always) for (const k in e.stats || {}) addStatKey(k, e.stats[k]);
           if (it.rand && typeof getBestRandomSuffixForItem === 'function') {
             const bestSuf = getBestRandomSuffixForItem(it, simWeights, slot === 'offhand');
+            if (bestSuf && bestSuf.casterDps && it.dps) { // caster versions of a weapon hit less hard
+              const share = bestSuf.casterDps / it.dps;
+              itemLookup[iId] = { ...it, dps: bestSuf.casterDps, dmgMin: it.dmgMin * share, dmgMax: it.dmgMax * share };
+            }
             if (bestSuf && bestSuf.stats) {
               for (const k in bestSuf.stats) addStatKey(k, bestSuf.stats[k]);
             }
@@ -23617,7 +23690,7 @@
         const row = (c, i) => {
           const sure = Math.abs(c.gain) > c.error, pct = 100 * c.gain / Math.max(before, 0.01);
           return `<div class="cmp-item"><img alt="" src="https://wow.zamimg.com/images/wow/icons/large/${c.item.icon}.jpg">
-            <div><span class="ws-slot-name ${c.item.quality}">${c.item.name}</span><small>${SLOT_NAMES[c.slot]} · ${c.item.sourceLabel || 'Unknown source'}</small></div>
+            <div><span class="ws-slot-name ${c.item.quality}">${getFormattedItemDisplay(c.item, c.slot).name}</span><small>${SLOT_NAMES[c.slot]} · ${c.item.sourceLabel || 'Unknown source'}</small></div>
             <div class="cmp-gain ${sure ? (c.gain < 0 ? 'down' : '') : 'even'}">${c.gain >= 0 ? '+' : ''}${c.gain.toFixed(1)} ${unit}<small>${sure ? `${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%` : 'too close to call'}</small></div>
             <button type="button" class="chip" onclick="equipCompared(${i})" aria-label="Equip ${c.item.name}">Equip</button></div>`;
         };
@@ -25836,7 +25909,8 @@
         spec: currentCharacterSpec,
         weaponStyle: document.getElementById('cfg-weapon-style')?.value || 'auto',
         gear: JSON.parse(JSON.stringify(currentGear)),
-        enchants: JSON.parse(JSON.stringify(currentEnchants))
+        enchants: JSON.parse(JSON.stringify(currentEnchants)),
+        suffixes: { ...itemSuffixes }
       });
       wsSetSavedGearSets(list);
       if (inp) inp.value = '';
@@ -25848,6 +25922,7 @@
       if (!entry || !entry.gear) return;
       currentGear = JSON.parse(JSON.stringify(entry.gear));
       if (entry.enchants) currentEnchants = JSON.parse(JSON.stringify(entry.enchants));
+      useSavedSuffixes(entry);
       const wsEl = document.getElementById('cfg-weapon-style');
       if (wsEl && entry.weaponStyle) wsEl.value = entry.weaponStyle;
       renderGearSlots();
@@ -30026,6 +30101,11 @@
         if (!resolvedGear.offhand && !importNotes.length && !(wornItem('mainhand') || {}).is2H) importNotes.push('No off-hand was sent. If you use one, please pick it yourself');
         currentGear = Object.assign({}, resolvedGear);
 
+        // Random-stats items: use the versions this character owns
+        const ownedSuffixes = readOwnedSuffixes(data);
+        const sameCharacter = importedCharacter && importedCharacter.name === charName, hasBags = bagItems.length || bankItems.length || ownedItemsList.length;
+        itemSuffixes = { ...(sameCharacter && !hasBags ? itemSuffixes : {}), ...ownedSuffixes };
+
         // Reset enchants so unenchanted Armory items don't inherit old BiS enchants,
         // and ignore non-enchant internal IDs (like #14) not found in enchantsCatalog!
         const resetEnchants = {};
@@ -30081,7 +30161,7 @@
         bankLastUpdated: data.bankLastUpdated || null,
         armoryStats: resolvedArmoryStats,
         baselineGear: JSON.parse(JSON.stringify(currentGear)),
-        baselineEnchants: JSON.parse(JSON.stringify(currentEnchants)),
+        baselineEnchants: JSON.parse(JSON.stringify(currentEnchants)), baselineSuffixes: { ...itemSuffixes },
         baselineTalents: JSON.parse(JSON.stringify(talentPoints)),
         baselineDps: null
       };
@@ -30167,7 +30247,7 @@
           professions: [],
           reputations: reps,
           baselineGear: JSON.parse(JSON.stringify(currentGear)),
-          baselineEnchants: JSON.parse(JSON.stringify(currentEnchants)),
+          baselineEnchants: JSON.parse(JSON.stringify(currentEnchants)), baselineSuffixes: { ...itemSuffixes },
           baselineTalents: JSON.parse(JSON.stringify(talentPoints)),
           baselineDps: null
         };
@@ -30373,6 +30453,7 @@
         imbue: (typeof currentImbue !== 'undefined') ? currentImbue : 'None',
         gear: JSON.parse(JSON.stringify(currentGear)),
         enchants: JSON.parse(JSON.stringify(currentEnchants)),
+        suffixes: { ...itemSuffixes },
         talents: JSON.parse(JSON.stringify(talentPoints)),
         rotationPreset: activeRotationPresetKey,
         customRotation: JSON.parse(JSON.stringify(currentRotation || [])),
@@ -30401,6 +30482,7 @@
         imbue: (typeof currentImbue !== 'undefined') ? currentImbue : 'None',
         gear: JSON.parse(JSON.stringify(currentGear)),
         enchants: JSON.parse(JSON.stringify(currentEnchants)),
+        suffixes: { ...itemSuffixes },
         talents: JSON.parse(JSON.stringify(talentPoints)),
         rotationPreset: activeRotationPresetKey,
         customRotation: JSON.parse(JSON.stringify(currentRotation || [])),
@@ -30454,6 +30536,7 @@
         if (b.imbue && typeof setImbue === 'function') setImbue(b.imbue);
         if (b.gear) currentGear = JSON.parse(JSON.stringify(b.gear));
         if (b.enchants) currentEnchants = JSON.parse(JSON.stringify(b.enchants));
+        useSavedSuffixes(b);
         if (b.talents && Array.isArray(b.talents)) {
           talentPoints = JSON.parse(JSON.stringify(b.talents));
         }
@@ -30558,6 +30641,7 @@
       if (!importedCharacter || !importedCharacter.baselineGear) return;
       currentGear = JSON.parse(JSON.stringify(importedCharacter.baselineGear));
       if (importedCharacter.baselineEnchants) currentEnchants = JSON.parse(JSON.stringify(importedCharacter.baselineEnchants));
+      useSavedSuffixes({ gear: importedCharacter.baselineGear, suffixes: importedCharacter.baselineSuffixes });
       if (typeof activeBuffs !== 'undefined') activeBuffs = {};
       if (typeof saveActiveBuffs === 'function') saveActiveBuffs();
       if (typeof renderBuffsView === 'function') renderBuffsView();
@@ -30568,6 +30652,7 @@
 
     function clearImportedCharacter() {
       importedCharacter = null;
+      itemSuffixes = {};
       saveImportedCharacterToStorage();
       renderImportedCharacterBanner();
       if (typeof renderGearSlots === 'function') renderGearSlots();

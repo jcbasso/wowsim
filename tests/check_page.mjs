@@ -273,6 +273,28 @@ const features = [
     none(Object.keys(c.gear).filter(k => c.gear[k] && got.gear[k] !== c.gear[k]).map(k => `${k}: ${got.gear[k]}, not ${c.gear[k]}`), 'different gear'); const own = await p.run(`({ points: talentPoints.flat().reduce((a, b) => a + b, 0), profs: [document.getElementById('cfg-prof1').value, document.getElementById('cfg-prof2').value] })`), points = c.talents.reduce((n, t) => n + t.rank, 0);
     must(own.points === points, `${own.points} talent points, not ${points}`); must(own.profs.join() === c.professions.map(x => x.id).join(), `professions ${own.profs.join()}`); noErrors(p); await p.close();
   }],
+  ['random stats: your own version is imported, can be changed, is simulated and is kept', async () => {
+    const p = await visit({}); const name = "Captain's Breastplate", id = 7486; // empty stats in the catalogue: all of them come from the version
+    await choose(p, 'cfg-active-class', 'shaman'); await choose(p, 'cfg-level', 53); await settle(p);
+    const file = { name: 'Random', level: 53, class: 'shaman', race: 'tauren', faction: 'Horde', gear: { chest: { id, name: name + ' of Healing' }, mainhand: 9413 }, bags: [{ id: 15178, name: 'Potent Belt of the Owl' }, { id: 14418, name: 'Silksand Boots' }], bank: [], professions: [], talents: [] };
+    await p.run(async (text) => { openArmoryImportModal(); await handleSavedVarsFileDrop(new File([text], 'c.json')); }, JSON.stringify(file)); await settle(p);
+    const stats = () => p.run(async () => { const s = (await simulateCombatInBrowser({ ...buildSimRequest(), iterations: 5 })).stats; return { str: s.str, sta: s.sta, int: s.int }; });
+    const label = () => p.run((id) => getFormattedItemDisplay(catalog.chest.find(i => i.id === id), 'chest').name, id);
+    must(await label() === name + ' of Healing', `imported as ${await label()}`);
+    must(await p.run(`getFormattedItemDisplay(catalog.waist.find(i => i.id === 15178), 'waist').name`) === 'Potent Belt of the Owl', 'the version of a belt in the bags was lost');
+    const healing = await stats(), menu = `[...document.querySelectorAll('.random-stats-menu')].find(e => e.checkVisibility())`;
+    await tab(p, 'gear'); must(await p.run(`!!${menu}`), 'no menu for the random stats on the Gear tab');
+    const pick = async (text) => { await p.run(`(() => { const e = ${menu}; e.value = [...e.options].find(o => o.text.startsWith(${JSON.stringify(text)})).value; e.dispatchEvent(new Event('change', { bubbles: true })); })()`); await settle(p); };
+    await pick('of the Bear'); const bear = await stats(); must(await label() === name + ' of the Bear', `after choosing the Bear: ${await label()}`);
+    must(bear.str > healing.str + 5 && bear.sta > healing.sta + 5 && bear.int === healing.int, `of Healing ${JSON.stringify(healing)}, of the Bear ${JSON.stringify(bear)}`);
+    await p.open(site.url); await settle(p); must(await label() === name + ' of the Bear', `after a reload: ${await label()}`);
+    await tab(p, 'gear'); await pick('Best for your spec'); must(await p.run(`Object.keys(itemSuffixes).join()`) === '15178', 'the best version again did not clear the choice');
+    // Caster versions of a weapon hit less hard
+    const hits = await p.run(async () => { const w = catalog.mainhand.filter(i => i.rand && i.cdps && i.reqLvl > 40 && i.reqLvl <= 53 && i.speed && !i.is2H).find(i => getRandomSuffixes(i).some(x => x.casterDps) && getRandomSuffixes(i).some(x => x.name === 'of Stamina')), all = getRandomSuffixes(w), out = [];
+      for (const x of [all.find(x => x.name === 'of Stamina'), all.find(x => x.casterDps)]) { itemSuffixes[w.id] = x.id; out.push((await simulateCombatInBrowser({ ...buildSimRequest(), gear: { mainhand: w.id }, iterations: 5 })).stats.mhDps); } return out; });
+    must(hits[1] < hits[0] * 0.75, `a caster version of a weapon has ${hits[1]} DPS of its own, a normal one ${hits[0]}`);
+    noErrors(p); await p.close(); return `Strength ${healing.str} to ${bear.str}`;
+  }],
   ['compare gear: finds real upgrades and equips them', async () => {
     const p = main; await warrior60(p); await autoBuild(p); await p.run(`currentGear.mainhand = 0; currentGear.chest = 0; renderGearSlots(); onSettingChanged()`); await settle(p); const before = await dps(p);
     await p.click('#btn-open-compare'); await choose(p, 'cmp-count', 3); await p.click('#cmp-run'); await p.until(`!document.getElementById('cmp-run').disabled`, 'the comparison', 90000);
