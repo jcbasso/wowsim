@@ -93,3 +93,10 @@ Left: bleeds and pets wowsims does not simulate keep the catalogue's value; on-u
 - [x] Summoned creatures, from Warcraft Logs: Barov's peasants deal 640 a use (scored two to three times too high), the whelp of Zarla's Snack Pouch 559, the Dog Whistle's hound 3.4 a second for owners around level 32 and under 1 by 44. No log has the Defender of the Barkskin: it counts as hard as Blade of Necromancy's skeleton (30 a second)
 
 Left: measure the assumed proc rates when more people wear those weapons. Blade of Necromancy's skeleton (5% on a kill) and the two dragonlings with an hour's cooldown have no value.
+
+### 11. The addon in the real game
+
+- [x] The export came out without talents, professions and reputations, and item tooltips stopped with an error in `GetHitLimit`:
+  Forever runs on the modern client, which no longer has `GetTalentInfo`, `GetSkillLineInfo` and `GetFactionInfo`. `Character.lua` now
+  reads all of these the modern way (as the WowSims exporter does) with the Classic way as a fallback. `check_addon.mjs` runs the addon
+  against both kinds of client. The export's `client` part lists which functions the game has. Not yet confirmed in the game itself.

@@ -158,54 +158,6 @@ function WoWSimLab:ScanBankInventory()
     return bankItems
 end
 
--- Scan Primary & Secondary Professions (Leatherworking, Skinning, Engineering, Blacksmithing, etc.)
-local KNOWN_PROFESSIONS = {
-    ["alchemy"] = true, ["blacksmithing"] = true, ["enchanting"] = true,
-    ["engineering"] = true, ["herbalism"] = true, ["leatherworking"] = true,
-    ["mining"] = true, ["skinning"] = true, ["tailoring"] = true,
-    ["cooking"] = true, ["first aid"] = true, ["fishing"] = true
-}
-
-function WoWSimLab:ScanProfessions()
-    local profs = {}
-    if not GetNumSkillLines or not GetSkillLineInfo then return profs end
-    local numSkills = GetNumSkillLines() or 0
-    for i = 1, numSkills do
-        local skillName, isHeader, _, skillRank, _, _, skillMaxRank = GetSkillLineInfo(i)
-        if skillName and not isHeader then
-            local lower = string.lower(skillName)
-            if KNOWN_PROFESSIONS[lower] then
-                table.insert(profs, {
-                    id = lower,
-                    name = skillName,
-                    skill = tonumber(skillRank) or 0,
-                    max = tonumber(skillMaxRank) or 300
-                })
-            end
-        end
-    end
-    return profs
-end
-
--- Scan Faction Reputations (Neutral -> Exalted)
-local STANDING_LABELS = {
-    [1] = "Hated", [2] = "Hostile", [3] = "Unfriendly", [4] = "Neutral",
-    [5] = "Friendly", [6] = "Honored", [7] = "Revered", [8] = "Exalted"
-}
-
-function WoWSimLab:ScanReputations()
-    local reps = {}
-    if not GetNumFactions or not GetFactionInfo then return reps end
-    local numFactions = GetNumFactions() or 0
-    for i = 1, numFactions do
-        local name, _, standingID, barMin, barMax, barValue, _, _, isHeader = GetFactionInfo(i)
-        if name and not isHeader and standingID then
-            reps[name] = STANDING_LABELS[standingID] or "Neutral"
-        end
-    end
-    return reps
-end
-
 -- Scan PvP Rank (0..14)
 function WoWSimLab:ScanPvPRank()
     if not UnitPVPRank then return 0, "None" end
@@ -263,27 +215,6 @@ function WoWSimLab:ScanEquipmentSets()
         })
     end
     return sets
-end
-
--- Collects full per-talent point strings (e.g. "000000000000000-505030300410000-000000000000000") and tree totals ("0-21-0")
-function WoWSimLab:ScanTalents()
-    local treeTotals = {}
-    local fullTrees = {}
-    local numTabs = GetNumTalentTabs and GetNumTalentTabs() or 0
-    for tab = 1, numTabs do
-        local pts = 0
-        local digitList = {}
-        local numTalents = GetNumTalents(tab) or 0
-        for t = 1, numTalents do
-            local _, _, _, _, curPts = GetTalentInfo(tab, t)
-            local p = tonumber(curPts) or 0
-            pts = pts + p
-            table.insert(digitList, tostring(p))
-        end
-        table.insert(treeTotals, tostring(pts))
-        table.insert(fullTrees, table.concat(digitList, ""))
-    end
-    return table.concat(treeTotals, "-"), table.concat(fullTrees, "-")
 end
 
 -- Collects 100% complete character & account snapshot matching wowsim inputs
@@ -380,10 +311,11 @@ function WoWSimLab:CaptureCharacterSnapshot(testMeta)
     gear.finger1 = gear.ring1
     gear.finger2 = gear.ring2
 
-    local talentSummary, talentFull = safeCall(function() return self:ScanTalents() end)
-    talentSummary, talentFull = talentSummary or "0-0-0", talentFull or ""
-    local professions = safeCall(function() return self:ScanProfessions() end) or {}
-    local reputations = safeCall(function() return self:ScanReputations() end) or {}
+    local Character = self.Character
+    local talents, talentSummary, talentFull = safeCall(function() return Character:Talents() end)
+    talents, talentSummary, talentFull = talents or {}, talentSummary or "", talentFull or ""
+    local professions = safeCall(function() return Character:Professions() end) or {}
+    local reputations = safeCall(function() return Character:Reputations() end) or {}
     local pvpRank, pvpRankName = safeCall(function() return self:ScanPvPRank() end)
     pvpRank, pvpRankName = pvpRank or 0, pvpRankName or "None"
     local bagItems = safeCall(function() return self:ScanBagsInventory() end) or {}
@@ -428,22 +360,11 @@ function WoWSimLab:CaptureCharacterSnapshot(testMeta)
     for _, it in ipairs(bagItems) do addOwned(it) end
     for _, it in ipairs(cachedBank) do addOwned(it) end
 
-    -- Buffs
-    local buffs = {}
-    for i = 1, 40 do
-        local name, _, _, _, _, _, _, _, _, spellId
-        if UnitBuff then
-            name, _, _, _, _, _, _, _, _, spellId = UnitBuff("player", i)
-        end
-        if name then
-            table.insert(buffs, { name = name, spellId = spellId })
-        else
-            break
-        end
-    end
+    local buffs = safeCall(function() return Character:Buffs() end) or {}
 
     local snapshot = {
-        addon_version = "1.3.0",
+        addon_version = "2.2.0",
+        client = safeCall(function() return Character:ClientInfo() end),
         session_id = testMeta and testMeta.sessionId or ("simsync_" .. time()),
         timestamp = date("%Y-%m-%d %H:%M:%S"),
         name = charName,
@@ -473,7 +394,8 @@ function WoWSimLab:CaptureCharacterSnapshot(testMeta)
         bankLastUpdated = bankLastUpdated,
         ownedItems = ownedList,
         equipmentSets = equipmentSets,
-        talents = talentSummary,
+        talents = talents,
+        talentSummary = talentSummary,
         talentFull = talentFull,
         buffs = buffs,
         armoryStats = {

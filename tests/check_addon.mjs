@@ -28,7 +28,7 @@ function loadAddon() {
     function CreateFrame() return setmetatable({
       SetHyperlink = function(_, link) local it = ITEMS[tonumber(link:match("item:(%d+)"))]; lines = #it.tip
         for i, text in ipairs(it.tip) do _G["WoWSimLabScanTooltipTextLeft" .. i] = { GetText = function() return text end } end end,
-      NumLines = function() return lines end }, { __index = function() return function() end end }) end
+      NumLines = function() return lines end, CreateFontString = function() return CreateFrame() end, CreateTexture = function() return CreateFrame() end }, { __index = function() return function() end end }) end
     function UnitClass() return ME.className, ME.class end
     function UnitRace() return ME.race, ME.race end
     function UnitLevel() return ME.level end
@@ -42,7 +42,7 @@ function loadAddon() {
     function GetInventoryItemLink(_, slot) return WORN[slot] end
     function GetContainerNumSlots(bag) return bag == 0 and #BAG or 0 end
     function GetContainerItemLink(_, slot) return BAG[slot] end`);
-  for (const name of ['SimData.lua', 'SimProfile.lua', 'Scoring.lua', 'Sets.lua']) run(file(name), name);
+  for (const name of ['SimData.lua', 'SimProfile.lua', 'Character.lua', 'Export.lua', 'Scoring.lua', 'Sets.lua']) run(file(name), name);
   return run;
 }
 
@@ -99,7 +99,7 @@ function compareAddon({ bags = 1, levels = [24, 43, 60], part = 0, parts = 1 } =
     const raceName = race === 'undead' ? 'Scourge' : race[0].toUpperCase() + race.slice(1);
     const out = run(`
       ME = { class = "${cls}", className = "${cls}", race = "${raceName}", level = ${level}, talents = ${toLua(who.talents.split('-'))} }; ITEMS = ${toLua(items)}; BAG = ${toLua(links)}; WoWSimLabDB = {}
-      local S, out = WoWSimLab.Scoring, {}; S:GetDB().tankPriority = "${priority}"; S:GetDB().noRaidBuffs = true; S:InvalidateCaches()
+      local S, out = WoWSimLab.Scoring, {}; S:GetDB().tankPriority = "${priority}"; S:GetDB().noRaidBuffs = true; S:InvalidateCaches(); WoWSimLab.Character:Reset()
       local def = WoWSimLab_Data.defaultFourSets["${cls}"][${n + 1}]
       for slot, c in pairs((S:PlanSet(def, S:GetAllOwnedGear(), ${level}))) do out[#out + 1] = slot .. "=" .. c.entry.parsed.id .. "=" .. c.score end
       return table.concat(out, " ")`);
@@ -120,7 +120,7 @@ function compareAddon({ bags = 1, levels = [24, 43, 60], part = 0, parts = 1 } =
       for (let k = 0; k < 4 && good.length; k++) { const i = good.splice(random(good.length), 1)[0]; if (items[i.id]) continue; items[i.id] = gameItem(i, engine.isUniqueItem(i)); (k < 3 ? bag : fresh).push(`item:${i.id}`); }
     }
     const out = run(`ME = { class = "${cls}", className = "${cls}", race = "${who.race === 'gnome' ? 'Gnome' : 'Orc'}", level = 60, talents = {} }; ITEMS = ${toLua(items)}; BAG = ${toLua(bag)}; WoWSimLabDB = {}
-      local S, out, index = WoWSimLab.Scoring, {}, 1; S:InvalidateCaches()
+      local S, out, index = WoWSimLab.Scoring, {}, 1; S:InvalidateCaches(); WoWSimLab.Character:Reset()
       local def; for i, d in ipairs(S:GetFourSets()) do if d.specKey == "${specKey}" and not d.weightOverrides then def, index = d, i end end
       local entries = S:GetAllOwnedGear(); local before, total = S:PlanSet(def, entries, 60)
       for _, c in pairs(before) do local r = S:EvaluateItem(c.entry.parsed.link, true).setResults[index]; if r.ok and (not r.isBestOwned or r.isUpgrade) then out[#out + 1] = "worn|0|0|" .. c.entry.parsed.name end end
@@ -154,15 +154,62 @@ function dataIsCurrent() {
     for key, v in pairs(page) do local d = differ(v, WoWSimLab_Data[key], key); if d then return d end end`);
 }
 
+// The character export and the hit talents, with only the functions WoW Forever's modern client has, and with only the Classic ones
+function characterProblems() {
+  const problems = [], trees = JSON.parse(fs.readFileSync(new URL('../talents_data.json', import.meta.url), 'utf8')).shaman;
+  const wear = { 'Elemental/Concussion': 5, 'Enhancement/Flurry': 5, 'Enhancement/Stormstrike': 1, 'Restoration/Tidal Focus': 3 };
+  const hit = loadEngine().addonData().hitTalents.SHAMAN.find(t => t.kind === 'meleeHit' || t.kind === 'spellHit'), hitName = `${trees[hit.tab - 1].name}/${trees[hit.tab - 1].talents[hit.index - 1].fancyName}`;
+  wear[hitName] = 2;
+  const nodes = [], digits = trees.map(t => t.talents.map(x => { const rank = wear[`${t.name}/${x.fancyName}`] || 0; nodes.push({ id: x.definitionId, rank }); return rank; }));
+  const profs = [['Tailoring', 240, 197], ['Leatherworking', 252, 165], ['Cooking', 150, 185]];
+  const common = `ME = { class = "SHAMAN", className = "Shaman", race = "Tauren", level = 53, talents = {} }; WoWSimLabDB = {}; BAG = {}
+    GetNumSkillLines, GetSkillLineInfo, GetTalentInfo, GetNumFactions, GetFactionInfo, UnitBuff = nil, nil, nil, nil, nil, nil
+    function UnitFactionGroup() return "Horde" end; function UnitStat() return 50, 50 end; time = os.time; date = os.date; GetTime = os.clock
+    WoWSimLab.Character:Reset()`;
+  const clients = {
+    'WoW Forever': `NODES = ${toLua(nodes)}
+      C_SpecializationInfo = { GetCombatConfigIDForSpecGroup = function() return 7 end }
+      C_Traits = { GetConfigInfo = function() return { treeIDs = { 1 } } end, GetTreeNodes = function() local ids = {}; for i = 1, #NODES do ids[i] = i end; return ids end,
+        GetNodeInfo = function(_, n) return { currentRank = NODES[n].rank, activeEntry = { entryID = n } } end, GetEntryInfo = function(_, n) return { definitionID = NODES[n].id } end }
+      PROFS = ${toLua(profs)}; function GetProfessions() return 1, 2, nil, nil, 3 end
+      function GetProfessionInfo(i) return PROFS[i][1], 0, PROFS[i][2], 300, 0, 0, PROFS[i][3] end
+      C_Reputation = { GetNumFactions = function() return 2 end, GetFactionDataByIndex = function(i) return ({ { name = "Horde", reaction = 4, isHeader = true }, { name = "Orgrimmar", reaction = 6 } })[i] end,
+        GetFactionDataByID = function(id) return id == 529 and { name = "Argent Dawn", reaction = 5 } or nil end }
+      C_UnitAuras = { GetBuffDataByIndex = function(_, i) return i == 1 and { name = "Lightning Shield", spellId = 324 } or nil end }`,
+    'WoW Classic': `C_Traits, C_SpecializationInfo, GetProfessions, GetProfessionInfo, C_Reputation, C_UnitAuras = nil, nil, nil, nil, nil, nil
+      TAL = ${toLua(digits)}; function GetTalentInfo(tab, i) return "t", 0, 0, 0, TAL[tab][i] end
+      PROFS = ${toLua([['Professions', 0, 0], ...profs])}; function GetNumSkillLines() return #PROFS end
+      function GetSkillLineInfo(i) return PROFS[i][1], i == 1, nil, PROFS[i][2], 0, 0, 300 end
+      function GetNumFactions() return 2 end
+      function GetFactionInfo(i) if i == 1 then return "Orgrimmar", "", 6 end return "Argent Dawn", "", 5 end
+      function UnitBuff(_, i) if i == 1 then return "Lightning Shield", 0, 0, 0, 0, 0, 0, 0, 0, 324 end end`,
+  };
+  for (const [client, api] of Object.entries(clients)) {
+    try {
+      const run = loadAddon(); run(common); run(api);
+      const got = JSON.parse(run('WoWSimLab:CaptureCharacterSnapshot(); return WoWSimLabDB.lastSyncJson')), wants = (what, a, b) => { if (JSON.stringify(a) !== JSON.stringify(b)) problems.push(`${client}: exported ${what} ${JSON.stringify(a)}, not ${JSON.stringify(b)}`); };
+      wants('talents', Object.fromEntries([].concat(got.talents).filter(t => t?.name).map(t => [`${t.tree}/${t.name}`, t.rank]).sort()), Object.fromEntries(Object.entries(wear).sort()));
+      wants('talent points', got.talentFull, digits.map(d => d.join('')).join('-'));
+      wants('professions', [].concat(got.professions).map(p => [p.id, p.skill]), profs.map(([name, skill]) => [name.toLowerCase(), skill]));
+      wants('reputations', Object.entries(got.reputations).sort(), [['Argent Dawn', 'Friendly'], ['Orgrimmar', 'Honored']]);
+      wants('buffs', [].concat(got.buffs).map(b => b.spellId), [324]);
+      const spec = hit.kind === 'spellHit' ? 'elemental' : 'enhancement';
+      const limits = run(`local S = WoWSimLab.Scoring; local with = S:GetHitLimit(53, "${spec}"); WoWSimLab_Data.hitTalents.SHAMAN = {}; return with .. " " .. S:GetHitLimit(53, "${spec}")`).split(' ').map(Number);
+      if (!(limits[0] < limits[1])) problems.push(`${client}: ${hitName} does not lower the hit limit (${limits.join(' and ')})`);
+    } catch (e) { problems.push(`${client}: ${e.message}`); }
+  }
+  return problems;
+}
+
 if (!isMainThread) parentPort.postMessage(compareAddon(workerData));
 else {
   // node tests/check_addon.mjs [bags per set, level and class: more finds rarer differences]
   const began = Date.now(), parts = Math.max(2, Math.min(4, os.availableParallelism())), bags = Number(process.argv[2]) || 1;
   const stale = dataIsCurrent();
   const all = await Promise.all(Array.from({ length: parts }, (_, part) => new Promise((done, fail) => new Worker(new URL(import.meta.url), { workerData: { part, parts, bags } }).on('message', done).on('error', fail))));
-  const problems = all.flatMap(r => r.problems), sum = (key) => all.reduce((n, r) => n + r[key], 0);
+  const problems = [...characterProblems(), ...all.flatMap(r => r.problems)], sum = (key) => all.reduce((n, r) => n + r[key], 0);
   if (stale) problems.unshift(`SimData.lua is out of date (run: python sync_addon.py --no-deploy): ${stale}`);
   for (const p of problems.slice(0, 40)) console.log('        ' + p.slice(0, 420));
-  console.log(`  ${problems.length ? 'FAIL' : 'ok  '}  the addon picks the same gear as the page  (${sum('sets')} sets, ${sum('scores')} item scores, ${sum('arrows')} arrows, ${problems.length} differences)  ${((Date.now() - began) / 1000).toFixed(1)}s`);
+  console.log(`  ${problems.length ? 'FAIL' : 'ok  '}  the addon picks the same gear as the page and exports the whole character  (${sum('sets')} sets, ${sum('scores')} item scores, ${sum('arrows')} arrows, ${problems.length} differences)  ${((Date.now() - began) / 1000).toFixed(1)}s`);
   process.exit(problems.length ? 1 : 0);
 }

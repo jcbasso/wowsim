@@ -402,21 +402,20 @@ function Overlays:Init()
     end
 
     local ev = CreateFrame("Frame")
-    ev:RegisterEvent("BAG_UPDATE_DELAYED")
-    ev:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
-    ev:RegisterEvent("PLAYER_LEVEL_UP")
-    ev:RegisterEvent("BANKFRAME_OPENED")
-    ev:RegisterEvent("BANKFRAME_CLOSED")
-    ev:RegisterEvent("PLAYERBANKSLOTS_CHANGED")
-    ev:RegisterEvent("QUEST_DETAIL")
-    ev:RegisterEvent("QUEST_COMPLETE")
-    ev:RegisterEvent("START_LOOT_ROLL")
+    WoWSimLab.Character.RegisterEvents(ev, {
+        "BAG_UPDATE_DELAYED", "PLAYER_EQUIPMENT_CHANGED", "PLAYER_LEVEL_UP", "BANKFRAME_OPENED", "BANKFRAME_CLOSED", "PLAYERBANKSLOTS_CHANGED",
+        "QUEST_DETAIL", "QUEST_COMPLETE", "START_LOOT_ROLL",
+        "CHARACTER_POINTS_CHANGED", "TRAIT_CONFIG_UPDATED", "ACTIVE_COMBAT_CONFIG_CHANGED" -- talents: Classic, then Forever
+    })
     ev:SetScript("OnEvent", function(_, event)
         if event == "BANKFRAME_OPENED" then
             if WoWSimLab.Scoring then WoWSimLab.Scoring:SetBankOpen(true) end
             if WoWSimLab.Sets and WoWSimLab.Sets.OnBankOpened then WoWSimLab.Sets:OnBankOpened() end
         elseif event == "BANKFRAME_CLOSED" then
             if WoWSimLab.Scoring then WoWSimLab.Scoring:SetBankOpen(false) end
+        elseif event == "CHARACTER_POINTS_CHANGED" or event == "TRAIT_CONFIG_UPDATED" or event == "ACTIVE_COMBAT_CONFIG_CHANGED" then
+            WoWSimLab.Character:Reset()
+            if WoWSimLab.Scoring then WoWSimLab.Scoring:InvalidateCaches() end
         elseif event == "BAG_UPDATE_DELAYED" or event == "PLAYER_EQUIPMENT_CHANGED" or event == "PLAYER_LEVEL_UP" or event == "PLAYERBANKSLOTS_CHANGED" then
             if WoWSimLab.Scoring then WoWSimLab.Scoring:InvalidateCaches() end
         end

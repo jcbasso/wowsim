@@ -29940,7 +29940,7 @@
       let faction = data.faction || cSub.faction || activeCharacterFaction || 'Horde';
       const race = (data.race || cSub.race || activeCharacterRace || 'tauren').toLowerCase().replace(/\s+/g, '_');
       const lvl = Math.max(1, Math.min(60, parseInt(data.level || cSub.level) || getCurrentPlayerLevel()));
-      const profs = Array.isArray(data.professions) ? data.professions : [];
+      const profs = (Array.isArray(data.professions) ? data.professions : []).filter(p => p && p.id && !['cooking', 'fishing', 'first aid'].includes(p.id)); // the two main ones
       const reps = (data.reputations && typeof data.reputations === 'object') ? data.reputations : {};
       const pvpRank = Math.max(0, Math.min(14, parseInt(data.pvpRank ?? cSub.pvpRank) || 0));
       const bagItems = Array.isArray(data.bags) ? data.bags : [];

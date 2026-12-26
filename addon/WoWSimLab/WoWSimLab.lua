@@ -399,14 +399,8 @@ mainFrame:SetScript("OnUpdate", function(self, elapsed)
     end
 
     -- 3. Buff Checklist (Cleanliness)
-    local buffCount = 0
-    for i = 1, 40 do
-        if UnitBuff and UnitBuff("player", i) then
-            buffCount = buffCount + 1
-        else
-            break
-        end
-    end
+    local ok, buffs = pcall(WoWSimLab.Character.Buffs, WoWSimLab.Character)
+    local buffCount = ok and #buffs or 0
     if buffCount == 0 then
         buffCheck:SetText("- Buffs: |cff33ff33[OK] Clean (0 active buffs)|r")
     else
@@ -435,19 +429,11 @@ end)
 
 -- Event Listener for Combat Log Hits, Real-Time Counters & Auto Account/Bank/Bag Sync
 local eventFrame = CreateFrame("Frame")
-eventFrame:RegisterEvent("ADDON_LOADED")
-eventFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
-eventFrame:RegisterEvent("BANKFRAME_OPENED")
-eventFrame:RegisterEvent("BANKFRAME_CLOSED")
-eventFrame:RegisterEvent("PLAYERBANKSLOTS_CHANGED")
-eventFrame:RegisterEvent("BAG_UPDATE")
-eventFrame:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
-eventFrame:RegisterEvent("EQUIPMENT_SETS_CHANGED")
-eventFrame:RegisterEvent("SKILL_LINES_CHANGED")
-eventFrame:RegisterEvent("UPDATE_FACTION")
-eventFrame:RegisterEvent("CHARACTER_POINTS_CHANGED")
-eventFrame:RegisterEvent("PLAYER_LOGOUT")
-eventFrame:RegisterEvent("UNIT_COMBAT")
+WoWSimLab.Character.RegisterEvents(eventFrame, {
+    "ADDON_LOADED", "PLAYER_ENTERING_WORLD", "BANKFRAME_OPENED", "BANKFRAME_CLOSED", "PLAYERBANKSLOTS_CHANGED", "BAG_UPDATE",
+    "PLAYER_EQUIPMENT_CHANGED", "EQUIPMENT_SETS_CHANGED", "SKILL_LINES_CHANGED", "UPDATE_FACTION", "PLAYER_LOGOUT", "UNIT_COMBAT",
+    "CHARACTER_POINTS_CHANGED", "TRAIT_CONFIG_UPDATED", "ACTIVE_COMBAT_CONFIG_CHANGED" -- talents: Classic, then Forever
+})
 -- COMBAT_LOG_EVENT_UNFILTERED is forbidden for addons in Forever (16001+) and Midnight (12.0+);
 -- UNIT_COMBAT handles hit sampling on restricted clients.
 local _, _, _, tocVersion = GetBuildInfo and GetBuildInfo()
@@ -506,7 +492,10 @@ eventFrame:SetScript("OnEvent", function(self, event, ...)
     elseif event == "BANKFRAME_CLOSED" then
         ThrottledAutoSync(true)
         WoWSimLab.isBankOpen = false
-    elseif event == "BAG_UPDATE" or event == "PLAYER_EQUIPMENT_CHANGED" or event == "EQUIPMENT_SETS_CHANGED" or event == "SKILL_LINES_CHANGED" or event == "UPDATE_FACTION" or event == "CHARACTER_POINTS_CHANGED" then
+    elseif event == "BAG_UPDATE" or event == "PLAYER_EQUIPMENT_CHANGED" or event == "EQUIPMENT_SETS_CHANGED" or event == "SKILL_LINES_CHANGED" or event == "UPDATE_FACTION" then
+        ThrottledAutoSync(false)
+    elseif event == "CHARACTER_POINTS_CHANGED" or event == "TRAIT_CONFIG_UPDATED" or event == "ACTIVE_COMBAT_CONFIG_CHANGED" then
+        WoWSimLab.Character:Reset()
         ThrottledAutoSync(false)
     elseif event == "UNIT_COMBAT" and isTesting then
         local unit, action, indicator, amount, damageType = ...

@@ -193,13 +193,8 @@ end
 -- Check player's known professions (for Enchanting DE + profession-locked items)
 function Scoring:GetPlayerProfessions()
     local profs = {}
-    if GetNumSkillLines then
-        for i = 1, GetNumSkillLines() do
-            local name, isHeader, _, rank = GetSkillLineInfo(i)
-            if not isHeader and name and rank and rank > 0 then
-                profs[name:lower()] = rank
-            end
-        end
+    for _, p in ipairs(WoWSimLab.Character:Professions()) do
+        if p.skill > 0 then profs[p.id] = p.skill end
     end
     return profs
 end
@@ -594,8 +589,7 @@ function Scoring:GetHitLimit(level, specKey)
     local _, race = UnitRace("player")
     local hit, someSpells = race == "Dwarf" and 1 or 0, 0
     for _, t in ipairs(WoWSimLab_Data and WoWSimLab_Data.hitTalents and WoWSimLab_Data.hitTalents[PlayerClass()] or {}) do
-        local _, _, _, _, rank = GetTalentInfo(t.tab, t.index)
-        rank = tonumber(rank) or 0
+        local rank = WoWSimLab.Character:TalentRank(t.tab, t.index)
         if rank > 0 then
             local v = t.values[math.min(rank, #t.values)] or 0
             if t.kind == (caster and "spellHit" or "meleeHit") then hit = hit + v

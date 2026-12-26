@@ -68,7 +68,7 @@ export function loadEngine(extraItems = []) {
     }
     const bonuses = {}; for (const id of new Set(Object.values(sets))) for (const [pieces, b] of Object.entries(SET_BONUSES[id]?.bonuses || {})) if (Object.keys(b.stats || {}).length || SET_VALUES[id]?.[pieces]) (bonuses[id] ||= []).push({ pieces: Number(pieces), stats: b.stats || {}, extra: SET_VALUES[id]?.[pieces] || {} });
     const weapons = {}, dualWield = {}; for (const [cls, id] of Object.entries(WOW_CLASS_IDS)) { weapons[cls.toUpperCase()] = FOREVER_TABLES.weaponProficiencies[id] || []; if (DUAL_WIELD_LEVEL_BY_CLASS[id]) dualWield[cls.toUpperCase()] = DUAL_WIELD_LEVEL_BY_CLASS[id]; }
-    return { weights, effects, effectScales: FOREVER_TABLES.effectLevelScales, itemSets: sets, setBonuses: bonuses, relics, hitTalents, weapons, dualWield, manaLimits: MANA_LIMITS, notForTanks: all.filter(i => i.notTank).map(i => i.id) };
+    return { weights, effects, effectScales: FOREVER_TABLES.effectLevelScales, itemSets: sets, setBonuses: bonuses, relics, hitTalents, talents: ${JSON.stringify(Object.fromEntries(Object.entries(json('talents_data.json')).map(([cls, trees]) => [cls.toUpperCase(), trees.map(t => ({ name: t.name, talents: t.talents.map(x => ({ id: x.definitionId, name: x.fancyName })) }))])))}, weapons, dualWield, manaLimits: MANA_LIMITS, notForTanks: all.filter(i => i.notTank).map(i => i.id) };
   },
   // How the BiS lists score an item with the page's fixed stat weights
   scoreItem: (item, slot, { characterClass, spec, race, level = 60, weapons, priority }) => { activeCharacterClass = characterClass; currentCharacterSpec = spec; activeCharacterRace = race; activeWeightProfile = characterClass + '_' + spec;
