@@ -146,7 +146,8 @@ Compared on 26 December 2026 with wowsims `9cb908d`. In order of how much they c
   several Innervates here than in wowsims.
 - [x] Batch simulation (Compare dialog): combinations of chosen items, drops of a place with the gain per boss, saved gear sets with any automatic
   rotation, ranked by damage or, for tanks, damage taken or chance of death, as CSV. At most 1,500 combinations at once.
-- [ ] Runs until a chosen precision instead of a fixed number of fights. Season (the menu is there but off).
+- [x] Runs until a chosen precision instead of a fixed number of fights. Season: only Bulwark of Lost Seasons depends on it; which spell belongs to
+  which season is wowsims' assumption.
 - [ ] Import and export: Wowhead gear planner, SixtyUpgrades, Pawn, a link that holds the whole setup.
 - [?] Translations and the text form of rotations (SimL import): a lot of work that changes no result.
 

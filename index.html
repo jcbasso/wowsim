@@ -6949,6 +6949,10 @@
                     <option value="100">100 (Fast)</option>
                     <option value="200" selected>200 (Balanced)</option>
                     <option value="500">500 (Precise)</option>
+                    <option value="2000">2000 (Very precise)</option>
+                    <option value="within1">Until ±1% (95% sure)</option>
+                    <option value="within0.5">Until ±0.5% (95% sure)</option>
+                    <option value="within0.25">Until ±0.25% (95% sure)</option>
                   </select>
                 </div>
 
@@ -7041,7 +7045,7 @@
                   </div>
                   <div class="ws-form-field">
                     <label for="ws-enc-season">Season</label>
-                    <select id="ws-enc-season" disabled title="Not simulated yet" onchange="onSettingChanged()">
+                    <select id="ws-enc-season" title="Only Bulwark of Lost Seasons depends on it. Not set counts as winter" onchange="onSettingChanged()">
                       <option value="none" selected>Not set</option>
                       <option value="spring">Spring</option>
                       <option value="summer">Summer</option>
@@ -13767,7 +13771,7 @@
       const dur = document.getElementById('cfg-duration') ? document.getElementById('cfg-duration').value : '30';
       const iters = document.getElementById('cfg-iterations') ? document.getElementById('cfg-iterations').value : '200';
       const lbl = document.getElementById('sim-cfg-summary-lbl');
-      if (lbl) lbl.innerText = `${dur}s • ${iters}`;
+      if (lbl) lbl.innerText = `${dur}s • ${iters.replace('within', '±').replace(/^(±.*)/, '$1%')}`;
     }
 
     function getActiveCharacterRoleMode() {
@@ -20774,7 +20778,9 @@
       const baseDuration = duration, durationVariation = Math.min(duration - 5, Math.max(0, Number(reqBody.duration_variation) || 0));
       const countFrom = reqBody.count_from || 0, countTo = reqBody.count_to || Infinity; // Only this part of the fight counts
       let counting = true;
-      const iterations = Math.max(10, Math.min(2000, parseInt(reqBody.iterations) || 200));
+      // With `within` it fights until the average is that sure (its 95% margin, in %), or `most` times. `iterations` is then how often it did
+      const within95 = Number(reqBody.within) > 0 ? Number(reqBody.within) / 100 : 0, most = 30000;
+      let iterations = within95 ? most : Math.max(10, Math.min(2000, parseInt(reqBody.iterations) || 200));
       const imbue = reqBody.imbue || (level >= 10 ? 'FlametongueWeapon' : 'RockbiterWeapon');
       const talentsStr = reqBody.talents || '--';
       const rotationPreset = reqBody.rotation_preset || 'burst';
@@ -21541,6 +21547,8 @@
       // Whether the target attacks this character, which gives rage and blocks
       const ownDevotion = devotionAura > 0 && !(level >= 60 && targetLvl - level >= 3); // one aura per Paladin, and a group of five rarely has two
       const retributionAura = charClass === 'paladin' && reqBody.spec === 'protection' && !ownDevotion ? [[56, 20], [46, 16], [36, 12], [26, 8], [16, 5]].find(([lvl]) => level >= lvl)?.[1] || 0 : 0;
+      const SEASON_SHIELD = { spring: { school: 'Nature', vary: 0.7 }, summer: { school: 'Fire', vary: 1.95 }, autumn: { school: 'Shadow', vary: 0.25 }, winter: { school: 'Frost', vary: 0 } };
+      const seasonShield = Number((reqBody.gear || {}).offhand) === 278216 && SEASON_SHIELD[Object.keys(SEASON_SHIELD).find(k => (reqBody.areas || []).includes(k)) || 'winter'];
       const isAttacked = reqBody.tank_role === 'main_tank' || (reqBody.tank_role !== 'off_tank' && (hasShield || isBearTank));
       const blockVal = hasShield ? Math.floor(Math.max(0, totalStr / 20 - 1) + gearStats.BlockValue * passive.blockValuePct) : 0;
       let iterationDpsList = [];
@@ -21790,7 +21798,8 @@
       }
 
       // Monte Carlo loop
-      const batchSize = Math.max(4, Math.ceil(iterations / 35));
+      const batchSize = within95 ? 25 : Math.max(4, Math.ceil(iterations / 35));
+      let dpsSum = 0, dpsSquares = 0, dpsCounted = 0, expected = 1000;
       let totalOomDurationSum = 0;
       for (let it = 0; it < iterations; it++) {
         isTracingThisIter = captureTrace && (it === 0);
@@ -21803,7 +21812,14 @@
           nextManaSampleTime = 1.0;
         }
         if (it > 0 && ((!reqBody.fastMode && it % batchSize === 0) || (reqBody.fastMode && it % 100 === 0))) {
-          if (!reqBody.fastMode && onProgress) onProgress(it, iterations);
+          if (within95) {
+            for (let k = dpsCounted; k < it; k++) { dpsSum += iterationDpsList[k]; dpsSquares += iterationDpsList[k] ** 2; }
+            dpsCounted = it;
+            const mean = dpsSum / it, margin = mean > 0 ? 1.96 * Math.sqrt(Math.max(0, dpsSquares / it - mean * mean) / it) / mean : 0;
+            if (it >= 100 && margin <= within95) { iterations = it; break; }
+            if (it >= 100) expected = Math.min(most, Math.ceil(it * (margin / within95) ** 2)); // the margin shrinks with the root of the fights
+          }
+          if (!reqBody.fastMode && onProgress) onProgress(it, within95 ? expected : iterations);
           await new Promise(r => setTimeout(r, reqBody.fastMode ? 0 : 12));
         }
         let t = 0;
@@ -22530,6 +22546,12 @@
               recordAction('Retribution Aura', 'Holy', 'spell_holy_auraoflight', missed ? 0 : auraGiven, false, !missed, false, missed);
             });
             // Thorns hurts whatever lands an attack, by its own damage alone
+            // Bulwark of Lost Seasons hurts whatever it blocks, with a school for each season (upstream assumes which spell belongs to which)
+            if (seasonShield) perAttack(() => {
+              if (Math.random() >= (5 + defBonus + talentBlockChance + (gearStats.Block || 0) + redoubtBlock + (t < holyShieldUntil ? tv('holyShield') : 0)) / 100) return;
+              if (Math.random() < spellMissChance) { recordAction('Bulwark of Lost Seasons', seasonShield.school, 'inv_shield_1h_raidhyjalc60_d_01', 0, false, false, false, true); return; }
+              itemHit({ name: 'Bulwark of Lost Seasons', icon: 'inv_shield_1h_raidhyjalc60_d_01', dmg: 57, ...seasonShield });
+            });
             if (thornsGiven) perAttack(() => {
               if (Math.random() >= lands) return;
               // It rolls the tank's own spell hit: 439 of 6,709 missed in raid logs, December 2026
@@ -24715,6 +24737,7 @@
         custom_rotation: currentRotation,
         duration: parseInt(document.getElementById('cfg-duration').value) || 30,
         iterations: parseInt(document.getElementById('cfg-iterations').value) || 200,
+        within: Number((document.getElementById('cfg-iterations').value.match(/^within(.*)/) || [])[1]) || 0,
         enemies: wsEncCfg.enemies || [],
         execute_pct: wsEncCfg.execute_pct ?? 20,
         duration_variation: wsEncCfg.duration_variation || 0,
@@ -24746,7 +24769,7 @@
 
     // --- COMPARE: gear candidates and stat sweeps, on the current character and settings ---
     let _compareRun = 0; // a newer run, or closing the dialog, stops the one in progress
-    const compareSim = (changes = {}) => simulateCombatInBrowser({ ...buildSimRequest(), seed: 42, fastMode: true, ...changes }, catalog, enchantsCatalog, buffsCatalog);
+    const compareSim = (changes = {}) => simulateCombatInBrowser({ ...buildSimRequest(), within: 0, seed: 42, fastMode: true, ...changes }, catalog, enchantsCatalog, buffsCatalog);
     function primaryMetric(res) {
       const role = getActiveCharacterRoleMode();
       if (role === 'tank' && res.tank && res.tank.tps > 0) return res.tank.tps;
@@ -25194,7 +25217,7 @@
       const reqBody = buildSimRequest();
 
       // Monte Carlo simulation runs fresh iterations on every click
-      const simKey = `wowsim_last_result_${reqBody.level}_${reqBody.characterRace}_${reqBody.imbue}_${reqBody.talents}_${reqBody.rotation_preset}_${reqBody.duration}_${reqBody.iterations}`;
+      const simKey = `wowsim_last_result_${reqBody.level}_${reqBody.characterRace}_${reqBody.imbue}_${reqBody.talents}_${reqBody.rotation_preset}_${reqBody.duration}_${reqBody.within || reqBody.iterations}`;
 
       if (btn) btn.disabled = true;
       if (btnText) btnText.innerHTML = '<span class="loading-spinner"></span> Simulating...';
@@ -25214,7 +25237,7 @@
       if (thisRun !== _simRun) return; // a newer run has replaced this one
       updateResults(simData);
 
-      const metaText = `⚡ In-Browser Engine: ${simData.iterations} iters in ${simData._clientTimeMs}ms • ${simData.fight_duration}s fight`;
+      const metaText = `⚡ In-Browser Engine: ${simData.iterations} iters${simData.dps.avg > 0 ? ` (±${(196 * compareError(simData)).toFixed(2)}%)` : ''} in ${simData._clientTimeMs}ms • ${simData.fight_duration}s fight`;
       if (metaEl) metaEl.innerText = metaText;
       console.log(`[WoW Sim] Executed ${simData.iterations} Monte Carlo iterations in ${simData._clientTimeMs || 0}ms. Avg DPS: ${simData.dps.avg} (min: ${simData.dps.min}, max: ${simData.dps.max}, stdev: ±${simData.dps.stdev})`);
 
@@ -29917,8 +29940,8 @@
     const ZONE_AREAS = { tanaris: ['desert', 'wasteland'], zf: ['desert', 'wasteland', 'haunted', 'city'], st: ['swamp', 'haunted', 'city'], brd: ['cavern', 'volcanic', 'city'], mc: ['cavern', 'volcanic'], strat: ['wasteland', 'haunted', 'city'], scholo: ['haunted', 'city'],
       forest: ['forest'], mountain: ['mountain'], snow: ['snow'] };
     function wsGetActiveAreas() {
-      const areas = [...(ZONE_AREAS[document.getElementById('ws-enc-zone')?.value] || [])], tod = document.getElementById('ws-enc-tod')?.value;
-      if (tod && tod !== 'none') areas.push(tod);
+      const areas = [...(ZONE_AREAS[document.getElementById('ws-enc-zone')?.value] || [])], tod = document.getElementById('ws-enc-tod')?.value, season = document.getElementById('ws-enc-season')?.value;
+      for (const x of [tod, season]) if (x && x !== 'none') areas.push(x);
       if (document.getElementById('ws-enc-water')?.checked) areas.push('water');
       return areas;
     }

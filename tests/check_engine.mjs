@@ -745,6 +745,17 @@ if (!isMainThread) {
       if (two !== 66) problems.push(`two Atiesh of Warlocks give ${two} spell damage`);
       none(problems, 'buffs');
     }],
+    ['Bulwark of Lost Seasons hurts what it blocks, with the school of the season', async () => {
+      const { items, cases } = json('tests/upstream_level60.json'), c = cases.find(x => x.name === 'Protection Warrior'), shield = Object.values(json('catalog_full.json')).flat().find(i => i.id === 278216);
+      const lab = loadEngine([...items, { ...shield, slot: 'offhand' }]), pool = lab.generateCandidateRotationsForLevel('warrior', c.spec, 60), key = Object.keys(pool)[0], problems = [], seen = {};
+      const go = (areas, gear = { ...c.gear, offhand: 278216 }) => lab.simulate({ ...base, characterClass: 'warrior', characterRace: c.race, spec: c.spec, level: 60, talents: c.talents, gear, enchants: c.enchants, buffs: {}, duration: 60, iterations: 200, seed: 7, custom_rotation: pool[key], rotation_preset: key, areas });
+      for (const [season, school] of [[null, 'Frost'], ['spring', 'Nature'], ['summer', 'Fire'], ['autumn', 'Shadow'], ['winter', 'Frost']]) {
+        const row = (await go(season ? [season] : [])).actions.find(a => a.name === 'Bulwark of Lost Seasons'); seen[season] = row && row.avg_hit;
+        if (!row || row.school !== school || !(row.avg_hit > 50 && row.avg_hit < 70) || !(row.hits_per_sim > 1 && row.hits_per_sim < 30)) problems.push(`${season}: ${JSON.stringify(row)}`);
+      }
+      if ((await go([], c.gear)).actions.some(a => a.name === 'Bulwark of Lost Seasons')) problems.push('another shield does it too');
+      none(problems, 'seasons');
+    }],
     ['every combat stat and an off-hand weapon raise DPS', async () => {
       // Made-up trinkets with a lot of one stat, so that a stat the simulator ignores stands out. Two are worn, against a
       // boss 3 levels higher. Percentages stay within what real items have: the simulator reads crit and hit from 5 up as ratings.

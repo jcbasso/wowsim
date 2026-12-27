@@ -426,6 +426,13 @@ const features = [
     await p.click('#batch-results .cmp-item button'); await settle(p); must(await p.run(`currentGear.chest > 0`), 'the saved set was not put on'); noErrors(p);
     return `${await p.run('_batch.ranked.length')} sets, best chest +${top.gain.toFixed(0)}`;
   }],
+  ['precision: "until ±1%" fights until the result is that sure', async () => {
+    const p = await visit({}); await warrior60(p); await autoBuild(p); const seen = {};
+    for (const v of ['within1', 'within0.5']) { await choose(p, 'cfg-iterations', v); await settle(p); await p.run(`runSimulation()`); seen[v] = await p.run(`({ n: latestSimData.iterations, margin: 196 * latestSimData.dps.stdev / latestSimData.dps.avg / Math.sqrt(latestSimData.iterations), casts: latestSimData.actions.reduce((n, a) => n + a.dps, 0) / latestSimData.dps.avg })`); }
+    must(seen.within1.margin <= 1.01 && seen['within0.5'].margin <= 0.505, `the margins are ${JSON.stringify(seen)}`); must(seen.within1.n >= 100 && seen['within0.5'].n > 2 * seen.within1.n, `the fights are ${JSON.stringify(seen)}`);
+    must(Math.abs(seen.within1.casts - 1) < 0.02, `the damage table adds up to ${seen.within1.casts} of the DPS`); must(/±0\.\d+%/.test(await text(p, '#sim-meta')), await text(p, '#sim-meta')); noErrors(p); await p.close();
+    return Object.values(seen).map(x => `${x.n} fights`).join(', ');
+  }],
   ['stat sweep: attack power helps, stamina does not', async () => {
     const p = main; await warrior60(p); await autoBuild(p); const result = {};
     for (const stat of ['AP', 'Sta']) { await p.run(`openCompareModal('sweep')`); await choose(p, 'sweep-stat', stat); await p.click('#sweep-run'); await p.until(`!document.getElementById('sweep-run').disabled`, 'the sweep'); result[stat] = await text(p, '#sweep-status'); }
