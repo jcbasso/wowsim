@@ -49,12 +49,13 @@ def request(c,off=0,dur=60):
         t=next((U[i]['weaponRanged'] for i in [c['gear'].get('relic')] if i in U),2)
         k=[a for a in((52,'ThoriumHeadedArrow','ThoriumShells'),(40,'JaggedArrow','AccurateSlugs'),(25,'RazorArrow','SolidShot'),(10,'SharpArrow','HeavyShot'),(1,'RoughArrow','LightShot')) if L>=a[0]][0]
         o=p['hunter']['options']['classOptions'] if 'classOptions' in p['hunter']['options'] else p['hunter']['options']; o['ammo']=k[1]
+    if 'enhancementShaman' in p and L<30: p['enhancementShaman']['options']['classOptions']['imbueMh']='FlametongueWeapon' # Windfury Weapon is learned at 30
     rot=p['rotation']
     for k in('prepullActions','priorityList'): rot[k]=[a for a in rot.get(k,[]) if not unlearned(a.get('action',{}),L)]
     for g in rot.get('groups',[]): g['actions']=[a for a in g.get('actions',[]) if not unlearned(a.get('action',{}),L)]
     if 'rogue' in p: rot['priorityList'][:0]=[{'action':{'castSpell':{'spellId':{'itemId':t}}}} for t in [c['gear'].get('trinket1')]+[x[1] for x in c.get('swaps',[]) if x[0]=='trinket1'] if t] # its rotation leaves trinkets unused
     p['rotation']=remap(rot,L)
-    if 'warlock' in p and L<50: p['warlock']['options']['classOptions'].pop('sacrificedDemon',None) # below 50 the demon does 10 to 60% more than its sacrifice
+    if 'warlock' in p and L<40: p['warlock']['options']['classOptions'].pop('sacrificedDemon',None) # below 40, without Demonic Pact, the demon does 10 to 60% more than its sacrifice
     e=r['encounter']; e['duration']=dur; t=e['targets'][0]; t['level']=L+off; t['stats'][27]=MOBS[L+off]; t['stats'][14]=0
     return r
 def run(chars,level,iters=1000,off=0,dur=60,extra=None,dir='lvreq',root='flvl',detail=True):

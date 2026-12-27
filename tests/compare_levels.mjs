@@ -6,6 +6,8 @@
 // (which are the game's, see CLASS_LEVEL_STATS). At level 60 the copy gives the same results as the original. Its rotations
 // are written for level 60, so a DPS ratio away from 1.00 can also mean that it plays a level badly (Affliction and
 // Marksmanship below 40); the expected ratios keep that apart from a change here.
+// So each case also has `same`: this page's own rotation, played by both simulators. There the ratio should be close to 1.00 at
+// every level, and it moves only when a rule changes, not when a rotation does. No Marksmanship reference has a pet.
 // One target of the character's level, no buffs, 50, 60 and 75 second fights, 4,500 in all: a swap is known to about 0.15%.
 import fs from 'node:fs';
 import { Worker, isMainThread, parentPort } from 'node:worker_threads';
@@ -22,15 +24,15 @@ if (!isMainThread) {
     const c = cases[index], pool = engine.generateCandidateRotationsForLevel(c.characterClass, c.spec, c.level);
     const fight = async (rotation, iterations, duration, gear = c.gear) => (await engine.simulate({
       characterClass: c.characterClass, characterRace: c.race, spec: c.spec, level: c.level, talents: c.talents, gear, enchants: {}, no_poison: true, buffs: c.characterClass === 'mage' ? { buff_intellect: 1 } : {}, debuffs: {}, misc_consumables: {},
-      class_options: c.characterClass === 'warlock' ? { tap_floor: 0 } : {}, // wowsims taps without looking at its health
+      class_options: c.characterClass === 'warlock' ? { tap_floor: 0 } : c.spec === 'marksmanship' ? { pet: 'none' } : {}, // wowsims taps without looking at its health
       imbue: c.spec === 'enhancement' ? (c.level >= 30 ? 'WindfuryWeapon' : 'FlametongueWeapon') : 'None', duration, iterations, seed: 7, target_level_offset: 0,
-      custom_rotation: pool[rotation], rotation_preset: rotation, fastMode: true })).dps;
+      custom_rotation: rotation === 'same' ? c.same.steps.map(([spellId, condition, prepull]) => ({ spellId, condition, enabled: true, ...(prepull ? { prepull } : {}) })) : pool[rotation], rotation_preset: rotation, fastMode: true })).dps;
     let name, top = -1;
     for (const n in pool) { const r = (await fight(n, 90, 60)).avg; if (r > top) { top = r; name = n; } }
-    const run = async (fights, gear) => { let avg = 0, stdev = 0; for (const d of LENGTHS) { const r = await fight(name, fights / LENGTHS.length, d, gear); avg += r.avg / LENGTHS.length; stdev += r.stdev / LENGTHS.length; } return { avg, stdev }; };
-    const base = await run(FIGHTS * 2), swaps = [];
+    const run = async (fights, gear, rotation = name) => { let avg = 0, stdev = 0; for (const d of LENGTHS) { const r = await fight(rotation, fights / LENGTHS.length, d, gear); avg += r.avg / LENGTHS.length; stdev += r.stdev / LENGTHS.length; } return { avg, stdev }; };
+    const base = await run(FIGHTS * 2), same = (await run(FIGHTS * 2, c.gear, 'same')).avg / c.same.dps, swaps = [];
     for (const [slot, id] of c.swaps) swaps.push(100 * ((await run(FIGHTS, { ...c.gear, [slot]: id })).avg / base.avg - 1));
-    parentPort.postMessage([index, { ratio: base.avg / c.dps, noise: 100 * base.stdev / base.avg * Math.sqrt(1.5 / FIGHTS), swaps }]);
+    parentPort.postMessage([index, { ratio: base.avg / c.dps, same, noise: 100 * base.stdev / base.avg * Math.sqrt(1.5 / FIGHTS), swaps }]);
   });
 } else {
   const update = process.argv.includes('--update'), expected = fs.existsSync(here('expected_levels.json')) ? read('expected_levels.json') : {}, results = [];
@@ -45,13 +47,13 @@ if (!isMainThread) {
     return pairs.reduce((s, p) => s + (p[0] - a) * (p[1] - b), 0) / Math.sqrt(pairs.reduce((s, p) => s + (p[0] - a) ** 2, 0) * pairs.reduce((s, p) => s + (p[1] - b) ** 2, 0));
   };
   const round = (x) => Math.round(100 * x) / 100, levels = [...new Set(cases.map(c => c.level))];
-  console.log('Spec'.padEnd(24), ...levels.map(l => `DPS at ${l}`.padStart(9)), 'Swaps'.padStart(8), 'Mean gap'.padStart(9), 'Fixed weights'.padStart(14));
+  console.log('Spec'.padEnd(24), ...levels.map(l => `DPS at ${l}`.padStart(9)), ...levels.map(l => `Same ${l}`.padStart(8)), 'Swaps'.padStart(8), 'Mean gap'.padStart(9), 'Fixed weights'.padStart(14));
   for (const spec of [...new Set(cases.map(c => c.name))]) {
-    const simulated = [], scored = [], row = { ratios: {} }, old = expected[spec]; let noise = 0;
+    const simulated = [], scored = [], row = { ratios: {}, same: {} }, old = expected[spec]; let noise = 0;
     cases.forEach((c, i) => {
       if (c.name !== spec) return;
       const r = results[i], who = { ...c };
-      row.ratios[c.level] = round(r.ratio); noise = Math.max(noise, r.noise);
+      row.ratios[c.level] = round(r.ratio); row.same[c.level] = round(r.same); noise = Math.max(noise, r.noise);
       c.swaps.forEach(([slot, id, want], k) => {
         simulated.push([r.swaps[k], want]);
         const worn = byId[c.gear[slot]], slow = (item) => item && Number((/\((\d+) Min Cooldown/.exec(item.summary || '') || [])[1]) >= 5;
@@ -61,9 +63,13 @@ if (!isMainThread) {
       });
     });
     row.swaps = round(correlation(simulated)); row.gap = round(simulated.reduce((s, [a, b]) => s + Math.abs(a - b), 0) / simulated.length); row.weights = round(correlation(scored)); now[spec] = row;
-    console.log(spec.padEnd(24), ...levels.map(l => row.ratios[l].toFixed(2).padStart(9)), row.swaps.toFixed(2).padStart(8), `${row.gap.toFixed(2)}%`.padStart(9), row.weights.toFixed(2).padStart(14));
+    console.log(spec.padEnd(24), ...levels.map(l => row.ratios[l].toFixed(2).padStart(9)), ...levels.map(l => row.same[l].toFixed(2).padStart(8)), row.swaps.toFixed(2).padStart(8), `${row.gap.toFixed(2)}%`.padStart(9), row.weights.toFixed(2).padStart(14));
     if (!old) { problems.push(`${spec}: no expected result, run with --update`); continue; }
     for (const l of levels) if (Math.abs(row.ratios[l] - old.ratios[l]) > 0.04) problems.push(`${spec} level ${l}: DPS is ${row.ratios[l]} of wowsims, was ${old.ratios[l]}`);
+    for (const l of levels) {
+      if (Math.abs(row.same[l] - 1) > 0.1) problems.push(`${spec} level ${l}: with the same rotation DPS is ${row.same[l]} of wowsims, more than 10% off`);
+      else if (old.same && Math.abs(row.same[l] - old.same[l]) > 0.03) problems.push(`${spec} level ${l}: with the same rotation DPS is ${row.same[l]} of wowsims, was ${old.same[l]}`);
+    }
     if (row.swaps < old.swaps - 0.05) problems.push(`${spec}: item swaps agree less with wowsims (${row.swaps}, was ${old.swaps})`);
     if (row.gap > old.gap + 0.35) problems.push(`${spec}: item swaps are ${row.gap}% off wowsims on average, was ${old.gap}%`);
     if (row.weights < old.weights - 0.03) problems.push(`${spec}: the fixed stat weights rank gear worse (${row.weights}, was ${old.weights})`);

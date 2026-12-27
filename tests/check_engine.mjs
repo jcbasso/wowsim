@@ -811,6 +811,23 @@ if (!isMainThread && !isShared()) {
       }
       none(problems, 'spec rules');
     }],
+    ['Lightning Shield needs an attacker, Bane of Agony ramps, Shadow Weaving rolls on casts, channels leave a gap, Fury can open with Execute', async () => {
+      const cases = json('tests/upstream_level60.json').cases, lab = loadEngine(json('tests/upstream_level60.json').items), problems = [], want = (ok, text) => { if (!ok) problems.push(text); };
+      const by = name => cases.find(x => x.name === name), row = (r, name) => r.actions.find(a => a.name.startsWith(name)) || { casts_per_sim: 0, hits_per_sim: 0, dps: 0 };
+      const go = (name, steps, extra = {}) => { const c = by(name); return lab.simulate({ ...base, characterClass: c.characterClass, characterRace: c.race, spec: c.spec, level: 60, talents: c.talents, gear: c.gear, enchants: c.enchants || {}, buffs: {}, misc_consumables: {}, imbue: 'None', duration: 60, iterations: 500, seed: 7, target_level_offset: 3,
+        custom_rotation: steps.map(([spellId, condition]) => ({ spellId, condition, enabled: true })), fastMode: true, ...extra }); };
+      const orbs = async (extra) => row(await go('Enhancement Shaman', [[324, 'buff_not_active']], extra), 'Lightning Shield').dps;
+      want(!(await orbs({})), 'Lightning Shield goes off although nothing hits the shaman'); want(await orbs({ tank_role: 'main_tank' }) > 5 && await orbs({ shield_procs_per_min: 12 }) > 5, 'Lightning Shield does nothing for a tank or at a set rate');
+      const bare = { talents: '', gear: {}, enchants: {}, iterations: 2000 }, agony = async (duration) => row(await go('Affliction Warlock', [[11713, 'dot_not_active']], { ...bare, duration }), 'Curse of Agony').dps * duration;
+      const third = await agony(8.5), whole = await agony(24.5); // Thirds of 0.5, 1 and 1.5: the first is a sixth of the damage
+      want(Math.abs(whole / third - 6) < 0.7, `the whole Bane of Agony deals ${(whole / third).toFixed(2)} times its first third, not 6`);
+      const pain = async (talents) => row(await go('Shadow Priest', [[10894, 'dot_not_active']], { iterations: 1500, ...(talents ? { talents } : {}) }), 'Shadow Word').dps, own = by('Shadow Priest').talents;
+      const place = lab.TALENT_EFFECTS.priest.shadowWeaving.at, trees = own.split('-'); trees[place[0]] = trees[place[0]].slice(0, place[1]) + '0' + trees[place[0]].slice(place[1] + 1);
+      const gain = await pain() / await pain(trees.join('-')); want(gain > 1.01 && gain < 1.06, `Shadow Weaving raises Shadow Word: Pain alone by ${(100 * gain - 100).toFixed(1)}%, one stack is 3%`);
+      const flay = row(await go('Shadow Priest', [[18807, 'continuous']], { gear: by('Shadow Priest').gear }), 'Mind Flay').casts_per_sim; want(flay > 16 && flay < 19.6, `${flay} Mind Flays in 60 seconds, 19 in wowsims`);
+      want(lab.generateCandidateRotationsForLevel('warrior', 'fury', 52).war_execute_first?.[0].spellId === 5308, 'no Fury rotation puts Execute first');
+      none(problems, 'spell rules');
+    }],
     ['seals, casts that restart the swing, Sunder while levelling, spells before the pull and Life Tap follow wowsims and its logs', async () => {
       const cases = json('tests/upstream_level60.json').cases, lab = loadEngine(json('tests/upstream_level60.json').items), problems = [], want = (ok, text) => { if (!ok) problems.push(text); };
       const by = name => cases.find(x => x.name === name), row = (r, name) => r.actions.find(a => a.name.startsWith(name)) || { casts_per_sim: 0, hits_per_sim: 0, dps: 0, avg_hit: 0 };

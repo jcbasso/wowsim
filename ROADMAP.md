@@ -178,4 +178,9 @@ healer, the mix of heals, the in-game addon's advice.
 - [x] "Life Tap Down To": 30% of your health by default while levelling. The level comparison sets it to 0, because wowsims taps without looking at its health.
 - Not errors: Rend, Corruption and other DoTs looked smaller per tick only because wowsims counts the landing as a hit. High ratios at 22 to 42 (Arcane, Affliction, Marksmanship) come from wowsims playing a level 60 rotation there.
 - [x] A Windfury Totem hit sets off the active Seal, without the echoes (EV-0002), and a swing brings one at most.
-- Left: Fury at 52 (0.93): fewer and weaker Executes than wowsims (3.7 against 4.8), cause not found. Affliction loses 3% when moving and wowsims nothing, because wowsims lets Wrack start on the move, which looks like its mistake. Elemental loses 8% against 4%, because wowsims' rotation has idle time to spare; it still does more damage here.
+- [x] Same rotation in both simulators at levels 22 to 52 (`same` in `tests/upstream_levels.json`): every spec is within 10%, most within 5%. The far-off ratios at 22 to 42 (Arcane 3.3, Affliction 1.9) are wowsims playing its level 60 rotation, not wrong damage here.
+- [x] Fury at 52 (0.93 to 0.97): a rotation with Execute first. The comparison had not let wowsims change stance for Rend and Overpower.
+- [x] Lightning Shield goes off only when something attacks: for tanks, or at the rate set in the settings. It was most of Enhancement's surplus at 32 to 52.
+- [x] Bane of Agony ramps by thirds (EV-0085), Shadow Weaving rolls when a DoT lands and not on its ticks, and a full channel is followed by a gap of 0.1 to 0.25 seconds, as in wowsims (an assumption about the player).
+- [x] References corrected: Enhancement at 22 uses Flametongue (Windfury is learned at 30), Marksmanship is compared without a pet.
+- Explained, left as they are: Fire and Frost at 60 (1.11, 1.10) save mana with cheaper ranks, which gains as much in wowsims. Affliction loses 3% when moving and wowsims nothing, because it lets Wrack start on the move, which looks like its mistake. Elemental loses 8% against 4%, because wowsims' rotation has idle time to spare.

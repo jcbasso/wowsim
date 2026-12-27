@@ -7175,7 +7175,7 @@
                 <div class="ws-sec-heading"><span>Other</span></div>
                 <div class="ws-form-row-2">
                   <div class="ws-form-field">
-                    <label for="ws-other-shield-rate" title="Lightning Shield discharges per minute. 0 uses the normal rate of a target hitting you.">Shield Procs / Min</label>
+                    <label for="ws-other-shield-rate" title="Lightning Shield discharges per minute. 0: only when you tank. When you level alone and enemies hit you, about 17.">Shield Procs / Min</label>
                     <input type="number" id="ws-other-shield-rate" class="ws-save-input" value="0" step="0.5" min="0" max="60" onchange="onSettingChanged()">
                   </div>
                   <div class="ws-form-field">
@@ -11456,6 +11456,15 @@
             { spellId: 11574, condition: "dot_not_active", enabled: true },
             { spellId: 1310222, condition: "on_cd", enabled: true },
             { spellId: 25289, condition: specKey === 'fury' ? "rage_gt_40" : "rage_gt_60", enabled: true }
+          ];
+          if (specKey === 'fury') pool['war_execute_first'] = [ // As wowsims: nothing before Execute, and more rage kept for it
+            { spellId: 5308, condition: "execute_phase", enabled: true },
+            { spellId: 11597, condition: "stack_lt_5", enabled: true },
+            { spellId: 23881, condition: "on_cd", enabled: true },
+            { spellId: 1680, condition: "on_cd", enabled: true },
+            { spellId: 11574, condition: "dot_not_active", enabled: true },
+            { spellId: 7384, condition: "on_proc", enabled: true },
+            { spellId: 25289, condition: "rage_gt_60", enabled: true }
           ];
           pool['war_endgame_with_rend'] = [
             { spellId: primaryStrike, condition: "on_cd", enabled: true },
@@ -22194,6 +22203,9 @@
         let lsOrbDmg = 0;
         let lsOrbName = '';
         let nextLsProcTime = 0;
+        // Its orbs answer hits taken: for whoever tanks, or at the rate set. Otherwise it stands from the start and does nothing
+        const orbsFly = reqBody.shield_procs_per_min > 0 || reqBody.tank_role === 'main_tank' || isTankStance || /tank|warden/.test(`${reqBody.spec} ${rotationPreset}`);
+        if (!orbsFly) lsCharges = 3;
         let stormstrikeNatureCharges = 0;
         let flurryCharges = 0;
         // Talent state: buffUntil for timed effects, st for stacks and one-shot charges
@@ -22703,7 +22715,7 @@
               iterDamage += thornsGiven;
               recordAction('Thorns', 'Nature', 'spell_nature_thorns', thornsGiven, false, true, false, false);
             });
-            if (charClass === 'shaman' && lsCharges > 0 && t >= nextLsProcTime) {
+            if (charClass === 'shaman' && orbsFly && lsCharges > 0 && t >= nextLsProcTime) {
               // Reactive Lightning Shield orb discharge (does not consume Stormstrike debuff in WoW Forever)
               let orbDmg = lsOrbDmg * schoolMult('Nature');
               iterDamage += orbDmg;
@@ -22728,6 +22740,8 @@
           if (scorchStacks > 0 && !up('scorch')) scorchStacks = 0;
 
           // 1. Process Active DoT Ticks
+          // Bane of Agony without its spell power does half damage in its first third and one and a half times in its last (EV-0085)
+          const rampedTick = (d, at) => (d.ramp ? d.tickDmg + d.ramp.base * (Math.min(2, Math.max(0, Math.ceil((at - d.ramp.from) / d.ramp.third - 1e-6) - 1)) - 1) / 2 : d.tickDmg);
           if (hasPendingDot || nextDotTick <= t || others().length) for (const dKey in activeDots) {
             const d = activeDots[dKey];
             if (d.enemy && !others().includes(d.enemy)) { delete activeDots[dKey]; continue; } // It died with its DoT
@@ -22737,7 +22751,7 @@
                 if (hit && hit.crit && d.school === 'Fire' && charClass === 'mage') ignite(hit.dmg);
               });
               if (d.waves && Math.random() < spellMissChance - itemStat('Hit') / 100) { recordAction(d.name, d.school, d.icon, 0, false, false, false, true); d.nextTick += d.interval; if (d.nextTick > d.until) d.nextTick = -1; continue; }
-              let tickDmg = d.tickDmg * (d.plain ? 1.0 : schoolMult(d.school)) + crusaderTaken * (d.holySp || 0);
+              let tickDmg = rampedTick(d, d.nextTick) * (d.plain ? 1.0 : schoolMult(d.school)) + crusaderTaken * (d.holySp || 0);
               let isCrit = false;
               if (d.canCrit) {
                 isCrit = d.waves ? spellCrits(spellCritChance + itemSpellCrit() + (d.crit || 0)) : Math.random() < (d.school === 'Physical' ? critChance : spellCritChance + (d.area ? itemSpellCrit() : 0)) + (d.crit || 0);
@@ -22747,7 +22761,6 @@
               recordAction(d.name, d.school, d.icon, tickDmg, false, true, isCrit, false);
               if (d.area && isCrit && d.school === 'Fire' && charClass === 'mage') ignite(tickDmg);
               if (dKey.startsWith('11675') && Math.random() < tv('nightfall') / 100) st.nightfall = true;
-              if (charClass === 'priest' && d.school === 'Shadow') addShadowWeaving();
               if (d.wholeEnd) d.lastTick = d.nextTick;
               d.nextTick += d.interval;
               if (d.wholeEnd) d.nextTick = d.until - d.lastTick > 0.01 ? Math.min(d.nextTick, d.until - 0.0005) : -1;
@@ -23898,13 +23911,15 @@
                     const extra = Math.min(wrackTicks, d.until - t, duration - t) / d.interval;
                     for (let k = Math.floor(extra + Math.random()); k > 0; k--) {
                       if (d === activeDots[11675]) trance();
-                      const [dmg, crit] = tickOf(d.tickDmg, d);
+                      const [dmg, crit] = tickOf(rampedTick(d, t + k * d.interval), d);
                       recordAction(d.name, d.school, d.icon, dmg, false, true, crit, false);
                     }
                   }
                 }
               } else if (sid === 18265 || sid === 11713 || sid === 11675) { // Siphon Life / Bane of Agony / Corruption
-                startDot(spellTick() * (sid === 11713 && st.amplify ? 1.5 : 1));
+                const amplified = sid === 11713 && st.amplify ? 1.5 : 1;
+                startDot(spellTick() * amplified);
+                if (sid === 11713) activeDots[sid].ramp = { from: t, third: sInfo.duration(rData.dur) / 3, base: activeDots[sid].tickDmg * rData.tick / spellTick() };
                 if (sid === 11713 && !spellMissed) st.amplify = false;
                 castNoDamage();
               } else if (sid === 11668) { // Immolate
@@ -23915,6 +23930,7 @@
               // PRIEST SPELLS
               else if (sid === 2944 || sid === 10894) { // Devouring Plague / SW: Pain
                 startDot(spellTick());
+                if (!spellMissed) addShadowWeaving(); // The cast that lands, not its ticks
                 castNoDamage();
               } else if (sid === 10947 || sid === 10938 || sid === 1309595) { // Mind Blast / Smite / SW: Death
                 dealSpell(sid === 10938 && activeDots[10894] && activeDots[10894].until >= t ? 1 + tv('powerInLight') / 100 : 1);
@@ -24122,7 +24138,8 @@
               // Haste shortens casts and the spell GCD (1s floor). Physical abilities keep their GCD.
               // The game files give Mind Flay, Wrack and Arcane Missiles no haste attribute, so a channel keeps its length.
               if (castHaste > 1.0 && gcdAdvance > 0 && !isChannel && sInfo.school && sInfo.school !== 'Physical') gcdAdvance = Math.max(1.0, gcdAdvance / castHaste);
-              nextGcdTime = t + gcdAdvance;
+              // Nobody follows a channel at once: 0.1 to 0.25 seconds, as wowsims takes it
+              nextGcdTime = t + gcdAdvance + (isChannel && gcdAdvance > 1.5 ? 0.1 + 0.15 * Math.random() : 0);
               if (castTime > 0 || isChannel) castingUntil = t + (isChannel ? gcdAdvance : castTime / castHaste);
               if (castTime > 0 && !isChannel && !isPureCaster && charClass !== 'hunter' && !(sid === 1464 && rankOf('improvedSlam') > 0)) {
                 // A cast with a cast time restarts the melee swings: a full one with the main hand, half of one with the off hand (EV-0334)
