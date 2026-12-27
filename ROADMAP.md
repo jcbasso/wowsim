@@ -115,8 +115,12 @@ Compared on 26 December 2026 with wowsims `9cb908d`. In order of how much they c
 - [x] Movement tab and positions: the results have wowsims' Movement tab (you, your pet and the target from above, playback at four speeds, a
   time slider and the distance over time). The simulator now knows where you stand: a distance setting, a Move action, a distance condition,
   melee range, the hunters' dead zone, spell ranges, Charge, and pets that run in. Without a distance or a Move everyone stands in reach, as before.
-  Ten seconds away from the target cost within 3 points of what they cost in wowsims for five specs. Not here: hunters fighting in melee
-  (Raptor Strike), Blink and Feral Charge, and a Move that stops halfway when its condition ends.
+  Ten seconds away from the target cost within 3 points of what they cost in wowsims for five specs. Hunters fight in melee
+  too (presets "Weave In And Out" and "Stay In Melee": 1.00, 1.04 and 0.93 of wowsims, requests `tools/reference/requests/hunter_*.json`);
+  Blink, Charge, Intercept and Feral Charge move you, and a Move can stop when its condition ends. The automatic rotation and
+  Auto-Build keep a hunter at range. Not here: skipping trips that are not worth it (wowsims' missed-weave settings) and Summon Hawk.
+  Retribution losing 11% to movement in wowsims is its setup: the Movement enemy cancels the paladin's walk in, so the first
+  Judgement never happens. Pulled from 4 yards it loses nothing, as here. A hunter has to tick Hunter's Mark here; wowsims' casts it.
 - [x] Rotation: casts before the pull, waits, sequences, and conditions on energy, mana, cooldowns, time, DoT and effect time left, target below
   20% and moving. A condition can name a variable; until now the variables did nothing. The spell effects a condition can ask for are the
   class's own (`AURA_CLASS`, `AURA_KEYS`).
