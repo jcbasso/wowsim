@@ -404,6 +404,28 @@ const features = [
     must(Math.abs(after - before - rows[0].gain) < 0.12 * after, `predicted +${rows[0].gain.toFixed(1)}, the page went from ${before} to ${after}`); noErrors(p);
     return `${rows[0].name} +${rows[0].gain.toFixed(0)}`;
   }],
+  ['batch simulation: combinations, drops of a boss and saved sets are simulated, ranked and saved as CSV', async () => {
+    const p = await visit({}); await warrior60(p); await autoBuild(p); const done = (id) => p.until(`!document.getElementById('${id}').disabled && document.querySelector('#batch-results .cmp-item')`, id, 120000);
+    // Two chest pieces and two rings, one of each clearly weak: 3 chests x (the worn pair, each new ring on either hand, and both new ones)
+    const picked = await p.run(() => {
+      const worn = { ...currentGear }, usable = (s) => catalog[s].filter(i => i.id && wearable(i, s) && !Object.values(worn).includes(i.id) && !/of the/.test(i.name)).map(i => [calculateItemScore(i, 60, { slotContext: batchSlots(s)[0] }).score, i.id]).sort((a, b) => b[0] - a[0]).map(x => x[1]);
+      wsSaveCurrentGearSet(); currentGear.chest = 0; openCompareModal('combos'); const [chest, ring] = [usable('chest'), usable(getCatalogSlotName('ring1'))];
+      for (const id of [chest[0], chest.at(-1)]) toggleComboItem('chest', id); for (const id of [ring[0], ring.at(-1)]) toggleComboItem(getCatalogSlotName('ring1'), id); return { chest: [chest[0], chest.at(-1)], ring: [ring[0], ring.at(-1)] };
+    });
+    must(/^17 combinations/.test(await text(p, '#combo-count')), `three chests and six ring pairs make: ${await text(p, '#combo-count')}`);
+    await choose(p, 'combo-ring', 'ring1'); must(/^8 combinations/.test(await text(p, '#combo-count')), `with ring 1 kept: ${await text(p, '#combo-count')}`);
+    await p.click('#combo-run'); await done('combo-run');
+    const top = await p.run(`({ chest: _batch.ranked[0].gear.chest, gain: _batch.ranked[0].gain, margin: _batch.ranked[0].margin, fights: _batch.ranked[0].fights, worst: _batch.ranked.at(-1).fights, csv: batchCsv().split('\\n') })`);
+    must(top.chest === picked.chest[0] && top.gain > top.margin, `the best chest does not win: ${JSON.stringify({ ...top, csv: 0 })}`); must(top.fights >= 1000, `the best one got ${top.fights} fights`);
+    must(top.csv.length === 10 && top.csv[0].startsWith('rank,change,DPS'), `the CSV has ${top.csv.length} lines: ${top.csv[0].slice(0, 60)}`);
+    await p.run(`showCompareTab('drops')`); await choose(p, 'drops-kind', 'raid'); const place = await p.run(`[...document.getElementById('drops-place').options].find(o => /Onyxia/.test(o.value)).value`); await choose(p, 'drops-place', place); await p.click('#drops-run'); await done('drops-run');
+    must(await p.run(`_batch.ranked.filter(c => c.item).every(c => c.item.obtainSources.some(o => /Onyxia's Lair/.test(o.detail)))`), 'items from somewhere else are listed'); must(/drops better/.test(await text(p, '#batch-results')), 'no boss is shown');
+    const single = await p.run(async () => { const c = _batch.ranked[0], b = await compareSim({ iterations: 1500 }), r = await compareSim({ iterations: 1500, gear: c.gear }); return [c.gain, primaryMetric(r) - primaryMetric(b), 2 * c.margin + 6]; });
+    must(Math.abs(single[0] - single[1]) < single[2], `the best drop gains ${single[0]} in the list, ${single[1]} simulated alone`);
+    await p.run(`showCompareTab('sets')`); await p.click('#sets-run'); await done('sets-run'); must(await p.run(`_batch.ranked[0].name`) !== 'Your current gear', 'the saved set with a chest loses to none');
+    await p.click('#batch-results .cmp-item button'); await settle(p); must(await p.run(`currentGear.chest > 0`), 'the saved set was not put on'); noErrors(p);
+    return `${await p.run('_batch.ranked.length')} sets, best chest +${top.gain.toFixed(0)}`;
+  }],
   ['stat sweep: attack power helps, stamina does not', async () => {
     const p = main; await warrior60(p); await autoBuild(p); const result = {};
     for (const stat of ['AP', 'Sta']) { await p.run(`openCompareModal('sweep')`); await choose(p, 'sweep-stat', stat); await p.click('#sweep-run'); await p.until(`!document.getElementById('sweep-run').disabled`, 'the sweep'); result[stat] = await text(p, '#sweep-status'); }
@@ -443,7 +465,7 @@ const features = [
 ];
 
 // ---- LOOK AND USABILITY
-const DIALOGS = { items: `openPickerModal('head')`, enchants: `openEnchantPickerModal('head')`, weights: 'openWeightsModal()', 'patch notes': 'openPatchNotesModal()', SimLab: 'openSimLabDialog()', import: 'openArmoryImportModal()', compare: 'openCompareModal()', sweep: `openCompareModal('sweep')` };
+const DIALOGS = { items: `openPickerModal('head')`, enchants: `openEnchantPickerModal('head')`, weights: 'openWeightsModal()', 'patch notes': 'openPatchNotesModal()', SimLab: 'openSimLabDialog()', import: 'openArmoryImportModal()', compare: 'openCompareModal()', sweep: `openCompareModal('sweep')`, combinations: `openCompareModal('combos')`, drops: `openCompareModal('drops')` };
 const DIALOG_OPEN = `[...document.querySelectorAll('.modal-overlay.open, dialog[open], #armory-import-modal')].some(e => e.checkVisibility())`;
 const found = {}, notClosing = [], pageErrors = [];
 async function inspect(width, height, mobile) {

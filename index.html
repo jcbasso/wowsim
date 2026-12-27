@@ -24771,14 +24771,17 @@
     function closeCompareModal() {
       _compareRun++;
       document.getElementById('compare-modal').classList.remove('open');
-      document.getElementById('cmp-run').disabled = document.getElementById('sweep-run').disabled = false;
+      for (const id of ['cmp-run', 'sweep-run', 'combo-run', 'drops-run', 'sets-run']) document.getElementById(id).disabled = false;
     }
     function showCompareTab(tab) {
-      for (const t of ['gear', 'sweep']) {
+      for (const t of ['gear', 'sweep', 'combos', 'drops', 'sets']) {
         document.getElementById('cmp-' + t).style.display = t === tab ? '' : 'none';
         document.getElementById('cmp-tab-' + t).classList.toggle('active', t === tab);
         document.getElementById('cmp-tab-' + t).setAttribute('aria-selected', t === tab);
       }
+      const batch = tab === 'combos' || tab === 'drops' || tab === 'sets';
+      document.getElementById('batch-output').style.display = batch ? '' : 'none';
+      if (batch) prepareBatch(tab);
     }
 
     // The gear that results from putting an item in a slot, or null if it cannot be worn there
@@ -24867,6 +24870,245 @@
       closeCompareModal();
       renderGearSlots();
       onSettingChanged();
+    }
+
+    // --- BATCH: many whole gear sets simulated and ranked. First a few fights each, then more for those that can still win ---
+    const BATCH_LIMIT = 1500;
+    const BATCH_METRICS = {
+      main: { of: (r) => primaryMetric(r) },
+      taken: { name: 'Damage taken', unit: 'taken/s', low: true, of: (r) => r.tank.dtps },
+      death: { name: 'Chance of death', unit: '%', low: true, slow: true, of: (r) => r.tank.survival?.death_pct ?? 0 }
+    };
+    let comboItems = [], _batchTab = '', _batch = null; // comboItems: { slot of the catalog, item }
+    async function rankGear(list, metric, { keep = 10, rounds = [40, 120, 400, 1000], stopped, status }) {
+      const m = BATCH_METRICS[metric];
+      let left = list;
+      for (const [round, iterations] of rounds.entries()) {
+        for (const [i, c] of left.entries()) {
+          if (stopped()) return null;
+          status(`${round ? 'Checking the best ones again' : 'Simulating'}: ${i + 1} of ${left.length}`);
+          // Which version of a random-stat item a saved set has: read when the simulation starts, before its first pause
+          const worn = itemSuffixes; if (c.suffixes) itemSuffixes = { ...worn, ...c.suffixes };
+          const run = compareSim({ seed: 42 + round, iterations, gear: c.gear, ...(c.enchants ? { enchants: c.enchants } : {}), ...c.changes, ...(m.slow ? { fastMode: false } : {}) });
+          itemSuffixes = worn;
+          const res = await run, value = m.of(res), fights = m.slow ? Math.max(300, iterations) : res.iterations;
+          const share = Math.min(0.99, Math.max(0.01, value / 100));
+          const error = m.slow ? 100 * Math.sqrt(share * (1 - share) / fights) : value * compareError(res);
+          c.value = ((c.value || 0) * (c.fights || 0) + value * fights) / ((c.fights || 0) + fights);
+          c.error = Math.hypot((c.error || 0) * (c.fights || 0), error * fights) / ((c.fights || 0) + fights);
+          c.fights = (c.fights || 0) + fights;
+        }
+        const better = (a, b) => (m.low ? a.value - b.value : b.value - a.value);
+        const order = left.slice().sort(better), bar = order[Math.min(keep, order.length) - 1], limit = Math.max(keep, [300, 60, 15][round] || 0);
+        left = order.filter((c, i) => i < limit && (c === list[0] || i < keep || Math.abs(c.value - bar.value) <= 2 * Math.hypot(c.error, bar.error)));
+        if (!left.includes(list[0])) left.push(list[0]); // your current gear, which all are measured against
+      }
+      const base = list[0], sign = m.low ? -1 : 1;
+      for (const c of list) { c.gain = sign * (c.value - base.value); c.margin = c === base ? 0 : 2 * Math.hypot(c.error, base.error); }
+      return list.slice().sort((a, b) => b.gain - a.gain);
+    }
+
+    // Every item of a catalog slot goes where it fits: a ring on either hand
+    const batchSlots = (slot) => ({ finger: ['ring1', 'ring2'], trinket: ['trinket1', 'trinket2'] }[slot] || [slot]);
+    const catalogItem = (slot, id) => (catalog[getCatalogSlotName(slot)] || []).find(i => i.id === id);
+    function wearable(item, slot) {
+      const sc = calculateItemScore(item, getCurrentPlayerLevel(), { slotContext: batchSlots(slot)[0] });
+      return !(sc.isOverlevel || sc.isUnobtainableForChar || sc.isProfessionIneligible);
+    }
+    // All sets that can be made of the chosen items and what is worn. Null when there are too many to simulate
+    function comboGears() {
+      const kept = new Set(['combo-ring', 'combo-trinket', 'combo-hand'].map(id => document.getElementById(id).value)), seen = new Set(), key = (g) => {
+        const pair = (a, b) => [g[a] || 0, g[b] || 0].sort((x, y) => x - y).join('+');
+        return Object.keys(SLOT_NAMES).filter(k => !/^(ring|trinket)/.test(k)).map(k => g[k] || 0).join() + '|' + pair('ring1', 'ring2') + '|' + pair('trinket1', 'trinket2');
+      };
+      let sets = [{ ...currentGear }];
+      seen.add(key(currentGear));
+      const options = {};
+      for (const { slot, item } of comboItems) for (const s of batchSlots(slot)) if (!kept.has(s)) (options[s] = options[s] || []).push(item);
+      for (const slot of Object.keys(SLOT_NAMES)) {
+        const next = [];
+        for (const gear of sets) for (const item of options[slot] || []) {
+          if (gear[slot] === item.id) continue;
+          const partner = { ring1: 'ring2', ring2: 'ring1', trinket1: 'trinket2', trinket2: 'trinket1', mainhand: 'offhand', offhand: 'mainhand' }[slot];
+          if (partner && kept.has(partner) && slot === 'mainhand' && item.is2H && gear.offhand) continue; // the off hand is to stay
+          const g = gearWith(gear, slot, item);
+          if (!g || seen.has(key(g))) continue;
+          seen.add(key(g)); next.push(g);
+          if (seen.size > BATCH_LIMIT) return null;
+        }
+        sets = sets.concat(next);
+      }
+      return sets;
+    }
+    function prepareBatch(tab) {
+      if (tab !== _batchTab) { _batchTab = tab; _batch = null; _compareRun++; document.getElementById('batch-status').innerText = ''; document.getElementById('batch-results').innerHTML = ''; for (const id of ['combo-run', 'drops-run', 'sets-run']) document.getElementById(id).disabled = false; }
+      const tank = getActiveCharacterRoleMode() === 'tank';
+      for (const el of document.querySelectorAll('.batch-metric')) {
+        const now = el.value;
+        el.replaceChildren(new Option(primaryUnitName(), 'main'), ...(tank ? ['taken', 'death'].map(k => new Option(BATCH_METRICS[k].name, k)) : []));
+        if (tank && now) el.value = now;
+      }
+      if (tab === 'combos') {
+        comboItems = comboItems.filter(c => wearable(c.item, c.slot));
+        document.getElementById('combo-owned').disabled = !getAllOwnedItemIdsSet().size;
+        renderComboSearch(); renderComboItems();
+      }
+      if (tab === 'drops' && !document.getElementById('drops-kind').options.length) {
+        const kinds = { raid: 'Raids', dungeon: 'Dungeons', quest: 'Quest rewards', crafted: 'Crafted', rep: 'Reputation', pvp: 'PvP', vendor: 'Vendors', world: 'World drops' };
+        document.getElementById('drops-kind').replaceChildren(...Object.entries(kinds).map(([k, name]) => new Option(name, k)));
+        document.getElementById('drops-kind').value = getCurrentPlayerLevel() >= 60 ? 'raid' : 'dungeon';
+      }
+      if (tab === 'drops') renderDropPlaces();
+    }
+    function toggleComboItem(slot, id) {
+      const at = comboItems.findIndex(c => c.slot === slot && c.item.id === id);
+      if (at >= 0) comboItems.splice(at, 1); else comboItems.push({ slot, item: catalog[slot].find(i => i.id === id) });
+      renderComboSearch(); renderComboItems();
+    }
+    const comboChip = ({ slot, item }, sign) => `<button type="button" class="chip" onclick="toggleComboItem('${slot}', ${item.id})" aria-label="${sign === '✕' ? 'Remove' : 'Add'} ${item.name.replace(/"/g, '')}">${SLOT_NAMES[batchSlots(slot)[0]].replace(' 1', '')}: <span class="${item.quality}">${getFormattedItemDisplay(item, batchSlots(slot)[0]).name}</span> ${sign}</button>`;
+    function renderComboSearch() {
+      const text = document.getElementById('combo-search').value.trim().toLowerCase(), found = [];
+      if (text.length >= 2) for (const slot in catalog) for (const item of catalog[slot]) {
+        if (found.length >= 12) break;
+        if (item.id && item.name.toLowerCase().includes(text) && !comboItems.some(c => c.slot === slot && c.item.id === item.id) && wearable(item, slot)) found.push({ slot, item });
+      }
+      document.getElementById('combo-found').innerHTML = found.map(c => comboChip(c, '+')).join('') || (text.length >= 2 ? '<span class="cmp-help">Nothing your character can wear has this name.</span>' : '');
+    }
+    function addComboItems(source) {
+      // The best two of each slot by score, as long as all their combinations still fit
+      const found = compareCandidates(Object.keys(SLOT_NAMES), source, 2).filter((c, i, all) => all.filter(x => x.slot === c.slot).indexOf(c) < 2);
+      const before = comboItems.slice();
+      let left = 0;
+      for (const rank of [0, 1]) for (const s of Object.keys(SLOT_NAMES)) {
+        const c = found.filter(x => x.slot === s)[rank]; if (!c) continue;
+        const slot = getCatalogSlotName(s);
+        if (comboItems.some(x => x.slot === slot && x.item.id === c.item.id)) continue;
+        comboItems.push({ slot, item: c.item });
+        if (!comboGears()) { comboItems.pop(); left++; }
+      }
+      renderComboSearch(); renderComboItems();
+      if (left && comboItems.length > before.length) document.getElementById('combo-count').innerText += ` ${left} more did not fit in the limit.`;
+    }
+    function renderComboItems() {
+      document.getElementById('combo-items').innerHTML = comboItems.map(c => comboChip(c, '✕')).join('');
+      const sets = comboGears(), n = sets ? sets.length - 1 : 0;
+      document.getElementById('combo-count').innerText = !comboItems.length ? 'No items picked yet.' : sets ? `${n} combination${n === 1 ? '' : 's'} to simulate.` : `More than ${BATCH_LIMIT} combinations. Remove some items or keep a ring, trinket or weapon.`;
+      document.getElementById('combo-run').disabled = !n;
+    }
+
+    // Where an item comes from: { kind, place, boss }
+    function dropSources(item) {
+      return (item.obtainSources || []).map(o => {
+        const detail = o.detail || o.label || '', at = detail.match(/^(Raid|Dungeon|Dungeon BoE): (.*) \(([^()]*)\)$/);
+        if (at) return { kind: at[1] === 'Raid' ? 'raid' : 'dungeon', place: at[2], boss: at[3] };
+        if (/^Crafted: /.test(detail)) return { kind: 'crafted', place: detail.replace(/^Crafted: | \(\d+\)$/g, ''), boss: detail.replace('Crafted: ', '') };
+        if (/^Quest: /.test(detail)) return { kind: 'quest', place: detail.match(/Lvl (\d+)/) ? `Level ${Math.floor(detail.match(/Lvl (\d+)/)[1] / 10) * 10} and up` : 'Other', boss: detail.replace('Quest: ', '') };
+        const kind = ['rep', 'pvp', 'vendor', 'world'].includes(o.cat) ? o.cat : 'world', name = detail.replace(/^(World BoE|Vendor|PvP Vendor): /, '');
+        return { kind, place: name.replace(/ (\(|— ).*$/, '') || 'Other', boss: name };
+      });
+    }
+    function dropItems(kind, place) {
+      const out = [];
+      for (const slot in catalog) for (const item of catalog[slot]) {
+        const from = item.id ? dropSources(item).filter(x => x.kind === kind && (!place || x.place === place)) : [];
+        if (from.length) out.push({ slot, item, from });
+      }
+      return out;
+    }
+    function renderDropPlaces() {
+      const kind = document.getElementById('drops-kind').value, menu = document.getElementById('drops-place'), now = menu.value, count = {};
+      for (const { slot, item, from } of dropItems(kind)) if (wearable(item, slot)) for (const p of new Set(from.map(x => x.place))) (count[p] = count[p] || new Set()).add(item.id);
+      menu.replaceChildren(...Object.keys(count).sort().map(p => new Option(`${p} (${count[p].size})`, p)));
+      if (count[now]) menu.value = now;
+      document.getElementById('drops-run').disabled = !menu.options.length;
+    }
+
+    async function runBatch(tab) {
+      const run = ++_compareRun, stopped = () => run !== _compareRun, status = document.getElementById('batch-status'), out = document.getElementById('batch-results');
+      const btn = document.getElementById({ combos: 'combo-run', drops: 'drops-run', sets: 'sets-run' }[tab]), metric = document.getElementById({ combos: 'combo-metric', drops: 'drops-metric', sets: 'sets-metric' }[tab]).value || 'main';
+      const base = { gear: { ...currentGear }, name: 'Your current gear' }; let list = [base], loot = [];
+      btn.disabled = true; out.innerHTML = '';
+      try {
+        if (tab === 'combos') list.push(...comboGears().slice(1).map(gear => ({ gear })));
+        if (tab === 'drops') {
+          loot = dropItems(document.getElementById('drops-kind').value, document.getElementById('drops-place').value);
+          for (const { slot, item, from } of loot) if (wearable(item, slot)) for (const s of batchSlots(slot)) {
+            const gear = currentGear[s] !== item.id && gearWith(currentGear, s, item);
+            if (gear) list.push({ gear, slot: s, item, from });
+          }
+        }
+        if (tab === 'sets') {
+          const pool = document.getElementById('sets-rotation').value === 'all' ? generateCandidateRotationsForLevel(activeCharacterClass, currentCharacterSpec, getCurrentPlayerLevel()) : {}, sets = [base];
+          for (const x of wsGetSavedGearSets()) if (x.class === activeCharacterClass && (x.level || 0) <= getCurrentPlayerLevel()) sets.push({ gear: x.gear, enchants: x.enchants, suffixes: x.suffixes, name: x.name });
+          list = [...sets, ...Object.keys(pool).filter(k => k !== activeRotationPresetKey).flatMap(k => sets.map(x => ({ ...x, name: `${x.name}, ${k.replace(/_/g, ' ')}`, changes: { rotation_preset: k, custom_rotation: pool[k] } })))];
+        }
+        if (list.length < 2) { status.innerText = tab === 'sets' ? 'No saved set for this class and level. Save one on the Gear tab first.' : 'Nothing here that your character can wear and does not wear already.'; return; }
+        const ranked = await rankGear(list, metric, { keep: tab === 'drops' ? 15 : 10, stopped, status: (text) => { status.innerText = text; } });
+        if (!ranked) return;
+        _batch = { ranked, base, metric, tab, loot };
+        renderBatch();
+      } catch (e) {
+        console.error('Batch simulation failed:', e);
+        status.innerText = 'The simulation failed: ' + e.message;
+      } finally { if (!stopped()) btn.disabled = false; }
+    }
+    const batchUnit = (metric) => BATCH_METRICS[metric].unit || primaryUnitName();
+    function batchChanges(c) {
+      if (c.name) return c.name;
+      return Object.keys(SLOT_NAMES).filter(s => (c.gear[s] || 0) !== (_batch.base.gear[s] || 0)).map(s => c.gear[s] ? getFormattedItemDisplay(catalogItem(s, c.gear[s]) || { name: `#${c.gear[s]}` }, s).name : `no ${SLOT_NAMES[s].toLowerCase()}`).join(' + ');
+    }
+    function renderBatch() {
+      const { ranked, base, metric, tab, loot } = _batch, unit = batchUnit(metric), low = BATCH_METRICS[metric].low;
+      const row = (c, small) => {
+        const sure = Math.abs(c.gain) > c.margin, diff = low ? -c.gain : c.gain, pct = 100 * diff / Math.max(base.value, 0.01), item = c.item || catalogItem('chest', c.gear.chest);
+        return `<div class="cmp-item">${item && item.icon ? `<img alt="" src="https://wow.zamimg.com/images/wow/icons/large/${item.icon}.jpg">` : '<span></span>'}
+          <div><span>${batchChanges(c)}</span><small>${small}</small></div>
+          <div class="cmp-gain ${c === base ? 'even' : sure ? (c.gain < 0 ? 'down' : '') : 'even'}">${c === base ? c.value.toFixed(1) + ' ' + unit : `${diff >= 0 ? '+' : ''}${diff.toFixed(1)} ${unit}`}<small>${c === base ? 'now' : sure ? `${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%` : 'too close to call'}</small></div>
+          ${c === base ? '<span></span>' : `<button type="button" class="chip" onclick="equipBatch(${ranked.indexOf(c)})" aria-label="Use this one">Equip</button>`}</div>`;
+      };
+      const about = (c) => `${c.value.toFixed(1)} ± ${(2 * c.error).toFixed(1)} ${unit}, ${c.fights} fights`;
+      let html = '';
+      if (tab === 'drops') {
+        const best = {}, bosses = {};
+        for (const c of ranked) if (c.item && !best[c.item.id]) best[c.item.id] = c; // the better hand of a ring or trinket
+        for (const { item, from } of loot) for (const x of from) { const b = bosses[x.boss] = bosses[x.boss] || { items: [], all: new Set() }; b.all.add(item.id); if (best[item.id] && !b.items.includes(best[item.id])) b.items.push(best[item.id]); }
+        const cards = Object.entries(bosses).map(([name, b]) => {
+          const up = b.items.filter(c => c.gain > c.margin);
+          return { name, up, items: b.items.sort((x, y) => y.gain - x.gain), all: b.all.size, each: up.reduce((n, c) => n + c.gain, 0) / b.all.size };
+        }).filter(b => b.items.length).sort((a, b) => b.each - a.each || b.items[0].gain - a.items[0].gain);
+        for (const b of cards) html += `<div class="batch-boss"><span>${b.name}</span><small>${b.up.length} of ${b.all} drops better${b.up.length ? `, ${b.each.toFixed(1)} ${unit} per drop on average` : ''}</small></div>${b.items.slice(0, 6).map(c => row(c, `${SLOT_NAMES[c.slot]} · ${about(c)}`)).join('')}${b.items.length > 6 ? `<div class="cmp-help">${b.items.length - 6} weaker ones are in the CSV file.</div>` : ''}`;
+        document.getElementById('batch-status').innerText = `Now: ${about(base)}. ${Object.keys(best).length} items simulated, best place first. The average counts every item of the boss as equally likely, and one you cannot use as 0.`;
+      } else {
+        const shown = ranked.slice(0, 25);
+        if (!shown.includes(base)) shown.push(base);
+        html = shown.map(c => row(c, about(c))).join('');
+        document.getElementById('batch-status').innerText = `${ranked.length - 1} simulated${ranked.length > 26 ? ', the best 25 are shown' : ''}.`;
+      }
+      document.getElementById('batch-results').innerHTML = `<div class="cmp-row"><button type="button" class="chip" onclick="downloadBatchCsv()">Download CSV</button></div>${html}`;
+    }
+    function equipBatch(i) {
+      const c = _batch.ranked[i];
+      currentGear = { ...c.gear };
+      if (c.enchants) currentEnchants = JSON.parse(JSON.stringify(c.enchants));
+      if (c.suffixes) useSavedSuffixes(c);
+      if (c.changes) { activeRotationPresetKey = c.changes.rotation_preset; currentRotation = JSON.parse(JSON.stringify(c.changes.custom_rotation)); if (typeof wsRenderAplFromExternal === 'function') wsRenderAplFromExternal(); }
+      closeCompareModal();
+      renderGearSlots();
+      onSettingChanged();
+    }
+    function batchCsv() {
+      const { ranked, base, metric, tab } = _batch, slots = Object.keys(SLOT_NAMES), low = BATCH_METRICS[metric].low;
+      const cell = (v) => { const t = String(v ?? ''); return /^[=+@]/.test(t) || (/^-/.test(t) && isNaN(t)) ? `"'${t.replace(/"/g, '""')}"` : /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+      const rows = [['rank', 'change', ...(tab === 'drops' ? ['source'] : []), BATCH_METRICS[metric].name || primaryUnitName(), 'margin_95', 'difference', 'difference_pct', 'fights', ...slots.flatMap(s => [SLOT_NAMES[s], SLOT_NAMES[s] + ' id'])]];
+      ranked.forEach((c, i) => { const diff = low ? -c.gain : c.gain; rows.push([i + 1, batchChanges(c), ...(tab === 'drops' ? [(c.from || []).map(x => `${x.place}: ${x.boss}`).join('; ')] : []), c.value.toFixed(2), (2 * c.error).toFixed(2), diff.toFixed(2), (100 * diff / Math.max(base.value, 0.01)).toFixed(2), c.fights,
+        ...slots.flatMap(s => { const item = catalogItem(s, c.gear[s]); return [item ? getFormattedItemDisplay(item, s).name : '', c.gear[s] || '']; })]); });
+      return rows.map(x => x.map(cell).join(',')).join('\n');
+    }
+    function downloadBatchCsv() {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([batchCsv()], { type: 'text/csv;charset=utf-8' }));
+      a.download = `wowsim-${_batch.tab}.csv`;
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(a.href);
     }
 
     // [name, default range, unit]
@@ -29925,6 +30167,9 @@
         <div class="cmp-tabs" role="tablist">
           <button type="button" class="chip" role="tab" id="cmp-tab-gear" onclick="showCompareTab('gear')">Compare gear</button>
           <button type="button" class="chip" role="tab" id="cmp-tab-sweep" onclick="showCompareTab('sweep')">Stat sweep</button>
+          <button type="button" class="chip" role="tab" id="cmp-tab-combos" onclick="showCompareTab('combos')">Combinations</button>
+          <button type="button" class="chip" role="tab" id="cmp-tab-drops" onclick="showCompareTab('drops')">Drops</button>
+          <button type="button" class="chip" role="tab" id="cmp-tab-sets" onclick="showCompareTab('sets')">Saved sets</button>
         </div>
 
         <div id="cmp-gear">
@@ -29948,6 +30193,49 @@
           </div>
           <div id="sweep-status" class="cmp-help" role="status"></div>
           <div id="sweep-chart"></div>
+        </div>
+
+        <div id="cmp-combos" style="display: none;">
+          <p class="cmp-help">Pick items, and every way to wear them together with your current gear is simulated. The best ones get more and more fights until the order is clear.</p>
+          <div class="cmp-row">
+            <label>Add an item <input type="search" id="combo-search" placeholder="Name" autocomplete="off" oninput="renderComboSearch()"></label>
+            <button type="button" class="chip" onclick="addComboItems('owned')" id="combo-owned">Add my best owned items</button>
+            <button type="button" class="chip" onclick="addComboItems('best')">Add the best scored items</button>
+            <button type="button" class="chip" onclick="comboItems = []; renderComboItems()">Clear</button>
+          </div>
+          <div id="combo-found" class="batch-chips"></div>
+          <div id="combo-items" class="batch-chips"></div>
+          <div class="cmp-row">
+            <label>Rings <select id="combo-ring" onchange="renderComboItems()"><option value="">Change both</option><option value="ring1">Keep ring 1</option><option value="ring2">Keep ring 2</option></select></label>
+            <label>Trinkets <select id="combo-trinket" onchange="renderComboItems()"><option value="">Change both</option><option value="trinket1">Keep trinket 1</option><option value="trinket2">Keep trinket 2</option></select></label>
+            <label>Weapons <select id="combo-hand" onchange="renderComboItems()"><option value="">Change both</option><option value="mainhand">Keep main hand</option><option value="offhand">Keep off hand</option></select></label>
+            <label>Rank by <select id="combo-metric" class="batch-metric"></select></label>
+            <button type="button" class="btn-sim cmp-go" id="combo-run" onclick="runBatch('combos')">Simulate</button>
+          </div>
+          <div id="combo-count" class="cmp-help"></div>
+        </div>
+
+        <div id="cmp-drops" style="display: none;">
+          <p class="cmp-help">Simulates every item of a place that your character can wear, one at a time in your current gear, and shows which boss is worth the most to you.</p>
+          <div class="cmp-row">
+            <label>Kind <select id="drops-kind" onchange="renderDropPlaces()"></select></label>
+            <label>Place <select id="drops-place"></select></label>
+            <label>Rank by <select id="drops-metric" class="batch-metric"></select></label>
+            <button type="button" class="btn-sim cmp-go" id="drops-run" onclick="runBatch('drops')">Simulate</button>
+          </div>
+        </div>
+
+        <div id="cmp-sets" style="display: none;">
+          <p class="cmp-help">Compares your current gear with the sets you saved for this class on the Gear tab, each with its own enchants. Talents and settings stay as they are.</p>
+          <div class="cmp-row">
+            <label>Rotation <select id="sets-rotation"><option value="now">The one in use</option><option value="all">Every automatic one</option></select></label>
+            <label>Rank by <select id="sets-metric" class="batch-metric"></select></label>
+            <button type="button" class="btn-sim cmp-go" id="sets-run" onclick="runBatch('sets')">Simulate</button>
+          </div>
+        </div>
+        <div id="batch-output" style="display: none;">
+          <div id="batch-status" class="cmp-help" role="status"></div>
+          <div id="batch-results"></div>
         </div>
       </div>
     </div>
@@ -29979,6 +30267,11 @@
     .cmp-gain.down { color: #f87171; }
     .cmp-gain.even { color: #cbd5e1; }
     .cmp-best { margin: 12px 0; padding: 10px 12px; border: 1px solid rgba(74, 222, 128, 0.45); border-radius: 8px; background: rgba(20, 83, 45, 0.25); font-size: 0.84rem; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+    .batch-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+    .batch-chips .chip { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .batch-boss { margin: 14px 0 2px; font-size: 0.86rem; font-weight: 700; display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: space-between; }
+    .batch-boss small { color: #a8b5c8; font-weight: 400; }
+    .cmp-tabs { flex-wrap: wrap; }
     #sweep-chart svg { width: 100%; height: auto; display: block; }
     #sweep-chart text { fill: #a8b5c8; font-size: 12px; }
     #weapon-swap { display: grid; gap: 8px; }

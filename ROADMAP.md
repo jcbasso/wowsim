@@ -144,7 +144,8 @@ Compared on 26 December 2026 with wowsims `9cb908d`. In order of how much they c
   less enemy hit, and up to 5 Innervates and Power Infusions. Grace of Air from a group gives the game's 77 Agility and its attack power, not 54 and crit
   alone. Left out because they change no result in wowsims either: Concentration Aura and Blessing of Salvation. Fire Mage and Elemental gain less from
   several Innervates here than in wowsims.
-- [ ] Batch simulation: every combination of chosen items simulated instead of scored, gain per boss drop, CSV.
+- [x] Batch simulation (Compare dialog): combinations of chosen items, drops of a place with the gain per boss, saved gear sets with any automatic
+  rotation, ranked by damage or, for tanks, damage taken or chance of death, as CSV. At most 1,500 combinations at once.
 - [ ] Runs until a chosen precision instead of a fixed number of fights. Season (the menu is there but off).
 - [ ] Import and export: Wowhead gear planner, SixtyUpgrades, Pawn, a link that holds the whole setup.
 - [?] Translations and the text form of rotations (SimL import): a lot of work that changes no result.
