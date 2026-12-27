@@ -4980,6 +4980,27 @@
     grid-template-columns: 1fr 1fr;
     gap: 10px;
   }
+  #tank-survival { margin-block-end: 18px; }
+  .tank-surv-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 12px; }
+  .tank-surv-row > div { background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 6px; padding: 8px 10px; display: grid; gap: 2px; }
+  .tank-surv-row span { font-size: 0.72rem; color: #b6c2d4; }
+  .tank-surv-row strong { font-size: 1.25rem; color: #fff; }
+  .tank-surv-row small, .tank-surv-title { font-size: 0.72rem; color: #a3b1c6; }
+  .tank-surv-title { margin-top: 12px; font-weight: 700; }
+  #tank-curve { position: relative; }
+  #tank-curve svg { display: block; width: 100%; height: 170px; }
+  #tank-curve text { fill: #a3b1c6; font-size: 11px; }
+  #tank-curve .readout { position: absolute; top: 4px; pointer-events: none; background: #0f1623; border: 1px solid rgba(148, 163, 184, 0.4); border-radius: 6px; padding: 5px 8px; font-size: 0.72rem; color: #e2e8f0; white-space: nowrap; }
+  #tank-survival summary { cursor: pointer; font-size: 0.78rem; color: #bae6fd; padding: 8px 0; min-height: 24px; }
+  #tank-log { max-height: 260px; overflow: auto; font-size: 0.74rem; }
+  #tank-log table { width: 100%; border-collapse: collapse; }
+  #tank-log td, #tank-log th { text-align: right; padding: 3px 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); font-variant-numeric: tabular-nums; }
+  #tank-log td:nth-child(2), #tank-log th:nth-child(2) { text-align: left; }
+  .ws-tank-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
   .ws-enemy-row {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -4991,7 +5012,6 @@
     align-items: end;
   }
   .ws-enemy-row button {
-    grid-column: 1 / -1;
     justify-self: end;
   }
   .ws-form-field {
@@ -7142,11 +7162,22 @@
                 </div>
                 <div class="ws-form-field">
                   <label for="ws-other-tank-role">Tank Assignment</label>
-                  <select id="ws-other-tank-role" onchange="onSettingChanged()">
+                  <select id="ws-other-tank-role" onchange="showTankSettings(); onSettingChanged()">
                     <option value="none" selected>Automatic (from spec)</option>
                     <option value="main_tank">Main Tank (is attacked)</option>
                     <option value="off_tank">Off Tank (not attacked)</option>
                   </select>
+                </div>
+                <div id="ws-tank-settings" style="display: none;">
+                  <div class="ws-tank-grid">
+                    <div class="ws-form-field"><label for="ws-tank-hit" title="Average damage of one hit before your armor. Empty: measured in raid and dungeon logs for your level.">Target Hits For</label><input type="number" id="ws-tank-hit" class="ws-save-input" min="0" max="60000" step="50" placeholder="Auto" onchange="onSettingChanged()"></div>
+                    <div class="ws-form-field"><label for="ws-tank-swing" title="Seconds between two of its attacks. Empty: automatic.">Every (s)</label><input type="number" id="ws-tank-swing" class="ws-save-input" min="0.5" max="10" step="0.1" placeholder="Auto" onchange="onSettingChanged()"></div>
+                    <div class="ws-form-field"><label for="ws-heal-hps" title="Healing you receive per second. Empty: half more than the damage you take, so set a number to compare gear.">Healing on You / s</label><input type="number" id="ws-heal-hps" class="ws-save-input" min="0" max="20000" step="10" placeholder="Auto" onchange="onSettingChanged()"></div>
+                    <div class="ws-form-field"><label for="ws-heal-every" title="Average time between two heals.">A Heal Every (s)</label><input type="number" id="ws-heal-every" class="ws-save-input" min="0.2" max="20" step="0.1" value="2" onchange="onSettingChanged()"></div>
+                    <div class="ws-form-field"><label for="ws-heal-vary" title="How much earlier or later a heal can come.">Give or Take (s)</label><input type="number" id="ws-heal-vary" class="ws-save-input" min="0" max="20" step="0.1" value="1" onchange="onSettingChanged()"></div>
+                    <div class="ws-form-field"><label for="ws-heal-absorb" title="Part of the healing that comes as a shield, such as Power Word: Shield.">Absorbed (%)</label><input type="number" id="ws-heal-absorb" class="ws-save-input" min="0" max="100" step="5" value="0" onchange="onSettingChanged()"></div>
+                    <div class="ws-form-field"><label for="ws-heal-window" title="Length of the worst moment shown in the results.">Burst Window (s)</label><input type="number" id="ws-heal-window" class="ws-save-input" min="1" max="30" step="1" value="6" onchange="onSettingChanged()"></div>
+                  </div>
                 </div>
                 <label class="ws-check-row">
                   <span>In Front of Target (Parry enabled)</span>
@@ -7302,6 +7333,17 @@
             <!-- RESULTS PANE: DAMAGE (+ DPS HISTOGRAM) -->
             <div id="ws-rp-damage" class="ws-results-pane">
               <div id="heal-mix" style="display:none;margin-block-end:18px;"></div>
+              <div id="tank-survival" style="display: none;">
+                <div class="tank-surv-row">
+                  <div title="Share of the simulated fights in which you die"><span>Chance of Death</span><strong id="tank-death">--</strong><small id="tank-death-sub"></small></div>
+                  <div title="The most damage you take within the window, before healing, averaged over the fights"><span id="tank-burst-lbl">Worst 6 s</span><strong id="tank-burst">--</strong><small id="tank-burst-sub"></small></div>
+                  <div title="Your lowest health in a fight, averaged over the fights"><span>Lowest Health</span><strong id="tank-lowest">--</strong><small id="tank-heal-sub"></small></div>
+                  <div title="Theck-Meloree index: how spiky your damage is after healing. Lower is better."><span>Spikiness (TMI)</span><strong id="tank-tmi">--</strong><small>lower is better</small></div>
+                </div>
+                <div class="tank-surv-title" id="tank-curve-title"></div>
+                <div id="tank-curve"></div>
+                <details><summary>Log of this fight</summary><div id="tank-log"></div></details>
+              </div>
               <div class="ws-res-table-wrap">
                 <table class="ws-res-table">
                   <thead>
@@ -14537,6 +14579,7 @@
 
       // 1. Re-render active spec buttons with full WoW icon + role tag styling
       renderSpecButtons();
+      showTankSettings();
 
       // 2. Select corresponding stat weight profile
       const profKey = `${activeCharacterClass}_${specKey}`;
@@ -20406,6 +20449,52 @@
     }
 
 
+    // Chance of death, the worst moment, and one fight as a health curve and a log
+    function renderTankSurvival(tank) {
+      const box = document.getElementById('tank-survival'), v = tank.survival;
+      if (!box) return;
+      box.style.display = v ? '' : 'none';
+      if (!v) return;
+      const set = (id, text) => { document.getElementById(id).textContent = text; }, whole = (n) => Math.round(n).toLocaleString();
+      set('tank-death', `${v.death_pct}%`);
+      set('tank-death-sub', v.death_pct > 0 ? `on average after ${v.death_at} s` : `in ${v.fights} fights`);
+      set('tank-burst-lbl', `Worst ${v.burst_window} s`);
+      set('tank-burst', whole(v.burst)); set('tank-burst-sub', `damage, ${v.burst_pct}% of your health`);
+      set('tank-lowest', `${v.lowest_pct}%`); set('tank-heal-sub', `with ${whole(v.healing_hps)} healing/s${v.healing_auto ? ' (auto)' : ''}`);
+      set('tank-tmi', whole(v.tmi));
+      const events = v.log.events, end = Math.max(1, v.log.died ? events[events.length - 1].t : v.log.duration);
+      set('tank-curve-title', v.log.died ? `Your health in a fight you lose at ${end.toFixed(1)} s` : 'Your health in the closest call');
+      const W = 600, H = 170, L = 72, R = 10, T = 10, B = 22, x = (t) => L + (W - L - R) * t / end, y = (hp) => T + (H - T - B) * (1 - hp / tank.max_hp);
+      let line = `M${x(0)} ${y(tank.max_hp)}`;
+      for (const e of events) line += `H${x(e.t).toFixed(1)}V${y(e.hp).toFixed(1)}`;
+      if (!v.log.died) line += `H${x(end)}`;
+      const host = document.getElementById('tank-curve');
+      host.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Your health over one simulated fight">
+        ${[0, 0.5, 1].map(p => `<line x1="${L}" x2="${W - R}" y1="${y(p * tank.max_hp)}" y2="${y(p * tank.max_hp)}" stroke="rgba(148,163,184,0.2)" vector-effect="non-scaling-stroke"/>`).join('')}
+        <path d="${line}" fill="none" stroke="#3987e5" stroke-width="2" vector-effect="non-scaling-stroke"/>
+        <line class="cross" y1="${T}" y2="${H - B}" stroke="#a3b1c6" vector-effect="non-scaling-stroke" visibility="hidden"/></svg>
+        <div class="axis"></div><div class="readout" hidden></div>`;
+      // Text sits outside the stretched drawing so that it keeps its shape
+      const mark = (left, top, text, align = '') => { const el = document.createElement('span'); el.textContent = text; el.style.cssText = `position:absolute;left:${100 * left / W}%;top:${top}px;font-size:0.7rem;color:#a3b1c6;white-space:nowrap;${align}`; host.querySelector('.axis').append(el); };
+      mark(0, y(tank.max_hp) - 6, whole(tank.max_hp)); mark(0, y(0) - 8, '0');
+      for (const p of [0, 0.5, 1]) mark(x(p * end), H - 16, `${Math.round(p * end)} s`, p === 1 ? 'transform:translateX(-100%);' : p ? 'transform:translateX(-50%);' : '');
+      if (v.log.died) mark(x(end), y(0) - 18, '\u2620 Dead', 'transform:translateX(-105%);color:#fff;font-weight:700;');
+      const svg = host.querySelector('svg'), cross = host.querySelector('.cross'), tip = host.querySelector('.readout');
+      svg.onpointermove = (ev) => {
+        const r = svg.getBoundingClientRect(), t = Math.max(0, Math.min(end, ((ev.clientX - r.left) / r.width * W - L) / (W - L - R) * end));
+        const at = events.findLast(e => e.t <= t);
+        cross.setAttribute('x1', x(t)); cross.setAttribute('x2', x(t)); cross.setAttribute('visibility', 'visible');
+        tip.hidden = false;
+        tip.textContent = `${t.toFixed(1)} s: ${whole(at ? at.hp : tank.max_hp)} health${at ? `, ${at.kind.toLowerCase()} ${at.amount ? whole(Math.abs(at.amount)) : ''}` : ''}`;
+        tip.style.left = `${Math.max(0, Math.min(r.width - tip.offsetWidth, ev.clientX - r.left - tip.offsetWidth / 2))}px`;
+      };
+      svg.onpointerleave = () => { tip.hidden = true; cross.setAttribute('visibility', 'hidden'); };
+      const rows = events.filter(e => e.kind !== 'Regeneration').slice(v.log.died ? -60 : 0).map(e =>
+        `<tr><td>${e.t.toFixed(1)} s</td><td>${e.kind === 'Healing' ? 'Healing' : `${e.kind}${e.boss ? '' : ' from another enemy'}`}</td><td>${e.amount ? (e.amount > 0 ? '\u2212' : '+') + whole(Math.abs(e.amount)) : '0'}</td><td>${whole(e.hp)}</td></tr>`);
+      document.getElementById('tank-log').innerHTML = `<table><thead><tr><th>Time</th><th>What</th><th>Amount</th><th>Health</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
+      if (v.log.died) { const log = document.getElementById('tank-log'); log.parentElement.ontoggle = () => { log.scrollTop = log.scrollHeight; }; }
+    }
+
     // --- IN-BROWSER CLIENT MONTE CARLO SIMULATION ENGINE ---
     // A weapon swap is two fights with the same setup: each uses one weapon set all along but only counts the damage of
     // its own part of the fight. Rage, cooldowns and debuffs carry on from before the swap that way.
@@ -20958,7 +21047,8 @@
         const lvl = level + (Number.isFinite(e.level) ? Math.max(0, Math.min(3, e.level)) : targetLvl - level);
         let armor = Number.isFinite(e.armor) ? e.armor : lvl === targetLvl ? null : CREATURE_ARMOR_BY_LEVEL[Math.min(CREATURE_ARMOR_BY_LEVEL.length - 1, lvl)];
         armor = armor === null ? baseTargetArmor : Math.max(0, armor - (reqDebuffs.major_armor ? 2250 : 0) - (minorArmorOnTarget ? 505 : 0));
-        return { id, over: lvl - level, armor, from: Math.max(0, Number(e.from) || 0), life: Number(e.life) > 0 ? Number(e.life) : Infinity, gap: Number(e.gap) > 0 ? Number(e.gap) : Infinity };
+        return { id, over: lvl - level, armor, from: Math.max(0, Number(e.from) || 0), life: Number(e.life) > 0 ? Number(e.life) : Infinity, gap: Number(e.gap) > 0 ? Number(e.gap) : Infinity,
+          hit: Number.isFinite(e.hit) ? Math.max(0, e.hit) : null, swing: Number(e.swing) > 0 ? Math.max(0.5, Number(e.swing)) : null };
       });
       const executeFrom = Number(reqBody.execute_pct ?? 20) > 0 ? 1 - Math.min(100, Number(reqBody.execute_pct ?? 20)) / 100 : Infinity; // The share of the fight after which the target is below 20% health
 
@@ -21128,6 +21218,7 @@
       let actionsMap = {};
       let captureTrace = !reqBody.fastMode;
       let traceEvents = [];
+      let holyShieldSeconds = 0; // over all fights
       for (const e of otherEnemies) {
         e.miss = Math.max(0, (5.0 + e.over - meleeHitPct) / 100);
         e.dodge = isRanged ? 0 : Math.max(0, 0.05 + e.over * 0.005 - passive.expertise / 100);
@@ -21331,8 +21422,24 @@
       const parryPct = canParry ? round1(pct(5 + defBonus + gearStats.Parry)) : 0;
       const enemyOn = (k) => Number(reqDebuffs[k]) > 0;
       const raidBoss = !Number(reqBody.incoming_dps) && level >= 60 && targetLvl - level >= 3;
-      const usualSwing = raidBoss || reqBody.melee_only ? 2 : DUNGEON_ENEMIES.swing(level);
+      const bossHit = Math.max(0, Number(reqBody.boss_hit) || 0), bossSwing = Math.max(0, Number(reqBody.boss_swing) || 0); // chosen by hand or by a boss preset
+      const usualSwing = bossSwing ? Math.max(0.5, bossSwing) : raidBoss || reqBody.melee_only || bossHit ? 2 : DUNGEON_ENEMIES.swing(level);
       const enemySwing = usualSwing * (enemyOn('as_reduction') ? 1.2 : 1); // Thunder Clap slows its attacks by 20% at every rank
+      // Everything that attacks a tank. A dungeon's measured damage and swings are those of the whole pull, so there other enemies add nothing
+      // unless you say what they hit for. Beside a raid boss, an enemy of its level hits like it, and a lower one like a level 60 dungeon mob.
+      const mainHitDps = bossHit ? bossHit / usualSwing : raidBoss ? RAID_BOSS_DPS : Number(reqBody.incoming_dps) || DUNGEON_ENEMIES.dps(level);
+      const attackers = !isAttacked ? [] : [{ main: true, over: targetLvl - level, swing: enemySwing, dps: mainHitDps, from: 0, life: Infinity, gap: Infinity },
+        ...otherEnemies.map(e => {
+          const swing = e.swing || 2, alone = raidBoss || reqBody.melee_only || bossHit > 0;
+          // Thunder Clap and Demoralizing Shout reach them as well
+          const weaker = enemyOn('ap_reduction') ? 0.87 : 1, slower = enemyOn('as_reduction') ? 1.2 : 1;
+          const dps = e.hit !== null ? e.hit / swing : !alone ? 0 : e.over === targetLvl - level ? mainHitDps : 520 * DUNGEON_ENEMIES.dps(level) / DUNGEON_ENEMIES.dps(60) / 2;
+          return { ...e, swing: swing * slower, dps: dps * weaker / slower };
+        }).filter(e => e.dps > 0)];
+      const isThere = (e, at) => at >= e.from && (at - e.from) % (e.life + (e.gap === Infinity ? 1e9 : e.gap)) < e.life;
+      // Rage a warrior or bear gets from being hit, every 2 sec. A raid boss hits hard enough for far more than a mob of your level (wowsims: 1416 and 1106 rage in 3 minutes)
+      const rageFrom = (e) => (targetLvl - level >= 3 ? (isBearTank ? 15.5 : 12.3) * e.dps / (raidBoss ? RAID_BOSS_DPS : mainHitDps) : (isBearTank ? 9 : 6) * e.dps / mainHitDps);
+      const lands = Math.max(0, 100 - missPct - dodgePct - parryPct) / 100;
       // Share of Spirit regeneration that continues within 5 sec of spending mana
       const castingRegen = passive.castingRegen / 100
         + (charClass === 'mage' && level >= MANA_RECOVERY.mageArmor.minLvl ? MANA_RECOVERY.mageArmor.casting : 0);
@@ -21661,7 +21768,11 @@
           }
           return m;
         };
-        const others = () => otherEnemies.filter(e => t >= e.from && (t - e.from) % (e.life + (e.gap === Infinity ? 1e9 : e.gap)) < e.life);
+        const others = () => otherEnemies.filter(e => isThere(e, t));
+        // Runs what an attack on you sets off, for each attack of the last 2 sec
+        const perAttack = (run) => {
+          for (const e of attackers) if (isThere(e, t)) for (let n = 2 / e.swing; n > 0; n--) if (n >= 1 || Math.random() < n) run(e);
+        };
         // Whether a spell hit crits. Revelation, a weapon enchant, makes the next one crit after some that did not
         const spellCrits = (chance) => {
           if (!hasRevelation) return Math.random() < chance;
@@ -21820,7 +21931,7 @@
         let sunderUntil = reqDebuffs.major_armor ? Infinity : -1; // Your own lasts 30 seconds and is renewed with 5 left
         let sealCommandUntil = (charClass === 'paladin' && level >= 20 && !furySeal) ? 30.0 : -1;
         let sealFuryUntil = furySeal ? 30.0 : -1;
-        let holyShieldUntil = -1;
+        let holyShieldUntil = -1, holyShieldCharges = 0;
         let manaSpent = 0, fillerSpent = 0, fillerTime = 0;
         // Mana the character still has in reserve for the time left
         const mid = (item) => (item.min + item.max) / 2;
@@ -21941,21 +22052,31 @@
                 cdUntil.manaTide = t + manaTide.cd;
               }
               // Shield Specialization: a Protection Paladin's blocks restore mana, at most every 3 sec (one attack every 2 sec)
-              if (charClass === 'paladin' && isAttacked) {
-                const blocked = hasShield && Math.random() < (5 + talentBlockChance + (gearStats.Block || 0) + redoubtBlock + (t < holyShieldUntil ? tv('holyShield') : 0)) / 100;
+              if (charClass === 'paladin' && isAttacked) perAttack(() => {
+                const blocked = hasShield && Math.random() < (5 + defBonus + talentBlockChance + (gearStats.Block || 0) + redoubtBlock + (t < holyShieldUntil ? tv('holyShield') : 0)) / 100;
+                if (blocked && t < holyShieldUntil) { // each block hurts the attacker and uses one of the shield's charges
+                  const hs = getSpellInfoCached(20925);
+                  if (Math.random() < spellMissChance) recordAction(hs.name, 'Holy', hs.icon, 0, false, false, false, true);
+                  else {
+                    const hsDmg = (hs.data.blockDmg + holySP * hs.data.sp) * hs.dmgMult * schoolMult('Holy') + crusaderTaken * hs.data.sp;
+                    iterDamage += hsDmg;
+                    recordAction(hs.name, 'Holy', hs.icon, hsDmg, false, true, false, false);
+                  }
+                  if (--holyShieldCharges <= 0) { holyShieldSeconds -= Math.max(0, Math.min(duration, holyShieldUntil) - t); holyShieldUntil = -1; }
+                }
                 if (blocked && shieldMana > 0 && t >= (cdUntil.shieldMana || 0) && Math.random() < shieldManaChance) {
                   curMana = Math.min(maxMana, curMana + shieldMana);
                   cdUntil.shieldMana = t + 3.0;
                 }
                 // Reckoning: a block can store an extra attack, up to 4, for the next swing
                 if (blocked && Math.random() < tv('reckoning') / 100) reckoningStored = Math.min(4, reckoningStored + 1);
-                // Retribution Aura hurts whatever hits the Paladin. About one attack in six misses or is avoided.
-                if (retributionAura > 0 && Math.random() < 5 / 6) {
+                // Retribution Aura hurts whatever lands an attack on the Paladin
+                if (retributionAura > 0 && Math.random() < lands * (1 - spellMissChance)) {
                   const auraDmg = retributionAura * schoolMult('Holy');
                   iterDamage += auraDmg;
                   recordAction('Retribution Aura', 'Holy', 'spell_holy_auraoflight', auraDmg, false, true, false, false);
                 }
-              }
+              });
 
               // Potions, mana gems and runes go as soon as none of their mana would be wasted. Gems and runes share a cooldown.
               const restoreMana = (item, cdKey, school) => {
@@ -21991,9 +22112,8 @@
               if (up('bloodrage')) rage = Math.min(100, rage + bloodrageTick);
               // Periodic incoming/dodge rage & procs
               if (isAttacked) {
-                rollItemProcs('t', 2.0, '');
-                // A raid boss hits hard enough for far more rage than a mob of your level (wowsims: 1416 and 1106 rage in 3 minutes)
-                rage = Math.min(100, rage + (targetLvl - level >= 3 ? (isBearTank ? 15.5 : 12.3) : (isBearTank ? 9 : 6)));
+                perAttack(() => rollItemProcs('t', 2.0, ''));
+                for (const e of attackers) if (isThere(e, t)) rage = Math.min(100, rage + rageFrom(e));
                 // Shield Block is off the global cooldown. It waits for 20 rage so that it does not starve the rotation
                 if (charClass === 'warrior' && isTankStance && hasShield && level >= 16 && rage >= 20 && t >= (cdUntil.shieldBlock || 0)) {
                   rage -= 10;
@@ -22008,13 +22128,13 @@
               cdUntil.powerInfusionGiven = t + POWER_INFUSION.cd;
             }
             // Thorns hurts whatever lands an attack, by its own damage alone
-            for (let hits = thornsGiven && isAttacked ? 2 / enemySwing * Math.max(0, 100 - missPct - dodgePct - parryPct) / 100 : 0; hits > 0; hits--) {
-              if (Math.random() >= hits) break;
+            if (thornsGiven) perAttack(() => {
+              if (Math.random() >= lands) return;
               // It rolls the tank's own spell hit: 439 of 6,709 missed in raid logs, December 2026
-              if (Math.random() < spellMissChance) { recordAction('Thorns', 'Nature', 'spell_nature_thorns', 0, false, false, false, true); continue; }
+              if (Math.random() < spellMissChance) { recordAction('Thorns', 'Nature', 'spell_nature_thorns', 0, false, false, false, true); return; }
               iterDamage += thornsGiven;
               recordAction('Thorns', 'Nature', 'spell_nature_thorns', thornsGiven, false, true, false, false);
-            }
+            });
             if (charClass === 'shaman' && lsCharges > 0 && t >= nextLsProcTime) {
               // Reactive Lightning Shield orb discharge (does not consume Stormstrike debuff in WoW Forever)
               let orbDmg = lsOrbDmg * schoolMult('Nature');
@@ -23128,11 +23248,11 @@
                 curMana = Math.max(0, curMana - judge.mana);
                 cdUntil[20271] = t + judge.cd;
                 castNoDamage();
-              } else if (sid === 20925) { // Holy Shield (assumes two blocks per cast)
+              } else if (sid === 20925) { // Holy Shield: its damage comes from the attacks it blocks
+                holyShieldSeconds += Math.min(duration, t + rData.dur) - Math.max(t, Math.min(duration, holyShieldUntil));
+                holyShieldCharges = 4;
                 holyShieldUntil = t + rData.dur;
-                const hsRefDmg = ((rData.blockDmg + holySP * rData.sp) * sInfo.dmgMult * schoolMult('Holy') + crusaderTaken * rData.sp) * 2.0;
-                iterDamage += hsRefDmg;
-                recordAction(sInfo.name, 'Holy', sInfo.icon, hsRefDmg, true, true, false, false);
+                castNoDamage();
               } else if (sid === 24275) { // Hammer of Wrath
                 dealSpell();
               } else if (sid === 20375) { // Seal of Command
@@ -23331,7 +23451,8 @@
               activeDots[sid] = dot;
             }
             if (!actionCast && !early) {
-              nextGcdTime = movingUntil > t ? Math.min(t + 0.5, movingUntil) : t + 0.5;
+              nextGcdTime = movingUntil > t ? Math.min(t + 0.5, movingUntil) : t + 0.5; // Look again soon, and as soon as a cooldown ends
+              for (const k in cdUntil) if (cdUntil[k] > t && cdUntil[k] < nextGcdTime) nextGcdTime = cdUntil[k];
             }
           }
         }
@@ -23551,11 +23672,17 @@
       const tankArmorDenom = totalArmor + 400 + (85 * targetLvl);
       const armorDr = Math.min(0.75, Math.max(0, totalArmor / tankArmorDenom));
       const armorDrPct = round1(armorDr * 100);
-      const holyShieldCasts = Object.keys(actionsMap).filter(n => n.startsWith('Holy Shield')).reduce((n, k) => n + actionsMap[k].casts, 0) / iterations;
-      const holyShieldBlock = hasShield ? tv('holyShield') * Math.min(1, holyShieldCasts * 10 / duration) : 0;
+      const holyShieldBlock = hasShield ? tv('holyShield') * Math.min(1, holyShieldSeconds / iterations / duration) : 0;
+      // Share of the fight each attacker is there, and its attacks
+      for (const e of attackers) {
+        let there = 0;
+        for (let at = e.from; at < duration; at += e.life + e.gap) there += Math.min(e.life, duration - at);
+        e.share = there / duration;
+      }
+      const attacksOnYou = attackers.reduce((n, e) => n + e.share * duration / e.swing, 0);
       // Shield Block: +75% block for its next 2 blocks
       const shieldBlockCasts = (actionsMap['Shield Block']?.casts || 0) / iterations;
-      const shieldBlockBonus = 75 * Math.min(1, shieldBlockCasts * 2 / (duration / enemySwing));
+      const shieldBlockBonus = 75 * Math.min(1, shieldBlockCasts * 2 / Math.max(1, attacksOnYou || duration / enemySwing));
       const blockPct = hasShield && !inFeralForm ? round1(pct(5 + defBonus + talentBlockChance + gearStats.Block + redoubtBlock + holyShieldBlock + shieldBlockBonus)) : 0;
       const totalAvoidancePct = round1(Math.min(100, missPct + dodgePct + parryPct + blockPct));
 
@@ -23563,12 +23690,12 @@
       // either under Shield Block, which leaves no room for crits and crushing blows, or not: averaging the block chance
       // over both would make avoidance worth twice as much as it is
       const landedPct = Math.max(0, 100 - missPct - dodgePct - parryPct);
-      const swingTable = (block) => {
+      const swingTable = (block, over = targetLvl - level) => {
         let room = landedPct;
         const blocked = Math.min(room, block); room -= blocked;
         const crit = Math.min(room, pct(5 - defBonus)); room -= crit;
-        const crush = targetLvl - level >= 3 ? Math.min(room, 15) : 0;
-        return { blocked, mult: (landedPct + crit + crush * 0.5) / 100 };
+        const crush = over >= 3 ? Math.min(room, 15) : 0;
+        return { blocked, crit, crush, mult: (landedPct + crit + crush * 0.5) / 100 };
       };
       const shieldBlockShare = hasShield && !inFeralForm ? shieldBlockBonus / 75 : 0;
       const underBlock = swingTable(blockPct - shieldBlockBonus + 75), without = swingTable(shieldBlockShare ? blockPct - shieldBlockBonus : blockPct);
@@ -23582,9 +23709,9 @@
       const damageShare = Math.max(0.02, (1 - armorDr) * swingMult * takenMult);
 
       // A level 63 boss hits like wowsims' default raid boss: 2601-3902 every 2 sec, plus its attack power
-      const inDungeon = !raidBoss && !reqBody.melee_only, enemyDps = Number(reqBody.incoming_dps) || DUNGEON_ENEMIES.dps(level);
+      const inDungeon = !raidBoss && !reqBody.melee_only && !bossHit, enemyDps = bossHit ? mainHitDps : Number(reqBody.incoming_dps) || DUNGEON_ENEMIES.dps(level);
       const specials = raidBoss && !reqBody.melee_only ? RAID_BOSS_SPECIALS : inDungeon ? { physical: enemyDps * DUNGEON_ENEMIES.special, magic: enemyDps * DUNGEON_ENEMIES.magic, ehpShare: DUNGEON_ENEMIES.ehpShare } : null;
-      const rawBossDps = raidBoss ? RAID_BOSS_DPS : inDungeon ? enemyDps - specials.physical - specials.magic : enemyDps;
+      const rawBossDps = raidBoss && !bossHit ? RAID_BOSS_DPS : inDungeon ? enemyDps - specials.physical - specials.magic : enemyDps;
       const blockMitDps = (blockedPct / 100.0) * (Math.min(blockVal, rawBossDps * usualSwing * (1 - armorDr)) / enemySwing); // no more than the whole hit
       // A Shaman tank keeps Stoneskin Totem up: less from every swing, taken off before armor and never more than half of it
       const stoneskin = charClass === 'shaman' && isTankStance ? ([[54, 30], [44, 22], [34, 16], [24, 11], [14, 7], [4, 4]].find(([lvl]) => level >= lvl) || [0, 0])[1] * (1 + tv('guardianTotems') / 100) : 0;
@@ -23596,8 +23723,89 @@
       const bossSpecialDps = specials ? (specials.physical * (1 - armorDr) * (1 - 0.5 * (100 - landedPct) / 100) + specials.magic) * takenMult : 0;
       const bossSpecialRaw = specials ? specials.physical + specials.magic : 0;
       const ehp = Math.round(maxHP * (rawBossDps + bossSpecialRaw) / (rawBossDps * damageShare + bossSpecialDps));
-      const dtps = reqBody.tank_role === 'off_tank' ? 0 : round1(Math.max(rawBossDps * 0.02, debuffedDps * damageShare + bossSpecialDps - blockMitDps - stoneskinMit - hp5Regen));
+      // The other attackers, each through the same table
+      const othersDtps = attackers.filter(e => !e.main).reduce((sum, e) => {
+        const under = swingTable(blockPct - shieldBlockBonus + 75, e.over), out = swingTable(shieldBlockShare ? blockPct - shieldBlockBonus : blockPct, e.over);
+        const mix = (k) => shieldBlockShare * under[k] + (1 - shieldBlockShare) * out[k];
+        return sum + e.share * (e.dps * (1 - armorDr) * mix('mult') * takenMult - mix('blocked') / 100 * Math.min(blockVal, e.dps * e.swing * (1 - armorDr)) / e.swing);
+      }, 0);
+      const dtps = reqBody.tank_role === 'off_tank' ? 0 : round1(Math.max(rawBossDps * 0.02, debuffedDps * damageShare + bossSpecialDps - blockMitDps - stoneskinMit - hp5Regen) + othersDtps);
       const ttd = round1(maxHP / Math.max(1.0, dtps));
+
+      // Fights for your life: the same attacks one by one against healing that comes in steps. It rolls dice of its own, after the damage part is done
+      const heal = reqBody.healing || {}, healEvery = Math.max(0.2, Number(heal.every) || 2), healVary = Math.max(0, Number(heal.vary) || 0), absorbed = Math.max(0, Math.min(1, (Number(heal.absorb) || 0) / 100));
+      const healHps = Number(heal.hps) > 0 ? Number(heal.hps) : 1.5 * dtps, burstWindow = Math.max(1, Math.round(Number(heal.window) || 6)); // half more than you take, as wowsims' default
+      const survival = attackers.length && !reqBody.fastMode && dtps > 0 ? (() => {
+        const fights = Math.max(300, iterations), magicShare = specials ? specials.magic / Math.max(1e-9, specials.physical + specials.magic) : 0;
+        let died = 0, burst = 0, tmi = 0, lowest = 0, timeOfDeath = 0, shown = null;
+        for (let k = 0; k < fights; k++) {
+          const events = [];
+          for (const e of attackers) {
+            const boss = e.main, over = e.over, raw = boss ? debuffedDps * enemySwing : e.dps * e.swing;
+            for (let come = e.from; come < duration; come += e.life + e.gap) {
+              for (let at = come + (boss ? 0 : Math.random() * e.swing); at < Math.min(duration, come + e.life); at += e.swing) {
+                const row = swingTable(shieldBlockShare > 0 ? (Math.random() < shieldBlockShare ? blockPct - shieldBlockBonus + 75 : blockPct - shieldBlockBonus) : blockPct, over);
+                let roll = Math.random() * 100, kind = 'Hit', mult = 1, block = 0;
+                if (roll >= landedPct) { events.push([at, 0, boss, 'Avoided']); continue; }
+                if (roll < row.blocked) { kind = 'Block'; block = blockVal; }
+                else if (roll < row.blocked + row.crit) { kind = 'Critical hit'; mult = 2; }
+                else if (roll < row.blocked + row.crit + row.crush) { kind = 'Crushing blow'; mult = 1.5; }
+                const hit = raw * (0.8 + 0.4 * Math.random()), less = boss ? Math.min(stoneskin, hit / 2) : 0; // a swing varies by a fifth either way
+                events.push([at, Math.max(0, (hit - less) * mult * (1 - armorDr) * takenMult - block), boss, kind]);
+              }
+            }
+          }
+          // Special attacks and spells: many small ones and few big ones. In 444 raid boss fights (Warcraft Logs, December 2026) half of
+          // that damage came in hits of 2,000 and more, 1% of the hits were above 5,000: one every 2.9 sec with exponential sizes does the same
+          const rare = (cap) => Math.min(cap, -Math.log(1 - Math.random())), specialEvery = 2.9;
+          for (let at = rare(5) * specialEvery; bossSpecialDps > 0 && at < duration; at += rare(5) * specialEvery) {
+            const magic = Math.random() < magicShare;
+            events.push([at, bossSpecialRaw * specialEvery * takenMult * rare(4.5) * (magic ? 1 : (1 - armorDr) * (1 - 0.5 * (100 - landedPct) / 100)), true, magic ? 'Spell' : 'Special attack']);
+          }
+          let sinceHeal = 0;
+          for (let at = -Math.random() * healEvery; at < duration;) { // healers do not time their heals to the swings
+            sinceHeal = Math.random() < 0.5 ? healEvery - Math.random() * Math.min(healEvery, healVary) : healEvery + Math.random() * healVary;
+            sinceHeal = Math.max(0.1, sinceHeal);
+            at += sinceHeal;
+            if (at > 0 && at < duration) events.push([at, -healHps * sinceHeal, false, 'Healing']);
+          }
+          for (let at = 2; hp5Regen > 0 && at < duration; at += 2) events.push([at, -hp5Regen * 2, false, 'Regeneration']);
+          events.sort((a, b) => a[0] - b[0]);
+          let hp = maxHP, shield = 0, low = maxHP, deadAt = 0;
+          const net = new Float64Array(Math.ceil(duration) + 1), taken = new Float64Array(Math.ceil(duration) + 1);
+          for (const ev of events) {
+            const second = Math.floor(ev[0]);
+            if (ev[1] < 0) {
+              const part = ev[3] === 'Healing' ? absorbed : 0, up = Math.min(maxHP - hp, -ev[1] * (1 - part));
+              shield = Math.max(shield, -ev[1] * part);
+              hp += up; net[second] -= up;
+            } else {
+              const soaked = Math.min(shield, ev[1]), hurt = ev[1] - soaked;
+              shield -= soaked; hp = Math.max(0, hp - hurt); net[second] += hurt; taken[second] += hurt;
+              if (hp <= 0 && !deadAt) deadAt = ev[0];
+            }
+            low = Math.min(low, hp);
+            ev.push(hp);
+          }
+          if (deadAt) { died++; timeOfDeath += deadAt; }
+          lowest += low / maxHP / fights;
+          let worst = 0, sum = 0, windows = 0;
+          for (let from = 0; from < duration - burstWindow; from++) {
+            let raw = 0, left = 0;
+            for (let k = from; k < from + burstWindow; k++) { raw += taken[k]; left += net[k]; }
+            worst = Math.max(worst, raw); sum += Math.exp(10 * left / maxHP); windows++;
+          }
+          burst += worst / fights; if (windows) tmi += 10 * Math.log(sum / windows) / fights;
+          // The fight to show: one you die in, or the closest call
+          if (!shown || (deadAt && !shown.deadAt) || (Boolean(deadAt) === Boolean(shown.deadAt) && low < shown.low)) shown = { deadAt, low, events };
+        }
+        const upTo = shown.deadAt || duration;
+        return {
+          death_pct: round1(100 * died / fights), death_at: died ? round1(timeOfDeath / died) : null, lowest_pct: round1(100 * lowest), burst: Math.round(burst), burst_window: burstWindow, burst_pct: round1(100 * burst / maxHP),
+          tmi: Math.round(tmi * 100), healing_hps: round1(healHps), healing_auto: !(Number(heal.hps) > 0), fights,
+          log: { duration, died: shown.deadAt > 0, events: shown.events.filter(e => e[0] <= upTo).map(([at, amount, boss, kind, hp]) => ({ t: Math.round(at * 100) / 100, amount: Math.round(amount), boss, kind, hp: Math.round(hp) })) }
+        };
+      })() : null;
 
       const earthShockDps = actionsList.filter(a => a.name.includes('Earth Shock')).reduce((sum, a) => sum + a.dps, 0);
       // Rockbiter's own threat on every hit: 72 per second of the weapon's speed at rank 7, scaled down by level
@@ -23617,7 +23825,7 @@
         miss_pct: missPct, total_avoidance_pct: totalAvoidancePct,
         dtps, ttd, tps: totalTps, rockbiter_tps: rockbiterTps,
         earth_shock_bonus_tps: Math.round(earthShockDps * 10) / 10,
-        lightning_shield_tps: lsTps, tank_score: tankScore, tank_grade: tankGrade
+        lightning_shield_tps: lsTps, tank_score: tankScore, tank_grade: tankGrade, survival, attacks_per_min: round1(attacksOnYou * 60 / duration)
       };
 
       return {
@@ -23986,6 +24194,9 @@
         areas: wsEncCfg.areas || [],
         shield_procs_per_min: wsEncCfg.shield_procs_per_min || 0,
         tank_role: wsEncCfg.tank_role || 'none',
+        boss_hit: wsEncCfg.boss_hit || 0,
+        boss_swing: wsEncCfg.boss_swing || 0,
+        healing: wsEncCfg.healing || {},
         weapon_swap: wsEncCfg.weapon_swap || null,
         target_level_offset: wsEncCfg.target_level_offset || 0,
         target_armor_override: wsEncCfg.target_armor_override || 'auto',
@@ -24515,6 +24726,7 @@
           if (blkEl) blkEl.innerText = t.has_shield ? `${(t.block_pct || 0).toFixed(1)}% (${t.block_value || 0} BV)` : `No Shield (2H)`;
           const dtpsEl = document.getElementById('tank-dtps');
           if (dtpsEl) dtpsEl.innerText = `${(t.dtps || 0).toFixed(1)}/s`;
+          renderTankSurvival(t);
           const ttdEl = document.getElementById('tank-ttd');
           if (ttdEl) ttdEl.innerText = `(TTD: ${(t.ttd || 0).toFixed(1)}s)`;
           const threatRow = document.getElementById('tank-shaman-threat-row');
@@ -26493,7 +26705,7 @@
       setT('ws-rkpi-tps', (m.tps !== undefined ? m.tps : (data.tank?.tps || dps.avg * 0.9)).toFixed(1));
       setT('ws-rkpi-tps-sd', `±${(m.tps_stdev || 0).toFixed(1)}`);
       setT('ws-rkpi-apm', (m.apm || 0).toFixed(2));
-      const dtpsVal = (data.tank && data.tank.mitigated_dtps) ? data.tank.mitigated_dtps : 0;
+      const dtpsVal = data.tank?.active ? data.tank.dtps : 0;
       setT('ws-rkpi-dtps', dtpsVal.toFixed(2));
 
       const oomSec = m.oom_seconds || 0;
@@ -26934,16 +27146,16 @@
       // 1. Health Breakdown Table
       const hpBody = document.getElementById('ws-res-health-body');
       if (hpBody) {
-        const dtps = (data.tank && data.tank.mitigated_dtps) ? data.tank.mitigated_dtps : 0;
+        const dtps = data.tank?.active ? data.tank.dtps : 0, attacks = data.tank?.attacks_per_min * dur / 60 * (1 - (data.tank?.miss_pct + data.tank?.dodge_pct + data.tank?.parry_pct) / 100) || 0;
         const totalTaken = dtps * dur;
         hpBody.innerHTML = '';
         const hpRow = document.createElement('tr');
         hpRow.innerHTML = `
           <td><div class="ws-res-name-cell"><div class="ws-res-ico" style="background-image:url('${getIconUrl('inv_sword_04')}');"></div><span style="font-weight:700;">Damage Taken</span></div></td>
-          <td>${dtps > 0 ? (dur / 2.2).toFixed(1) : '0.0'}</td>
+          <td>${dtps > 0 ? attacks.toFixed(1) : '0.0'}</td>
           <td class="${totalTaken > 0 ? 'ws-res-gain-neg' : ''}">${totalTaken > 0 ? '-' + totalTaken.toFixed(1) : '0.0'}</td>
           <td class="${dtps > 0 ? 'ws-res-gain-neg' : ''}">${dtps > 0 ? '-' + dtps.toFixed(1) : '0.0'}</td>
-          <td>${dtps > 0 ? '-' + (totalTaken / Math.max(1, dur / 2.2)).toFixed(1) : '0.0'}</td>
+          <td>${dtps > 0 ? '-' + (totalTaken / Math.max(1, attacks)).toFixed(1) : '0.0'}</td>
           <td>0.0</td>
         `;
         hpRow.onmouseenter = (e) => wsShowRichTooltip(e, `<div class="tt-title tt-gold">Health — Damage Taken</div><div style="font-size:0.76rem;color:#cbd5e1;">Max Health: <strong>${(trace.maxHP || 0).toLocaleString()}</strong><br>Mitigated DTPS: <strong>${dtps.toFixed(2)}</strong></div>`);
@@ -28537,15 +28749,17 @@
 
     // Enemies next to the target: how many, their level and armor, and in seconds when they arrive, how long they live and when the next ones come
     let wsEnemies = [];
-    const WS_ENEMY = { count: 1, level: 0, armor: 'auto', from: 0, life: 0, gap: 0 };
+    const WS_TANK_FIELDS = ['ws-tank-hit', 'ws-tank-swing', 'ws-heal-hps', 'ws-heal-every', 'ws-heal-vary', 'ws-heal-absorb', 'ws-heal-window'];
+    const WS_ENEMY = { count: 1, level: 0, armor: 'auto', from: 0, life: 0, gap: 0, hit: 'auto', swing: 2 };
     function wsPresetEnemies(preset) {
       const D = getCurrentFightDuration();
       return ({
         cleave_2: [{ count: 1 }], pack_3: [{ count: 2 }], aoe_5: [{ count: 4 }],
         adds: [{ count: 1, level: 3, from: 10, life: 20, gap: 10 }],
-        // Imps, a Felguard and Felhunters from his portals at 82%, 60% and 39% health, and all of them at 20% (wowsims' EV-0317)
-        umbrinoth: [{ count: 12, from: 0.18 * D + 13, life: 62 }, { count: 1, from: 0.40 * D + 4, life: 25 }, { count: 4, from: 0.61 * D + 8, life: 52 },
-          { count: 1, from: 0.8 * D + 8, life: 25 }, { count: 4, from: 0.8 * D + 16, life: 67 }, { count: 12, from: 0.8 * D + 19 }].filter(e => e.from < D)
+        // Imps, a Felguard and Felhunters from his portals at 82%, 60% and 39% health, and all of them at 20% (wowsims' EV-0317).
+        // In its tank logs the Felhunters hit the tank; the Imps mostly cast and somebody else holds the Felguard
+        umbrinoth: [{ count: 12, from: 0.18 * D + 13, life: 62, hit: 0 }, { count: 1, from: 0.40 * D + 4, life: 25, hit: 0 }, { count: 4, from: 0.61 * D + 8, life: 52, hit: 143 },
+          { count: 1, from: 0.8 * D + 8, life: 25, hit: 0 }, { count: 4, from: 0.8 * D + 16, life: 67, hit: 143 }, { count: 12, from: 0.8 * D + 19, hit: 0 }].filter(e => e.from < D)
       }[preset] || []).map(e => ({ ...WS_ENEMY, ...e, from: Math.round(e.from || 0) }));
     }
     function wsRenderEnemies() {
@@ -28561,8 +28775,8 @@
           text.textContent = label;
           control.id = `ws-enemy-${key}-${n}`;
           text.htmlFor = control.id;
-          control.value = enemy[key];
-          control.onchange = () => { enemy[key] = control.value === 'auto' ? 'auto' : Math.max(0, Number(control.value) || 0); wsEnemiesChanged(); };
+          control.value = enemy[key] === 'auto' && control.type === 'number' ? '' : enemy[key];
+          control.onchange = () => { enemy[key] = control.value === 'auto' || control.value === '' ? WS_ENEMY[key] : Math.max(0, Number(control.value) || 0); wsEnemiesChanged(); };
           field.append(text, control);
           row.append(field);
         };
@@ -28574,6 +28788,9 @@
         add('from', 'Arrive at (s)', number(300));
         add('life', 'Live for (s)', number(300));
         add('gap', 'Next after (s)', number(300));
+        add('hit', 'Hits you for', Object.assign(number(60000), { placeholder: 'Auto' }));
+        add('swing', 'Every (s)', Object.assign(number(10, 0.5), { step: 0.1 }));
+        row.querySelector(`#ws-enemy-hit-${n}`).title = 'Average hit before armor when you are the tank. 0 means it attacks somebody else. In a dungeon, Auto already counts the whole pull with the target.';
         row.querySelector(`#ws-enemy-life-${n}`).title = '0 means until the end of the fight';
         row.querySelector(`#ws-enemy-gap-${n}`).title = '0 means they do not come back';
         const remove = Object.assign(document.createElement('button'), { type: 'button', className: 'btn btn-secondary btn-sm', textContent: 'Remove' });
@@ -28581,6 +28798,9 @@
         row.append(remove);
         return row;
       }));
+    }
+    function showTankSettings() {
+      document.getElementById('ws-tank-settings').style.display = getActiveCharacterRoleMode() === 'tank' && document.getElementById('ws-other-tank-role').value !== 'off_tank' ? '' : 'none';
     }
     function wsAddEnemy() {
       wsEnemies.push({ ...WS_ENEMY });
@@ -28594,7 +28814,7 @@
       onSettingChanged();
     }
     function wsRequestEnemies() {
-      return wsEnemies.map(e => ({ count: e.count, level: e.level, ...(e.armor === 'auto' ? {} : { armor: e.armor }), from: e.from, life: e.life, gap: e.gap }));
+      return wsEnemies.map(e => ({ count: e.count, level: e.level, ...(e.armor === 'auto' ? {} : { armor: e.armor }), from: e.from, life: e.life, gap: e.gap, ...(e.hit === 'auto' ? {} : { hit: e.hit }), swing: e.swing }));
     }
 
     function wsOnEncounterPresetChanged() {
@@ -28604,6 +28824,9 @@
       set('ws-enc-move-int', p === 'st_move' ? 10 : 0);
       set('ws-enc-target-lvl', boss ? '3' : '0');
       set('ws-enc-target-armor', boss && p !== 'umbrinoth' ? '3731' : 'auto');
+      // One hit before armor, from tank logs (wowsims' EV-0294 and EV-0317)
+      set('ws-tank-hit', { onyxia: 6940, umbrinoth: 5954 }[p] || '');
+      set('ws-tank-swing', { onyxia: 2.5, umbrinoth: 2 }[p] || '');
       if (p === 'onyxia') set('ws-enc-mobtype', 'dragonkin');
       if (p === 'umbrinoth') set('ws-enc-mobtype', 'demon');
       wsEnemies = wsPresetEnemies(p);
@@ -28645,6 +28868,9 @@
         areas: wsGetActiveAreas(),
         shield_procs_per_min: Math.max(0, Number(document.getElementById('ws-other-shield-rate')?.value) || 0),
         tank_role: document.getElementById('ws-other-tank-role')?.value || 'none',
+        boss_hit: Number(document.getElementById('ws-tank-hit')?.value) || 0,
+        boss_swing: Number(document.getElementById('ws-tank-swing')?.value) || 0,
+        healing: Object.fromEntries(['hps', 'every', 'vary', 'absorb', 'window'].map(k => [k, Number(document.getElementById('ws-heal-' + k)?.value) || 0])),
         weapon_swap: document.getElementById('ws-other-item-swap')?.checked ? {
           mainhand: Number(document.getElementById('swap-mainhand').value) || 0,
           offhand: Number(document.getElementById('swap-offhand').value) || 0,
@@ -28701,6 +28927,7 @@
           setV('cfg-duration', enc.duration);
           setV('ws-enc-preset', enc.preset);
           setV('ws-enc-execute', enc.executePct ?? 20);
+          for (const id of WS_TANK_FIELDS) setV(id, enc.tank?.[id] ?? document.getElementById(id)?.defaultValue);
           wsEnemies = enc.enemies ? enc.enemies.map(e => ({ ...WS_ENEMY, ...e })) : wsPresetEnemies(enc.preset);
           wsRenderEnemies();
           setV('ws-enc-target-lvl', enc.targetLvl);
@@ -28723,6 +28950,7 @@
         targetLvl: document.getElementById('ws-enc-target-lvl')?.value || '0',
         enemies: wsEnemies,
         executePct: document.getElementById('ws-enc-execute')?.value || '20',
+        tank: Object.fromEntries(WS_TANK_FIELDS.map(id => [id, document.getElementById(id)?.value ?? ''])),
         targetArmor: document.getElementById('ws-enc-target-armor')?.value || 'auto',
         moveInt: document.getElementById('ws-enc-move-int')?.value || '0',
         moveYds: document.getElementById('ws-enc-move-yds')?.value || '5'

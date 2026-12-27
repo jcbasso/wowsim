@@ -1,5 +1,7 @@
 // Which gear is better? Swaps items on upstream's level 60 test characters and compares the change in DPS with what
-// wowsims/forever measures for the same swap (3,000 fights each, saved in upstream_gear.json). The scores, which are made for
+// wowsims/forever measures for the same swap (4,500 fights each over five fight lengths, saved in upstream_gear.json by
+// tools/reference/gear.py). One fixed length is not enough: a swap is worth up to 2% more or less there, depending on
+// whether one more cast fits. The scores, which are made for
 // raids, are compared with about 1,600 swaps measured there with raid buffs (2,500 fights each).
 //   node tests/compare_gear.mjs            check against tests/expected_gear.json
 //   node tests/compare_gear.mjs --update   accept the current results as the new expectation
@@ -9,7 +11,7 @@ import fs from 'node:fs';
 import { Worker, isMainThread, parentPort } from 'node:worker_threads';
 import { loadEngine } from './engine.mjs';
 
-const FIGHTS = 350, BASE_FIGHTS = 800, WORKERS = 4;
+const FIGHTS = 350, BASE_FIGHTS = 800, WORKERS = 4, LENGTHS = [150, 165, 180, 195, 210];
 const here = (name) => new URL(name, import.meta.url);
 const read = (name) => JSON.parse(fs.readFileSync(here(name), 'utf8'));
 const { items, cases } = read('upstream_level60.json'), reference = read('upstream_gear.json');
@@ -33,8 +35,10 @@ if (!isMainThread) {
       no_poison: true, buffs: {}, misc_consumables: {}, imbue: c.spec === 'enhancement' ? 'WindfuryWeapon' : 'None',
       duration: 180, iterations, seed: 7, target_level_offset: 3, custom_rotation: pool[rotation], rotation_preset: rotation, fastMode: true, ...change })).dps;
     const best = async (change) => { let top = { avg: 0 }; for (const name in pool) { const r = await run(name, 100, change); if (r.avg > top.avg) top = { avg: r.avg, name }; } return top; };
-    const { name } = await best(), base = await run(name, BASE_FIGHTS), swaps = {};
-    for (const [slot, id] of wanted.swaps) swaps[`${slot}:${id}`] = Math.round(10000 * ((await run(name, FIGHTS, { gear: { ...c.gear, [slot]: id } })).avg / base.avg - 1)) / 100;
+    const { name } = await best(), swaps = {};
+    const over = (fights, change) => Promise.all(LENGTHS.map(duration => run(name, fights / LENGTHS.length, { ...change, duration })));
+    const bases = await over(BASE_FIGHTS), base = bases[2];
+    for (const [slot, id] of wanted.swaps) swaps[`${slot}:${id}`] = Math.round(10000 * ((await over(FIGHTS, { gear: { ...c.gear, [slot]: id } })).reduce((sum, r, n) => sum + r.avg / bases[n].avg, 0) / LENGTHS.length - 1)) / 100;
     const noise = 100 * base.stdev / base.avg * Math.sqrt(1 / FIGHTS + 1 / BASE_FIGHTS);
     parentPort.postMessage([index, { rotation: name, noise, swaps, buffed: Math.round(100 * (await best(raid(c))).avg / wanted.buffedDps) / 100 }]);
   });

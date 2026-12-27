@@ -597,6 +597,29 @@ if (!isMainThread) {
       const execute = async (execute_pct) => part(await run('Arms Warrior', [5308], { execute_pct }), 'Execute').casts, [none0, some, all] = [await execute(0), await execute(20), await execute(100)]; if (!(none0 === 0 && some > 0 && all > some * 2)) problems.push(`Execute by time below 20% health: ${none0}, ${some}, ${all} casts`);
       none(problems, 'fights with several enemies');
     }],
+    ['tanks: every enemy that attacks you, the chance of death and the worst moment as in wowsims', async () => {
+      const { items, cases } = json('tests/upstream_level60.json'), roles = json('tests/upstream_roles.json').tanks, lab = loadEngine(items), problems = [], runs = {};
+      const run = async (name, extra) => {
+        const c = cases.find(x => x.name === name), debuffs = Object.fromEntries(roles.find(t => t.name === name).debuffs.map(d => [d, 1]));
+        const go = (rot, more) => lab.simulate({ characterClass: c.characterClass, characterRace: c.race, spec: c.spec, level: 60, talents: c.talents, gear: c.gear, enchants: c.enchants, buffs: {}, misc_consumables: {}, debuffs, party_buffs: {}, melee_only: true,
+          tank_role: 'main_tank', duration: 180, iterations: 60, seed: 7, target_level_offset: 3, rotation_preset: 'x', custom_rotation: rot, ...more });
+        if (!runs[name]) { const pool = Object.values(lab.generateCandidateRotationsForLevel(c.characterClass, c.spec, 60)), tps = []; for (const r of pool) tps.push((await go(r, { iterations: 20, fastMode: true })).metrics.tps); runs[name] = pool[tps.indexOf(Math.max(...tps))]; }
+        return (await go(runs[name], extra)).tank;
+      };
+      for (const [who, want] of [['Protection Warrior', 1475], ['Protection Paladin', 1743], ['Feral Bear Druid', 1239]]) {
+        const { dtps } = await run(who, { num_targets: 3 }); if (!(Math.abs(dtps / want - 1) < 0.08)) problems.push(`${who} takes ${dtps} per second from three enemies, ${want} in wowsims`);
+      }
+      // Healing per second, share of it that absorbs, chance of death in wowsims (1,000 fights)
+      for (const [who, hps, absorb, death] of [['Protection Warrior', 400, 0, 83], ['Protection Warrior', 600, 0, 0], ['Protection Warrior', 400, 50, 100], ['Protection Paladin', 900, 0, 2], ['Protection Paladin', 600, 50, 99], ['Feral Bear Druid', 600, 0, 0]]) {
+        const { survival } = await run(who, { healing: { hps, every: 2, vary: 0, absorb } }); if (!(survival && Math.abs(survival.death_pct - death) <= 15)) problems.push(`${who} with ${hps} healing per second, ${absorb}% absorbs: dies in ${survival?.death_pct}% of the fights, ${death}% in wowsims`);
+      }
+      const v = await run('Protection Warrior', { healing: { hps: 600, every: 2 } }), log = v.survival?.log.events || [];
+      if (!(Math.abs(v.survival?.tmi / 1309 - 1) < 0.2)) problems.push(`spikiness is ${v.survival?.tmi}, 1309 in wowsims`);
+      if (!(log.length > 50 && log.every((e, i) => e.hp <= v.max_hp && (!i || e.t >= log[i - 1].t)))) problems.push('the log of the fight is wrong');
+      const taken = async (extra) => (await run('Protection Warrior', extra)).dtps, one = await taken({}), idle = await taken({ enemies: [{ count: 4, hit: 0 }] }), weak = await taken({ boss_hit: 1000, boss_swing: 2 }), strong = await taken({ boss_hit: 3000, boss_swing: 2 });
+      if (!(Math.abs(idle / one - 1) < 0.05)) problems.push('enemies that attack somebody else hurt the tank'); if (!(strong > weak * 2.5)) problems.push(`a boss that hits three times as hard: ${weak} to ${strong} damage per second`);
+      none(problems, 'tanks');
+    }],
     ['every combat stat and an off-hand weapon raise DPS', async () => {
       // Made-up trinkets with a lot of one stat, so that a stat the simulator ignores stands out. Two are worn, against a
       // boss 3 levels higher. Percentages stay within what real items have: the simulator reads crit and hit from 5 up as ratings.

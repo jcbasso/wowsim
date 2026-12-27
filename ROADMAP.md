@@ -118,8 +118,13 @@ Compared on 26 December 2026 with wowsims `9cb908d`. In order of how much they c
 - [x] Targets: groups of extra enemies with their own number, level, armor and times to arrive, die and return, the length of the phase below
   20% health, and presets for adds, Onyxia and Umbrinoth. Until now only Swipe hit a second enemy. New: twelve area spells, Cleave, Sweeping
   Strikes, Blade Flurry's second target, DoTs on several enemies, and an automatic rotation that uses them. Hit sizes on four enemies agree with
-  wowsims within 8% for eleven spells. Cooldowns of spells with a cast time now start when the cast ends. The extra enemies do not hit a tank yet: next item.
-- [ ] Tanks: chance of death, burst damage window, health curve, incoming healing, and one simulated death as a log.
+  wowsims within 8% for eleven spells. Cooldowns of spells with a cast time now start when the cast ends. A rotation with nothing to
+  cast now looks again the moment a cooldown ends, not up to half a second later.
+- [x] Tanks: chance of death, worst moments, a health curve and the log of one fight, with the target's damage and your healing to choose. Extra
+  enemies attack the tank. Damage from three enemies is within 8% of wowsims, the chance of death within 15 points in six cases. The size of
+  boss spells comes from 444 raid boss fights in logs. Not modelled: a bear's own healing (Frenzied Regeneration, about 50 per second in
+  wowsims) and parry haste.
+- [ ] Destruction Warlock: item swaps are 1.8% off wowsims on average over five fight lengths (1.1% at exactly 180 s): find out why.
 - [ ] Retribution loses 11% of its DPS in wowsims when it moves 14 yards every 10 seconds and almost nothing here: find out why.
 - [ ] Class settings: hunter pet family and pet uptime, warlock soul shards, warrior starting rage and shout choice, cooldown timings chosen by hand.
 - [ ] Missing buffs and debuffs: resistance auras and totems, Furious Howl, Insect Swarm, Scorpid Sting, Curse of Weakness, Atiesh, Stoneskin,

@@ -247,7 +247,23 @@ const features = [
     await p.click('[onclick="wsAddEnemy()"]'); await settle(p); must(await rows() === 2, 'no second group'); await p.run(`document.querySelector('.ws-enemy-row button').click()`); await settle(p); must(await rows() === 1, 'the group was not removed');
     must(await p.run(`document.documentElement.scrollWidth <= document.documentElement.clientWidth`), 'the settings are wider than the page');
     await choose(p, 'ws-enc-preset', 'umbrinoth'); await settle(p); must(await rows() >= 3, 'Umbrinoth has no portal waves'); must(await p.run(`document.getElementById('ws-enc-target-lvl').value`) === '3', 'Umbrinoth is not a boss');
+    // The rotation the page picks for a pack has a step that asks for several enemies, and none for one target
+    const area = () => p.run(`currentRotation.some(s => /target_count/.test(JSON.stringify(s.condTree || '')))`);
+    await choose(p, 'cfg-active-class', 'mage'); await choose(p, 'cfg-level', 60); await settle(p); await autoBuild(p); await choose(p, 'ws-enc-preset', 'st_static'); await settle(p); must(!await area(), 'one target, but the rotation has a step for several');
+    await choose(p, 'ws-enc-preset', 'aoe_5'); await p.until(`currentRotation.some(s => /target_count/.test(JSON.stringify(s.condTree || '')))`, 20000).catch(() => {}); must(await area(), 'the rotation for five enemies has no step for them'); await settle(p);
     await choose(p, 'ws-enc-execute', 20); await choose(p, 'ws-enc-mobtype', 'none'); await choose(p, 'ws-enc-preset', 'st_static'); await settle(p); must(await rows() === 0 && !(await sent()).enemies.length, 'the enemies stayed');
+  }],
+  ['a tank sees the chance of death, the worst moment and one fight with its log, and can set the damage and the healing', async () => {
+    const p = await visit({}); await warrior60(p); must(!await p.run(`document.getElementById('ws-tank-settings').checkVisibility()`), 'a damage dealer sees tank settings');
+    await p.run(`selectCharacterSpec('protection', true)`); await settle(p); await autoBuild(p); await tab(p, 'buffs'); await choose(p, 'cfg-duration', 180); await choose(p, 'ws-enc-preset', 'umbrinoth');
+    must(await p.run(`document.getElementById('ws-tank-hit').checkVisibility()`), 'a tank has no tank settings');
+    const sent = await p.run(`(({ boss_hit, boss_swing, enemies }) => ({ boss_hit, boss_swing, enemies }))(buildSimRequest())`); must(sent.boss_hit === 5954 && sent.boss_swing === 2 && sent.enemies.some(e => e.hit === 143), `Umbrinoth's damage did not arrive: ${JSON.stringify(sent)}`);
+    must(await p.run(`document.documentElement.scrollWidth <= document.documentElement.clientWidth`), 'the settings are wider than the page');
+    const death = async (hps) => { await choose(p, 'ws-heal-hps', hps); await p.run('runSimulation()'); await settle(p); return p.run(`({ death: parseFloat(document.getElementById('tank-death').textContent), title: document.getElementById('tank-curve-title').textContent, rows: document.querySelectorAll('#tank-log tbody tr').length, dtps: Number(document.getElementById('ws-rkpi-dtps').textContent) })`); };
+    const weak = await death(100); await choose(p, 'ws-heal-every', 0.5); await choose(p, 'ws-heal-vary', 0); const strong = await death(20000);
+    must(weak.death === 100 && /you lose/.test(weak.title), `with 100 healing per second: ${JSON.stringify(weak)}`); must(strong.death < 50 && strong.death < weak.death, `with 20,000 healing per second: ${JSON.stringify(strong)}`);
+    must(weak.rows > 3 && strong.rows > 50 && weak.dtps > 100, `the log or the damage taken is empty: ${JSON.stringify([weak, strong])}`);
+    await tab(p, 'results'); must(await p.run(`document.querySelector('#tank-curve path').getBoundingClientRect().width > 100`), 'no health curve'); must(await p.run(`document.documentElement.scrollWidth <= document.documentElement.clientWidth`), 'the results are wider than the page');
   }],
   ['upgrade roadmap lists upgrades by level and by slot', async () => {
     const p = main; await choose(p, 'cfg-level', 30); await settle(p); await tab(p, 'gear'); await p.click('#btn-gear-subview-roadmap'); await sleep(300);
