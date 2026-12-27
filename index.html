@@ -21187,7 +21187,7 @@
       }
       if (charRace === 'dwarf') passive.takenPct *= 1 - 0.10 * racialShare(8, 180); // Stoneform
       const skyborne = charRace === 'high_order_skyborne' || charRace === 'windshaper_skyborne';
-      if ({ dwarf: 'beast', troll: 'beast' }[charRace] === reqBody.mob_type || (skyborne && reqBody.mob_type === 'elemental')) raiseSchools(127, 5); // Big Game Hunter, Beast Slaying, Elemental Insight
+      if ((reqBody.mob_type === 'beast' && (charRace === 'dwarf' || charRace === 'troll')) || (reqBody.mob_type === 'elemental' && skyborne)) raiseSchools(127, 5); // Big Game Hunter, Beast Slaying, Elemental Insight
 
       passive.expertise += gearStats.Exp;
       gearStats.Def = (gearStats.Def || 0) + passive.skill;

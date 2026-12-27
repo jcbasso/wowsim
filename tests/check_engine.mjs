@@ -367,6 +367,7 @@ if (!isMainThread) {
         const tried = await Promise.all(Object.values(pool).map(async rot => [await run(rot, 60), rot])); return run(tried.sort((a, b) => b[0] - a[0])[0][1], 500);
       })());
       for (const [name, race, other, mob, want] of rows) { const got = (await dps(name, race, mob) / await dps(name, other, mob) - 1) * 100; if (!(Math.abs(got - want) < 1.7)) problems.push(`${name}, ${race} against ${other}, enemy ${mob}: ${got.toFixed(1)}%, wowsims ${want}%`); }
+      const [typeless, plain] = [await dps('Fury Warrior', 'orc', undefined), await dps('Fury Warrior', 'orc', 'none')]; if (Math.abs(typeless / plain - 1) > 0.001) problems.push(`an enemy without a type changes DPS: ${typeless}, ${plain}`);
       none(problems, 'races');
     }],
     ['mana from others: Innervate, Mana Tide and Mana Spring help healers and casters, by what they give in the game', async () => {
