@@ -7158,6 +7158,12 @@
                 </div>
               </div>
 
+              <div class="ws-sec-block" id="ws-class-block">
+                <div class="ws-sec-heading"><span>Class Options</span></div>
+                <div id="ws-class-options" class="ws-tank-grid"></div>
+                <div id="ws-class-note" style="font-size: 0.72rem; color: #94a3b8;"></div>
+                <div class="ws-form-field" id="ws-cooldown-times"></div>
+              </div>
               <div class="ws-sec-block">
                 <div class="ws-sec-heading"><span>Other</span></div>
                 <div class="ws-form-row-2">
@@ -9201,12 +9207,12 @@
       shadowburn: {
         baseName: "Shadowburn", icon: "spell_shadow_scourgebuild", school: "Shadow", minLvl: 20,
         ranks: [
-          { rank: 1, minLvl: 20, id: 17877, cd: 15, minD: 61.7419, maxD: 70.2581, sp: 0.429, grow: { minD: 0.9, maxD: 0.9 }, growFrom: 20, growTo: 24 },
-          { rank: 2, minLvl: 24, id: 18867, cd: 15, minD: 74.7967, maxD: 85.2033, sp: 0.429, grow: { minD: 1, maxD: 1 }, growFrom: 24, growTo: 30 },
-          { rank: 3, minLvl: 32, id: 18868, cd: 15, minD: 110.8485, maxD: 125.1515, sp: 0.429, grow: { minD: 1.3, maxD: 1.3 }, growFrom: 32, growTo: 38 },
-          { rank: 4, minLvl: 40, id: 18869, cd: 15, minD: 139.4513, maxD: 156.5487, sp: 0.429, grow: { minD: 1.3, maxD: 1.3 }, growFrom: 40, growTo: 46 },
-          { rank: 5, minLvl: 48, id: 18870, cd: 15, minD: 191.5094, maxD: 214.4906, sp: 0.429, grow: { minD: 1.6, maxD: 1.6 }, growFrom: 48, growTo: 54 },
-          { rank: 6, minLvl: 56, id: 18871, cd: 15, minD: 251.4706, maxD: 280.5294, sp: 0.429, grow: { minD: 1.8, maxD: 1.8 }, growFrom: 56, growTo: 62 }
+          { rank: 1, minLvl: 20, id: 17877, mana: 105, cd: 15, minD: 61.7419, maxD: 70.2581, sp: 0.429, grow: { minD: 0.9, maxD: 0.9 }, growFrom: 20, growTo: 24 },
+          { rank: 2, minLvl: 24, id: 18867, mana: 130, cd: 15, minD: 74.7967, maxD: 85.2033, sp: 0.429, grow: { minD: 1, maxD: 1 }, growFrom: 24, growTo: 30 },
+          { rank: 3, minLvl: 32, id: 18868, mana: 190, cd: 15, minD: 110.8485, maxD: 125.1515, sp: 0.429, grow: { minD: 1.3, maxD: 1.3 }, growFrom: 32, growTo: 38 },
+          { rank: 4, minLvl: 40, id: 18869, mana: 245, cd: 15, minD: 139.4513, maxD: 156.5487, sp: 0.429, grow: { minD: 1.3, maxD: 1.3 }, growFrom: 40, growTo: 46 },
+          { rank: 5, minLvl: 48, id: 18870, mana: 305, cd: 15, minD: 191.5094, maxD: 214.4906, sp: 0.429, grow: { minD: 1.6, maxD: 1.6 }, growFrom: 48, growTo: 54 },
+          { rank: 6, minLvl: 56, id: 18871, mana: 365, cd: 15, minD: 251.4706, maxD: 280.5294, sp: 0.429, grow: { minD: 1.8, maxD: 1.8 }, growFrom: 56, growTo: 62 }
         ]
       },
       siphon_life: {
@@ -9269,6 +9275,13 @@
         ranks: [
           { rank: 1, minLvl: 24, id: 1329283, energy: 5, cd: 10, bonusDmg: 0, wpnPct: 0.5 },
           { rank: 2, minLvl: 44, id: 1329549, energy: 5, cd: 10, bonusDmg: 0, wpnPct: 0.5 }
+        ]
+      },
+      soul_fire: {
+        baseName: "Soul Fire", icon: "spell_fire_fireball02", school: "Fire", minLvl: 48,
+        ranks: [
+          { rank: 1, minLvl: 48, id: 6353, mana: 305, cast: 6, cd: 60, minD: 334.0982, maxD: 419.9018, sp: 1, grow: { minD: 1.7, maxD: 1.7 }, growFrom: 48, growTo: 54 },
+          { rank: 2, minLvl: 56, id: 17924, mana: 335, cast: 6, cd: 60, minD: 382.5669, maxD: 479.4331, sp: 1, grow: { minD: 1.9, maxD: 1.9 }, growFrom: 56, growTo: 62 }
         ]
       },
       searing_pain: {
@@ -9692,13 +9705,53 @@
     const TALENT_RANKS = {
       aspectOfTheHawk: [{"minLvl": 10, "rap": 20}, {"minLvl": 18, "rap": 35}, {"minLvl": 28, "rap": 50}, {"minLvl": 38, "rap": 70}, {"minLvl": 48, "rap": 90}, {"minLvl": 58, "rap": 110}],
       trueshotAura: [{"minLvl": 25, "rap": 15}, {"minLvl": 32, "rap": 30}, {"minLvl": 40, "rap": 45}, {"minLvl": 50, "rap": 65}, {"minLvl": 60, "rap": 90}],
-      petClaw: [{"minLvl": 1, "minD": 4, "maxD": 6, "sp": 1, "cast": 0, "cost": 25}, {"minLvl": 8, "minD": 8, "maxD": 12, "sp": 1, "cast": 0, "cost": 25}, {"minLvl": 16, "minD": 12, "maxD": 16, "sp": 1, "cast": 0, "cost": 25}, {"minLvl": 24, "minD": 16, "maxD": 22, "sp": 1, "cast": 0, "cost": 25}, {"minLvl": 32, "minD": 21, "maxD": 29, "sp": 1, "cast": 0, "cost": 25}, {"minLvl": 40, "minD": 26, "maxD": 36, "sp": 1, "cast": 0, "cost": 25}, {"minLvl": 48, "minD": 35, "maxD": 49, "sp": 1, "cast": 0, "cost": 25}, {"minLvl": 56, "minD": 43, "maxD": 59, "sp": 1, "cast": 0, "cost": 25}],
-      petBite: [{"minLvl": 1, "minD": 7, "maxD": 9, "sp": 1, "cast": 0, "cost": 35}, {"minLvl": 8, "minD": 16, "maxD": 18, "sp": 1, "cast": 0, "cost": 35}, {"minLvl": 16, "minD": 24, "maxD": 28, "sp": 1, "cast": 0, "cost": 35}, {"minLvl": 24, "minD": 31, "maxD": 37, "sp": 1, "cast": 0, "cost": 35}, {"minLvl": 32, "minD": 40, "maxD": 48, "sp": 1, "cast": 0, "cost": 35}, {"minLvl": 40, "minD": 49, "maxD": 59, "sp": 1, "cast": 0, "cost": 35}, {"minLvl": 48, "minD": 66, "maxD": 80, "sp": 1, "cast": 0, "cost": 35}, {"minLvl": 56, "minD": 81, "maxD": 99, "sp": 1, "cast": 0, "cost": 35}],
       firebolt: [{"minLvl": 1, "minD": 5, "maxD": 7, "sp": 0.164, "grow": {"minD": 0.3, "maxD": 0.3}, "growFrom": 1, "growTo": 5, "cast": 2, "cost": 10}, {"minLvl": 8, "minD": 10, "maxD": 12, "sp": 0.314, "grow": {"minD": 0.4, "maxD": 0.4}, "growFrom": 8, "growTo": 13, "cast": 2, "cost": 20}, {"minLvl": 18, "minD": 13.2353, "maxD": 16.7647, "sp": 0.529, "grow": {"minD": 0.4, "maxD": 0.4}, "growFrom": 18, "growTo": 23, "cast": 2, "cost": 35}, {"minLvl": 28, "minD": 16, "maxD": 20, "sp": 0.571, "grow": {"minD": 0.4, "maxD": 0.4}, "growFrom": 28, "growTo": 33, "cast": 2, "cost": 50}, {"minLvl": 38, "minD": 23.5294, "maxD": 26.4706, "sp": 0.571, "grow": {"minD": 0.4, "maxD": 0.4}, "growFrom": 38, "growTo": 43, "cast": 2, "cost": 70}, {"minLvl": 48, "minD": 33.0282, "maxD": 36.9718, "sp": 0.571, "grow": {"minD": 0.5, "maxD": 0.5}, "growFrom": 48, "growTo": 53, "cast": 2, "cost": 95}, {"minLvl": 58, "minD": 41.5, "maxD": 46.5, "sp": 0.571, "grow": {"minD": 0.6, "maxD": 0.6}, "growFrom": 58, "growTo": 63, "cast": 2, "cost": 115}],
       lashOfPain: [{"minLvl": 20, "minD": 16, "maxD": 16, "sp": 0.429, "cast": 0, "cost": 65}, {"minLvl": 28, "minD": 22, "maxD": 22, "sp": 0.429, "cast": 0, "cost": 80}, {"minLvl": 36, "minD": 30, "maxD": 30, "sp": 0.429, "cast": 0, "cost": 105}, {"minLvl": 44, "minD": 36, "maxD": 36, "sp": 0.429, "cast": 0, "cost": 125}, {"minLvl": 52, "minD": 43, "maxD": 43, "sp": 0.429, "cast": 0, "cost": 145}, {"minLvl": 60, "minD": 50, "maxD": 50, "sp": 0.429, "cast": 0, "cost": 160}],
       instantPoison: [{"minLvl": 20, "minD": 15.5455, "maxD": 20.4545, "cast": 0, "cost": 0}, {"minLvl": 28, "minD": 24.7059, "maxD": 31.2941, "cast": 0, "cost": 0}, {"minLvl": 36, "minD": 35.2, "maxD": 44.8, "cast": 0, "cost": 0}, {"minLvl": 44, "minD": 53.7763, "maxD": 68.2237, "cast": 0, "cost": 0}, {"minLvl": 52, "minD": 74.4762, "maxD": 95.5238, "cast": 0, "cost": 0}, {"minLvl": 60, "minD": 91.3231, "maxD": 120.6769, "cast": 0, "cost": 0}],
+      battleShoutBook: {"ap": 139},
       battleShout: [{"minLvl": 1, "ap": 9, "grow": 0.3}, {"minLvl": 12, "ap": 21, "grow": 0.3}, {"minLvl": 22, "ap": 33, "grow": 0.3}, {"minLvl": 32, "ap": 51, "grow": 0.6}, {"minLvl": 42, "ap": 78, "grow": 0.6}, {"minLvl": 52, "ap": 111, "grow": 0.6}],
       iceBarrier: [{"minLvl": 40, "mana": 305, "manaPct": 0}, {"minLvl": 46, "mana": 360, "manaPct": 0}, {"minLvl": 52, "mana": 420, "manaPct": 0}, {"minLvl": 58, "mana": 480, "manaPct": 0}]
+    };
+    // Hunter pets. many = only used with several enemies up; targets = enemies it hits
+    const PET_FAMILIES = {
+      Bat: {"name": "Bat", "dmgPct": 7, "moves": ["Bite"]},
+      Bear: {"name": "Bear", "dmgPct": -9, "moves": ["Bite", "Claw", "Swipe"]},
+      BirdOfPrey: {"name": "Bird of Prey", "dmgPct": 7, "moves": ["Claw", "Mine"]},
+      Boar: {"name": "Boar", "dmgPct": -10, "moves": ["Bite"]},
+      CarrionBird: {"name": "Carrion Bird", "dmgPct": 0, "moves": ["Bite", "Claw", "DemoralizingScreech"]},
+      Cat: {"name": "Cat", "dmgPct": 10, "moves": ["Bite", "Claw"]},
+      CoreHound: {"name": "Core Hound", "dmgPct": 1, "moves": ["Bite", "LavaBreath"]},
+      Crab: {"name": "Crab", "dmgPct": -5, "moves": ["Claw", "Pinch"]},
+      Crocilisk: {"name": "Crocilisk", "dmgPct": 0, "moves": ["Bite", "Dismember"]},
+      Fox: {"name": "Fox", "dmgPct": 0, "moves": ["Bite", "TrickstersDance"]},
+      Gorilla: {"name": "Gorilla", "dmgPct": 2, "moves": ["Bite", "Thunderstomp"]},
+      Hyena: {"name": "Hyena", "dmgPct": 0, "moves": ["Bite", "TendonRip"]},
+      Raptor: {"name": "Raptor", "dmgPct": 10, "moves": ["Bite", "Claw", "SavageRend"]},
+      Scorpid: {"name": "Scorpid", "dmgPct": -6, "moves": ["Claw", "ScorpidPoison"]},
+      Spider: {"name": "Spider", "dmgPct": 7, "moves": ["Bite", "Web"]},
+      Tallstrider: {"name": "Tallstrider", "dmgPct": 0, "moves": ["Bite", "DustCloud"]},
+      Turtle: {"name": "Turtle", "dmgPct": -10, "moves": ["Bite"]},
+      WindSerpent: {"name": "Wind Serpent", "dmgPct": 7, "moves": ["Bite", "LightningBreath"]},
+      Wolf: {"name": "Wolf", "dmgPct": 0, "moves": ["Bite", "FuriousHowl"]}
+    };
+    const PET_MOVES = {
+      Bite: {"name": "Bite", "school": "Physical", "ranks": [{"minLvl": 1, "cost": 35, "cd": 10, "minD": 7, "maxD": 9}, {"minLvl": 8, "cost": 35, "cd": 10, "minD": 16, "maxD": 18}, {"minLvl": 16, "cost": 35, "cd": 10, "minD": 24, "maxD": 28}, {"minLvl": 24, "cost": 35, "cd": 10, "minD": 31, "maxD": 37}, {"minLvl": 32, "cost": 35, "cd": 10, "minD": 40, "maxD": 48}, {"minLvl": 40, "cost": 35, "cd": 10, "minD": 49, "maxD": 59}, {"minLvl": 48, "cost": 35, "cd": 10, "minD": 66, "maxD": 80}, {"minLvl": 56, "cost": 35, "cd": 10, "minD": 81, "maxD": 99}]},
+      Claw: {"name": "Claw", "school": "Physical", "ranks": [{"minLvl": 1, "cost": 25, "cd": 0, "minD": 4, "maxD": 6}, {"minLvl": 8, "cost": 25, "cd": 0, "minD": 8, "maxD": 12}, {"minLvl": 16, "cost": 25, "cd": 0, "minD": 12, "maxD": 16}, {"minLvl": 24, "cost": 25, "cd": 0, "minD": 16, "maxD": 22}, {"minLvl": 32, "cost": 25, "cd": 0, "minD": 21, "maxD": 29}, {"minLvl": 40, "cost": 25, "cd": 0, "minD": 26, "maxD": 36}, {"minLvl": 48, "cost": 25, "cd": 0, "minD": 35, "maxD": 49}, {"minLvl": 56, "cost": 25, "cd": 0, "minD": 43, "maxD": 59}]},
+      Swipe: {"name": "Swipe", "school": "Physical", "ranks": [{"minLvl": 12, "cost": 20, "cd": 5, "minD": 3.7222, "maxD": 4.2778, "targets": 3, "many": 1}, {"minLvl": 24, "cost": 20, "cd": 5, "minD": 8.375, "maxD": 9.625, "targets": 3, "many": 1}, {"minLvl": 36, "cost": 20, "cd": 5, "minD": 11.1667, "maxD": 12.8333, "targets": 3, "many": 1}, {"minLvl": 48, "cost": 20, "cd": 5, "minD": 15.8194, "maxD": 18.1806, "targets": 3, "many": 1}, {"minLvl": 60, "cost": 20, "cd": 5, "minD": 19.5417, "maxD": 22.4583, "targets": 3, "many": 1}]},
+      Mine: {"name": "Mine!", "school": "Physical", "ranks": [{"minLvl": 10, "cost": 20, "cd": 90, "minD": 10.2361, "maxD": 11.7639, "many": 1}, {"minLvl": 20, "cost": 20, "cd": 90, "minD": 13.9583, "maxD": 16.0417, "many": 1}, {"minLvl": 30, "cost": 20, "cd": 90, "minD": 20.4722, "maxD": 23.5278, "many": 1}, {"minLvl": 40, "cost": 20, "cd": 90, "minD": 32.5694, "maxD": 37.4306, "many": 1}, {"minLvl": 50, "cost": 20, "cd": 90, "minD": 40.9444, "maxD": 47.0556, "many": 1}]},
+      DemoralizingScreech: {"name": "Demoralizing Screech", "school": "Physical", "ranks": [{"minLvl": 8, "cost": 20, "cd": 10, "minD": 7, "maxD": 9}, {"minLvl": 24, "cost": 20, "cd": 10, "minD": 9.4286, "maxD": 12.5714}, {"minLvl": 48, "cost": 20, "cd": 10, "minD": 20.7273, "maxD": 27.2727}, {"minLvl": 56, "cost": 20, "cd": 10, "minD": 23.8333, "maxD": 42.1667}]},
+      LavaBreath: {"name": "Lava Breath", "school": "Fire", "ranks": [{"minLvl": 48, "cost": 50, "cd": 0, "minD": 78, "maxD": 90, "grow": {"minD": 0.35, "maxD": 0.35}, "growFrom": 0, "growTo": 54, "targets": 2}, {"minLvl": 48, "cost": 50, "cd": 0, "minD": 99, "maxD": 113, "grow": {"minD": 0.442, "maxD": 0.442}, "growFrom": 0, "growTo": 54, "targets": 2}]},
+      Pinch: {"name": "Pinch", "school": "Physical", "ranks": [{"minLvl": 12, "cost": 50, "cd": 30, "minD": 18.6111, "maxD": 21.3889, "many": 1}, {"minLvl": 24, "cost": 50, "cd": 30, "minD": 31.6389, "maxD": 36.3611, "many": 1}, {"minLvl": 36, "cost": 50, "cd": 30, "minD": 40.9444, "maxD": 47.0556, "many": 1}, {"minLvl": 48, "cost": 50, "cd": 30, "minD": 67.9306, "maxD": 78.0694, "many": 1}, {"minLvl": 60, "cost": 50, "cd": 30, "minD": 88.4028, "maxD": 101.5972, "many": 1}]},
+      Dismember: {"name": "Dismember", "school": "Physical", "ranks": [{"minLvl": 12, "cost": 35, "cd": 15, "minD": 11.1667, "maxD": 12.8333, "many": 1}, {"minLvl": 24, "cost": 35, "cd": 15, "minD": 17.6806, "maxD": 20.3194, "many": 1}, {"minLvl": 36, "cost": 35, "cd": 15, "minD": 26.0556, "maxD": 29.9444, "many": 1}, {"minLvl": 48, "cost": 35, "cd": 15, "minD": 39.0833, "maxD": 44.9167, "many": 1}, {"minLvl": 60, "cost": 35, "cd": 15, "minD": 50.25, "maxD": 57.75, "many": 1}]},
+      TrickstersDance: {"name": "Trickster's Dance", "school": "Physical", "ranks": [{"minLvl": 20, "cost": 10, "cd": 180, "haste": 30, "dur": 12}]},
+      Thunderstomp: {"name": "Thunderstomp", "school": "Nature", "ranks": [{"minLvl": 30, "cost": 60, "cd": 60, "minD": 53.0417, "maxD": 60.9583, "many": 1}, {"minLvl": 40, "cost": 60, "cd": 60, "minD": 69.2258, "maxD": 78.7742, "many": 1}, {"minLvl": 50, "cost": 60, "cd": 60, "minD": 91.8145, "maxD": 106.1855, "many": 1}, {"minLvl": 60, "cost": 60, "cd": 60, "minD": 122.4194, "maxD": 141.5806, "many": 1}]},
+      TendonRip: {"name": "Tendon Rip", "school": "Physical", "ranks": [{"minLvl": 12, "cost": 25, "cd": 30, "tick": 4, "every": 3, "dur": 9, "many": 1}, {"minLvl": 24, "cost": 25, "cd": 30, "tick": 7, "every": 3, "dur": 9, "many": 1}, {"minLvl": 36, "cost": 25, "cd": 30, "tick": 9, "every": 3, "dur": 9, "many": 1}, {"minLvl": 48, "cost": 25, "cd": 30, "tick": 15, "every": 3, "dur": 9, "many": 1}, {"minLvl": 60, "cost": 25, "cd": 30, "tick": 20, "every": 3, "dur": 9, "many": 1}]},
+      SavageRend: {"name": "Savage Rend", "school": "Physical", "ranks": [{"minLvl": 12, "cost": 50, "cd": 60, "tick": 5, "every": 3, "dur": 18, "many": 1}, {"minLvl": 24, "cost": 50, "cd": 60, "tick": 9, "every": 3, "dur": 18, "many": 1}, {"minLvl": 36, "cost": 50, "cd": 60, "tick": 12, "every": 3, "dur": 18, "many": 1}, {"minLvl": 48, "cost": 50, "cd": 60, "tick": 20, "every": 3, "dur": 18, "many": 1}, {"minLvl": 60, "cost": 50, "cd": 60, "tick": 26, "every": 3, "dur": 18, "many": 1}]},
+      ScorpidPoison: {"name": "Scorpid Poison", "school": "Nature", "ranks": [{"minLvl": 8, "cost": 30, "cd": 4, "tick": 1, "every": 2, "dur": 10}, {"minLvl": 24, "cost": 30, "cd": 4, "tick": 2, "every": 2, "dur": 10}, {"minLvl": 40, "cost": 30, "cd": 4, "tick": 4, "every": 2, "dur": 10}, {"minLvl": 56, "cost": 30, "cd": 4, "tick": 5, "every": 2, "dur": 10}]},
+      Web: {"name": "Web", "school": "Nature", "ranks": [{"minLvl": 12, "cost": 20, "cd": 40, "tick": 3, "every": 1, "dur": 4}, {"minLvl": 24, "cost": 20, "cd": 40, "tick": 5, "every": 1, "dur": 4}, {"minLvl": 36, "cost": 20, "cd": 40, "tick": 7, "every": 1, "dur": 4}, {"minLvl": 48, "cost": 20, "cd": 40, "tick": 10, "every": 1, "dur": 4}, {"minLvl": 60, "cost": 20, "cd": 40, "tick": 13, "every": 1, "dur": 4}]},
+      DustCloud: {"name": "Dust Cloud", "school": "Physical", "ranks": [{"minLvl": 12, "cost": 10, "cd": 0, "armor": 65, "dur": 30}, {"minLvl": 24, "cost": 10, "cd": 0, "armor": 175, "dur": 30}, {"minLvl": 36, "cost": 10, "cd": 0, "armor": 285, "dur": 30}, {"minLvl": 48, "cost": 10, "cd": 0, "armor": 395, "dur": 30}, {"minLvl": 60, "cost": 10, "cd": 0, "armor": 505, "dur": 30}]},
+      LightningBreath: {"name": "Lightning Breath", "school": "Nature", "ranks": [{"minLvl": 1, "cost": 50, "cd": 0, "minD": 8.25, "maxD": 9.75}, {"minLvl": 12, "cost": 50, "cd": 0, "minD": 20.0455, "maxD": 21.9545}, {"minLvl": 24, "cost": 50, "cd": 0, "minD": 32.2105, "maxD": 35.7895}, {"minLvl": 36, "cost": 50, "cd": 0, "minD": 46.3636, "maxD": 53.6364}, {"minLvl": 48, "cost": 50, "cd": 0, "minD": 70.5714, "maxD": 81.4286}, {"minLvl": 60, "cost": 50, "cd": 0, "minD": 85.9245, "maxD": 98.0755}]},
+      FuriousHowl: {"name": "Furious Howl", "school": "Physical", "ranks": [{"minLvl": 10, "cost": 60, "cd": 30, "ap": 5, "dur": 60, "grow": {"ap": 0.6}, "growFrom": 10, "growTo": 24}, {"minLvl": 24, "cost": 60, "cd": 30, "ap": 34, "dur": 60, "grow": {"ap": 0.02}, "growFrom": 24, "growTo": 40}, {"minLvl": 40, "cost": 60, "cd": 30, "ap": 60, "dur": 60, "grow": {"ap": 0.5}, "growFrom": 40, "growTo": 56}, {"minLvl": 56, "cost": 60, "cd": 30, "ap": 82, "dur": 60, "grow": {"ap": 0.4}, "growFrom": 56, "growTo": 60}]}
     };
     // Per talent: at = [tree, index]; v = value of each effect at rank 1, 2, 3...; mods = [field, values, abilities];
     // auras = [stat, misc, values]; equip = [item class, subclass mask, slot mask] it needs; cd / dur = activated ability
@@ -10107,7 +10160,7 @@
         improvedSayaad: {"at": [1, 8], "v": [[10, 20, 30], [10, 20, 30]]},
         demonicSacrifice: {"at": [1, 9], "v": [[0]]},
         masterSummoner: {"at": [1, 10], "v": [[-2000, -4000], [-20, -40]]},
-        decimation: {"at": [1, 11], "v": [[-20, -40], [-45, -90], [35, 35], [3, 6]], "mods": [["dmgPct", [3, 6], ["shadow_bolt", "searing_pain"]]]},
+        decimation: {"at": [1, 11], "v": [[-20, -40], [-45, -90], [35, 35], [3, 6]], "mods": [["cdPct", [-45, -90], ["soul_fire"]], ["dmgPct", [3, 6], ["shadow_bolt", "searing_pain"]]]},
         felDomination: {"at": [1, 12], "v": [[-5500], [-50]], "cd": 300, "dur": 15},
         demonicBrand: {"at": [1, 13], "v": [[-17, -33, -50], [2, 4, 6]]},
         improvedFelhunter: {"at": [1, 14], "v": [[10, 20, 30], [-2000, -4000, -6000]]},
@@ -10117,14 +10170,14 @@
         demonicPact: {"at": [1, 18], "v": [[10]]},
         destructiveReach: {"at": [2, 0], "v": [[10, 20]]},
         improvedShadowBolt: {"at": [2, 1], "v": [[4, 8, 12, 16, 20]]},
-        bane: {"at": [2, 2], "v": [[-100, -200, -300, -400, -500], [-400, -800, -1200, -1600, -2000]], "mods": [["castMs", [-100, -200, -300, -400, -500], ["shadow_bolt", "immolate", "incinerate"]], ["castMs", [-400, -800, -1200, -1600, -2000], ["hellfire"]]]},
+        bane: {"at": [2, 2], "v": [[-100, -200, -300, -400, -500], [-400, -800, -1200, -1600, -2000]], "mods": [["castMs", [-100, -200, -300, -400, -500], ["shadow_bolt", "immolate", "incinerate"]], ["castMs", [-400, -800, -1200, -1600, -2000], ["soul_fire", "hellfire"]]]},
         moltenSkin: {"at": [2, 3], "v": [[-2, -4, -6, -8, -10]], "auras": [["takenPct", 127, [-2, -4, -6, -8, -10]]]},
-        cataclysm: {"at": [2, 4], "v": [[-3, -6, -10]], "mods": [["costPct", [-3, -6, -10], ["shadow_bolt", "immolate", "shadowburn", "conflagrate", "incinerate", "searing_pain", "rain_of_fire", "hellfire"]]]},
+        cataclysm: {"at": [2, 4], "v": [[-3, -6, -10]], "mods": [["costPct", [-3, -6, -10], ["shadow_bolt", "immolate", "shadowburn", "conflagrate", "incinerate", "searing_pain", "soul_fire", "rain_of_fire", "hellfire"]]]},
         aftermath: {"at": [2, 5], "v": [[20, 40, 60, 80, 100], [10, 20, 30, 40, 50]], "mods": [["dmgPct", [10, 20, 30, 40, 50], ["immolate"]]]},
-        ruin: {"at": [2, 6], "v": [[20, 40, 60, 80, 100]], "mods": [["critBonus", [20, 40, 60, 80, 100], ["shadow_bolt", "immolate", "shadowburn", "conflagrate", "incinerate", "searing_pain", "rain_of_fire", "hellfire"]]]},
+        ruin: {"at": [2, 6], "v": [[20, 40, 60, 80, 100]], "mods": [["critBonus", [20, 40, 60, 80, 100], ["shadow_bolt", "immolate", "shadowburn", "conflagrate", "incinerate", "searing_pain", "soul_fire", "rain_of_fire", "hellfire"]]]},
         shadowburn: {"at": [2, 7], "v": [[1], [66]], "cd": 15, "dur": 8},
         intensity: {"at": [2, 8], "v": [[23, 47, 70]]},
-        agonizingFlames: {"at": [2, 9], "v": [[3, 7, 10], [3, 7, 10], [3, 7, 10]], "mods": [["crit", [3, 7, 10], ["searing_pain"]], ["dmgPct", [3, 7, 10], ["shadow_bolt", "immolate", "shadowburn", "conflagrate", "incinerate", "searing_pain", "rain_of_fire"]], ["dotPct", [3, 7, 10], ["immolate", "rain_of_fire"]]]},
+        agonizingFlames: {"at": [2, 9], "v": [[3, 7, 10], [3, 7, 10], [3, 7, 10]], "mods": [["crit", [3, 7, 10], ["searing_pain"]], ["dmgPct", [3, 7, 10], ["shadow_bolt", "immolate", "shadowburn", "conflagrate", "incinerate", "searing_pain", "soul_fire", "rain_of_fire"]], ["dotPct", [3, 7, 10], ["immolate", "rain_of_fire"]]]},
         conflagrate: {"at": [2, 10], "v": [[95]], "cd": 10},
         pyroclasm: {"at": [2, 11], "v": [[13, 26], [0, 0]]},
         baneOfHavoc: {"at": [2, 12], "v": [[15]], "dur": 300},
@@ -10908,6 +10961,7 @@
       1312002: 'ice_lance',
       412758: 'incinerate',
       603: 'bane_of_doom',
+      17924: 'soul_fire',
       17923: 'searing_pain',
       1329549: 'shank',
       1310222: 'spearing_strike',
@@ -11728,6 +11782,7 @@
         11661: { name: "Shadow Bolt", icon: "spell_shadow_shadowbolt", school: "Shadow", defaultCondition: "continuous", conditions: [{ id: "continuous", label: "Primary Shadow Nuke" }] },
         412758: { name: "Incinerate", icon: "spell_fire_burnout", school: "Fire", defaultCondition: "continuous", conditions: [{ id: "continuous", label: "Primary Fire nuke (stronger with Immolate)" }] },
         1311680: { name: "Curse of the Elements", icon: "spell_shadow_chilltouch", school: "Shadow", defaultCondition: "debuff_not_active", conditions: [{ id: "debuff_not_active", label: "Keep on the target (more magic damage taken)" }] },
+        17924: { name: "Soul Fire", icon: "spell_fire_fireball02", school: "Fire", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "Cast on cooldown (uses a Soul Shard)" }] },
         17923: { name: "Searing Pain", icon: "spell_fire_soulburn", school: "Fire", defaultCondition: "brand_missing", conditions: [{ id: "brand_missing", label: "Reapply Demonic Brand when it runs out" }, { id: "continuous", label: "Fast Fire filler" }] },
         603: { name: "Bane of Doom", icon: "spell_shadow_auraofdarkness", school: "Shadow", defaultCondition: "dot_not_active", conditions: [{ id: "dot_not_active", label: "Maintain while 60 sec remain" }] },
         1316697: { name: "Wrack", icon: "spell_shadow_haunting", school: "Shadow", defaultCondition: "continuous", conditions: [{ id: "continuous", label: "Channel (your DoTs tick faster)" }] }
@@ -14750,6 +14805,9 @@
       // 1. Re-render active spec buttons with full WoW icon + role tag styling
       renderSpecButtons();
       showTankSettings();
+      cooldownsShown = [];
+      renderClassOptions();
+      renderClassNote(null);
 
       // 2. Select corresponding stat weight profile
       const profKey = `${activeCharacterClass}_${specKey}`;
@@ -20938,6 +20996,7 @@
       const inMoonkinForm = charClass === 'druid' && !inFeralForm && rankOf('moonkinForm') > 0;
 
       // Pets: a hunter fights with one unless Lone Wolf is taken. A warlock brings the demon their talents favour.
+      const own = reqBody.class_options || {}; // Choices for the class: pet, demon, Soul Shards, rage at the pull, shout, armor
       let demon = null, sacrificed = null;
       if (charClass === 'warlock') {
         const fireDamage = ['conflagrate', 'fireAndBrimstone'].some(n => rankOf(n) > 0) && rankOf('shadowMastery') === 0;
@@ -20949,8 +21008,12 @@
           sacrificed = fireDamage || level < 20 ? (level >= 20 ? 'succubus' : 'imp') : 'imp';
           demon = rankOf('demonicPact') > 0 ? (sacrificed === 'imp' ? 'succubus' : 'imp') : null;
         }
+        const mine = (name) => (name === 'none' || level < { imp: 1, voidwalker: 10, succubus: 20, felhunter: 30 }[name] ? null : name);
+        if (own.sacrificed) { sacrificed = rankOf('demonicSacrifice') > 0 ? mine(own.sacrificed) : null; if (sacrificed && rankOf('demonicPact') === 0) demon = null; }
+        if (own.demon && !(sacrificed && rankOf('demonicPact') === 0 && own.sacrificed)) { demon = mine(own.demon); if (demon && rankOf('demonicPact') === 0) sacrificed = null; }
+        if (sacrificed && sacrificed === demon) demon = null;
       }
-      const hasPet = charClass === 'hunter' ? (level >= 10 && rankOf('loneWolf') === 0) : Boolean(demon);
+      const hasPet = charClass === 'hunter' ? (level >= 10 && rankOf('loneWolf') === 0 && own.pet !== 'none' && own.pet_uptime !== 0) : Boolean(demon);
 
       // Passive talent bonuses from TALENT_EFFECTS
       const SCHOOL_BITS = { Physical: 1, Holy: 2, Fire: 4, Nature: 8, Frost: 16, Shadow: 32, Arcane: 64 };
@@ -20993,9 +21056,9 @@
       if (hasPet && charClass === 'hunter') raiseSchools(127, tv('focusedFire'));
       if (demon) {
         if (rankOf('soulLink') > 0) raiseSchools(127, 3);
-        raiseSchools(demon === 'imp' ? 4 : 32, tv('masterDemonologist', demon === 'imp' ? 0 : 2));
+        if (demon === 'imp' || demon === 'succubus') raiseSchools(demon === 'imp' ? 4 : 32, tv('masterDemonologist', demon === 'imp' ? 0 : 2)); // The other two lower damage taken
       }
-      if (sacrificed) raiseSchools(sacrificed === 'imp' ? 32 : 4, 15);
+      if (sacrificed === 'imp' || sacrificed === 'succubus') raiseSchools(sacrificed === 'imp' ? 32 : 4, 15); // The Voidwalker's gives mana, the Felhunter's health
       const isTankStance = (['warrior', 'paladin'].includes(charClass) && (reqBody.spec === 'protection' || rotationPreset.includes('tank'))) || isBearTank ||
                            (charClass === 'shaman' && (reqBody.spec === 'tank' || reqBody.spec === 'warden' || imbue === 'RockbiterWeapon'));
       if (charClass === 'warrior' && isTankStance && level >= 10) raiseSchools(127, -10); // Defensive Stance
@@ -21081,7 +21144,8 @@
       if (inFeralForm) formAP += level * tv('predatoryStrikes') / 100;
       const statShare = (kind) => fromStat.reduce((sum, [k, stat, share]) => sum + (k === kind ? (stat === 'spi' ? totalSpi : totalInt) * share : 0), 0);
       let totalAP = Math.max(0, totalStr * apPerStr + totalAgi * apPerAgi + classBase.ap + formAP + gearStats.AP + Math.round(statShare('apFromStat')));
-      if (charClass === 'warrior' && !(buffs && buffs['buff_battle_shout'])) { // a warrior keeps up their own Battle Shout; rank 7 is a book
+      if (charClass === 'warrior' && own.shout === 'book' && level >= 60) { if (!(buffs && buffs['buff_battle_shout'])) totalAP += TALENT_RANKS.battleShoutBook.ap; }
+      else if (charClass === 'warrior' && own.shout !== 'none' && !(buffs && buffs['buff_battle_shout'])) { // a warrior keeps up their own Battle Shout; rank 7 is a book
         const shout = TALENT_RANKS.battleShout.filter(x => x.minLvl <= Math.min(level, 59)).pop();
         if (shout) totalAP += Math.round(shout.ap + shout.grow * (level - shout.minLvl));
       }
@@ -21427,12 +21491,13 @@
         2944, 10894, 10947, 18807, 10938,               // Priest
         24275, 20924,                                   // Paladin
         9835, 2912, 9756, 5570,                         // Druid
-        400574, 1326079, 1312002, 412758, 603, 1316697, 1309595, 17923, 1311680,
+        400574, 1326079, 1312002, 412758, 603, 1316697, 1309595, 17923, 17924, 1311680,
         11581, 10202, 13021, 10216, 27801, 14317, 14305 // Area spells and traps
       ]);
       const BINARY_SPELL_IDS = new Set([8045, 8056, 120, 10181, 17877, 11713, 11668, 18807, 5570, 1326079, 1312002, 412758, 1309595]);
       const PIERCING_TICK_IDS = new Set([2944, 10199, 5570]); // The DoTs whose ticks take the piercing bonus (EV-0092, EV-0142)
       let suppressRecord = false;
+      let cooldownNames = []; // Abilities and items you can choose the times of
       const recordAction = (name, school, icon, dmg, isCast, isHit, isCrit, isMiss) => {
         if (suppressRecord || !counting) return;
         if (!actionsMap[name]) {
@@ -21633,7 +21698,7 @@
       const lands = Math.max(0, 100 - missPct - dodgePct - parryPct) / 100;
       // Share of Spirit regeneration that continues within 5 sec of spending mana
       const castingRegen = passive.castingRegen / 100
-        + (charClass === 'mage' && level >= MANA_RECOVERY.mageArmor.minLvl ? MANA_RECOVERY.mageArmor.casting : 0);
+        + (charClass === 'mage' && own.armor !== 'none' && level >= MANA_RECOVERY.mageArmor.minLvl ? MANA_RECOVERY.mageArmor.casting : 0);
       const clearcastChance = charClass === 'mage' ? 0.02 * getTal(t0, 5) : (charClass === 'shaman' ? 0.10 * getTal(t0, 6) : 0);
       const critManaRefund = charClass === 'mage' ? 0.10 * getTal(t1, 12) : 0; // Master of Elements
       const sealRefund = charClass === 'paladin' ? [0, 0.33 * 0.20, 0.66 * 0.40, 0.60][Math.min(3, getTal(t2, 4))] * getSpellInfoCached(20375).mana : 0; // Sanctified Judgement, averaged
@@ -21684,23 +21749,28 @@
       let pet = null;
       const creatureDps = CREATURE_DPS_BY_LEVEL[Math.min(60, level)];
       if (charClass === 'hunter' && hasPet) {
-        const petAP = 0.3 * 14 * creatureDps + 0.1 * Math.max(totalAP, rangedAP);
+        const petAP = 0.3 * 14 * creatureDps + 0.1 * Math.max(totalAP, rangedAP), family = PET_FAMILIES[own.pet] || PET_FAMILIES.Cat;
         pet = {
           name: 'Pet', icon: 'ability_druid_rake', school: 'Physical', speed: 2.0,
           swing: (0.7 * creatureDps * 2 + petAP / 14 * 2) * 0.83,                    // Hunter Pet Scaling: -17% auto-attack damage
-          mult: 1.25 * 1.10 * (charRace === 'orc' ? 1.05 : 1) * (1 + tv('unleashedFury') / 100) * (1 + tv('focusedFire') / 100), // happy cat
+          mult: 1.25 * (1 + family.dmgPct / 100) * (charRace === 'orc' ? 1.05 : 1) * (1 + tv('unleashedFury') / 100) * (1 + tv('focusedFire') / 100), // happy cat
           crit: Math.max(0, meleeCritPct + tv('ferocity')) / 100,
-          claw: rankFor(TALENT_RANKS.petClaw), bite: rankFor(TALENT_RANKS.petBite), focusPerSec: 10 * (1 + tv('bestialDiscipline') / 100)
+          uptime: own.pet_uptime >= 0 ? Math.min(100, own.pet_uptime) / 100 : 1,
+          moves: family.moves.map(m => ({ ...PET_MOVES[m], ...rankFor(PET_MOVES[m].ranks), key: 'pet:' + m })).filter(m => m.minLvl), focusPerSec: 10 * (1 + tv('bestialDiscipline') / 100)
         };
       } else if (demon) {
         const ownerSP = Math.max(shadowSP, fireSP);
         const allDamage = (1 + tv('unholyPower') / 100) * (rankOf('soulLink') > 0 ? 1.03 : 1) * (charRace === 'orc' ? 1.05 : 1);
-        const shared = allDamage * (1 + tv('masterDemonologist', demon === 'imp' ? 0 : 2) / 100);
+        const shared = allDamage * (demon === 'imp' || demon === 'succubus' ? 1 + tv('masterDemonologist', demon === 'imp' ? 0 : 2) / 100 : 1);
         const petSP = ownerSP * 0.10 + level * tv('demonicKnowledge') / 100;
         pet = demon === 'imp' ? {
           name: 'Imp: Firebolt', icon: 'spell_fire_firebolt', school: 'Fire', speed: 2.0, bolt: rankFor(TALENT_RANKS.firebolt),
           sp: petSP, mult: shared * (1 + tv('improvedImp', 1) / 100), crit: spellCritPct / 100,
           mana: (576 + 264 * 5) * level / 60 * (1 + tv('felVitality') / 100), manaPerSec: totalInt * 0.30 / 5
+        } : demon !== 'succubus' ? { // They only swing. Half of the Voidwalker's damage is taken off (EV-0076), and a fifth of the Felhunter's
+          name: demon === 'voidwalker' ? 'Voidwalker' : 'Felhunter', icon: demon === 'voidwalker' ? 'spell_shadow_summonvoidwalker' : 'spell_shadow_summonfelhunter', school: 'Physical', speed: 2.0,
+          swing: ((demon === 'voidwalker' ? 0.494 : 0.691) * creatureDps * 2 + ((demon === 'voidwalker' ? 3 * level + 6 : 258 * level / 60) + ownerSP * 0.17) / 14 * 2) * 0.83,
+          sp: petSP, mult: allDamage * (demon === 'voidwalker' ? 0.5 : 0.8), crit: spellCritPct / 100, swingCrit: (0.7 + (gearStats.Crit || 0)) / 100
         } : {
           name: 'Succubus', icon: 'spell_shadow_summonsuccubus', school: 'Physical', speed: 2.0,
           swing: (0.698 * creatureDps * 2 + (3 * level + 6 + ownerSP * 0.17) / 14 * 2) * 0.83,
@@ -21805,7 +21875,8 @@
         const petIn = petFrom > petReach ? petStart + (petFrom - petReach + 1) / PET_SPEED : 0;
         if (pet && petIn > petStart && petFrom > petReach) addWalk(petWalks, { start: petStart, end: petIn, from: petFrom, to: petReach - 1 });
         let nextPetAttackTime = pet ? Math.max(0, petIn) : -1;
-        let nextPetAbility = Math.max(0, petIn), petFocus = 100, petMana = pet ? pet.mana || 0 : 0, petFrenzyUntil = -1, nextLash = Math.max(0, petIn), nextBite = 0;
+        let nextPetAbility = Math.max(0, petIn), petFocus = 100, petMana = pet ? pet.mana || 0 : 0, petFrenzyUntil = -1, nextLash = Math.max(0, petIn), petFocusAt = 0, dustUntil = -1, dustArmor = 0, howlUntil = -1, howlAP = 0, danceUntil = -1, danceHaste = 0;
+        const petLeaves = pet && pet.uptime < 1 ? duration * pet.uptime : Infinity;
         let totemActiveUntil = -1; // Fire totem timer
         let activeFireTotem = null;
         let activeFtTotemDmg = 0;
@@ -21841,7 +21912,7 @@
         const itemAP = () => itemStat('AP') + (charClass === 'hunter' ? itemStat('RAP') + 2 * itemStat('Agi') * agiMult : apPerStr * itemStat('Str') * strMult + apPerAgi * itemStat('Agi') * agiMult);
         const itemMeleeCrit = () => (itemStat('Crit') + itemStat('Agi') * agiMult / agiPerCrit) / 100;
         const itemSpellCrit = () => (itemStat('Crit') + (classBase.intPerCrit ? itemStat('Int') * statMult.int * allStatsMult / classBase.intPerCrit : 0)) / 100;
-        const meleeAP = () => charClass === 'hunter' ? totalAP + itemStat('AP') + itemStat('Str') * strMult + itemStat('Agi') * agiMult : totalAP + itemAP();
+        const meleeAP = () => charClass === 'hunter' ? totalAP + itemStat('AP') + itemStat('MeleeAP') + itemStat('Str') * strMult + itemStat('Agi') * agiMult : totalAP + itemAP();
         // Windfury Totem, the Shaman's own or the party's: 20% on a landed main-hand swing or ability for an extra hit (EV-0008), which
         // armor does reduce (Warcraft Logs, December 2026) and which counts as a swing (EV-0138). wind: { ap, name } while one stands
         let wind = null, flame = null;
@@ -21980,12 +22051,24 @@
         let evocationUntil = -1, innervateUntil = -1;
         let clearcasting = false;
         let gemsLeft = manaGems.slice();
-        let rage = (charClass === 'warrior' || isBearTank) ? 20 + chargeRage : 0;
+        let rage = (charClass === 'warrior' || isBearTank) ? Math.min(100, (own.rage >= 0 ? own.rage : 20) + chargeRage) : 0;
+        let shards = own.shards >= 0 ? own.shards : 32; // Soul Shards carried
         let energy = maxEnergy;
         let comboPoints = 0;
 
         // Per-spell cooldowns, DoTs, and buffs
         let cdUntil = {};
+        // Times you chose for a cooldown: the first use waits for the first time, and so on. After the last one it is used as soon as it is ready
+        const timesFor = reqBody.cooldown_times || {}, usedAt = {};
+        const hold = (key, name) => {
+          const n = usedAt[name] = (usedAt[name] ?? -1) + 1, at = (timesFor[name] || [])[n];
+          if (at > 0) cdUntil[key] = Math.max(cdUntil[key] || 0, at);
+        };
+        for (const [name, label] of cooldownTalents) hold(name, label);
+        for (const u of itemUses) hold(u.key, u.name);
+        if (manaPotion) hold('mana_pot', 'Mana Potion');
+        for (const step of castable) { const id = Number(step.spellId), i = getSpellInfoCached(id); if (i && i.cd >= 30 && usedAt[i.baseName] === undefined) hold(id, i.baseName); }
+        cooldownNames = Object.keys(usedAt);
         let shockCdUntil = 0;
         let activeDots = {}; // key -> { until, nextTick, interval, tickDmg, name, school, icon, canCrit }
         let sliceDiceActiveUntil = -1;
@@ -22276,7 +22359,7 @@
           if (nextResourceTick > t && nextResourceTick <= duration) candidates.push(nextResourceTick);
           if (nextPetAttackTime >= 0 && nextPetAttackTime > t && nextPetAttackTime <= duration) candidates.push(nextPetAttackTime);
           if (nextTotemBoltTime > t && nextTotemBoltTime <= duration) candidates.push(nextTotemBoltTime);
-          if (pet && pet.claw && nextPetAbility > t && nextPetAbility <= duration) candidates.push(nextPetAbility);
+          if (pet && pet.moves && nextPetAbility > t && nextPetAbility < petLeaves && nextPetAbility <= duration) candidates.push(nextPetAbility);
           if (pet && pet.lash && nextLash > t && nextLash <= duration) candidates.push(nextLash);
           if (fireNovaExplodeAt > t && fireNovaExplodeAt <= duration) candidates.push(fireNovaExplodeAt);
           for (const dKey in activeDots) {
@@ -22301,7 +22384,7 @@
             hasPendingDot ||
             (fireNovaExplodeAt > 0 && t >= fireNovaExplodeAt) ||
             (nextPetAttackTime >= 0 && t >= nextPetAttackTime) ||
-            (pet && pet.claw && t >= nextPetAbility) ||
+            (pet && pet.moves && t >= nextPetAbility && t < petLeaves) ||
             (pet && pet.lash && t >= nextLash) ||
             (charClass === 'shaman' && nextTotemBoltTime > 0 && t >= nextTotemBoltTime && t <= totemActiveUntil) ||
             (t >= nextGcdTime)
@@ -22335,7 +22418,7 @@
               let spiGain = fullSpiTick * (up('darkInspiration') ? 1 + tv('darkInspiration') / 100 : 1) * spiShare * (evocating ? 1 + MANA_RECOVERY.evocation.regen : 1);
               if (innervated) { spiGain *= 1 + MANA_RECOVERY.innervate.regen; mp5Gain *= 1 + MANA_RECOVERY.innervate.regen; }
               let manaSpringTick = (charClass === 'shaman' && t <= waterTotemUntil && activeWaterTotem === 'mana_spring_totem') ? activeWaterMp2 : (reqPartyBuffs.mana_spring_ext ? Math.round(4 + level * 0.12) : 0);
-              curMana = Math.min(maxMana, curMana + mp5Gain + spiGain + manaSpringTick);
+              curMana = Math.min(maxMana, curMana + mp5Gain + spiGain + manaSpringTick + (sacrificed === 'voidwalker' ? maxMana * 0.01 : 0)); // Fel Energy: 2% every 4 sec
               if (tideGiven && t >= (cdUntil.tideGiven || tideGivenAt) && curMana <= maxMana - tideGiven.restored) {
                 curMana += tideGiven.restored;
                 cdUntil.tideGiven = t + tideGiven.cd;
@@ -22380,6 +22463,7 @@
               const restoreMana = (item, cdKey, school) => {
                 curMana = Math.min(maxMana, curMana + item.min + Math.random() * (item.max - item.min));
                 cdUntil[cdKey] = t + 120.0;
+                if (cdKey === 'mana_pot') hold(cdKey, 'Mana Potion');
                 recordAction(item.name, school, item.icon, 0, true, false, false, false);
               };
               const fits = (item, cdKey) => item && t >= (cdUntil[cdKey] || 0) && curMana + item.max <= maxMana;
@@ -22448,7 +22532,7 @@
           let itemArmorTaken = 0;
           for (const k in itemArmor) if (itemArmor[k].until >= t) itemArmorTaken += itemArmor[k].amount;
           if (t > sunderUntil) sunderStacks = 0;
-          let curTargetArmor = Math.max(0, targetArmor - (sunderStacks * sunderArmorPerStack) - itemArmorTaken) * armorKept;
+          let curTargetArmor = Math.max(0, targetArmor - (sunderStacks * sunderArmorPerStack) - itemArmorTaken - (t <= dustUntil && t > faerieUntil ? dustArmor : 0)) * armorKept;
           curArmorDR = Math.min(0.75, Math.max(0.0, curTargetArmor / (curTargetArmor + 400 + 85 * level)));
           const physMult = schoolMult('Physical');
           if (scorchStacks > 0 && !up('scorch')) scorchStacks = 0;
@@ -22512,6 +22596,7 @@
           }
 
           // 3. Process pet attacks (Hunter pet, Warlock demon)
+          if (t >= petLeaves) nextPetAttackTime = -1;
           if (pet && nextPetAttackTime >= 0 && t >= nextPetAttackTime && t <= duration) {
             if (pet.bolt) {
               petMana = Math.min(pet.mana, petMana + pet.speed * pet.manaPerSec);
@@ -22520,24 +22605,40 @@
                 petDamage(pet.name, 'Fire', pet.icon, rollHit(pet.bolt) + pet.sp * pet.bolt.sp, pet.mult, true);
               }
             } else {
-              petDamage(pet.name + ' (Melee)', 'Physical', pet.icon, pet.swing * (0.8 + Math.random() * 0.4), pet.swingMult || pet.mult, true, true);
+              petDamage(pet.name + ' (Melee)', 'Physical', pet.icon, (pet.swing + (t <= howlUntil ? howlAP / 14 * pet.speed * 0.83 : 0)) * (0.8 + Math.random() * 0.4), pet.swingMult || pet.mult, true, true);
             }
-            nextPetAttackTime = t + pet.speed / (t <= petFrenzyUntil ? 1.30 : 1.0) / petHaste / (t <= rapidFireActiveUntil ? 1.40 : 1);
+            nextPetAttackTime = t + pet.speed / (t <= petFrenzyUntil ? 1.30 : 1.0) / (t <= danceUntil ? 1 + danceHaste / 100 : 1) / petHaste / (t <= rapidFireActiveUntil ? 1.40 : 1);
           }
           if (pet && pet.lash && t >= nextLash && t <= duration) {
             nextLash = t + 12.0;
             petDamage('Succubus: Lash of Pain', 'Shadow', 'spell_shadow_curse', rollHit(pet.lash) + pet.sp * pet.lash.sp, pet.mult * pet.lashMult, true);
           }
-          if (pet && pet.claw && t >= nextPetAbility && t <= duration) { // autocast every 1.6 sec while it has focus
-            petFocus = Math.min(100, petFocus + (t > 0 ? 1.6 * pet.focusPerSec : 0));
-            const useBite = t >= nextBite && petFocus >= pet.bite.cost;
-            if (useBite || petFocus >= pet.claw.cost) {
-              const move = useBite ? pet.bite : pet.claw;
+          if (pet && pet.moves && t >= nextPetAbility && t <= duration && t < petLeaves) { // Decides every 0.8 sec and picks evenly among what it can use (EV-0187)
+            petFocus = Math.min(100, petFocus + (t - petFocusAt) * pet.focusPerSec);
+            petFocusAt = t;
+            const ready = pet.moves.filter(m => petFocus >= m.cost && t >= (cdUntil[m.key] || 0) && !(m.many && !others().length) && !(m.armor && t <= dustUntil));
+            const move = ready[Math.floor(Math.random() * ready.length)], label = move && 'Pet: ' + move.name;
+            if (move) {
               petFocus -= move.cost;
-              if (useBite) nextBite = t + 10.0;
-              petDamage(useBite ? 'Pet: Bite' : 'Pet: Claw', 'Physical', pet.icon, rollHit(move), pet.mult, true);
+              if (move.cd) cdUntil[move.key] = t + move.cd;
+              if (move.maxD) {
+                petDamage(label, move.school, pet.icon, rollHit(move), pet.mult, true);
+                for (const e of others().slice(0, (move.targets || 1) - 1)) petDamage(label, move.school, pet.icon, rollHit(move), pet.mult, false);
+              } else if (move.tick) {
+                if (Math.random() < missChance) recordAction(label, move.school, pet.icon, 0, true, false, false, true);
+                else { // Scorpid Poison adds up to five times
+                  const old = activeDots[move.key], stacks = move.name === 'Scorpid Poison' && old && old.until >= t ? Math.min(5, old.stacks + 1) : 1;
+                  activeDots[move.key] = { until: t + move.dur + 0.001, nextTick: stacks > 1 ? old.nextTick : t + move.every, interval: move.every, tickDmg: move.tick * stacks * pet.mult, name: label, school: move.school, icon: pet.icon, canCrit: false, stacks, plain: true };
+                  recordAction(label, move.school, pet.icon, 0, true, false, false, false);
+                }
+              } else {
+                if (move.armor) { dustUntil = t + move.dur; dustArmor = minorArmorOnTarget ? 0 : move.armor; }
+                if (move.ap) { howlUntil = t + move.dur; howlAP = move.ap; if (hunterMelee) itemBuffs[move.key] = { until: howlUntil, stats: { MeleeAP: move.ap } }; }
+                if (move.haste) { danceUntil = t + move.dur; danceHaste = move.haste; }
+                recordAction(label, move.school, pet.icon, 0, true, false, false, false);
+              }
             }
-            nextPetAbility = t + 1.6;
+            nextPetAbility = t + (move ? 1.6 : 0.8);
           }
 
           // 4. Process Weapon Auto-Attack (Melee / Hunter Auto Shot)
@@ -22775,12 +22876,14 @@
                 if (curMana + u.mana > maxMana) continue;
                 curMana += u.mana;
                 cdUntil[u.key] = t + u.cd;
+                hold(u.key, u.name);
                 if (u.stats) itemBuffs[u.key] = { until: t + u.dur, stats: u.stats }; // Mindtap Talisman's lost Intellect
                 recordAction(u.name, 'Arcane', u.icon, 0, true, false, false, false);
                 continue;
               }
               if (t < (cdUntil.itemUse || 0)) continue;
               cdUntil[u.key] = t + u.cd;
+              hold(u.key, u.name);
               if (u.dmg || u.tick) {
                 if (!u.pet && Math.random() < spellMissChance) { recordAction(u.name, u.school, u.icon, 0, true, false, false, true); continue; }
                 if (u.tick) itemDot(u);
@@ -22828,6 +22931,7 @@
               } else if (lifeTap && health - lifeTapHealth > lifeTapFloor && ((curMana < maxMana * 0.35 && left > 60) || (curMana < dearestSpell && left > 4))) {
                 if (lifeTapFloor > 0) health -= lifeTapHealth;
                 curMana = Math.min(maxMana, curMana + lifeTapMana);
+                if (pet && pet.mana) petMana = Math.min(pet.mana, petMana + lifeTapMana * tv('demonicEnergies', 1) / 100);
                 nextGcdTime = t + 1.5;
                 recordAction(`Life Tap (Rank ${lifeTap.rank})`, 'Shadow', 'spell_shadow_burningspirit', 0, true, false, false, false);
                 actionCast = true;
@@ -22851,6 +22955,7 @@
                 st.sweeping = 5;
               }
               cdUntil[name] = name === 'combustion' ? Infinity : t + TAL[name].cd + (talentBonus[name] || 0);
+              hold(name, label);
               if (TAL[name].dur) buffUntil[name] = t + TAL[name].dur;
               if (name === 'combustion') { st.combustionStacks = 1; st.combustionCrits = 0; }
               else if (name === 'presenceOfMind' || name === 'naturesSwiftness') st.instant = true;
@@ -22883,6 +22988,7 @@
 
               // Check cooldown
               if (t < (cdUntil[sid] || 0)) continue;
+              if ((sid === 17877 || sid === 17924) && shards < 1) continue;
               const isShock = (sid === 8045 || sid === 8052 || sid === 8056);
               if (isShock && t < shockCdUntil) continue;
 
@@ -23164,6 +23270,9 @@
                 + (sid === 1326079 ? maxMana * 0.05 : 0); // Arcane Wrath: 5% of maximum mana
               const armorMult = 1.0 - curArmorDR;
               if (sInfo.cd > 0) cdUntil[sid] = t + castTime / castHaste + sInfo.cd; // A cooldown starts as the cast completes
+              if (timesFor[sInfo.baseName]) hold(sid, sInfo.baseName);
+              if (sid === 17877 || sid === 17924) shards -= 1;
+              if (sid === 17877 && Math.random() < tv('shadowAndFlame', 1) / 100) shards += 1;
               const startDot = (tickDmg, dur = rData.dur) => {
                 activeDots[sid] = {
                   until: t + sInfo.duration(dur) + 0.001, nextTick: t + rData.tickEvery, interval: rData.tickEvery, tickDmg: tickDmg * sInfo.dotMult * (PIERCING_TICK_IDS.has(sid) ? pierceMult : 1),
@@ -24266,6 +24375,8 @@
         tank: tankSummary,
         fight_duration: duration,
         iterations: iterations,
+        cooldowns: cooldownNames,
+        helpers: charClass === 'hunter' ? { pet: hasPet ? (PET_FAMILIES[own.pet] || PET_FAMILIES.Cat).name : null } : charClass === 'warlock' ? { pet: demon, sacrificed } : null,
         character_level: level,
         actions: actionsList,
         metrics: {
@@ -24590,6 +24701,8 @@
         movement_yards: wsEncCfg.movement_yards || 5,
         in_front_of_target: Boolean(wsEncCfg.in_front_of_target),
         input_delay_ms: wsEncCfg.input_delay_ms || 0,
+        class_options: classOptions[activeCharacterClass] || {},
+        cooldown_times: cooldownTimes[activeCharacterClass] || {},
         debuffs: wsEncCfg.debuffs || {},
         party_buffs: wsEncCfg.party_buffs || {},
         misc_consumables: wsEncCfg.misc_consumables || {},
@@ -24816,6 +24929,8 @@
 
       const t0 = performance.now();
       const simData = await simulateCombatInBrowser(reqBody, catalog, enchantsCatalog, buffsCatalog, onProgress);
+      renderCooldownTimes(simData.cooldowns);
+      renderClassNote(simData.helpers);
       simData._clientTimeMs = Math.max(1, Math.round(performance.now() - t0));
 
       try {
@@ -26991,7 +27106,8 @@
         duration: document.getElementById('cfg-duration')?.value || '30',
         iterations: document.getElementById('cfg-iterations')?.value || '200',
         imbue: (typeof currentImbue !== 'undefined') ? currentImbue : 'FlametongueWeapon',
-        buffs: JSON.parse(JSON.stringify(activeBuffs || {}))
+        buffs: JSON.parse(JSON.stringify(activeBuffs || {})),
+        class_options: JSON.parse(JSON.stringify({ options: classOptions, times: cooldownTimes }))
       });
       wsSetSavedSettingsProfiles(list);
       if (inp) inp.value = '';
@@ -27007,6 +27123,11 @@
       if (iEl && entry.iterations) iEl.value = entry.iterations;
       if (entry.imbue && typeof setImbue === 'function') setImbue(entry.imbue);
       activeBuffs = JSON.parse(JSON.stringify(entry.buffs || {}));
+      if (entry.class_options) {
+        ({ options: classOptions = {}, times: cooldownTimes = {} } = JSON.parse(JSON.stringify(entry.class_options)));
+        renderClassOptions();
+        saveClassOptions();
+      }
       updateSimCfgSummaryLabel();
       wsSyncSettingsControls();
       renderBuffsView();
@@ -29357,6 +29478,93 @@
     }
     function showTankSettings() {
       document.getElementById('ws-tank-settings').style.display = getActiveCharacterRoleMode() === 'tank' && document.getElementById('ws-other-tank-role').value !== 'off_tank' ? '' : 'none';
+    }
+    // --- CLASS OPTIONS: kept per class in this browser ---
+    const CLASS_OPTIONS = {
+      hunter: [
+        { key: 'pet', label: 'Pet', options: () => [['', 'Cat (default)'], ...Object.entries(PET_FAMILIES).filter(([k]) => k !== 'Cat').map(([k, f]) => [k, f.name]), ['none', 'No pet']] },
+        { key: 'pet_uptime', label: 'Pet Uptime (%)', title: 'The pet stops fighting after this part of the fight.', max: 100, hint: '100' }
+      ],
+      warlock: [
+        { key: 'demon', label: 'Demon', title: 'Automatic follows your talents.', options: () => [['', 'Automatic'], ['imp', 'Imp'], ['voidwalker', 'Voidwalker'], ['succubus', 'Succubus'], ['felhunter', 'Felhunter'], ['none', 'No demon']] },
+        { key: 'sacrificed', label: 'Sacrificed Demon', title: 'Needs the Demonic Sacrifice talent. Another demon can only stay out with Demonic Pact.', options: () => [['', 'Automatic'], ['imp', 'Imp (Shadow damage)'], ['succubus', 'Succubus (Fire damage)'], ['voidwalker', 'Voidwalker (mana)'], ['felhunter', 'Felhunter (health)'], ['none', 'None']] },
+        { key: 'shards', label: 'Soul Shards', title: 'Shadowburn and Soul Fire use one each.', max: 32, hint: '32' }
+      ],
+      warrior: [
+        { key: 'shout', label: 'Your Battle Shout', title: 'A Battle Shout ticked under the buffs replaces yours. Rank 7 needs level 60.', options: () => [['', 'Trained rank'], ['book', 'Rank 7 (book)'], ['none', 'Not used']] },
+        { key: 'rage', label: 'Rage at the Pull', max: 100, hint: '20' }
+      ],
+      mage: [{ key: 'armor', label: 'Armor Spell', options: () => [['', 'Mage Armor'], ['none', 'Frost, Ice or none']] }],
+      druid: [{ key: 'rage', label: 'Bear: Rage at the Pull', max: 100, hint: '20' }]
+    };
+    let classOptions = {}, cooldownTimes = {}, cooldownsShown = [];
+    try { ({ options: classOptions = {}, times: cooldownTimes = {} } = JSON.parse(localStorage.getItem('ws_class_options_v1') || '{}')); } catch {}
+    function saveClassOptions() {
+      try { localStorage.setItem('ws_class_options_v1', JSON.stringify({ options: classOptions, times: cooldownTimes })); } catch {}
+      onSettingChanged();
+    }
+    function setClassOption(key, value) {
+      const own = classOptions[activeCharacterClass] = { ...classOptions[activeCharacterClass] };
+      if (value === '') delete own[key]; else own[key] = value;
+      saveClassOptions();
+    }
+    function setCooldownTimes(name, text) {
+      const own = cooldownTimes[activeCharacterClass] = { ...cooldownTimes[activeCharacterClass] };
+      const times = String(text).split(/[\s,;]+/).filter(Boolean).map(Number).filter(n => n >= 0).sort((a, b) => a - b);
+      if (times.length) own[name] = times; else delete own[name];
+      saveClassOptions();
+      renderCooldownTimes();
+    }
+    function classField(label, control, title) {
+      const box = document.createElement('div'), tag = document.createElement('label');
+      box.className = 'ws-form-field';
+      tag.textContent = label;
+      tag.title = title || '';
+      tag.htmlFor = control.id;
+      box.append(tag, control);
+      return box;
+    }
+    function renderClassOptions() {
+      const own = classOptions[activeCharacterClass] || {};
+      document.getElementById('ws-class-options').replaceChildren(...(CLASS_OPTIONS[activeCharacterClass] || []).map(o => {
+        const control = document.createElement(o.options ? 'select' : 'input');
+        control.id = 'ws-class-' + o.key;
+        if (o.options) for (const [value, name] of o.options()) control.add(new Option(name, value));
+        else Object.assign(control, { type: 'number', min: 0, max: o.max, placeholder: o.hint, className: 'ws-save-input' });
+        control.value = own[o.key] ?? '';
+        control.onchange = () => {
+          if (!o.options && control.value !== '') control.value = Math.max(0, Math.min(o.max, Math.round(Number(control.value))));
+          setClassOption(o.key, o.options || control.value === '' ? control.value : Number(control.value));
+        };
+        return classField(o.label, control, o.title);
+      }));
+      renderCooldownTimes();
+    }
+    // Who fought beside you in the last simulation: talents can rule out what you chose
+    function renderClassNote(helpers) {
+      const cap = (name) => name[0].toUpperCase() + name.slice(1);
+      document.getElementById('ws-class-note').textContent = !helpers ? ''
+        : helpers.pet ? `In the fight: ${cap(helpers.pet)}${helpers.sacrificed ? ` (${cap(helpers.sacrificed)} sacrificed)` : ''}`
+        : helpers.sacrificed ? `In the fight: no demon (${cap(helpers.sacrificed)} sacrificed)`
+        : activeCharacterClass === 'hunter' && (classOptions.hunter || {}).pet !== 'none' ? 'In the fight: no pet. You need level 10, and Lone Wolf rules a pet out.' : 'In the fight: nobody but you';
+    }
+    // One field for each cooldown the last simulated fight had, and for those that already have times
+    function renderCooldownTimes(names) {
+      if (names) cooldownsShown = names;
+      const own = cooldownTimes[activeCharacterClass] || {}, host = document.getElementById('ws-cooldown-times');
+      if (host.contains(document.activeElement) && names) return;
+      const all = [...new Set([...cooldownsShown, ...Object.keys(own)])];
+      const head = document.createElement('label'), grid = document.createElement('div');
+      head.textContent = 'Cooldown Times (seconds)';
+      head.title = 'The first use waits for the first time, the second use for the second, and so on. After the last time it is used as soon as it is ready. Empty: always as soon as it is ready.';
+      grid.className = 'ws-tank-grid';
+      grid.append(...all.map((name, n) => {
+        const control = Object.assign(document.createElement('input'), { type: 'text', id: 'ws-cd-' + n, className: 'ws-save-input', placeholder: 'e.g. 10, 130', value: (own[name] || []).join(', ') });
+        control.onchange = () => setCooldownTimes(name, control.value);
+        return classField(name, control);
+      }));
+      host.replaceChildren(...(all.length ? [head, grid] : []));
+      document.getElementById('ws-class-block').style.display = all.length || CLASS_OPTIONS[activeCharacterClass] ? '' : 'none';
     }
     function wsAddEnemy() {
       wsEnemies.push({ ...WS_ENEMY });

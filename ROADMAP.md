@@ -135,8 +135,10 @@ Compared on 26 December 2026 with wowsims `9cb908d`. In order of how much they c
   wowsims) and parry haste.
 - [x] Destruction Warlock: item swaps are 1.8% off wowsims on average over five fight lengths (1.1% at exactly 180 s). The reference gear itself
   loses a cast in wowsims at 150 and 210 s, which lifts every swap there by the same 2 to 4%. The order of the items is not affected.
-- [ ] Retribution loses 11% of its DPS in wowsims when it moves 14 yards every 10 seconds and almost nothing here: find out why.
-- [ ] Class settings: hunter pet family and pet uptime, warlock soul shards, warrior starting rage and shout choice, cooldown timings chosen by hand.
+- [x] Class settings (Settings, Class Options): 19 hunter pet families with their own damage and abilities, pet uptime, the warlock's demon,
+  sacrifice and Soul Shards, the warrior's Battle Shout and starting rage, mage armor, and times for each cooldown. Every choice changes DPS as in
+  wowsims within 4 points. Found on the way: Shadowburn cost no mana here, an Imp got no mana from Life Tap (Demonic Energies), and Soul Fire
+  was missing. Not here: pet abilities that change no damage, and Swipe and the like are only used with several enemies up (EV-0187).
 - [ ] Missing buffs and debuffs: resistance auras and totems, Furious Howl, Insect Swarm, Scorpid Sting, Curse of Weakness, Atiesh, Stoneskin,
   Concentration Aura, Blessing of Salvation, more than one Innervate or Power Infusion. First check each against `buffs_data.json`.
 - [ ] Batch simulation: every combination of chosen items simulated instead of scored, gain per boss drop, CSV.

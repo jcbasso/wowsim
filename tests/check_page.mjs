@@ -297,6 +297,19 @@ const features = [
     const q = await visit({ width: 390, height: 844, mobile: true }); await tab(q, 'rotation'); await sleep(500); must(await q.run(`Math.max(...[...document.querySelectorAll('.ws-apl-card-tools button')].map(b => b.getBoundingClientRect().right)) <= document.documentElement.clientWidth - 8`), 'on a phone the buttons of a rotation card stick out');
     must(await p.run(`[...document.querySelectorAll('select[aria-label="Condition"]')].some(s => s.selectedOptions[0].textContent === 'Auto Shot Since Last Swing')`), 'the condition has no name');
   }],
+  ['class options: a hunter chooses a pet and cooldown times, and they are kept', async () => {
+    const p = await visit({}); await choose(p, 'cfg-active-class', 'hunter'); await settle(p); await choose(p, 'cfg-level', 60); await settle(p); await p.run('runSimulation()'); await settle(p); must(/Lone Wolf/.test(await text(p, '#ws-class-note')), 'the page does not say why the pet is missing'); await p.run(`selectCharacterSpec('beast_mastery', true)`); await settle(p); await tab(p, 'buffs'); await sleep(300);
+    const petDps = () => p.run(`latestSimData.actions.filter(a => a.name.startsWith('Pet')).reduce((n, a) => n + a.dps, 0)`);
+    must(await p.run(`document.getElementById('ws-class-pet').options.length`) >= 20, 'the pet families are not listed');
+    await p.run('runSimulation()'); await settle(p); must(await petDps() > 0, 'the hunter has no pet');
+    const field = await p.run(`document.querySelector('#ws-cooldown-times input')?.id`); must(field, 'no cooldown to choose the times of');
+    await choose(p, field, '20, 5'); await settle(p); must(await p.run(`document.getElementById('${field}').value`) === '5, 20', 'the times are not kept in order');
+    await choose(p, 'ws-class-pet', 'none'); await settle(p); await p.run('runSimulation()'); await settle(p); must(await petDps() === 0, 'the pet still fights');
+    must(await p.run(`(() => { const r = buildSimRequest(); return r.class_options.pet === 'none' && Object.values(r.cooldown_times)[0].join() === '5,20' && JSON.parse(localStorage.getItem('ws_class_options_v1')).options.hunter.pet === 'none'; })()`), 'the choices are not kept');
+    await choose(p, 'cfg-active-class', 'warlock'); await settle(p); must(await p.run(`Boolean(document.getElementById('ws-class-demon')) && !document.getElementById('ws-class-pet')`), 'a warlock does not see its own options');
+    must(await p.run(`!Object.keys(buildSimRequest().class_options).length`), 'the hunter choices are used for a warlock');
+    const q = await visit({ width: 390, height: 844, mobile: true }); await tab(q, 'buffs'); await sleep(300); must(await q.run(`(() => { const b = document.getElementById('ws-class-block'); return b.scrollWidth <= b.clientWidth + 1; })()`), 'the options stick out on a phone');
+  }],
   ['upgrade roadmap lists upgrades by level and by slot', async () => {
     const p = main; await choose(p, 'cfg-level', 30); await settle(p); await tab(p, 'gear'); await p.click('#btn-gear-subview-roadmap'); await sleep(300);
     const size = () => p.run(`document.getElementById('roadmap-list-body').innerText.length`);

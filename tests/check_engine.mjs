@@ -680,6 +680,38 @@ if (!isMainThread) {
       if (!(Math.abs(idle / one - 1) < 0.05)) problems.push('enemies that attack somebody else hurt the tank'); if (!(strong > weak * 2.5)) problems.push(`a boss that hits three times as hard: ${weak} to ${strong} damage per second`);
       none(problems, 'tanks');
     }],
+    ['class options: each pet family, demon, sacrifice, shard, shout, rage and armor choice changes DPS as in wowsims, and cooldowns wait for the times you set', async () => {
+      const { items, cases } = json('tests/upstream_level60.json'), lab = loadEngine(items), problems = [], best = {};
+      const go = async (who, class_options, extra = {}) => {
+        const c = cases.find(x => x.name === who), pool = lab.generateCandidateRotationsForLevel(c.characterClass, c.spec, 60);
+        const one = (k, iterations) => lab.simulate({ ...base, characterClass: c.characterClass, characterRace: c.race, spec: c.spec, level: 60, talents: c.talents, gear: c.gear, enchants: c.enchants, buffs: {}, misc_consumables: {}, imbue: 'None', duration: 180, seed: 7, target_level_offset: 3, fastMode: true, iterations, custom_rotation: pool[k], rotation_preset: k, class_options, ...extra });
+        if (!best[who]) { let top = 0; for (const k in pool) { const d = (await one(k, 40)).dps.avg; if (d > top) { top = d; best[who] = k; } } }
+        return one(best[who], 200);
+      };
+      // DPS of each choice in wowsims (commit 9cb908d), 2,000 fights. The first one of each is what the others are compared with
+      const ref = {
+        'Beast Mastery Hunter': [[{ pet: 'Cat' }, 386.6], [{ pet: 'none' }, 247.2], [{ pet: 'Cat', pet_uptime: 50 }, 320.9], [{ pet: 'CoreHound' }, 397.3], [{ pet: 'WindSerpent' }, 389.4], [{ pet: 'CarrionBird' }, 373.3], [{ pet: 'Crab' }, 366.9], [{ pet: 'Scorpid' }, 365.8], [{ pet: 'Tallstrider' }, 363.1], [{ pet: 'Spider' }, 357.2], [{ pet: 'Wolf' }, 353.8], [{ pet: 'Fox' }, 350.4], [{ pet: 'Turtle' }, 337.6]],
+        'Affliction Warlock': [[{}, 718.0], [{ demon: 'none', sacrificed: 'none' }, 624.4], [{ demon: 'imp', sacrificed: 'none' }, 646.7], [{ demon: 'voidwalker', sacrificed: 'none' }, 636.3], [{ demon: 'felhunter', sacrificed: 'none' }, 651.0], [{ demon: 'none', sacrificed: 'voidwalker' }, 657.2]],
+        'Demonology Warlock': [[{}, 703.2], [{ demon: 'imp', sacrificed: 'none' }, 623.1], [{ demon: 'succubus', sacrificed: 'none' }, 637.4]],
+        'Destruction Warlock': [[{}, 665.9], [{ demon: 'none' }, 627.4], [{ demon: 'voidwalker' }, 638.8], [{ shards: 0 }, 606.8], [{ shards: 5 }, 665.9]],
+        'Fury Warrior': [[{ rage: 0 }, 243.3], [{ rage: 100 }, 248.1]],
+        'Frost Mage': [[{}, 407.3], [{ armor: 'none' }, 360.5]]
+      };
+      for (const who in ref) {
+        let mine0, theirs0;
+        for (const [o, theirs] of ref[who]) {
+          const mine = (await go(who, o)).dps.avg; mine0 ??= mine; theirs0 ??= theirs;
+          if (!(Math.abs(mine / mine0 - theirs / theirs0) <= 0.04)) problems.push(`${who} ${JSON.stringify(o)}: ${(100 * mine / mine0).toFixed(1)}% of the first choice, ${(100 * theirs / theirs0).toFixed(1)}% in wowsims`);
+        }
+      }
+      const shout = [], casts = async (times) => (await go('Beast Mastery Hunter', {}, times ? { cooldown_times: { 'Bestial Wrath': times } } : {}));
+      for (const o of ['none', undefined, 'book']) shout.push((await go('Fury Warrior', o ? { shout: o } : {})).dps.avg);
+      if (!(shout[0] < shout[1] && shout[1] < shout[2])) problems.push(`Battle Shout none, trainer, book: ${shout}`);
+      const wrath = (r) => r.actions.find(a => a.name === 'Bestial Wrath')?.casts_per_sim || 0, free = await casts(), late = await casts([170]), never = await casts([500]);
+      if (!(wrath(free) >= 1.5 && wrath(late) === 1 && wrath(never) === 0)) problems.push(`Bestial Wrath used ${wrath(free)}, ${wrath(late)} and ${wrath(never)} times`);
+      if (!(free.cooldowns || []).includes('Bestial Wrath')) problems.push('the cooldowns are not listed');
+      none(problems, 'class options');
+    }],
     ['every combat stat and an off-hand weapon raise DPS', async () => {
       // Made-up trinkets with a lot of one stat, so that a stat the simulator ignores stands out. Two are worn, against a
       // boss 3 levels higher. Percentages stay within what real items have: the simulator reads crit and hit from 5 up as ratings.

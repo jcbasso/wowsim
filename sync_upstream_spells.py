@@ -40,8 +40,8 @@ def load_upstream(root):
                 kind=kind[1] if kind else '', aura=aura[1] if aura else '', bp=num(line, 'BasePoints'),
                 ppl=num(line, 'PPL'), frm=int(num(line, 'BaseLevel')), to=int(num(line, 'MaxLevel')),
                 var=num(line, 'Variance'), sp=num(line, 'SPCoef'), ap=num(line, 'APCoef'),
-                every=num(line, 'PeriodMs') / 1000, cp=num(line, 'PointsPerResource'), amp=num(line, 'ChainAmp')))
-        powers = re.search(r'Powers: \[\]Power\{(.*)\}\}', body)
+                every=num(line, 'PeriodMs') / 1000, cp=num(line, 'PointsPerResource'), amp=num(line, 'ChainAmp'), chain=int(num(line, 'ChainTargets'))))
+        powers = re.search(r'Powers:\s+\[\]Power\{(.*)\}\}', body)
         powers = powers[1] if powers else ''
         attr8 = re.search(r'Attr: \[17\]uint32\{[^}]*\b8: (0x[0-9a-f]+)', head)
         attr2 = re.search(r'Attr: \[17\]uint32\{[^}]*\b2: (0x[0-9a-f]+)', head)
@@ -51,7 +51,7 @@ def load_upstream(root):
             cd=max(num(head, 'CooldownMs'), num(head, 'CategoryCooldownMs')) / 1000,
             power=int(num(powers, 'Type')), cost=num(powers, 'Cost'), pct=num(powers, 'CostPct'),
             threat=num(head, 'FlatThreat'), school=int(num(head, 'School')), chance=num(head, 'ProcChance'), icd=num(head, 'ICDMs') / 1000,
-            flags=int((re.search(r'ProcFlags: \[2\]uint32\{0: (0x[0-9a-f]+)', head) or ['', '0'])[1], 16), name=m[2],
+            most=int(num(head, 'MaxTargets')), flags=int((re.search(r'ProcFlags: \[2\]uint32\{0: (0x[0-9a-f]+)', head) or ['', '0'])[1], 16), name=m[2],
             tick_crit=bool(attr8 and int(attr8[1], 16) & 0x200), cant_crit=bool(attr2 and int(attr2[1], 16) & 0x20000000), effects=effects,
             refs=[int(x) for x in (re.search(r'RefIDs: \[\]int32\{([^}]*)\}', head) or ['', ''])[1].split(',') if x.strip()])
     # Ranks that only a book teaches. The books are not in the game yet, and upstream's rotations do without them
@@ -99,7 +99,7 @@ MAP = {
     'warlock': '''shadow_bolt ShadowBolt direct|corruption Corruption dot|curse_of_agony BaneOfAgony dot
         immolate Immolate both|shadowburn Shadowburn direct|siphon_life SiphonLife dot|conflagrate Conflagrate direct
         incinerate Incinerate direct|bane_of_doom BaneOfDoom dot|wrack Wrack dot
-        searing_pain SearingPain direct|curse_of_the_elements CurseOfTheElements taken
+        searing_pain SearingPain direct|soul_fire SoulFire direct|curse_of_the_elements CurseOfTheElements taken
         rain_of_fire RainOfFire ground|hellfire Hellfire ground''',
     'priest': '''shadow_word_pain ShadowWordPain dot|mind_blast MindBlast direct|mind_flay MindFlay dot
         devouring_plague DevouringPlague dot|smite Smite direct|shadow_word_death ShadowWordDeath direct
@@ -619,11 +619,49 @@ def talent_ranks(spells, ladders):
     rap = lambda s: dict(rap=r4(find(s, 'MOD_RANGED_ATTACK_POWER')['bp']))
     return dict(
         aspectOfTheHawk=rows('hunter.AspectOfTheHawk', rap), trueshotAura=rows('hunter.TrueshotAura', rap),
-        petClaw=rows('hunter.ClawTriggered', hit), petBite=rows('hunter.BiteTriggered', hit),
         firebolt=rows('warlock.Firebolt', hit), lashOfPain=rows('warlock.LashOfPain', hit),
         instantPoison=rows('rogue.InstantPoison', hit),
+        battleShoutBook=(lambda e: dict(ap=r4(e['bp'])))(find(spells[25289], 'MOD_ATTACK_POWER')), # rank 7, from a book
         battleShout=[r for r in rows('warrior.BattleShout', lambda s: dict(ap=r4(find(s, 'MOD_ATTACK_POWER')['bp']), grow=r4(find(s, 'MOD_ATTACK_POWER')['ppl'])))],
         iceBarrier=rows('mage.IceBarrier', lambda s: dict(mana=r4(s['cost']), manaPct=r4(s['pct']))))
+
+
+def pet_families(root, spells, ladders):
+    """What each hunter pet family adds to its damage, and the abilities it uses. The ones left out change no damage."""
+    src = open(os.path.join(root, 'sim/hunter/pet_families_auto_gen.go'), encoding='utf8').read()
+    families, moves = {}, {}
+    for key, name, passive, abilities in re.findall(r'"(\w+)":\s+\{Name: "([^"]+)", Passive: spelldata\.Ranked\((\d+)\), Abilities: \[\]spelldata\.Ladder\{([^}]*)\}', src):
+        damage = find(spells[int(passive)], 'MOD_DAMAGE_PERCENT_DONE')
+        families[key] = dict(name=name, dmgPct=r4(damage['bp']) if damage else 0, moves=[])
+        for ladder in re.findall(r'spellData\.(\w+)Triggered', abilities):
+            if ladder not in moves:
+                rows = []
+                for sp in sorted((spells[i] for i in ladders[f'hunter.{ladder}Triggered']), key=lambda x: x['lvl']):
+                    row = dict(minLvl=max(1, sp['lvl']), cost=r4(sp['cost']), cd=r4(sp['cd']))
+                    hit, tick, armor, ap, haste = find(sp, *HIT), find(sp, 'PERIODIC_DAMAGE'), find(sp, 'MOD_ARMOR_NO_MODS'), find(sp, 'MOD_ATTACK_POWER'), find(sp, 'MOD_MELEE_HASTE_3')
+                    if hit:
+                        add_direct(row, {**hit, 'sp': 0})
+                        if hit['chain'] > 1:
+                            row['targets'] = hit['chain']
+                    elif tick:
+                        row.update(tick=r4(tick['bp']), every=r4(tick['every']), dur=r4(sp['dur']))
+                    elif armor:
+                        row.update(armor=-r4(armor['bp']), dur=r4(sp['dur']))
+                    elif ladder == 'FuriousHowl':
+                        row.update(ap=r4(ap['bp']), dur=r4(sp['dur']))
+                        grow(row, ap, 'ap')
+                    elif haste:
+                        row.update(haste=r4(haste['bp']), dur=r4(sp['dur']))
+                    else: # Growl, Cower, Prowl, Dash, Dive, Charge, Shell Shield
+                        break
+                    if sp['most'] > 1: # held while only one enemy is up (EV-0187)
+                        row['many'] = 1
+                    rows.append(row)
+                school = {1: 'Physical', 4: 'Fire', 8: 'Nature'}[sp['school']]
+                moves[ladder] = dict(name=sp['name'], school=school, ranks=rows) if rows else None
+            if moves[ladder]:
+                families[key]['moves'].append(ladder)
+    return families, {k: v for k, v in moves.items() if v}
 
 
 def heal_effect(key, s, spells):
@@ -1103,6 +1141,10 @@ def main():
                                                for c, rows in heals(spells, ladders).items()) + '\n    };\n'
     data += '    const STANCE_THREAT = ' + json.dumps(stance_threat(root)) + ';\n'
     data += '    const TALENT_RANKS = {\n' + ',\n'.join(f'      {k}: ' + json.dumps(v) for k, v in talent_ranks(spells, ladders).items()) + '\n    };\n'
+    families, moves = pet_families(root, spells, ladders)
+    data += '    // Hunter pets. many = only used with several enemies up; targets = enemies it hits\n'
+    data += '    const PET_FAMILIES = {\n' + ',\n'.join(f'      {k}: ' + json.dumps(v) for k, v in families.items()) + '\n    };\n'
+    data += '    const PET_MOVES = {\n' + ',\n'.join(f'      {k}: ' + json.dumps(v) for k, v in moves.items()) + '\n    };\n'
     data += '    // Per talent: at = [tree, index]; v = value of each effect at rank 1, 2, 3...; mods = [field, values, abilities];\n'
     data += '    // auras = [stat, misc, values]; equip = [item class, subclass mask, slot mask] it needs; cd / dur = activated ability\n'
     data += '    const TALENT_EFFECTS = {\n' + ',\n'.join(
