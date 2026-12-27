@@ -6,6 +6,11 @@ import { loadEngine } from './engine.mjs';
 import { runChecks, must, none } from './report.mjs';
 
 const read = (name) => fs.readFileSync(new URL('../' + name, import.meta.url), 'utf8');
+// The Fire Mage rotation of wowsims, step by step. Ours drops to cheaper Fireballs instead of running dry, so extra mana or lost time is worth less in it
+const wowsimsFire = (race) => {
+  const when = (metric, cmp, val) => ({ op: 'all', clauses: [{ op: 'compare', metric, cmp, val, spellId: 2136 }] }), fireball = race.endsWith('skyborne') ? 3 / 1.02 : 3;
+  return [[10199, 'on_cd'], [2136, '', when('cooldown', '<=', 0.2)], [2948, 'stack_lt_5'], [400574, 'buff_not_active'], [5143, 'on_proc'], [10151, '', when('cooldown', '>=', fireball)], [2948, '', when('time_passed', '>=', 0)]].map(([spellId, condition, condTree]) => ({ spellId, condition, condTree, enabled: true }));
+};
 const json = (name) => JSON.parse(read(name));
 const LEVELS = [1, 10, 20, 30, 40, 50, 60];
 const FULL_TREES = Array(3).fill('5'.repeat(24)).join('-');
@@ -363,10 +368,12 @@ if (!isMainThread) {
       const rows = [['Fury Warrior', 'undead', 'orc', 'none', 2.9], ['Fury Warrior', 'windshaper_skyborne', 'orc', 'elemental', 5.5], ['Fury Warrior', 'troll', 'orc', 'beast', 5.4], ['Fury Warrior', 'high_order_skyborne', 'human', 'none', -0.6],
         ['Fire Mage', 'gnome', 'human', 'none', 0.6], ['Fire Mage', 'high_order_skyborne', 'human', 'none', 7.5], ['Combat Rogue', 'undead', 'human', 'none', 2.4]];
       const memo = {}, dps = (name, race, mob_type) => (memo[name + race + mob_type] ||= (async () => {
-        const c = cases.find(x => x.name === name), pool = e.generateCandidateRotationsForLevel(c.characterClass, c.spec, 60), run = async (custom_rotation, iterations) => (await e.simulate({ characterClass: c.characterClass, characterRace: race, spec: c.spec, level: 60, talents: c.talents, gear: c.gear, enchants: c.enchants, no_poison: true, buffs: {}, misc_consumables: {}, mob_type, duration: 180, iterations, seed: 7, target_level_offset: 3, custom_rotation, fastMode: true })).dps.avg;
+        const c = cases.find(x => x.name === name), pool = e.generateCandidateRotationsForLevel(c.characterClass, c.spec, 60), run = async (custom_rotation, iterations) => (await e.simulate({ characterClass: c.characterClass, characterRace: race, spec: c.spec, level: 60, talents: c.talents, gear: c.gear, enchants: c.enchants, no_poison: true, buffs: name === 'Fire Mage' ? { buff_intellect: 1 } : {}, misc_consumables: {}, mob_type, duration: 180, iterations, seed: 7, target_level_offset: 3, custom_rotation, fastMode: true })).dps.avg;
+        if (name === 'Fire Mage') return run(wowsimsFire(race), 1500);
         const tried = await Promise.all(Object.values(pool).map(async rot => [await run(rot, 60), rot])); return run(tried.sort((a, b) => b[0] - a[0])[0][1], 500);
       })());
       for (const [name, race, other, mob, want] of rows) { const got = (await dps(name, race, mob) / await dps(name, other, mob) - 1) * 100; if (!(Math.abs(got - want) < 1.7)) problems.push(`${name}, ${race} against ${other}, enemy ${mob}: ${got.toFixed(1)}%, wowsims ${want}%`); }
+      const fire = await dps('Fire Mage', 'human', 'none'); if (!(Math.abs(fire / 485 - 1) < 0.03)) problems.push(`Fire Mage with the rotation of wowsims: ${fire} DPS, 485 there`);
       const [typeless, plain] = [await dps('Fury Warrior', 'orc', undefined), await dps('Fury Warrior', 'orc', 'none')]; if (Math.abs(typeless / plain - 1) > 0.001) problems.push(`an enemy without a type changes DPS: ${typeless}, ${plain}`);
       none(problems, 'races');
     }],
@@ -534,8 +541,8 @@ if (!isMainThread) {
     ['walking: reach, the dead zone, Charge, pets that run in, and the cost of ten seconds away as in wowsims', async () => {
       const { items, cases } = json('tests/upstream_level60.json'), e = loadEngine(items), best = json('tests/expected_gear.json'), notes = [];
       const go = async (name, extra = {}, first = []) => {
-        const c = cases.find(x => x.name === name), steps = e.generateCandidateRotationsForLevel(c.characterClass, c.spec, 60)[best[name].rotation];
-        const r = await e.simulate({ ...base, characterClass: c.characterClass, characterRace: c.race, spec: c.spec, level: 60, talents: c.talents, gear: c.gear, enchants: c.enchants, no_poison: true, duration: 180, iterations: 300, fastMode: false, seed: 7, target_level_offset: 3, custom_rotation: [...first, ...steps], rotation_preset: 'x', ...extra });
+        const c = cases.find(x => x.name === name), steps = name === 'Fire Mage' ? wowsimsFire(c.race) : e.generateCandidateRotationsForLevel(c.characterClass, c.spec, 60)[best[name].rotation];
+        const r = await e.simulate({ ...base, buffs: name === 'Fire Mage' ? { buff_intellect: 1 } : {}, characterClass: c.characterClass, characterRace: c.race, spec: c.spec, level: 60, talents: c.talents, gear: c.gear, enchants: c.enchants, no_poison: true, duration: 180, iterations: 300, fastMode: false, seed: 7, target_level_offset: 3, custom_rotation: [...first, ...steps], rotation_preset: 'x', ...extra });
         return { dps: r.dps.avg, ...r.single_iter_trace.movement };
       };
       const cond = (metric, cmp, val) => ({ op: 'compare', metric, cmp, val }), move = (yards, ...clauses) => ({ actionType: 'move', enabled: true, yards, condTree: { op: 'all', clauses } });
