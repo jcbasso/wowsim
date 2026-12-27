@@ -21,7 +21,7 @@ if (!isMainThread) {
     if (index === null) return parentPort.close();
     const c = cases[index], pool = engine.generateCandidateRotationsForLevel(c.characterClass, c.spec, c.level);
     const fight = async (rotation, iterations, duration, gear = c.gear) => (await engine.simulate({
-      characterClass: c.characterClass, characterRace: c.race, spec: c.spec, level: c.level, talents: c.talents, gear, enchants: {}, no_poison: true, buffs: {}, debuffs: {}, misc_consumables: {},
+      characterClass: c.characterClass, characterRace: c.race, spec: c.spec, level: c.level, talents: c.talents, gear, enchants: {}, no_poison: true, buffs: c.characterClass === 'mage' ? { buff_intellect: 1 } : {}, debuffs: {}, misc_consumables: {},
       imbue: c.spec === 'enhancement' ? (c.level >= 30 ? 'WindfuryWeapon' : 'FlametongueWeapon') : 'None', duration, iterations, seed: 7, target_level_offset: 0,
       custom_rotation: pool[rotation], rotation_preset: rotation, fastMode: true })).dps;
     let name, top = -1;

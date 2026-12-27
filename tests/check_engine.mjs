@@ -769,6 +769,40 @@ if (!isMainThread) {
       if ((await go([], c.gear)).actions.some(a => a.name === 'Bulwark of Lost Seasons')) problems.push('another shield does it too');
       none(problems, 'seasons');
     }],
+    ['mages, warlocks, druids and hunters use their mana, procs and movement as wowsims does', async () => {
+      const { items, cases } = json('tests/upstream_level60.json'), problems = [], murloc = Object.values(json('catalog_full.json')).flat().find(i => i.id === 273840);
+      const lab = loadEngine([...items, { ...murloc, slot: 'trinket' }]), by = (name) => cases.find(x => x.name === name), want = (ok, text) => { if (!ok) problems.push(text); };
+      const go = (name, steps, extra = {}) => { const c = by(name); return lab.simulate({ ...base, characterClass: c.characterClass, characterRace: c.race, spec: c.spec, level: 60, talents: c.talents, gear: c.gear, enchants: c.enchants, duration: 180, iterations: 150, target_level_offset: 3, custom_rotation: typeof steps === 'string' ? lab.generateCandidateRotationsForLevel(c.characterClass, c.spec, 60)[steps] : steps.map(([spellId, condition]) => ({ spellId, condition, enabled: true })), ...extra }); };
+      const row = (r, name) => r.actions.find(a => a.name.startsWith(name)) || { casts_per_sim: 0, hits_per_sim: 0, crits_per_sim: 0, dps: 0 }, mage = by('Arcane Mage'), missiles = [[5143, 'continuous']];
+      const eye = await go('Arcane Mage', missiles, { gear: { ...mage.gear, trinket1: 273840 } }), am = row(eye, 'Arcane Missiles'), procs = row(eye, 'Cursed Murloc Eye').hits_per_sim;
+      want(procs > am.hits_per_sim * 0.7, `${am.hits_per_sim} missiles rolled ${procs} item procs`);
+      const crits = async (enchants) => { const a = row(await go('Arcane Mage', missiles, { enchants }), 'Arcane Missiles'); return 100 * a.crits_per_sim / a.hits_per_sim; };
+      const plain = await crits({}), revelation = await crits({ mainhand: 8217 });
+      want(revelation > plain + 3, `Revelation takes Arcane Missiles from ${plain.toFixed(1)}% to ${revelation.toFixed(1)}% crit`);
+      const bolt = async (talents) => { const a = row(await go('Arcane Mage', [[10181, 'continuous']], { talents, duration: 30, iterations: 600 }), 'Frostbolt'); return a.dps / a.hits_per_sim; };
+      const pierce = 100 * (await bolt('0002-0-0') / await bolt('0-0-0') - 1);
+      want(pierce > 1.5 && pierce < 5, `Arcane Subtlety adds ${pierce.toFixed(1)}% to Frostbolt`);
+      const blasts = row(await go('Arcane Mage', [[400574, 'buff_not_active'], [10181, 'continuous']], { duration: 90 }), 'Arcane Blast').casts_per_sim;
+      want(blasts >= 5 && blasts <= 6, `${blasts} Arcane Blasts in 90 s keep the 18 s charge up`);
+      const wraths = row(await go('Arcane Mage', 'arcane_save_mana'), 'Arcane Wrath').casts_per_sim;
+      want(wraths > 16.6, `${wraths} casts of Arcane Wrath: a spell nearly ready is not queued`);
+      const still = await go('Destruction Warlock', 'destro_incinerate'), walking = await go('Destruction Warlock', 'destro_incinerate', { movement_interval: 10, movement_yards: 14 });
+      want(walking.dps.avg > still.dps.avg * 0.97, `Destruction does ${walking.dps.avg} DPS on the move and ${still.dps.avg} standing: no Life Tap while walking`);
+      const alone = await go('Balance Druid', 'balance_starfire_weave', { iterations: 400 }), given = await go('Balance Druid', 'balance_starfire_weave', { iterations: 400, party_buffs: { innervate: 1 } });
+      want(given.dps.avg > alone.dps.avg * 1.10, `an Innervate takes Balance from ${alone.dps.avg} to ${given.dps.avg} DPS`);
+      const hunter = by('Beast Mastery Hunter').talents, index = (lab.TALENT_EFFECTS.hunter.summonHawk || {}).at, trees = hunter.split('-').map(t => t.split(''));
+      if (!index) problems.push('Summon Hawk is not simulated');
+      else {
+        while (trees[index[0]].length <= index[1]) trees[index[0]].push('0');
+        const withHawk = (rank) => { trees[index[0]][index[1]] = rank; return trees.map(t => t.join('')).join('-'); }, shots = [[1293527, 'on_cd'], [20900, 'on_cd']];
+        const yes = await go('Beast Mastery Hunter', shots, { talents: withHawk('1'), duration: 60 }), no = await go('Beast Mastery Hunter', shots, { talents: withHawk('0'), duration: 60 });
+        const casts = row(yes, 'Summon Hawk').casts_per_sim, bites = row(yes, 'Pet: Hawk').casts_per_sim;
+        want(casts > 7 && casts <= 11 && row(yes, 'Summon Hawk').dps > 0 && row(yes, 'Arcane Shot').casts_per_sim < 1, `${casts} hawks and ${row(yes, 'Arcane Shot').casts_per_sim} Arcane Shots in a minute share one cooldown`);
+        want(bites > 20 && row(yes, 'Pet: Hawk').dps > 0, `hawks strike ${bites} times a minute`);
+        want(!row(no, 'Summon Hawk').casts_per_sim, 'a hawk without the talent');
+      }
+      none(problems, 'spec rules');
+    }],
     ['every combat stat and an off-hand weapon raise DPS', async () => {
       // Made-up trinkets with a lot of one stat, so that a stat the simulator ignores stands out. Two are worn, against a
       // boss 3 levels higher. Percentages stay within what real items have: the simulator reads crit and hit from 5 up as ratings.

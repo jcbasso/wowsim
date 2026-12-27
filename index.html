@@ -8866,6 +8866,15 @@
           { rank: 1, minLvl: 30, id: 1317257, manaPct: 5.81, cd: 8, bonusDmg: 0, wpnPct: 1, normalized: true }
         ]
       },
+      summon_hawk: {
+        baseName: "Summon Hawk", icon: "ability_hunter_eagleeye", school: "Physical", minLvl: 25,
+        ranks: [
+          { rank: 1, minLvl: 25, id: 1293241, manaPct: 11, cd: 6, minD: 24, maxD: 24, ap: 0.04 },
+          { rank: 2, minLvl: 36, id: 1293525, manaPct: 11, cd: 6, minD: 35, maxD: 35, ap: 0.04 },
+          { rank: 3, minLvl: 48, id: 1293526, manaPct: 11, cd: 6, minD: 64, maxD: 64, ap: 0.04 },
+          { rank: 4, minLvl: 60, id: 1293527, manaPct: 11, cd: 6, minD: 81, maxD: 81, ap: 0.04 }
+        ]
+      },
       wing_clip: {
         baseName: "Wing Clip", icon: "ability_rogue_trip", school: "Physical", minLvl: 12,
         ranks: [
@@ -9838,7 +9847,7 @@
         improvedConcussiveShot: {"at": [1, 1], "v": [[4, 8, 12, 16, 20]]},
         lethalAttacks: {"at": [1, 2], "v": [[1, 2, 3, 4, 5]], "auras": [["crit", 0, [1, 2, 3, 4, 5]]]},
         improvedStings: {"at": [1, 3], "v": [[6, 13, 20], [-2000, -4000, -6000], [15000, 30000, 45000]], "mods": [["dotPct", [6, 13, 20], ["serpent_sting"]]]},
-        efficiency: {"at": [1, 4], "v": [[-3, -6, -9, -12, -15]], "mods": [["costPct", [-3, -6, -9, -12, -15], ["aimed_shot", "multi_shot", "arcane_shot", "serpent_sting", "sniper_shot", "volley", "raptor_strike", "mongoose_bite", "strider_kick", "wing_clip"]]]},
+        efficiency: {"at": [1, 4], "v": [[-3, -6, -9, -12, -15]], "mods": [["costPct", [-3, -6, -9, -12, -15], ["aimed_shot", "multi_shot", "arcane_shot", "serpent_sting", "sniper_shot", "volley", "raptor_strike", "mongoose_bite", "strider_kick", "wing_clip", "summon_hawk"]]]},
         carefulAim: {"at": [1, 5], "v": [[20, 40, 60, 80, 100], [20, 40, 60, 80, 100]], "auras": [["rapFromStat", 3, [20, 40, 60, 80, 100]], ["apFromStat", 3, [20, 40, 60, 80, 100]]]},
         rapidKilling: {"at": [1, 6], "v": [[-60000, -120000], [10, 20]], "mods": [["cdMs", [-60000, -120000], ["rapid_fire"]]]},
         improvedArcaneShot: {"at": [1, 7], "v": [[-300, -600, -900, -1200, -1500]], "mods": [["cdMs", [-300, -600, -900, -1200, -1500], ["arcane_shot"]]]},
@@ -10850,6 +10859,7 @@
       14271: 'mongoose_bite',
       1317257: 'strider_kick',
       14268: 'wing_clip',
+      1293527: 'summon_hawk',
       14305: 'immolation_trap',
       1299447: 'aspect_of_the_beast',
       // Ways to move
@@ -11091,7 +11101,7 @@
 
     // Abilities that only exist once their talent is taken
     const TALENT_ABILITIES = {
-      1310222: 'spearingStrike', 1310786: 'sniperShot', 12294: 'mortalStrike', 23881: 'bloodthirst', 23925: 'shieldSlam', 17364: 'stormstrike', 16511: 'hemorrhage', 13877: 'bladeFlurry', 13021: 'blastWave',
+      1310222: 'spearingStrike', 1310786: 'sniperShot', 1293527: 'summonHawk', 12294: 'mortalStrike', 23881: 'bloodthirst', 23925: 'shieldSlam', 17364: 'stormstrike', 16511: 'hemorrhage', 13877: 'bladeFlurry', 13021: 'blastWave',
       10199: 'pyroblast', 17877: 'shadowburn', 17962: 'conflagrate', 18265: 'siphonLife', 18807: 'mindFlay', 20925: 'holyShield', 20375: 'sealOfCommand',
       400574: 'arcaneBlast', 1326079: 'arcaneWrath', 1312002: 'iceLance', 412758: 'incinerate', 1316697: 'wrack', 5570: 'insectSwarm', 1328617: 'lacerate', 407995: 'primalBite', 1317257: 'striderKick', 16979: 'feralCharge', 414924: 'feralCharge'
     };
@@ -11487,6 +11497,9 @@
             { spellId: 2948, condition: "continuous", enabled: true }
           ];
 
+          // The same with Fire Blast ahead of everything but Pyroblast: more casts of it, for more mana
+          if (lvl >= 22) pool['fire_blast_first'] = [m1[0], m1[2], m1[1], ...pool['fire_blast_weave'].slice(3)];
+
           if (lvl >= 22) {
             pool['fire_scorch_filler'] = [
               { spellId: 10199, condition: "on_cd", enabled: true },
@@ -11534,6 +11547,7 @@
         if (lvl >= 4) h2.push({ spellId: 13555, condition: "dot_not_active", enabled: true });
         pool['hunter_aimed_multi_conserve'] = h2;
         if (lvl >= 40) pool['hunter_sniper'] = [h1[0], { spellId: 1310786, condition: "on_cd", enabled: true }, ...h1.slice(1)];
+        if (lvl >= 25) pool['hunter_hawk'] = [...h2.filter(s => s.spellId !== 20904 && s.spellId !== 2643), { spellId: 1293527, condition: "on_cd", enabled: true }, h1.find(s => s.spellId === 20904)]; // Beast Mastery's talent
         if (lvl >= 20) pool['hunter_no_multi'] = h1.filter(s => s.spellId !== 2643);
         return pool;
       }
@@ -11766,6 +11780,7 @@
         20904: { name: "Aimed Shot", icon: "inv_spear_07", school: "Physical", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "Cast on 6s Cooldown" }] },
         2643: { name: "Multi-Shot", icon: "ability_upgrademoonglaive", school: "Physical", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "Instant 10s Cooldown Shot" }] },
         20900: { name: "Arcane Shot", icon: "ability_impalingbolt", school: "Arcane", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "Instant Arcane Shot" }] },
+        1293527: { name: "Summon Hawk", icon: "ability_hunter_eagleeye", school: "Physical", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "A hawk for 18 sec, two at most. Shares Arcane Shot's cooldown" }] },
         13555: { name: "Serpent Sting", icon: "ability_hunter_quickshot", school: "Nature", defaultCondition: "dot_not_active", conditions: [{ id: "dot_not_active", label: "Maintain Nature Sting DoT" }] }
       },
       priest: {
@@ -21348,7 +21363,7 @@
       const elementsPct = takenAt('curse_of_the_elements') / 100, crusaderFlat = takenAt('seal_of_the_crusader');
       const coeFireMult = reqDebuffs.curse_elements ? 1 + elementsPct : 1.0;
       // Spell Piercing beyond the target's resistance (none here) comes back as bonus damage on direct hits
-      const spellPen = Math.max(0, gearStats.SpellPen || 0);
+      const spellPen = Math.max(0, (gearStats.SpellPen || 0) - tv('arcaneSubtlety', 1)); // Arcane Subtlety lowers the target's resistances
       const pierceShare = spellPen / (spellPen + 8 * level + 19);
       const pierceMult = 1 + (pierceShare < 0.01 ? 0 : pierceShare); // A share under 1% gives nothing
       const binaryHit = spellPen / 600; // Spells that also slow, root or interrupt miss 1/6% less per point (upstream evidence note EV-0301)
@@ -21731,14 +21746,14 @@
       const LANDING_PROC_KEYS = new Set(['sunder_armor', 'rend', 'rupture', 'expose_armor', 'serpent_sting']); // Weapon procs also roll when these land
     const PHYSICAL_HIT_ROLL_IDS = new Set([
         12294, 1680, 7384, 23881, 23925, 5308, 1464, 11574, 11597, 11601, 17364, 20271, 1943, 11305, 11294, 16511, 11286,
-        9827, 1079, 22829, 9880, 9908, 9830, 9881, 20904, 2643, 20900, 13555, 679, 1328617, 407995, 1310222, 1310786, 1329549, 14271, 1317257, 14268
+        9827, 1079, 22829, 9880, 9908, 9830, 9881, 20904, 2643, 20900, 1293527, 13555, 679, 1328617, 407995, 1310222, 1310786, 1329549, 14271, 1317257, 14268
       ]);
       const HUNTER_STRIKES = new Set([14271, 1317257, 14268]); // Melee attacks, unlike the rest of a hunter's
       const DASHES = new Set([1953, 11578, 20617, 16979, 414924]); // Blink and the charges move you
       // How many enemies an ability reaches; the ground ones hit everything that stands in them
       const REACH = { 421: 3, 1680: 4, 2643: 3, 9908: 3, 11581: 4, 120: 99, 10202: 99, 13021: 99, 10216: 99, 27801: 99, 14317: 99 };
       const GROUND_CHANNELS = new Set([10187, 14295, 11678, 11684, 17402]);
-      const NO_DODGE_IDS = new Set([7384, 20904, 2643, 20900, 13555, 1310786]);
+      const NO_DODGE_IDS = new Set([7384, 20904, 2643, 20900, 1293527, 13555, 1310786]);
       const rankFor = (list) => resolveRankForLevel(list.filter(r => r.minLvl <= level).pop() || null, level);
 
       // Talent cooldowns are used as soon as they are ready: [talent, spell name, icon]
@@ -21793,6 +21808,14 @@
           sp: petSP, mult: shared, swingMult: allDamage, crit: spellCritPct / 100, swingCrit: (0.7 + (gearStats.Crit || 0)) / 100, lash: rankFor(TALENT_RANKS.lashOfPain), lashMult: 1 + tv('improvedSayaad') / 100
         };
       }
+
+      // Summon Hawk's hawks: guardians that only swing, fitted to combat logs by upstream (EV-0073, EV-0074). Frenzy, Bestial Wrath and Command do not reach them
+      const hawkReach = (1 + tv('unleashedFury') / 100) * (1 + (hasPet ? tv('focusedFire') : 0) / 100), hawkFit = 1.15 * 1.02;
+      const hawk = {
+        crit: Math.max(0, meleeCritPct + tv('ferocity')) / 100, mult: hawkReach, speed: 2.5,
+        swing: 0.125 * creatureDps * 2.5 / hawkFit,
+        perAP: 0.8 * 2.5 / (112 * hawkFit), weaponAP: mhItem && mhItem.dmgMax > 0 ? 14 * (mhItem.dmgMin + mhItem.dmgMax) / 2 / wpnSpeed : 7
+      };
 
       // Monte Carlo loop
       const batchSize = within95 ? 25 : Math.max(4, Math.ceil(iterations / 35));
@@ -21897,6 +21920,7 @@
         const petReach = pet && pet.bolt ? 30 : MELEE_RANGE, petStart = demon ? -1 : 0, petFrom = yardsAt(petStart);
         const petIn = petFrom > petReach ? petStart + (petFrom - petReach + 1) / PET_SPEED : 0;
         if (pet && petIn > petStart && petFrom > petReach) addWalk(petWalks, { start: petStart, end: petIn, from: petFrom, to: petReach - 1 });
+        const hawks = [];
         let nextPetAttackTime = pet ? Math.max(0, petIn) : -1;
         let nextPetAbility = Math.max(0, petIn), petFocus = 100, petMana = pet ? pet.mana || 0 : 0, petFrenzyUntil = -1, nextLash = Math.max(0, petIn), petFocusAt = 0, dustUntil = -1, dustArmor = 0, howlUntil = -1, howlAP = 0, danceUntil = -1, danceHaste = 0;
         const petLeaves = pet && pet.uptime < 1 ? duration * pet.uptime : Infinity;
@@ -22075,7 +22099,7 @@
           return Math.min(1, sum / (t - from));
         };
         let health = maxHP;
-        let evocationUntil = -1, innervateUntil = -1, leylineUntil = -1;
+        let evocationUntil = -1, innervateUntil = -1, leylineUntil = -1, innervateGained = 0; // what Innervates brought beyond the usual regeneration
         const leylineReady = () => charRace === 'high_order_skyborne' && t >= (cdUntil.leyline || 0);
         const innervatesReady = Array(innervateGiven).fill(0), infusionsReady = Array(infusionsGiven).fill(0);
         let clearcasting = false;
@@ -22112,7 +22136,7 @@
         let flurryCharges = 0;
         // Talent state: buffUntil for timed effects, st for stacks and one-shot charges
         const buffUntil = {};
-        const st = { vengeance: 0, shadowWeaving: 0, wintersChill: 0, frozen: 0, heatingUp: 0, eclipse: 0, arcaneCharges: 0, combustionStacks: 0, combustionCrits: 0, instant: false, freeFocus: false, coldBlood: false, amplify: false, nightfall: false };
+        const st = { barrageSeen: 0, vengeance: 0, shadowWeaving: 0, wintersChill: 0, frozen: 0, heatingUp: 0, eclipse: 0, arcaneCharges: 0, combustionStacks: 0, combustionCrits: 0, instant: false, freeFocus: false, coldBlood: false, amplify: false, nightfall: false };
         const up = (name) => t <= (buffUntil[name] || -1);
         // An effect by the name the rotation editor uses: seconds left and stacks, both 0 while it is down
         const auraState = (label) => {
@@ -22300,12 +22324,12 @@
             if (sid === 9756 && rankOf('eclipse') > 0) { st.eclipse = Math.min(4, (up('eclipse') ? st.eclipse : 0) + 2); buffUntil.eclipse = t + 15.0; }
           }
         };
-        const petDamage = (name, school, icon, raw, mult, isCast, white = false) => {
+        const petDamage = (name, school, icon, raw, mult, isCast, white = false, from = pet) => {
           const petDodge = Math.max(0, 0.05 + lvlDiff * 0.005 - passive.expertise / 100);
           if (Math.random() < (school === 'Physical' ? missChance + petDodge : spellMissChance)) { recordAction(name, school, icon, 0, isCast, false, false, true); return; }
-          const crit = Math.random() < (school === 'Physical' && pet.swingCrit !== undefined ? pet.swingCrit : pet.crit);
+          const crit = Math.random() < (school === 'Physical' && from.swingCrit !== undefined ? from.swingCrit : from.crit);
           if (white && !crit && Math.random() < 0.10 + lvlDiff * 0.10) mult *= (glanceMin + glanceMax) / 2;
-          let dmg = raw * mult * (school === 'Physical' ? 1.0 - curArmorDR : 1.0) * (up('bestialWrath') ? 1.5 : 1.0) * (crit ? (school === 'Physical' ? 2.0 : 1.5) : 1.0);
+          let dmg = raw * mult * (school === 'Physical' ? 1.0 - curArmorDR : 1.0) * (up('bestialWrath') && from === pet ? 1.5 : 1.0) * (crit ? (school === 'Physical' ? 2.0 : 1.5) : 1.0);
           if (school !== 'Physical' && t <= elementsUntil) dmg *= 1 + elementsPct;
           iterDamage += dmg;
           recordAction(name, school, icon, dmg, isCast, true, crit, false);
@@ -22317,7 +22341,7 @@
             iterDamage += brand;
             recordAction('Demonic Brand', brandSchool, 'spell_shadow_shadowfury', brand, false, true, brandCrit, false);
           }
-          if (crit && Math.random() < tv('frenzy') / 100 && charClass === 'hunter') petFrenzyUntil = t + 8.0;
+          if (crit && from === pet && Math.random() < tv('frenzy') / 100 && charClass === 'hunter') petFrenzyUntil = t + 8.0;
         };
         let curArmorDR = armorDR;
         let maelstromStacks = 0;
@@ -22341,8 +22365,15 @@
         let manaSpent = 0, fillerSpent = 0, fillerTime = 0;
         // Mana the character still has in reserve for the time left
         const mid = (item) => (item.min + item.max) / 2;
+        // Someone gives you Innervate when you are nearly out of mana, a Mage at 40%, as wowsims assumes, or when the fight would end before it is used up
+        const innervateBelow = (left, waiting) => charClass === 'mage' || left < 5 + 20 * waiting ? maxMana * 0.4 : 1000;
         const manaToCome = (left) => {
           let sum = 0;
+          // Innervates still to come, and the rest of one that runs: ten ticks each
+          const spirit = 2 * (0.25 * Math.min(totalSpi, 50) + 0.125 * Math.max(0, totalSpi - 50)), mp5 = (gearStats.MP5 || 0) * 0.4;
+          const perInnervate = 10 * ((spirit + mp5) * (1 + MANA_RECOVERY.innervate.regen) - spirit * Math.min(1, castingRegen) - mp5), room = Math.max(0, left - 5) / MANA_RECOVERY.innervate.dur;
+          const ready = innervatesReady.filter(x => x < t + left - 10).length + (hasInnervate && !isCat && (cdUntil.innervate || 0) < t + left - 10 ? 1 : 0);
+          if (ready || innervateUntil > t) sum += perInnervate * Math.min(room, ready + Math.max(0, innervateUntil - t) / MANA_RECOVERY.innervate.dur) - (hasInnervate && !isCat && t >= (cdUntil.innervate || 0) ? innervateCost : 0);
           if (hasEvocation && left > MANA_RECOVERY.evocation.dur + 3 && t >= (cdUntil.evocation || 0)) {
             sum += MANA_RECOVERY.evocation.dur / 2 * 2 * (0.25 * Math.min(totalSpi, 50) + 0.125 * Math.max(0, totalSpi - 50)) * (1 + MANA_RECOVERY.evocation.regen) * (leylineReady() ? 1.5 : 1);
           }
@@ -22387,6 +22418,7 @@
           for (const at of [strikeNow, offStrikeNow, lookAt]) if (at > t && at <= duration) candidates.push(at);
           if (nextResourceTick > t && nextResourceTick <= duration) candidates.push(nextResourceTick);
           if (nextPetAttackTime >= 0 && nextPetAttackTime > t && nextPetAttackTime <= duration) candidates.push(nextPetAttackTime);
+          for (const h of hawks) if (h.next > t && h.next <= Math.min(h.until, duration)) candidates.push(h.next);
           if (nextTotemBoltTime > t && nextTotemBoltTime <= duration) candidates.push(nextTotemBoltTime);
           if (pet && pet.moves && nextPetAbility > t && nextPetAbility < petLeaves && nextPetAbility <= duration) candidates.push(nextPetAbility);
           if (pet && pet.lash && nextLash > t && nextLash <= duration) candidates.push(nextLash);
@@ -22413,6 +22445,7 @@
             hasPendingDot ||
             (fireNovaExplodeAt > 0 && t >= fireNovaExplodeAt) ||
             (nextPetAttackTime >= 0 && t >= nextPetAttackTime) ||
+            hawks.some(h => t >= h.next && h.next <= h.until) ||
             (pet && pet.moves && t >= nextPetAbility && t < petLeaves) ||
             (pet && pet.lash && t >= nextLash) ||
             (charClass === 'shaman' && nextTotemBoltTime > 0 && t >= nextTotemBoltTime && t <= totemActiveUntil) ||
@@ -22445,7 +22478,11 @@
               const spiShare = (evocating || innervated) ? 1.0
                 : rested + (1 - rested) * Math.min(1.0, castingRegen + (charClass === 'shaman' && t <= impSsRegenUntil ? 0.50 : 0));
               let spiGain = fullSpiTick * (up('darkInspiration') && !reqPartyBuffs.dark_inspiration_ext ? 1 + tv('darkInspiration') / 100 : 1) * spiShare * (evocating ? 1 + MANA_RECOVERY.evocation.regen : 1);
-              if (innervated) { spiGain *= 1 + MANA_RECOVERY.innervate.regen; mp5Gain *= 1 + MANA_RECOVERY.innervate.regen; }
+              if (innervated) {
+                const usual = mp5Gain + fullSpiTick * Math.min(1, castingRegen);
+                spiGain *= 1 + MANA_RECOVERY.innervate.regen; mp5Gain *= 1 + MANA_RECOVERY.innervate.regen;
+                innervateGained += Math.max(0, Math.min(maxMana - curMana, mp5Gain + spiGain) - usual);
+              }
               if (t <= leylineUntil + 0.001) { spiGain *= 1.5; mp5Gain *= 1.5; }
               let manaSpringTick = (charClass === 'shaman' && t <= waterTotemUntil && activeWaterTotem === 'mana_spring_totem') ? activeWaterMp2 : (reqPartyBuffs.mana_spring_ext ? Math.round(4 + level * 0.12) : 0);
               curMana = Math.min(maxMana, curMana + mp5Gain + spiGain + manaSpringTick + (sacrificed === 'voidwalker' ? maxMana * 0.01 : 0)); // Fel Energy: 2% every 4 sec
@@ -22453,7 +22490,7 @@
                 curMana += tideGiven.restored;
                 cdUntil.tideGiven = t + tideGiven.cd;
               }
-              if (innervateGiven && t >= Math.min(...innervatesReady) && t > innervateUntil && curMana < maxMana * 0.50 && duration - t > 10) {
+              if (innervateGiven && t >= Math.min(...innervatesReady) && t > innervateUntil && curMana < innervateBelow(duration - t, innervatesReady.filter(x => x <= t).length) && duration - t > 10) {
                 innervateUntil = t + MANA_RECOVERY.innervate.dur;
                 nextFrom(innervatesReady, t, MANA_RECOVERY.innervate.cd);
               }
@@ -22641,6 +22678,10 @@
             if (nextTotemBoltTime > totemActiveUntil) nextTotemBoltTime = -1;
           }
 
+          for (const h of hawks) while (t >= h.next && h.next <= h.until && t <= duration) {
+            petDamage('Pet: Hawk (Melee)', 'Physical', 'ability_hunter_eagleeye', (hawk.swing + (rangedAP + itemAP() + hawk.weaponAP) * hawk.perAP) * (0.78 + Math.random() * 0.44), hawk.mult, true, true, hawk);
+            h.next += hawk.speed / (quiverHaste * (1 + (itemStat('Haste') + itemStat('MeleeHaste')) / 100) * (up('quickShots') ? 1.30 : 1) * (t <= rapidFireActiveUntil ? 1.40 : 1)); // The owner's ranged speed (EV-0302)
+          }
           // 3. Process pet attacks (Hunter pet, Warlock demon)
           if (t >= petLeaves) nextPetAttackTime = -1;
           if (pet && nextPetAttackTime >= 0 && t >= nextPetAttackTime && t <= duration) {
@@ -22916,6 +22957,14 @@
             idle = false;
             if (moveSteps && t >= lookAt) lookAt = t + 0.25;
 
+            const tapLife = () => {
+              if (lifeTapFloor > 0) health -= lifeTapHealth;
+              curMana = Math.min(maxMana, curMana + lifeTapMana);
+              if (pet && pet.mana) petMana = Math.min(pet.mana, petMana + lifeTapMana * tv('demonicEnergies', 1) / 100);
+              nextGcdTime = t + 1.5;
+              recordAction(`Life Tap (Rank ${lifeTap.rank})`, 'Shadow', 'spell_shadow_burningspirit', 0, true, false, false, false);
+              actionCast = true;
+            };
             const pulling = beforePull.length > 0;
             if (gcdReady) for (const u of itemUses) { // On-use effects as soon as they are ready. Two trinkets do not run at the same time
               if (pulling) break;
@@ -22984,12 +23033,7 @@
                 recordAction('Innervate', 'Nature', 'spell_nature_lightning', 0, true, false, false, false);
                 actionCast = true;
               } else if (lifeTap && health - lifeTapHealth > lifeTapFloor && ((curMana < maxMana * 0.35 && left > 60) || (curMana < dearestSpell && left > 4))) {
-                if (lifeTapFloor > 0) health -= lifeTapHealth;
-                curMana = Math.min(maxMana, curMana + lifeTapMana);
-                if (pet && pet.mana) petMana = Math.min(pet.mana, petMana + lifeTapMana * tv('demonicEnergies', 1) / 100);
-                nextGcdTime = t + 1.5;
-                recordAction(`Life Tap (Rank ${lifeTap.rank})`, 'Shadow', 'spell_shadow_burningspirit', 0, true, false, false, false);
-                actionCast = true;
+                tapLife();
               }
             }
 
@@ -23042,10 +23086,10 @@
               if (charClass === 'druid' && (isBearTank ? sInfo.energy > 0 : sInfo.rage > 0)) continue; // Bears cannot use cat abilities, nor the other way round
 
               // Check cooldown
-              if (t < (cdUntil[sid] || 0)) continue;
+              const readyAt = Math.max(cdUntil[sid] || 0, [8045, 8052, 8056].includes(sid) ? shockCdUntil : 0);
+              if (readyAt - t > SPELL_QUEUE) continue;
               if ((sid === 17877 || sid === 17924) && shards < 1) continue;
               const isShock = (sid === 8045 || sid === 8052 || sid === 8056);
-              if (isShock && t < shockCdUntil) continue;
 
               // Check condition (supports BOTH WoWSims compound condTree AND legacy condition strings!)
               if (early || inSequence) {
@@ -23140,7 +23184,7 @@
                   if (activeDots[sid] && (activeDots[sid].until - t) > overlapSec) continue;
                 } else if (cond === 'buff_not_active') {
                   if (sid === 324 && lsCharges > 0) continue;
-                  if (sid === 400574 && up('arcaneCharges') && buffUntil.arcaneCharges - t > 2.5) continue;
+                  if (sid === 400574 && buffUntil.arcaneCharges >= t + sInfo.cast / hasteFactor) continue; // Cast again so that it lands just after the charge runs out
                   if (sid === 6774 && t < sliceDiceActiveUntil) continue;
                   if (sid === 20375 && t < sealCommandUntil) continue;
                   if (sid === 20423 && t < sealFuryUntil) continue;
@@ -23178,7 +23222,7 @@
                 } else if (cond === 'on_proc') {
                   if (sid === 7384 && t > overpowerAvailableUntil) continue;
                   if (sid === 11601 && t > revengeAvailableUntil) continue;
-                  if (sid === 5143 && !up('missileBarrage')) continue;
+                  if (sid === 5143 && !(up('missileBarrage') && t >= st.barrageSeen)) continue;
                   if (sid === 1312002 && !(up('frozen') && st.frozen > 0)) continue;
                   if (sid === 11661 && !st.nightfall) continue;
                 } else if (cond === 'mana_gt_50') {
@@ -23209,14 +23253,14 @@
               }
 
               if (fillerRanks[sid] && !clearcasting && !st.freeFocus) {
-                const left = duration - t, gained = manaSpent - (maxMana - curMana);
+                const left = duration - t, gained = manaSpent - (maxMana - curMana) - innervateGained;
                 const income = t > 20 ? gained / t : (gearStats.MP5 || 0) / 5;
                 // A rotation that mostly casts other spells leaves the filler only a share of the time and mana, as it did so far
                 const mixed = t > 20 && fillerTime < t * 0.4, others = mixed ? (manaSpent - fillerSpent) / t * left : 0, share = mixed ? Math.max(0.1, fillerTime / t) : 1;
                 sInfo = affordableRank(sid, SCHOOL_SP[sInfo.school] || 0, Math.max(0, curMana + income * left + manaToCome(left) - others), left * share);
               }
               if (shotRanks[sid]) {
-                const left = duration - t, gained = manaSpent - (maxMana - curMana);
+                const left = duration - t, gained = manaSpent - (maxMana - curMana) - innervateGained;
                 sInfo = affordableShot(sid, 0.5 * Math.max(0, curMana + (t > 20 ? gained / t : 0) * left + manaToCome(left)), left);
               }
               const rData = sInfo.data || {};
@@ -23273,6 +23317,8 @@
               if (rageCost > 0 && rage < rageCost) continue;
               if (energyCost > 0 && energy < energyCost) continue;
 
+              if (readyAt > t) { nextGcdTime = readyAt; actionCast = true; if (setAside) activeDots[setAside.sid] = setAside.dot; setAside = null; break; } // Pressed a little early, the spell goes off as soon as it is ready
+
               // --- EXECUTE SPELL ---
               const castAt = traceCasts.length;
               if (manaCost > 0) {
@@ -23317,7 +23363,8 @@
 
               // Shared shapes. Values come from SPELL_RANK_TABLE, already resolved for the player's level.
               if (sid === 400574) { // Arcane Blast adds its charge before its damage. The charges last 18 sec from the first
-                if (!up('arcaneCharges')) { st.arcaneCharges = 0; buffUntil.arcaneCharges = t + castTime + 18.0; }
+                const landsAt = t + castTime / castHaste;
+                if (!(buffUntil.arcaneCharges > landsAt)) { st.arcaneCharges = 0; buffUntil.arcaneCharges = landsAt + 18.0; }
                 st.arcaneCharges = Math.min(4, st.arcaneCharges + 1);
               }
               const schoolSP = (SCHOOL_SP[sInfo.school] || 0) + (sInfo.school === 'Physical' ? 0 : itemStat('SP') + itemStat(sInfo.school + 'SP'))
@@ -23668,10 +23715,11 @@
                 if (barrage) buffUntil.missileBarrage = -1;
                 for (let k = 0; k < missiles; k++) {
                   if (Math.random() < spellMissChance - sInfo.hit - itemStat('Hit') / 100) { recordAction(sInfo.name, sInfo.school, sInfo.icon, 0, k === 0, false, false, true); continue; }
-                  const crit = Math.random() < spellCritChance + sInfo.crit;
+                  const crit = spellCrits(spellCritChance + itemSpellCrit() + sInfo.crit);
                   const dmg = (rollHit(rData) + schoolSP * rData.sp) * sInfo.dmgMult * schoolMult('Arcane') * pierceMult * (crit ? 1.5 + 0.5 * sInfo.critBonus : 1.0);
                   iterDamage += dmg;
                   recordAction(sInfo.name, sInfo.school, sInfo.icon, dmg, k === 0, true, crit, false);
+                  rollItemProcs('s', 1.5, ''); // Each missile is a spell of its own for item effects (EV-0229)
                 }
               } else if (sid === 1312002) { // Ice Lance (four times the damage to a frozen target)
                 dealSpell(up('frozen') && st.frozen > 0 ? 4 : 1);
@@ -23694,6 +23742,12 @@
                 dealPhysical(rollRanged(rData, rangedAP, 9) * armorMult);
               } else if (sid === 20900) { // Arcane Shot
                 dealPhysical(rollHit(rData) + rangedAP * rData.ap);
+                cdUntil[1293527] = cdUntil[sid];
+              } else if (sid === 1293527) { // Summon Hawk: the dive lands after a second and leaves a hawk. A third replaces the one with the least time left
+                dealPhysical((rollHit(rData) + (rangedAP + itemAP()) * rData.ap) * armorMult);
+                cdUntil[20900] = cdUntil[sid];
+                if (hawks.length > 1) hawks.shift();
+                hawks.push({ next: t + 1, until: t + 19 });
               } else if (sid === 13555) { // Serpent Sting
                 startDot(rData.tick + rangedAP * rData.tickAp);
                 castNoDamage();
@@ -23756,7 +23810,7 @@
                 let mfDmg = 0;
                 for (let tick = 0; tick < 3; tick++) {
                   mfDmg += spellTick() * sInfo.dotMult * pierceMult * schoolMult('Shadow') * Math.pow(1 + tv('improvedMindFlay') / 100, tick)
-                    * (rData.tickCrit && Math.random() < spellCritChance + sInfo.crit ? 1.5 + 0.5 * sInfo.critBonus : 1.0);
+                    * (rData.tickCrit && (tick === 0 && hasRevelation ? spellCrits(spellCritChance + sInfo.crit) : Math.random() < spellCritChance + sInfo.crit) ? 1.5 + 0.5 * sInfo.critBonus : 1.0);
                 }
                 if (!spellMissed) {
                   addShadowWeaving();
@@ -23936,7 +23990,11 @@
               if (!spellMissed && LANDING_PROC_KEYS.has(sInfo.spellKey) && !inFeralForm) rollItemProcs('q', charClass === 'hunter' ? rangedSpeed : wpnSpeed, charClass === 'hunter' ? 'relic' : 'mainhand');
               if (!spellMissed && sInfo.school !== 'Physical' && SPELL_HIT_ROLL_IDS.has(sid)) rollItemProcs('s', Math.max(1.5, castTime), '');
               if (rankOf('missileBarrage') > 0 && [400574, 1326079, 10151, 10181].includes(sid)
-                && Math.random() < tv('missileBarrage') / (sid === 400574 ? 100 : 200)) buffUntil.missileBarrage = t + castTime + 15.0;
+                && Math.random() < tv('missileBarrage') / (sid === 400574 ? 100 : 200)) {
+                const landsAt = t + castTime / castHaste;
+                if (!(buffUntil.missileBarrage > landsAt)) st.barrageSeen = landsAt + 0.2; // You see it a moment after the cast, when the next one has begun
+                buffUntil.missileBarrage = landsAt + 15.0;
+              }
 
               if (maxMana > 0) {
                 const landed = !spellMissed && iterDamage > damageBefore;
@@ -23981,6 +24039,7 @@
               if (actionCast && activeDots[sid]) activeDots[key] = Object.assign(activeDots[sid], { enemy });
               activeDots[sid] = dot;
             }
+            if (gcdReady && !actionCast && !early && lifeTap && t >= moveFrom && t < movingUntil && duration - t > 15 && curMana + lifeTapMana <= maxMana && health - lifeTapHealth > lifeTapFloor) tapLife(); // Nothing else to cast on the move
             if (gcdReady && actionCast && moveSteps) lookSoon();
             if (gcdReady && !actionCast && !early) {
               idle = true;
@@ -24460,6 +24519,7 @@
     }
 
     // Yards, from the game data. A bow needs 8 yards between the two bodies, which are 5 - 4/3 yards deep (wowsims)
+    const SPELL_QUEUE = 0.4; // The game takes the next spell up to 0.4 sec early
     const MELEE_RANGE = 5, MIN_RANGED_RANGE = 5 + 8 - 4 / 3, PET_SPEED = 8;
     // [closest, farthest]. Not listed: melee abilities 5, a hunter's shots as far as Auto Shot, other spells 30. null: works anywhere
     const SPELL_REACH = {

@@ -1,5 +1,5 @@
 // Runs upstream's own level 60 test characters through this project's simulator and compares the DPS.
-// No raid buffs and no consumables on either side.
+// No raid buffs and no consumables on either side. wowsims' mages cast Arcane Intellect on themselves, so ours have it too.
 //   node tests/compare_upstream.mjs            check against tests/expected_ratios.json
 //   node tests/compare_upstream.mjs --update   accept the current results as the new expectation
 //   node tests/compare_upstream.mjs --detail   also list the damage of each ability
@@ -26,7 +26,7 @@ if (!isMainThread) {
       const r = await engine.simulate({
         characterClass: c.characterClass, characterRace: c.race, spec: c.spec, level: 60, talents: c.talents, gear: c.gear, enchants: c.enchants,
         no_poison: true, // wowsims' test Rogue carries none
-        buffs: {}, misc_consumables: {}, imbue: c.spec === 'enhancement' ? 'WindfuryWeapon' : 'None',
+        buffs: c.characterClass === 'mage' ? { buff_intellect: 1 } : {}, misc_consumables: {}, imbue: c.spec === 'enhancement' ? 'WindfuryWeapon' : 'None',
         duration: 180, iterations: 150, seed: 7, target_level_offset: 3, custom_rotation: pool[name], rotation_preset: name, fastMode: true
       });
       if (r.dps.avg > best.dps) best = { dps: r.dps.avg, tps: r.tank.tps, name, actions: r.actions.map(a => `${a.name} ${a.dps}`) };

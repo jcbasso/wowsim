@@ -32,7 +32,7 @@ if (!isMainThread) {
     const c = cases[index], pool = engine.generateCandidateRotationsForLevel(c.characterClass, c.spec, 60), wanted = reference[c.name];
     const run = async (rotation, iterations, change = {}) => (await engine.simulate({
       characterClass: c.characterClass, characterRace: c.race, spec: c.spec, level: 60, talents: c.talents, gear: c.gear, enchants: c.enchants,
-      no_poison: true, buffs: {}, misc_consumables: {}, imbue: c.spec === 'enhancement' ? 'WindfuryWeapon' : 'None',
+      no_poison: true, buffs: c.characterClass === 'mage' ? { buff_intellect: 1 } : {}, misc_consumables: {}, imbue: c.spec === 'enhancement' ? 'WindfuryWeapon' : 'None',
       duration: 180, iterations, seed: 7, target_level_offset: 3, custom_rotation: pool[rotation], rotation_preset: rotation, fastMode: true, ...change })).dps;
     const best = async (change) => { let top = { avg: 0 }; for (const name in pool) { const r = await run(name, 100, change); if (r.avg > top.avg) top = { avg: r.avg, name }; } return top; };
     const { name } = await best(), swaps = {};

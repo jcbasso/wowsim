@@ -95,7 +95,7 @@ MAP = {
         arcane_shot ArcaneShot direct|serpent_sting SerpentSting dot|sniper_shot SniperShot weapon
         volley Volley ground|explosive_trap ExplosiveTrap trap|raptor_strike RaptorStrike weapon
         mongoose_bite MongooseBite weapon|strider_kick StriderKick weapon|wing_clip WingClip direct
-        immolation_trap ImmolationTrap burntrap|aspect_of_the_beast AspectOfTheBeast ap''',
+        immolation_trap ImmolationTrap burntrap|summon_hawk SummonHawk direct|aspect_of_the_beast AspectOfTheBeast ap''',
     'warlock': '''shadow_bolt ShadowBolt direct|corruption Corruption dot|curse_of_agony BaneOfAgony dot
         immolate Immolate both|shadowburn Shadowburn direct|siphon_life SiphonLife dot|conflagrate Conflagrate direct
         incinerate Incinerate direct|bane_of_doom BaneOfDoom dot|wrack Wrack dot
@@ -117,7 +117,7 @@ MAP = {
 # Talent abilities whose data row states no useful level
 LEVEL = {'spearing_strike': 25, 'stormstrike': 25, 'blade_flurry': 30}
 # Attack power shares that upstream keeps in code rather than in the spell data (per combo point for Eviscerate)
-CODE_AP = {'arcane_shot': {'ap': 0.105}, 'serpent_sting': {'tickAp': 0.05}, 'eviscerate': {'ap': 0.0323}, 'explosive_trap': {'ap': 0.10}, 'immolation_trap': {'tickAp': 0.02}}
+CODE_AP = {'arcane_shot': {'ap': 0.105}, 'serpent_sting': {'tickAp': 0.05}, 'eviscerate': {'ap': 0.0323}, 'explosive_trap': {'ap': 0.10}, 'immolation_trap': {'tickAp': 0.02}, 'summon_hawk': {'ap': 0.04}}
 
 
 def r4(x):

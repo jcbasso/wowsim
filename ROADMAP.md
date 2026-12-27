@@ -118,7 +118,7 @@ Compared on 26 December 2026 with wowsims `9cb908d`. In order of how much they c
   Ten seconds away from the target cost within 3 points of what they cost in wowsims for five specs. Hunters fight in melee
   too (presets "Weave In And Out" and "Stay In Melee": 1.00, 1.04 and 0.93 of wowsims, requests `tools/reference/requests/hunter_*.json`);
   Blink, Charge, Intercept and Feral Charge move you, and a Move can stop when its condition ends. The automatic rotation and
-  Auto-Build keep a hunter at range. Not here: skipping trips that are not worth it (wowsims' missed-weave settings) and Summon Hawk.
+  Auto-Build keep a hunter at range. Not here: skipping trips that are not worth it (wowsims' missed-weave settings).
   Retribution losing 11% to movement in wowsims is its setup: the Movement enemy cancels the paladin's walk in, so the first
   Judgement never happens. Pulled from 4 yards it loses nothing, as here. A hunter has to tick Hunter's Mark here; wowsims' casts it.
 - [x] Rotation: casts before the pull, waits, sequences, and conditions on energy, mana, cooldowns, time, DoT and effect time left, target below
@@ -142,8 +142,7 @@ Compared on 26 December 2026 with wowsims `9cb908d`. In order of how much they c
 - [x] Missing buffs and debuffs: Strength of Earth and Stoneskin Totem, Retribution Aura, Furious Howl, Darkspear, Headmaster's Charge, Admiral's Hat,
   Dark Inspiration, Atiesh, resistances (with the school of the target's spells), Judgement of Light, Armor Shatter, Puncture Armor, Curse of Weakness,
   less enemy hit, and up to 5 Innervates and Power Infusions. Grace of Air from a group gives the game's 77 Agility and its attack power, not 54 and crit
-  alone. Left out because they change no result in wowsims either: Concentration Aura and Blessing of Salvation. Fire Mage and Elemental gain less from
-  several Innervates here than in wowsims.
+  alone. Left out because they change no result in wowsims either: Concentration Aura and Blessing of Salvation. Innervates are worth much the same as in wowsims for most casters; Fire and Elemental gain a smaller share, from a higher start.
 - [x] Batch simulation (Compare dialog): combinations of chosen items, drops of a place with the gain per boss, saved gear sets with any automatic
   rotation, ranked by damage or, for tanks, damage taken or chance of death, as CSV. At most 1,500 combinations at once.
 - [x] Runs until a chosen precision instead of a fixed number of fights. Season: only Bulwark of Lost Seasons depends on it; which spell belongs to
@@ -151,8 +150,16 @@ Compared on 26 December 2026 with wowsims `9cb908d`. In order of how much they c
 - [x] Import and export (Share dialog): Wowhead gear planner both ways, SixtyUpgrades gear in and weights out, Pawn weights out, and a link that
   holds the whole setup. SixtyUpgrades does not give talent points or usable random suffixes.
 - [x] Races: the two Skyborne and the new class combinations, Touch of the Grave, bonus damage against Beasts and Elementals, Read Leyline before
-  Evocation, and the Gnome and Dwarf bonuses as the game states them. Within about 1% of wowsims, except Retribution as a Human: +2% there, 0% here.
+  Evocation, and the Gnome and Dwarf bonuses as the game states them. Within about 1% of wowsims. A Human Retribution Paladin gains 2% there and nothing here: that is one Judgement more or less in wowsims' rotation, not the race.
 - [?] Translations and the text form of rotations (SimL import): a lot of work that changes no result.
 
 This site has and wowsims does not: levels 1 to 59, levelling gear lists and the upgrade roadmap, dungeon enemies from real logs, a druid
 healer, the mix of heals, the in-game addon's advice.
+
+### 13. The differences from wowsims that were left
+
+- [x] Mages: each Arcane Missile rolls item procs and Revelation (EV-0149, EV-0229), Arcane Subtlety gives its 15 Spell Piercing, Arcane Charges run out after 18 seconds, Missile Barrage is seen a moment late.
+- [x] A spell that is ready within 0.4 seconds is queued, as in the game. Warlocks use Life Tap while they walk. Innervates are spent on stronger ranks.
+- [x] Summon Hawk, worth about nothing for either hunter in both simulators.
+- [x] The mages of the comparisons have Arcane Intellect, because wowsims' mages cast it on themselves. Damage per hit then agrees within about 2%. Fire (1.10) and Frost (1.11) stay above wowsims without raid buffs because our rotations drop to cheaper ranks: the same trick in wowsims lifts Frost from 407 to 429 and Fire from 488 to 563. With raid buffs they are at 1.01 and 1.03.
+- Left as they are: Destruction at 42 and 52 (0.90, no Life Tap below 30% health while levelling), Affliction's Wrack started on the move (looks like a mistake of wowsims), Elemental, which loses more when moving but from a higher start.
