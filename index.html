@@ -21794,10 +21794,11 @@
         if (isTracingThisIter) traceFrom = 0 - Math.max(0, ...prepullSteps.map(s => s.prepull), demon ? 1 : 0);
         for (const s of prepullSteps) if (s.actionType === 'move') walkTo(Number(s.yards) || MELEE_RANGE, -s.prepull);
         // Nobody stands and waits out of reach: without a Move of its own, a melee character goes in at the pull, a warrior with Charge
+        let chargeRage = 0;
         if (placed && !moveSteps && !isPureCaster && !caster && charClass !== 'hunter' && standAt > MELEE_RANGE) {
           const charges = charClass === 'warrior' && !isTankStance && level >= 4 && standAt >= 8 && standAt <= 25 && !castable.some(s => Number(s.spellId) === 11578);
           walkTo(charges ? 4.5 : MELEE_RANGE - 1, 0, charges ? 3 * runSpeed : runSpeed);
-          if (charges) rage += (getSpellInfoCached(11578).data.rageGain || 0) + tv('improvedCharge') / 10;
+          if (charges) chargeRage = (getSpellInfoCached(11578).data.rageGain || 0) + tv('improvedCharge') / 10;
         }
         // A pet starts beside you and runs in. Warlocks send theirs a second before the pull; an Imp fights from 30 yards
         const petReach = pet && pet.bolt ? 30 : MELEE_RANGE, petStart = demon ? -1 : 0, petFrom = yardsAt(petStart);
@@ -21979,7 +21980,7 @@
         let evocationUntil = -1, innervateUntil = -1;
         let clearcasting = false;
         let gemsLeft = manaGems.slice();
-        let rage = (charClass === 'warrior' || isBearTank) ? 20 : 0;
+        let rage = (charClass === 'warrior' || isBearTank) ? 20 + chargeRage : 0;
         let energy = maxEnergy;
         let comboPoints = 0;
 
