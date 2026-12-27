@@ -107,7 +107,7 @@ MAP = {
     'paladin': '''seal_of_command SealOfCommand util|consecration Consecration consecration|judgement Judgement judgement
         hammer_of_wrath HammerOfWrath direct|holy_shield HolyShield holyshield
         holy_strike HolyStrike weapon|seal_of_fury SealOfFury sealfury
-        seal_of_the_crusader SealOfTheCrusader crusader''',
+        seal_of_the_crusader SealOfTheCrusader crusader|seal_of_righteousness SealOfRighteousness sealright''',
     'druid': '''maul Maul weapon|swipe Swipe direct|faerie_fire_feral FaerieFire armor|demoralizing_roar DemoralizingRoar util
         enrage Enrage util|claw Claw weapon|shred Shred weapon|rake Rake both|rip Rip dot
         ferocious_bite FerociousBite bite|moonfire Moonfire both|starfire Starfire direct|wrath Wrath direct
@@ -215,6 +215,12 @@ def build(key, cls, ladder, shape, spells, ladders):
             swing, judged = find(spells[s['refs'][0]], *HIT), find(spells[int(s['effects'][2]['bp'])], *HIT)
             add_direct(row, judged)
             row.update(swingDmg=r4(swing['bp']), swingSp=r4(swing['sp']))
+        elif shape == 'sealright':  # Holy damage on every swing by weapon speed (EV-0059), and a Judgement of its own
+            judge = spells[next(int(e['bp']) for e in s['effects'][1:] if int(e['bp']) in spells)]
+            add_direct(row, find(judge, *HIT))
+            swing = find(judge, 'DUMMY')
+            row['swingPer'] = r4(swing['bp'] / 100)
+            row.setdefault('grow', {})['swingPer'] = r4(swing['ppl'] / 100)
         elif shape == 'taken':  # the target takes this much more magic damage, in percent
             row['taken'] = r4(find(s, 'MOD_DAMAGE_PERCENT_TAKEN')['bp'])
         elif shape == 'crusader':  # its Judgement: flat Holy damage taken

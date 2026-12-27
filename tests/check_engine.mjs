@@ -811,6 +811,54 @@ if (!isMainThread && !isShared()) {
       }
       none(problems, 'spec rules');
     }],
+    ['seals, casts that restart the swing, Sunder while levelling, spells before the pull and Life Tap follow wowsims and its logs', async () => {
+      const cases = json('tests/upstream_level60.json').cases, lab = loadEngine(json('tests/upstream_level60.json').items), problems = [], want = (ok, text) => { if (!ok) problems.push(text); };
+      const by = name => cases.find(x => x.name === name), row = (r, name) => r.actions.find(a => a.name.startsWith(name)) || { casts_per_sim: 0, hits_per_sim: 0, dps: 0, avg_hit: 0 };
+      const go = (name, steps, extra = {}) => { const c = by(name); return lab.simulate({ ...base, characterClass: c.characterClass, characterRace: c.race, spec: c.spec, level: 60, talents: c.talents, gear: c.gear, enchants: c.enchants || {}, buffs: {}, misc_consumables: {}, imbue: 'None', duration: 180, iterations: 400, seed: 7, target_level_offset: 3,
+        custom_rotation: steps.map(([spellId, condition, more]) => ({ spellId, condition, enabled: true, ...more })), fastMode: true, ...extra }); };
+      { // Paladin seals
+        const P = 'Retribution Paladin', command = await go(P, [[20375, 'buff_not_active']]), judged = await go(P, [[20375, 'buff_not_active'], [20271, 'on_cd']]), alone = await go(P, [[20271, 'on_cd']]);
+        const right = await go(P, [[20293, 'buff_not_active']]), twist = await go(P, [[20293, 'seal_twist'], [20375, 'seal_twist']]);
+        const rate = r => row(r, 'Seal of Command').hits_per_sim / row(r, 'Melee').hits_per_sim;
+        want(Math.abs(rate(judged) / rate(command) - 1) < 0.08, `Judgement sets off Seal of Command: ${rate(command).toFixed(2)} a swing, ${rate(judged).toFixed(2)} with it`);
+        want(!row(alone, 'Judgement').dps, 'Judgement works without a seal');
+want(row(right, 'Seal of Righteousness').hits_per_sim > 40, `Seal of Righteousness hits ${row(right, 'Seal of Righteousness').hits_per_sim} times`);
+        want(row(twist, 'Echo of Command').hits_per_sim > 5 && row(twist, 'Echo of Righteousness').hits_per_sim > 5 && !row(command, 'Echo').hits_per_sim, 'changing seals leaves no echoes');
+        const crusader = [[20308, 'debuff_not_active'], [20293, 'buff_not_active']], libram = relic => go(P, crusader, { gear: { ...by(P).gear, relic } });
+        const plain = row(await libram(undefined), 'Seal of Righteousness').avg_hit, fervor = row(await libram(23203), 'Seal of Righteousness').avg_hit;
+        want(fervor > plain + 1.5, `Libram of Fervor adds nothing to Judgement of the Crusader: ${plain} and ${fervor}`);
+        const best = lab.generateCandidateRotationsForLevel('paladin', 'retribution', 60).paladin_twist_crusader, top = (await lab.simulate({ ...base, characterClass: 'paladin', characterRace: by(P).race, spec: 'retribution', level: 60, talents: by(P).talents, gear: by(P).gear, enchants: by(P).enchants, buffs: {}, misc_consumables: {}, imbue: 'None', duration: 180, iterations: 400, seed: 7, target_level_offset: 3, custom_rotation: best || [], fastMode: true })), dps = top.dps.avg;
+        const seal = row(top, 'Seal of Righteousness'), each = seal.dps * 180 / (seal.hits_per_sim - seal.casts_per_sim); // Its casts count as hits
+        want(Math.abs(each / 224 - 1) < 0.06, `Seal of Righteousness hits for ${each}, 224 in wowsims`);
+        want(best && Math.abs(dps / 353 - 1) < 0.05, `changing seals deals ${dps} DPS, 353 in wowsims`);
+      }
+      { // Wrack: Nightfall rolls on its ticks, and it ends early for a DoT that ran out
+        const wrack = [[11675, 'dot_not_active'], [11661, 'on_proc'], [1316697, 'continuous']], r = await go('Affliction Warlock', wrack);
+        want(row(r, 'Shadow Bolt').casts_per_sim > 5, `Wrack sets off ${row(r, 'Shadow Bolt').casts_per_sim} free Shadow Bolts`);
+        want(row(r, 'Corruption').hits_per_sim > 80, `Corruption ticks ${row(r, 'Corruption').hits_per_sim} times beside Wrack`);
+      }
+      { // A cast with a cast time costs a melee fighter the swing under way (EV-0334)
+        const none = await go('Retribution Paladin', [[20293, 'buff_not_active']]), bare = { talents: '', gear: { mainhand: by('Arms Warrior').gear.mainhand }, enchants: {} };
+        const still = await go('Arms Warrior', [], bare), slam = await go('Arms Warrior', [[1464, 'on_cd']], bare), after = await go('Arms Warrior', [[1464, 'after_swing']], bare);
+        const lost = r => (row(still, 'Melee').casts_per_sim - row(r, 'Melee').casts_per_sim) / row(r, 'Slam').casts_per_sim;
+        want(none && lost(slam) > 0.6, `each Slam costs ${lost(slam).toFixed(2)} swings`); want(lost(after) < lost(slam) - 0.1, `Slam right after a swing costs ${lost(after).toFixed(2)} swings, ${lost(slam).toFixed(2)} at any time`);
+      }
+      { // Automatic rotations
+        const low = lab.generateCandidateRotationsForLevel('warrior', 'arms', 32), arms = json('tests/upstream_levels.json').find(x => x.name === 'Arms Warrior' && x.level === 32);
+        const at32 = async rot => (await engine.simulate({ ...base, characterClass: 'warrior', characterRace: arms.race, spec: 'arms', level: 32, talents: arms.talents, gear: arms.gear, enchants: {}, buffs: {}, misc_consumables: {}, imbue: 'None', duration: 60, iterations: 400, seed: 7, target_level_offset: 0, custom_rotation: rot, fastMode: true })).dps.avg;
+        const top = Math.max(...await Promise.all(Object.values(low).map(at32))); want(top > 118, `the best Arms rotation at 32 deals ${top} DPS, 126 in wowsims`);
+        const cat = by('Feral Cat Druid'), cats = Object.entries(lab.generateCandidateRotationsForLevel('druid', 'feral', 60)); let rip = 0;
+        for (const [, steps] of cats) rip = Math.max(rip, row(await go('Feral Cat Druid', [], { custom_rotation: steps }), 'Rip').casts_per_sim); want(cat && rip > 12, `the best cat casts Rip ${rip} times, 12.4 in wowsims`);
+        for (const [cls, spec] of [['mage', 'fire'], ['mage', 'frost'], ['mage', 'arcane'], ['warlock', 'affliction'], ['warlock', 'demonology'], ['warlock', 'destruction'], ['priest', 'shadow'], ['druid', 'balance'], ['shaman', 'elemental']])
+          for (const level of [12, 60]) want(Object.values(lab.generateCandidateRotationsForLevel(cls, spec, level)).every(steps => steps.filter(s => s.prepull > 0).length === 1), `${spec} at ${level} does not start with one spell before the pull`);
+      }
+      { // Life Tap: 30% of your health stays while levelling, unless you say otherwise
+        const c = json('tests/upstream_levels.json').find(x => x.name === 'Destruction Warlock' && x.level === 42), steps = Object.values(engine.generateCandidateRotationsForLevel('warlock', 'destruction', 42))[1];
+        const taps = async class_options => row(await engine.simulate({ ...base, characterClass: 'warlock', characterRace: c.race, spec: 'destruction', level: 42, talents: c.talents, gear: c.gear, enchants: {}, buffs: {}, misc_consumables: {}, imbue: 'None', duration: 60, iterations: 200, seed: 7, target_level_offset: 0, custom_rotation: steps, class_options, fastMode: true }), 'Life Tap').casts_per_sim;
+        const auto = await taps({}), free = await taps({ tap_floor: 0 }), none = await taps({ tap_floor: 100 }); want(auto > 1 && free > auto + 1 && !none, `Life Tap: ${none} times with no health to spare, ${auto} automatically, ${free} down to 0%`);
+      }
+      none(problems, 'rules taken over from wowsims');
+    }],
     ['every combat stat and an off-hand weapon raise DPS', async () => {
       // Made-up trinkets with a lot of one stat, so that a stat the simulator ignores stands out. Two are worn, against a
       // boss 3 levels higher. Percentages stay within what real items have: the simulator reads crit and hit from 5 up as ratings.

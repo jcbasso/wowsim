@@ -162,9 +162,19 @@ healer, the mix of heals, the in-game addon's advice.
 - [x] A spell that is ready within 0.4 seconds is queued, as in the game. Warlocks use Life Tap while they walk. Innervates are spent on stronger ranks.
 - [x] Summon Hawk, worth about nothing for either hunter in both simulators.
 - [x] The mages of the comparisons have Arcane Intellect, because wowsims' mages cast it on themselves. Damage per hit then agrees within about 2%. Fire (1.10) and Frost (1.11) stay above wowsims without raid buffs because our rotations drop to cheaper ranks: the same trick in wowsims lifts Frost from 407 to 429 and Fire from 488 to 563. With wowsims' own rotation our Fire Mage does 488 DPS against 487, which a check now holds. With raid buffs they are at 1.01 and 1.03.
-- Left as they are: Destruction at 42 and 52 (0.90, no Life Tap below 30% health while levelling), Affliction's Wrack started on the move (looks like a mistake of wowsims), Elemental, which loses more when moving but from a higher start.
+- What was left here is dealt with in section 15.
 
 ### 14. Faster checks
 
 - [x] The simulator is about 40% faster with identical results (714 full results compared), and a newer simulation in the page stops the older one.
 - [x] Simulator and browser checks run side by side, each from a clean start; waits end as soon as the page is idle; comparisons that passed with the same simulator are not repeated. A full run takes about 5 minutes instead of 15.
+
+### 15. The last differences from wowsims
+
+- [x] Retribution: Seal of Righteousness, the echoes of Unsealed Wrath, a rotation that changes seals, and seal hits with their own roll. Judgement needs a seal and no longer sets off Seal of Command (0.7% in the logs, EV-0136). 353 DPS in both.
+- [x] Affliction: Nightfall rolls on Wrack's ticks, and Wrack ends early for a DoT that ran out.
+- [x] A cast with a cast time restarts the melee swings (EV-0334), which is what makes Slam cost what it does. "Right after a swing" is a condition for it.
+- [x] Automatic rotations: Sunder Armor for Arms and Fury below 40, Rip before bites for cats, one spell before the pull for casters. The same lists run in wowsims agree that Sunder and Seal of Righteousness are worth it.
+- [x] "Life Tap Down To": 30% of your health by default while levelling. The level comparison sets it to 0, because wowsims taps without looking at its health.
+- Not errors: Rend, Corruption and other DoTs looked smaller per tick only because wowsims counts the landing as a hit. Fury at 52 (0.93) lacks wowsims' stance changes; with the same list wowsims does 195 and we do 235. High ratios at 22 to 42 (Arcane, Affliction, Marksmanship) come from wowsims playing a level 60 rotation there.
+- Left: Affliction loses 3% when moving and wowsims nothing, because wowsims lets Wrack start on the move, which looks like its mistake. Elemental loses 8% against 4%, because wowsims' rotation has idle time to spare; it still does more damage here.

@@ -9407,6 +9407,19 @@
           { rank: 6, minLvl: 52, id: 20308, mana: 160, taken: 161 }
         ]
       },
+      seal_of_righteousness: {
+        baseName: "Seal of Righteousness", icon: "ability_thunderbolt", school: "Holy", minLvl: 1,
+        ranks: [
+          { rank: 1, minLvl: 1, id: 21084, mana: 20, minD: 14.4225, maxD: 15.5775, sp: 0.429, grow: { minD: 1.8, maxD: 1.8, swingPer: 0.18 }, growFrom: 1, growTo: 7, swingPer: 1.08 },
+          { rank: 2, minLvl: 10, id: 20287, mana: 40, minD: 25, maxD: 27, sp: 0.429, grow: { minD: 1.9, maxD: 1.9, swingPer: 0.17 }, growFrom: 10, growTo: 16, swingPer: 2.16 },
+          { rank: 3, minLvl: 18, id: 20288, mana: 60, minD: 39, maxD: 43, sp: 0.429, grow: { minD: 2.4, maxD: 2.4, swingPer: 0.23 }, growFrom: 18, growTo: 24, swingPer: 3.52 },
+          { rank: 4, minLvl: 26, id: 20289, mana: 90, minD: 57, maxD: 63, sp: 0.429, grow: { minD: 2.8, maxD: 2.8, swingPer: 0.31 }, growFrom: 26, growTo: 32, swingPer: 5.41 },
+          { rank: 5, minLvl: 34, id: 20290, mana: 120, minD: 78, maxD: 86, sp: 0.429, grow: { minD: 3.1, maxD: 3.1, swingPer: 0.37 }, growFrom: 34, growTo: 40, swingPer: 7.85 },
+          { rank: 6, minLvl: 42, id: 20291, mana: 140, minD: 102, maxD: 112, sp: 0.429, grow: { minD: 3.8, maxD: 3.8, swingPer: 0.41 }, growFrom: 42, growTo: 48, swingPer: 10.82 },
+          { rank: 7, minLvl: 50, id: 20292, mana: 170, minD: 131, maxD: 143, sp: 0.429, grow: { minD: 4.1, maxD: 4.1, swingPer: 0.47 }, growFrom: 50, growTo: 56, swingPer: 14.07 },
+          { rank: 8, minLvl: 58, id: 20293, mana: 200, minD: 162, maxD: 178, sp: 0.429, grow: { minD: 4.1, maxD: 4.1, swingPer: 0.47 }, growFrom: 58, growTo: 64, swingPer: 17.86 }
+        ]
+      },
       seal_of_command: {
         baseName: "Seal of Command", icon: "ability_warrior_innerrage", school: "Holy", minLvl: 20,
         ranks: [
@@ -9969,7 +9982,7 @@
         ironCreed: {"at": [1, 15], "v": [[10, 20, 30], [-2, -4, -6]]},
         shieldsworn: {"at": [1, 16], "v": [[-4000]], "mods": [["cdMs", [-4000], ["holy_strike"]]]},
         deflection: {"at": [2, 0], "v": [[1, 2, 3, 4, 5]], "auras": [["parry", 0, [1, 2, 3, 4, 5]]]},
-        benediction: {"at": [2, 1], "v": [[-2, -4, -6, -8, -10]], "mods": [["costPct", [-2, -4, -6, -8, -10], ["seal_of_command", "consecration", "judgement", "holy_shield", "holy_strike", "seal_of_fury", "seal_of_the_crusader", "holy_shock"]]]},
+        benediction: {"at": [2, 1], "v": [[-2, -4, -6, -8, -10]], "mods": [["costPct", [-2, -4, -6, -8, -10], ["seal_of_command", "consecration", "judgement", "holy_shield", "holy_strike", "seal_of_fury", "seal_of_the_crusader", "seal_of_righteousness", "holy_shock"]]]},
         improvedJudgement: {"at": [2, 2], "v": [[-1000, -2000]], "mods": [["cdMs", [-1000, -2000], ["judgement"]]]},
         conviction: {"at": [2, 3], "v": [[2, 4, 6]], "auras": [["crit", 0, [2, 4, 6]]], "equip": [2, 173555, 0]},
         sanctifiedJudgement: {"at": [2, 4], "v": [[100, 100, 100], [60, 60, 60]]},
@@ -9984,7 +9997,7 @@
         repentance: {"at": [2, 13], "v": [[0]], "cd": 60, "dur": 6},
         vengeance: {"at": [2, 14], "v": [[1, 2, 3]]},
         championOfTheLight: {"at": [2, 15], "v": [[12, 24, 36, 48, 60], [-200, -400, -600, -800, -1000]], "mods": [["castMs", [-200, -400, -600, -800, -1000], ["hammer_of_wrath"]]], "auras": [["spFromStat", 126, [12, 24, 36, 48, 60], 3]]},
-        unsealedWrath: {"at": [2, 16], "v": [[0]], "mods": [["costPct", [0], ["seal_of_command", "seal_of_fury", "seal_of_the_crusader"]]], "equip": [2, 0, 0]}
+        unsealedWrath: {"at": [2, 16], "v": [[0]], "mods": [["costPct", [0], ["seal_of_command", "seal_of_fury", "seal_of_the_crusader", "seal_of_righteousness"]]], "equip": [2, 0, 0]}
       },
       priest: {
         powerInLight: {"at": [0, 0], "v": [[2, 4, 6, 8, 10]]},
@@ -10439,14 +10452,14 @@
       22395: [["dmgPct", 2, ["earth_shock", "flame_shock", "frost_shock"]], ["dotPct", 2, ["flame_shock"]]],
       22397: [["cost", -2, ["claw", "rake"]]],
       22399: [["castMs", -150, ["healing_touch"]]],
-      22401: [["durMs", 4000, ["seal_of_command", "seal_of_fury", "seal_of_the_crusader"]]],
+      22401: [["durMs", 4000, ["seal_of_command", "seal_of_fury", "seal_of_the_crusader", "seal_of_righteousness"]]],
       22862: [["dmgPct", 4, ["multi_shot"]]],
       23198: [["cost", -20, ["maul", "swipe"]]],
       23199: [["dmgFlat", 33.0, ["lightning_bolt", "chain_lightning"]]],
       23279: [["dmgPct", 4, ["multi_shot"]]],
       220606: [["durMs", 2000, ["rip"]]],
       228176: [["crit", 1, ["lightning_bolt"]]],
-      249442: [["costPct", -5, ["seal_of_command", "seal_of_fury", "seal_of_the_crusader"]]],
+      249442: [["costPct", -5, ["seal_of_command", "seal_of_fury", "seal_of_the_crusader", "seal_of_righteousness"]]],
       249443: [["cdMs", -1000, ["grounding_totem"]]],
       263411: [["cost", -40, ["shifting_power"]]],
       263412: [["cost", -5, ["flame_shock", "lightning_bolt"]]],
@@ -10990,6 +11003,7 @@
       1309595: 'shadow_word_death',
       679: 'holy_strike',
       20423: 'seal_of_fury',
+      20293: 'seal_of_righteousness',
       5570: 'insect_swarm',
       1328617: 'lacerate',
       407995: 'primal_bite'
@@ -11218,7 +11232,19 @@
     }
 
     // Generates a rich pool of distinct candidate APL rotations tailored to the character's unlocked spells at `lvl`
+    // Casters start with a spell that lands as the fight begins
+    const PULL_SPELLS = { fire: 10151, frost: 10181, arcane: 10181, affliction: 11661, demonology: 11661, destruction: 17924, shadow: 10947, balance: 9756, elemental: 403 };
     function generateCandidateRotationsForLevel(classKey, specKey, lvl = getCurrentPlayerLevel()) {
+      const pool = levelRotations(classKey, specKey, lvl);
+      const pull = [PULL_SPELLS[specKey], 11661].slice(0, classKey === 'warlock' ? 2 : 1).map(id => {
+        const ranks = (id && SPELL_RANK_TABLE[SPELL_ID_TO_KEY[id]] || { ranks: [] }).ranks.filter(row => row.minLvl <= lvl);
+        return ranks.length && ranks[ranks.length - 1].cast ? { spellId: id, condition: "on_cd", enabled: true, actionType: "cast", prepull: ranks[ranks.length - 1].cast } : null;
+      }).find(Boolean);
+      if (pull) for (const name in pool) pool[name] = [pull, ...pool[name]];
+      return pool;
+    }
+
+    function levelRotations(classKey, specKey, lvl) {
       const pool = {};
       if (classKey === 'shaman') {
         if (specKey === 'resto') {
@@ -11366,6 +11392,19 @@
           return pool;
         }
         // Arms / Fury Warrior progression across Lvl 10 -> 24 -> 36 -> 40 -> 60
+        if (lvl >= 10 && lvl < 40) { // Sunder Armor first: a creature of your own level keeps most of its armor from you
+          const sunder = [
+            { spellId: 7384, condition: "on_proc", enabled: true },
+            { spellId: 11597, condition: "stack_lt_5", enabled: true },
+            { spellId: 1680, condition: "on_cd", enabled: true },
+            { spellId: 5308, condition: "execute_phase", enabled: true },
+            { spellId: 11574, condition: "dot_not_active", enabled: true },
+            { spellId: 1310222, condition: "on_cd", enabled: true }
+          ].filter(s => (s.spellId !== 1680 || lvl >= 36) && (s.spellId !== 5308 || lvl >= 24));
+          const strike = { spellId: 25289, condition: "rage_gt_60", enabled: true };
+          pool['war_sunder_rend'] = [...sunder, strike];
+          if (lvl >= 20) pool['war_sunder_rend_slam'] = [...sunder, { spellId: 1464, condition: "after_swing", enabled: true }, strike];
+        }
         if (lvl < 24) {
           pool['war_early_bleed'] = [
             { spellId: 7384, condition: "on_proc", enabled: true },
@@ -11388,14 +11427,6 @@
           w1.push({ spellId: 25289, condition: "rage_gt_40", enabled: true });
           pool['war_mid_execute_bleed'] = w1;
 
-          const w2 = [];
-          if (lvl >= 36) w2.push({ spellId: 1680, condition: "on_cd", enabled: true });
-          w2.push({ spellId: 7384, condition: "on_proc", enabled: true });
-          w2.push({ spellId: 11597, condition: "stack_lt_5", enabled: true });
-          w2.push({ spellId: 5308, condition: "execute_phase", enabled: true });
-          if (lvl >= 30) w2.push({ spellId: 1464, condition: "rage_gt_30", enabled: true });
-          w2.push({ spellId: 25289, condition: "rage_gt_40", enabled: true });
-          pool['war_mid_sunder_slam'] = w2;
         } else {
           // Lvl 40 - 60: Mortal Strike / Bloodthirst + Whirlwind + Execute + Sunder (Rend falls off vs high weapon dmg!)
           const primaryStrike = (specKey === 'fury') ? 23881 : 12294;
@@ -11623,10 +11654,16 @@
         if (lvl >= 40 && specKey === 'protection') pal1.push({ spellId: 20925, condition: "on_cd", enabled: true }); // Holy Shield
         if (lvl >= 44) pal1.push({ spellId: 24275, condition: "execute_phase", enabled: true }); // Hammer of Wrath
         if (lvl >= 20) pal1.push({ spellId: 20375, condition: "buff_not_active", enabled: true }); // Seal of Command
+        else pal1.push({ spellId: 20293, condition: "buff_not_active", enabled: true }); // Seal of Righteousness
         if (lvl >= 4) pal1.push({ spellId: 20271, condition: "on_cd", enabled: true }); // Judgement
         if (lvl >= 20) pal1.push({ spellId: 20924, condition: "on_cd", enabled: true }); // Consecration
         pool['paladin_ret_burst'] = pal1;
         if (lvl >= 6) pool['paladin_holy_strike'] = [...pal1, { spellId: 679, condition: "on_cd", enabled: true }];
+        if (lvl >= 20) pool['paladin_righteousness'] = pool['paladin_holy_strike'].map(s => (s.spellId === 20375 ? { ...s, spellId: 20293 } : s));
+        if (lvl >= 40 && specKey === 'retribution') { // Unsealed Wrath: change seals for the echoes, and judge before each change
+          const steps = pool['paladin_holy_strike'], judge = steps.filter(s => s.spellId === 20271);
+          pool['paladin_twist'] = [...judge, ...steps.filter(s => s.spellId !== 20271).flatMap(s => (s.spellId === 20375 ? [20293, 20375].map(id => ({ spellId: id, condition: "seal_twist", enabled: true })) : [s]))];
+        }
         if (lvl >= 10 && specKey === 'protection') {
           pool['prot_seal_of_fury'] = [
             { spellId: 20423, condition: "buff_not_active", enabled: true },
@@ -11672,6 +11709,10 @@
         if (lvl >= 22) fc1.push({ spellId: 9830, condition: "on_cd", enabled: true }); // Shred
         else fc1.push({ spellId: 9881, condition: "on_cd", enabled: true }); // Claw
         pool['feral_bleed_shred'] = fc1;
+        if (lvl >= 32) { // Rip first, and a bite only with energy to spare
+          const at = id => fc1.find(s => s.spellId === id);
+          pool['feral_rip_first'] = [at(17392), at(1079), at(9827), { ...at(22829), condition: "bite_spare" }, { ...at(9830), condition: "pool_energy" }];
+        }
 
         const fc2 = [];
         if (lvl >= 32) fc2.push({ spellId: 22829, condition: "cp_gt_4", enabled: true });
@@ -11734,7 +11775,7 @@
         1680: { name: "Whirlwind", icon: "ability_whirlwind", school: "Physical", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "Cast on 10s Cooldown" }] },
         5308: { name: "Execute", icon: "inv_sword_48", school: "Physical", defaultCondition: "execute_phase", conditions: [{ id: "execute_phase", label: "Execute Phase (Target < 20% HP)" }, { id: "on_cd", label: "Whenever available" }] },
         1310222: { name: "Spearing Strike", icon: "inv_spear_01", school: "Physical", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "Cast on Cooldown (+15 Rage)" }] },
-        1464: { name: "Slam", icon: "ability_warrior_decisivestrike", school: "Physical", defaultCondition: "rage_gt_30", conditions: [{ id: "rage_gt_30", label: "Cast when Rage > 30" }, { id: "on_cd", label: "Cast on cooldown" }] },
+        1464: { name: "Slam", icon: "ability_warrior_decisivestrike", school: "Physical", defaultCondition: "rage_gt_30", conditions: [{ id: "rage_gt_30", label: "Cast when Rage > 30" }, { id: "after_swing", label: "Right after a swing (it restarts the swing timer)" }, { id: "on_cd", label: "Cast on cooldown" }] },
         7384: { name: "Overpower", icon: "ability_meleedamage", school: "Physical", defaultCondition: "on_proc", conditions: [{ id: "on_proc", label: "Cast when target dodges (+50% Crit)" }, { id: "on_cd", label: "Cast on cooldown" }] },
         11574: { name: "Rend", icon: "ability_gouge", school: "Physical", defaultCondition: "dot_not_active", conditions: [{ id: "dot_not_active", label: "Maintain Bleed DoT" }] },
         11597: { name: "Sunder Armor", icon: "ability_warrior_sunder", school: "Physical", defaultCondition: "stack_lt_5", conditions: [{ id: "stack_lt_5", label: "Stack up to 5 times (-Armor)" }] },
@@ -11813,7 +11854,8 @@
       paladin: {
         20925: { name: "Holy Shield", icon: "spell_holy_blessingofprotection", school: "Holy", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "+30% Block & Holy Threat" }] },
         24275: { name: "Hammer of Wrath", icon: "ability_thunderclap", school: "Holy", defaultCondition: "execute_phase", conditions: [{ id: "execute_phase", label: "Execute Phase (<20% HP)" }] },
-        20375: { name: "Seal of Command", icon: "ability_warrior_innerrage", school: "Holy", defaultCondition: "buff_not_active", conditions: [{ id: "buff_not_active", label: "Maintain 70% Weapon Dmg Seal" }] },
+        20375: { name: "Seal of Command", icon: "ability_warrior_innerrage", school: "Holy", defaultCondition: "buff_not_active", conditions: [{ id: "buff_not_active", label: "Maintain 70% Weapon Dmg Seal" }, { id: "seal_twist", label: "Swap back after one swing (Unsealed Wrath)" }] },
+        20293: { name: "Seal of Righteousness", icon: "ability_thunderbolt", school: "Holy", defaultCondition: "buff_not_active", conditions: [{ id: "buff_not_active", label: "Maintain (Holy damage every swing)" }, { id: "seal_twist", label: "Swap in at 3 Echoes of Command (Unsealed Wrath)" }] },
         20271: { name: "Judgement", icon: "spell_holy_righteousfury", school: "Holy", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "Unleash Seal on Cooldown" }] },
         20924: { name: "Consecration", icon: "spell_holy_innerfire", school: "Holy", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "Sanctify ground on Cooldown" }] },
         19943: { name: "Flash of Light", icon: "spell_holy_flashheal", school: "Holy (Heal)", defaultCondition: "continuous", conditions: [{ id: "continuous", label: "Sustained Holy Heal" }] },
@@ -11830,11 +11872,11 @@
         17392: { name: "Faerie Fire (Feral)", icon: "spell_nature_faeriefire", school: "Nature", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "Armor Shred + Free Threat on CD" }, { id: "debuff_not_active", label: "Keep the armor reduction up" }] },
         9898: { name: "Demoralizing Roar", icon: "ability_druid_demoralizingroar", school: "Physical", defaultCondition: "buff_not_active", conditions: [{ id: "buff_not_active", label: "Maintain Enemy AP Debuff" }] },
         5229: { name: "Enrage", icon: "ability_druid_enrage", school: "Physical", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "Generate +20 Rage on CD" }] },
-        9830: { name: "Shred", icon: "spell_shadow_vampiricaura", school: "Physical", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "Cat Backstab Strike" }] },
+        9830: { name: "Shred", icon: "spell_shadow_vampiricaura", school: "Physical", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "Cat Backstab Strike" }, { id: "pool_energy", label: "Save energy for the finisher at 4-5 points" }] },
         9881: { name: "Claw", icon: "ability_druid_rake", school: "Physical", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "Cat Combo Builder" }] },
         9827: { name: "Rake", icon: "ability_druid_disembowel", school: "Physical", defaultCondition: "dot_not_active", conditions: [{ id: "dot_not_active", label: "Maintain Cat Bleed DoT" }] },
         1079: { name: "Rip", icon: "ability_ghoulfrenzy", school: "Physical", defaultCondition: "dot_not_active", conditions: [{ id: "dot_not_active", label: "Maintain Finishing Bleed" }] },
-        22829: { name: "Ferocious Bite", icon: "ability_druid_ferociousbite", school: "Physical", defaultCondition: "cp_gt_4", conditions: [{ id: "cp_gt_4", label: "Finish at 4-5 Combo Points" }] },
+        22829: { name: "Ferocious Bite", icon: "ability_druid_ferociousbite", school: "Physical", defaultCondition: "cp_gt_4", conditions: [{ id: "cp_gt_4", label: "Finish at 4-5 Combo Points" }, { id: "bite_spare", label: "Only with 5 points and energy to spare" }] },
         9835: { name: "Moonfire", icon: "spell_nature_starfall", school: "Arcane", defaultCondition: "dot_not_active", conditions: [{ id: "dot_not_active", label: "Maintain Arcane Moonfire DoT" }] },
         2912: { name: "Starfire", icon: "spell_arcane_starfire", school: "Arcane", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "Heavy Arcane Nuke" }] },
         9756: { name: "Wrath", icon: "spell_nature_abolishmagic", school: "Nature", defaultCondition: "continuous", conditions: [{ id: "continuous", label: "Continuous Nature Nuke" }] },
@@ -21599,6 +21641,7 @@
       const prepullSteps = aplSteps.filter(s => s.prepull > 0).sort((a, b) => b.prepull - a.prepull); // Cast before the fight, the earliest first
       aplSteps = aplSteps.filter(s => !(s.prepull > 0));
       const castable = aplSteps.flatMap(s => s.actionType === 'sequence' ? s.spells.map(id => ({ spellId: id })) : s.actionType === 'wait' || s.actionType === 'move' ? [] : [s]);
+      const afterSwing = aplSteps.some(s => s.condition === 'after_swing'); // Such a step must look again at every swing
       const queuedStrike = isBearTank ? 9880 : 25289;
       const hsStep = castable.find(s => Number(s.spellId) === queuedStrike);
       const hsRageThreshold = hsStep ? (hsStep.condition === 'rage_gt_30' ? 30 : (hsStep.condition === 'on_cd' ? 15 : (hsStep.condition === 'rage_gt_60' ? 60 : 40))) : 999;
@@ -21627,12 +21670,17 @@
           duration: (sec) => (sec + m.durMs / 1000) * m.durPct
         });
       };
-      const sealInUse = charClass === 'paladin' ? [20375, 20423].find(id => castable.some(s => Number(s.spellId) === id)) : 0;
+      const sealInUse = charClass === 'paladin' ? [20375, 20423, 20293].find(id => castable.some(s => Number(s.spellId) === id)) : 0;
       const ripPlanned = castable.some(s => Number(s.spellId) === 1079);
       const stanceRage = 10 + tv('improvedTacticalMastery');
       const heroicInfo = getSpellInfoCached(queuedStrike);
       const raptorInfo = hunterMelee && castable.some(s => Number(s.spellId) === 14266) ? getSpellInfoCached(14266) : null;
       const cleaveInfo = getSpellInfoCached(20569), cleaveStep = charClass === 'warrior' && cleaveInfo.isUnlocked && castable.some(s => Number(s.spellId) === 20569);
+      const rightSeal = charClass === 'paladin' && castable.some(s => Number(s.spellId) === 20293) ? getSpellInfoCached(20293) : null;
+      const rightHand = is2H ? [1.2, 0.12] : [0.85 - 0.17 * Math.max(0, 2 - wpnSpeed), 0.1]; // Share of the Seal's damage and of spell power by kind of weapon (EV-0059)
+      const sealEchoes = charClass === 'paladin' && rankOf('unsealedWrath') > 0;
+      // Worn items that raise your Judgement of the Crusader: Libram of Fervor and the officers' gloves
+      const crusaderItems = (Number((reqBody.gear || {}).relic) === 23203 ? 33 : 0) + ([16410, 16471, 23274].includes(Number((reqBody.gear || {}).hands)) ? 20 : 0);
       const furySeal = charClass === 'paladin' && castable.some(s => Number(s.spellId) === 20423) ? getSpellInfoCached(20423) : null;
 
       // Mana recovery. Amounts come from MANA_RECOVERY (upstream data); the rules for when to use each follow upstream too.
@@ -21678,7 +21726,7 @@
       const lifeTapHealth = lifeTap ? lifeTap.health + lifeTap.grow * (Math.min(level, lifeTap.growTo) - lifeTap.minLvl) + totalSpi : 0;
       const lifeTapMana = lifeTapHealth * (1 + 0.10 * getTal(t0, 0)); // Improved Life Tap
       // Nobody heals a solo warlock, so stop tapping at 30% health. Against a boss (+3) a healer is assumed, as upstream does.
-      const lifeTapFloor = targetLvl - level >= 3 ? 0 : maxHP * 0.30;
+      const lifeTapFloor = maxHP * (own.tap_floor >= 0 ? own.tap_floor / 100 : targetLvl - level >= 3 ? 0 : 0.30); // Nobody heals you while levelling
       const hasEvocation = charClass === 'mage' && level >= MANA_RECOVERY.evocation.minLvl;
       // Shifting Power: energy for mana, used as upstream does once a full refill fits
       const shiftMods = getSpellTalentMods(charClass, 'shifting_power', () => 0, gearMods);
@@ -21735,7 +21783,7 @@
         + (charClass === 'mage' && own.armor !== 'none' && level >= MANA_RECOVERY.mageArmor.minLvl ? MANA_RECOVERY.mageArmor.casting : 0);
       const clearcastChance = charClass === 'mage' ? 0.02 * getTal(t0, 5) : (charClass === 'shaman' ? 0.10 * getTal(t0, 6) : 0);
       const critManaRefund = charClass === 'mage' ? 0.10 * getTal(t1, 12) : 0; // Master of Elements
-      const sealRefund = charClass === 'paladin' ? [0, 0.33 * 0.20, 0.66 * 0.40, 0.60][Math.min(3, getTal(t2, 4))] * getSpellInfoCached(20375).mana : 0; // Sanctified Judgement, averaged
+      const sealRefund = charClass === 'paladin' ? [0, 0.33 * 0.20, 0.66 * 0.40, 0.60][Math.min(3, getTal(t2, 4))] : 0; // Sanctified Judgement, averaged: this share of the Seal's cost
       const dearestSpell = Math.max(0, ...castable.map(s => getSpellInfoCached(Number(s.spellId))).map(i => (i && i.isUnlocked ? i.mana : 0)));
       const socChance = Math.min(1, 7 * wpnSpeed / 60); // Seal of Command: 7 procs per minute
       const wfImbue = getImbueRank('WindfuryWeapon', level);
@@ -21854,6 +21902,7 @@
         const isPureCaster = (charClass === 'mage' || charClass === 'priest' || charClass === 'warlock' || (charClass === 'shaman' && reqBody.spec === 'elemental') || (charClass === 'druid' && reqBody.spec === 'balance'));
         let nextSwingTime = isPureCaster ? 999999 : 0;
         let nextOhSwingTime = hasOffhandWeapon ? 0 : -1;
+        let swingEvery = wpnSpeed / hasteFactor, ohSwingEvery = hasOffhandWeapon ? ohItem.speed / hasteFactor : 0;
         let nextGcdTime = 0;
         // Moving waits for the cast under way. Until it ends there are no casts, channels or auto shots; instants and melee swings go on
         const beforePull = prepullSteps.filter(s => s.actionType !== 'move');
@@ -21870,7 +21919,7 @@
           return from <= to ? [from, to] : [Infinity, Infinity];
         };
         // A hunter's melee swings, and when a player who moves next looks at the rotation: 0.15 to 0.35 sec after something happened
-        let nextStrike = 0, nextOffStrike = hunterMelee && hunterMelee.off ? 0 : Infinity, lastShot = -1, lastStrike = -1;
+        let nextStrike = 0, nextOffStrike = hunterMelee && hunterMelee.off ? 0 : Infinity, lastShot = -1, lastStrike = -1, lastSwing = -Infinity;
         let lookAt = moveSteps ? 0 : Infinity, idle = false, walkingFor = null, dashUntil = -1;
         const lookSoon = (at = t) => {
           if (!moveSteps) return;
@@ -22009,11 +22058,11 @@
         // kind: m = melee, r = ranged, s = spell, t = being hit. slot: the weapon that hit
         // kind: m melee, r ranged, s spell, t tick, f a druid's ability or Windfury Totem hit in a form, which rolls everything but weapon procs and
         // weapon enchants (EV-0311), q an ability that lands without damage, like Sunder Armor, which rolls only those (EV-0155, EV-0195)
-        const rollItemProcs = (kind, speed, slot, skip = '') => {
+        const rollItemProcs = (kind, speed, slot, skip = '', weaponOnly = false) => {
           const inForm = kind === 'f';
           if (inForm) kind = 'm';
           for (const p of itemProcs) {
-            if (p.key === skip || (inForm && p.on === 'w') || !(p.on === kind || (p.on === 'a' && (kind === 'm' || kind === 'r')) || (p.on === 'd' && kind !== 't') || (p.on === 'w' && (kind === 'm' || kind === 'r' || kind === 'q') && p.slot === slot))) continue;
+            if (p.key === skip || (weaponOnly && p.on !== 'w') || (inForm && p.on === 'w') || !(p.on === kind || (p.on === 'a' && (kind === 'm' || kind === 'r')) || (p.on === 'd' && kind !== 't') || (p.on === 'w' && (kind === 'm' || kind === 'r' || kind === 'q') && p.slot === slot))) continue;
             if (t < (cdUntil[p.key] || 0) || Math.random() >= (p.ppm ? p.ppm * speed / 60 : p.pct / 100)) continue;
             if (p.icd) cdUntil[p.key] = t + p.icd;
             if (p.mana || p.energy) {
@@ -22157,7 +22206,8 @@
           if (a.includes('lightning shield')) return has(Infinity, lsCharges);
           if (a.includes('sunder')) return has(sunderUntil - t, sunderStacks);
           if (a.includes('slice')) return has(sliceDiceActiveUntil - t);
-          if (a.includes('seal')) return has(Math.max(sealCommandUntil, sealFuryUntil) - t);
+          if (a.includes('seal')) return has((a.includes('righteous') ? sealRightUntil : a.includes('command') ? sealCommandUntil : a.includes('fury') ? sealFuryUntil : Math.max(sealCommandUntil, sealFuryUntil, sealRightUntil)) - t);
+          if (a.startsWith('echo of')) { const e = echoes[a.includes('righteous') ? 'right' : a.includes('command') ? 'command' : 'fury']; return has(e.until - t, e.stacks); }
           if (a === 'scorch') return has(buffUntil.scorch - t || 0, scorchStacks);
           if (a === 'clearcasting') return has(Infinity, clearcasting || st.omen ? 1 : 0);
           if (a === 'heating up') return has(Infinity, st.heatingUp);
@@ -22367,8 +22417,44 @@
         let sunderStacks = reqDebuffs.major_armor ? 5 : 0; // Every warrior's Sunder Armor is the same debuff
         let sunderArmorPerStack = 0;
         let sunderUntil = reqDebuffs.major_armor ? Infinity : -1; // Your own lasts 30 seconds and is renewed with 5 left
-        let sealCommandUntil = (charClass === 'paladin' && level >= 20 && !furySeal) ? 30.0 : -1;
-        let sealFuryUntil = furySeal ? 30.0 : -1;
+        // The first seal of the rotation is up as the fight starts
+        let sealCommandUntil = sealInUse === 20375 && getSpellInfoCached(20375).isUnlocked ? 30.0 : -1;
+        let sealFuryUntil = sealInUse === 20423 ? 30.0 : -1;
+        let sealRightUntil = rightSeal && sealCommandUntil < 0 && sealFuryUntil < 0 ? 30.0 : -1;
+        // Unsealed Wrath: every swing that lands stores a copy of the active Seal. The next one under another Seal uses the copies up
+        const echoes = { command: { stacks: 0, until: -1 }, fury: { stacks: 0, until: -1 }, right: { stacks: 0, until: -1 } };
+        const echoStacks = (name) => (echoes[name].until > t ? echoes[name].stacks : 0);
+        // A hit of a Seal: a crit doubles all of it, it counts for Vengeance and rolls weapon procs (EV-0155)
+        const sealHit = (name, icon, dmg, chance, command = false) => {
+          if (command && Math.random() < missChance + dodgeChance) { recordAction(name, 'Holy', icon, 0, false, false, false, true); return; }
+          const crit = Math.random() < chance;
+          if (crit) dmg *= 2.0;
+          iterDamage += dmg;
+          recordAction(name, 'Holy', icon, dmg, false, true, crit, false);
+          if (crit) onCritVengeance();
+          rollItemProcs('m', wpnSpeed, 'mainhand', '', !command); // Only Seal of Command's hit counts as an attack for trinkets
+        };
+        const commandHit = (chance, name = '') => {
+          const info = getSpellInfoCached(20375);
+          sealHit(name || info.name, 'ability_warrior_innerrage', (rollStrike({}, meleeAP()) + holySP * 0.29) * 0.70 * (1 + tv('improvedSeals') / 100) * schoolMult('Holy') + crusaderTaken * 0.29, chance, true);
+          rollWindfuryTotem(meleeAP(), chance);
+        };
+        const rightHit = (chance, name = '') => sealHit(name || rightSeal.name, rightSeal.icon,
+          (rightSeal.data.swingPer * wpnSpeed * rightHand[0] + rightHand[1] * (holySP + crusaderTaken)) * (1 + tv('improvedSeals') / 100) * schoolMult('Holy'), chance);
+        const useEchoes = (chance) => {
+          const active = t <= sealCommandUntil ? 'command' : t <= sealFuryUntil ? 'fury' : t <= sealRightUntil ? 'right' : '';
+          if (!sealEchoes || !active) return;
+          for (const name in echoes) {
+            const copies = echoStacks(name), e = echoes[name];
+            if (name === active) { e.stacks = Math.min(3, copies + 1); e.until = t + 15; continue; }
+            e.stacks = 0;
+            for (let k = 0; k < copies; k++) {
+              if (name === 'command') { if (Math.random() < socChance) commandHit(chance, 'Echo of Command'); }
+              else if (name === 'right') rightHit(chance, 'Echo of Righteousness');
+              else furyHit(chance, true);
+            }
+          }
+        };
         let holyShieldUntil = -1, holyShieldCharges = 0;
         let manaSpent = 0, fillerSpent = 0, fillerTime = 0;
         // Mana the character still has in reserve for the time left
@@ -22391,13 +22477,14 @@
           return sum;
         };
         let reckoningStored = 0;
-        const furyHit = (chance) => {
-          if (!furySeal || t > sealFuryUntil) return;
+        const furyHit = (chance, echo = false) => {
+          if (!furySeal || (t > sealFuryUntil && !echo)) return;
           const furyCrit = Math.random() < chance;
           const furyDmg = ((furySeal.data.swingDmg + holySP * furySeal.data.swingSp) * (1 + tv('improvedSeals') / 100) * schoolMult('Holy') + crusaderTaken * furySeal.data.swingSp) * (furyCrit ? 2.0 : 1.0);
           iterDamage += furyDmg;
-          recordAction(furySeal.name, 'Holy', furySeal.icon, furyDmg, false, true, furyCrit, false);
-          rollItemProcs('m', wpnSpeed, 'mainhand'); // A seal's hit rolls weapon procs (EV-0155)
+          recordAction(echo ? 'Echo of Fury' : furySeal.name, 'Holy', furySeal.icon, furyDmg, false, true, furyCrit, false);
+          if (furyCrit) onCritVengeance();
+          rollItemProcs('m', wpnSpeed, 'mainhand', '', true); // A seal's hit rolls weapon procs (EV-0155)
         };
         let overpowerAvailableUntil = -1; // opened by a dodge or by Bloodthrill
         let revengeAvailableUntil = isAttacked && hasShield ? 5.0 : -1;
@@ -22838,15 +22925,10 @@
               furyHit(effCritChance);
 
               // Paladin Seal of Command proc
-              if (charClass === 'paladin' && t <= sealCommandUntil && Math.random() < socChance) {
-                let socDmg = (baseDmg + holySP * 0.29) * 0.70 * (1 + tv('improvedSeals') / 100) * schoolMult('Holy') + crusaderTaken * 0.29;
-                let socCrit = Math.random() < effCritChance;
-                if (socCrit) socDmg *= 2.0;
-                iterDamage += socDmg;
-                const socInfo = getSpellDisplayInfo(20375, level);
-                recordAction(socInfo.name, 'Holy', 'ability_warrior_innerrage', socDmg, false, true, socCrit, false);
-                rollItemProcs('m', wpnSpeed, 'mainhand'); // A seal's strike is an attack and rolls weapon procs (EV-0155, EV-0286)
-                rollWindfuryTotem(curAP, effCritChance);
+              if (charClass === 'paladin') {
+                if (t <= sealCommandUntil && Math.random() < socChance) commandHit(effCritChance);
+                if (t <= sealRightUntil) rightHit(effCritChance);
+                useEchoes(effCritChance);
               }
 
               if (!isRanged) {
@@ -22921,6 +23003,8 @@
               }
             }
             nextSwingTime = t + swingSpeed;
+            lastSwing = t;
+            swingEvery = swingSpeed;
             if (isRanged) { lastShot = t; lookSoon(); }
             if (reckoningStored > 0) { reckoningStored--; nextSwingTime = t + 0.01; }
           }
@@ -22955,6 +23039,7 @@
               rollItemProcs('m', ohItem.speed, 'offhand');
             }
             nextOhSwingTime = t + ohItem.speed / ohHaste;
+            ohSwingEvery = ohItem.speed / ohHaste;
           }
 
           // 5. TRUE STEP-BY-STEP APL INTERPRETER ON GCD (Evaluates P1 -> P2 -> P3... in exact user/optimizer order!)
@@ -23195,6 +23280,12 @@
                   if (sid === 6774 && t < sliceDiceActiveUntil) continue;
                   if (sid === 20375 && t < sealCommandUntil) continue;
                   if (sid === 20423 && t < sealFuryUntil) continue;
+                  if (sid === 20293 && t < sealRightUntil) continue;
+                } else if (cond === 'after_swing') { // So that the cast delays the next swing the least
+                  if (t - lastSwing > 0.4) continue;
+                } else if (cond === 'seal_twist') { // Three swings under Seal of Command, one under Righteousness, for Unsealed Wrath
+                  if (sid === 20375 && (t < sealCommandUntil || (t < sealRightUntil && sealEchoes && echoStacks('right') < 1))) continue;
+                  if (sid === 20293 && (t < sealRightUntil || !sealEchoes || echoStacks('command') < 3)) continue;
                 } else if (cond === 'debuff_not_active') { // Skipped when too little of the fight is left to earn back the cast
                   if (sid === 1311680 && (t <= elementsUntil || (duration - t) * elementsPct < 2.0)) continue;
                   if (sid === 20308 && (crusaderTaken > 0 || duration - t < 20)) continue;
@@ -23219,6 +23310,10 @@
                   if (rage < 30) continue;
                 } else if (cond === 'cp_gt_4') {
                   if (comboPoints < 4) continue;
+                } else if (cond === 'bite_spare') { // Five points and energy to spare while Rip runs, so the bite takes nothing from the next Rip
+                  if (comboPoints < 5 || (energy < 75 && duration - t > 8)) continue;
+                } else if (cond === 'pool_energy') { // Keeps enough energy back for the finisher once the points are there
+                  if (comboPoints >= 5 || (comboPoints >= 4 && energy < 60 && !st.omen)) continue;
                 } else if (cond === 'cp_gt_3') {
                   if (comboPoints < 3) continue;
                 } else if (cond === 'stack_lt_5') {
@@ -23254,6 +23349,7 @@
                 if (t >= movingUntil && t >= castingUntil && Math.abs(yards - yardsAt(t)) > 0.01) { walkTo(yards, t, runSpeed * (up('striderKick') ? 1.3 : 1)); walkingFor = step; }
                 continue; // Walking takes no global cooldown, so what works on the move can follow
               }
+              if (sid === 20271 && t > sealCommandUntil && t > sealFuryUntil && t > sealRightUntil) continue; // Judgement needs a Seal
               if (placed && !early) {
                 const reach = spellReach(sid, sInfo);
                 if (reach && !within(reach, yardsAt(t))) continue;
@@ -23656,10 +23752,6 @@
                 rage = 0;
               } else if (sid === 1464) { // Slam
                 dealPhysical(rollStrike(rData, curAP) * armorMult);
-                if (getTal(t0, 14) === 0) { // Improved Slam no longer delays swings
-                  nextSwingTime = Math.max(nextSwingTime, t + castTime);
-                  if (nextOhSwingTime >= 0) nextOhSwingTime = Math.max(nextOhSwingTime, t + castTime);
-                }
               } else if (sid === 11574) { // Rend
                 if (!spellMissed) rollWindfuryTotem(curAP, effCritChance); // Lands without damage, and still counts (EV-0008)
                 startDot(rData.tick + curAP * rData.tickAp);
@@ -23776,9 +23868,14 @@
                 startDot(spellTick());
                 castNoDamage();
               } else if (sid === 1316697) { // Wrack (6 sec channel; Corruption, Siphon Life and Bane of Agony tick twice as fast meanwhile)
-                gcdAdvance = rData.dur;
+                // Cut short after the second tick or later, as soon as Corruption or Bane of Agony runs out and the fight is long enough to renew it
+                const ends = [11675, 11713].filter(k => aplSteps.some(s => Number(s.spellId) === k)).map(k => activeDots[k] && activeDots[k].until > t ? activeDots[k].until : Infinity);
+                const runOut = Math.min(...ends) < duration - 6 ? Math.min(...ends) - t : Infinity;
+                const wrackTicks = spellMissed ? 0 : Math.min(rData.dur, Math.max(2, Math.ceil(runOut)));
+                gcdAdvance = spellMissed ? 1.5 : wrackTicks;
                 if (!spellMissed) {
                   const running = [11675, 18265, 11713].map(k => activeDots[k]).filter(d => d && d.until > t);
+                  const trance = () => { if (Math.random() < tv('nightfall') / 100) st.nightfall = true; };
                   const tickOf = (raw, d) => {
                     const crit = Math.random() < spellCritChance + d.crit;
                     const dmg = raw * schoolMult('Shadow') * (crit ? 1.5 + 0.5 * d.critBonus : 1.0);
@@ -23786,13 +23883,15 @@
                     return [dmg, crit];
                   };
                   const soulSiphon = 1 + running.length * tv('soulSiphon') / 100;
-                  for (let k = 0; k < rData.dur && t + k + 1 <= duration; k++) {
+                  for (let k = 0; k < wrackTicks && t + k + 1 <= duration; k++) {
+                    trance();
                     const [dmg, crit] = tickOf(spellTick() * sInfo.dotMult * soulSiphon, sInfo);
                     recordAction(sInfo.name, sInfo.school, sInfo.icon, dmg, k === 0, true, crit, false);
                   }
                   for (const d of running) {
-                    const extra = Math.min(rData.dur, d.until - t, duration - t) / d.interval;
+                    const extra = Math.min(wrackTicks, d.until - t, duration - t) / d.interval;
                     for (let k = Math.floor(extra + Math.random()); k > 0; k--) {
+                      if (d === activeDots[11675]) trance();
                       const [dmg, crit] = tickOf(d.tickDmg, d);
                       recordAction(d.name, d.school, d.icon, dmg, false, true, crit, false);
                     }
@@ -23830,7 +23929,7 @@
 
               // PALADIN SPELLS
               else if (sid === 20308) { // Seal of the Crusader, judged at once. Melee hits keep the Judgement up
-                crusaderTaken = rData.taken;
+                crusaderTaken = rData.taken + crusaderItems;
                 const judge = getSpellInfoCached(20271);
                 curMana = Math.max(0, curMana - judge.mana);
                 cdUntil[20271] = t + judge.cd;
@@ -23843,12 +23942,16 @@
               } else if (sid === 24275) { // Hammer of Wrath
                 dealSpell();
               } else if (sid === 20375) { // Seal of Command
-                sealCommandUntil = t + 30.0;
-                sealFuryUntil = -1;
+                sealCommandUntil = t + sInfo.duration(30.0);
+                sealFuryUntil = sealRightUntil = -1;
                 castNoDamage();
               } else if (sid === 20423) { // Seal of Fury
-                sealFuryUntil = t + 30.0;
-                sealCommandUntil = -1;
+                sealFuryUntil = t + sInfo.duration(30.0);
+                sealCommandUntil = sealRightUntil = -1;
+                castNoDamage();
+              } else if (sid === 20293) { // Seal of Righteousness
+                sealRightUntil = t + sInfo.duration(30.0);
+                sealCommandUntil = sealFuryUntil = -1;
                 castNoDamage();
               } else if (sid === 679) { // Holy Strike (spell power goes through its weapon percent too)
                 dealPhysical(rollStrike(rData, curAP, holySP * rData.sp), critChance, rData.sp);
@@ -23862,18 +23965,10 @@
                 }
                 if (!spellMissed && rankOf('shieldsworn') > 0 && Math.random() < shieldManaChance) curMana = Math.min(maxMana, curMana + shieldMana);
               } else if (sid === 20271) { // Judgement (off the global cooldown; Judgement of Command counts as a melee attack)
-                const judged = furySeal && t <= sealFuryUntil ? furySeal.data : rData;
-                dealPhysical((rollHit(judged) + holySP * judged.sp) * (1 + tv('improvedSeals') / 100), critChance, judged.sp);
+                const seal = furySeal && t <= sealFuryUntil ? furySeal : rightSeal && t <= sealRightUntil ? rightSeal : null, judged = seal ? seal.data : rData;
+                // The Judgements of Righteousness and Fury count as ranged attacks, which Conviction misses (EV-0249)
+                dealPhysical((rollHit(judged) + holySP * judged.sp) * (1 + tv('improvedSeals') / 100), critChance - (seal ? tv('conviction') / 100 : 0), judged.sp);
                 gcdAdvance = 0;
-                if (!spellMissed && t <= sealCommandUntil && Math.random() < socChance) {
-                  let socProc = (rollStrike({}, curAP) + holySP * 0.29) * 0.70 * (1 + tv('improvedSeals') / 100) * schoolMult('Holy');
-                  let socCrit = Math.random() < critChance;
-                  if (socCrit) socProc *= 2.0;
-                  iterDamage += socProc;
-                  recordAction('Seal of Command (JoC Melee Proc)', 'Holy', 'ability_warrior_innerrage', socProc, false, true, socCrit, false);
-                  rollItemProcs('m', wpnSpeed, 'mainhand');
-                  rollWindfuryTotem(curAP, effCritChance);
-                }
               } else if (sid === 20924) { // Consecration
                 startDot(spellTick());
                 activeDots[sid].holySp = rData.tickSp;
@@ -24011,7 +24106,7 @@
                 if (landed && spellCrit && critManaRefund > 0 && (sInfo.school === 'Fire' || sInfo.school === 'Frost')) {
                   curMana = Math.min(maxMana, curMana + (rData.mana || 0) * critManaRefund);
                 }
-                if (sid === 20271 && sealRefund > 0) curMana = Math.min(maxMana, curMana + sealRefund);
+                if (sid === 20271 && sealRefund > 0) curMana = Math.min(maxMana, curMana + sealRefund * getSpellInfoCached(t <= sealFuryUntil ? 20423 : t <= sealRightUntil ? 20293 : 20375).mana);
                 if (landed && reqDebuffs.judgement_light && charClass !== 'hunter' && (sInfo.school === 'Physical' || /Strike/.test(sInfo.name)) && Math.random() < 0.50) lightHits++;
                 if (landed && reqDebuffs.judgement_wisdom && Math.random() < 0.50) {
                   curMana = Math.min(maxMana, curMana + Math.round(15 + level * 0.75));
@@ -24023,6 +24118,11 @@
               if (castHaste > 1.0 && gcdAdvance > 0 && !isChannel && sInfo.school && sInfo.school !== 'Physical') gcdAdvance = Math.max(1.0, gcdAdvance / castHaste);
               nextGcdTime = t + gcdAdvance;
               if (castTime > 0 || isChannel) castingUntil = t + (isChannel ? gcdAdvance : castTime / castHaste);
+              if (castTime > 0 && !isChannel && !isPureCaster && charClass !== 'hunter' && !(sid === 1464 && rankOf('improvedSlam') > 0)) {
+                // A cast with a cast time restarts the melee swings: a full one with the main hand, half of one with the off hand (EV-0334)
+                nextSwingTime = castingUntil + swingEvery;
+                if (nextOhSwingTime >= 0) nextOhSwingTime = castingUntil + ohSwingEvery / 2;
+              }
               if (isTracingThisIter && traceCasts[castAt]) {
                 traceCasts[castAt].castTime = isChannel ? 0 : castTime / castHaste;
                 if (early) for (const c of traceCasts.slice(castAt)) c.start -= early.prepull;
@@ -24055,6 +24155,7 @@
               if (placed && !within(autoReach, yardsAt(t))) nextGcdTime = Math.min(nextGcdTime, autoReachAt());
               if (hunterMelee && t < movingUntil && !within([0, MELEE_RANGE], yardsAt(t))) nextGcdTime = Math.min(nextGcdTime, Math.max(t + 1e-4, reachSpan([0, MELEE_RANGE])[0]));
               if (lookAt > t) nextGcdTime = Math.min(nextGcdTime, lookAt);
+              if (afterSwing && nextSwingTime > t) nextGcdTime = Math.min(nextGcdTime, nextSwingTime);
             }
           }
         }
@@ -24536,7 +24637,7 @@
       sniper_shot: [MIN_RANGED_RANGE, 45], volley: [0, 35], explosive_trap: [0, 10], judgement: [0, 10], 20271: [0, 10], holy_strike: [0, MELEE_RANGE],
       consecration: [0, 8], arcane_explosion: [0, 10], blast_wave: [0, 10], cone_of_cold: [0, 10], hellfire: [0, 10], holy_nova: [0, 10],
       whirlwind: [0, 8], thunder_clap: [0, 8], demoralizing_roar: [0, 10], rapid_fire: null, blade_flurry: null, slice_and_dice: null, enrage: null,
-      holy_shield: null, lightning_shield: null, healing_wave: null, seal_of_the_crusader: null, seal_of_command: null, seal_of_fury: null, 20375: null
+      holy_shield: null, lightning_shield: null, healing_wave: null, seal_of_the_crusader: null, seal_of_command: null, seal_of_fury: null, seal_of_righteousness: null, 20375: null
     };
 
     // What a decently geared character of each level does, so that a scenario score of about 70 means "on par".
@@ -30147,7 +30248,8 @@
       warlock: [
         { key: 'demon', label: 'Demon', title: 'Automatic follows your talents.', options: () => [['', 'Automatic'], ['imp', 'Imp'], ['voidwalker', 'Voidwalker'], ['succubus', 'Succubus'], ['felhunter', 'Felhunter'], ['none', 'No demon']] },
         { key: 'sacrificed', label: 'Sacrificed Demon', title: 'Needs the Demonic Sacrifice talent. Another demon can only stay out with Demonic Pact.', options: () => [['', 'Automatic'], ['imp', 'Imp (Shadow damage)'], ['succubus', 'Succubus (Fire damage)'], ['voidwalker', 'Voidwalker (mana)'], ['felhunter', 'Felhunter (health)'], ['none', 'None']] },
-        { key: 'shards', label: 'Soul Shards', title: 'Shadowburn and Soul Fire use one each.', max: 32, hint: '32' }
+        { key: 'shards', label: 'Soul Shards', title: 'Shadowburn and Soul Fire use one each.', max: 32, hint: '32' },
+        { key: 'tap_floor', label: 'Life Tap Down To (% Health)', title: 'Automatic: 30% while levelling, no limit against bosses, where healers look after you.', max: 100, hint: 'Automatic' }
       ],
       warrior: [
         { key: 'shout', label: 'Your Battle Shout', title: 'A Battle Shout ticked under the buffs replaces yours. Rank 7 needs level 60.', options: () => [['', 'Trained rank'], ['book', 'Rank 7 (book)'], ['none', 'Not used']] },
