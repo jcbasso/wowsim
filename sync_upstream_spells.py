@@ -69,7 +69,7 @@ def load_upstream(root):
 # direct: one hit; dot: periodic damage; both: hit + periodic; weapon: weapon strike; util: cost and timing only
 MAP = {
     'warrior': '''mortal_strike MortalStrike weapon|bloodthirst Bloodthirst direct|shield_slam ShieldSlam direct
-        execute Execute execute|slam Slam weapon|overpower Overpower weapon|heroic_strike HeroicStrike weapon
+        execute Execute execute|slam Slam weapon|charge Charge charge|intercept Intercept charge|overpower Overpower weapon|heroic_strike HeroicStrike weapon
         rend Rend dot|whirlwind Whirlwind weapon|revenge Revenge direct|sunder_armor SunderArmor armor
         spearing_strike SpearingStrike weapon|cleave Cleave weapon|thunder_clap ThunderClap direct''',
     'shaman': '''earth_shock EarthShock direct|flame_shock FlameShock both|frost_shock FrostShock direct
@@ -89,10 +89,13 @@ MAP = {
     'mage': '''frostbolt Frostbolt direct|fireball Fireball both|fire_blast FireBlast direct|scorch Scorch direct
         cone_of_cold ConeOfCold direct|pyroblast Pyroblast both|arcane_missiles ArcaneMissiles missiles
         arcane_blast ArcaneBlast direct|arcane_wrath ArcaneWrath direct|ice_lance IceLance direct
-        arcane_explosion ArcaneExplosion direct|blast_wave BlastWave direct|blizzard Blizzard ground|flamestrike Flamestrike bothground''',
+        arcane_explosion ArcaneExplosion direct|blast_wave BlastWave direct|blizzard Blizzard ground|flamestrike Flamestrike bothground
+        blink Blink util''',
     'hunter': '''aimed_shot AimedShot weapon|multi_shot MultiShot weapon|rapid_fire RapidFire haste
         arcane_shot ArcaneShot direct|serpent_sting SerpentSting dot|sniper_shot SniperShot weapon
-        volley Volley ground|explosive_trap ExplosiveTrap trap''',
+        volley Volley ground|explosive_trap ExplosiveTrap trap|raptor_strike RaptorStrike weapon
+        mongoose_bite MongooseBite weapon|strider_kick StriderKick weapon|wing_clip WingClip direct
+        immolation_trap ImmolationTrap burntrap|aspect_of_the_beast AspectOfTheBeast ap''',
     'warlock': '''shadow_bolt ShadowBolt direct|corruption Corruption dot|curse_of_agony BaneOfAgony dot
         immolate Immolate both|shadowburn Shadowburn direct|siphon_life SiphonLife dot|conflagrate Conflagrate direct
         incinerate Incinerate direct|bane_of_doom BaneOfDoom dot|wrack Wrack dot
@@ -114,7 +117,7 @@ MAP = {
 # Talent abilities whose data row states no useful level
 LEVEL = {'spearing_strike': 25, 'stormstrike': 25, 'blade_flurry': 30}
 # Attack power shares that upstream keeps in code rather than in the spell data (per combo point for Eviscerate)
-CODE_AP = {'arcane_shot': {'ap': 0.105}, 'serpent_sting': {'tickAp': 0.05}, 'eviscerate': {'ap': 0.0323}, 'explosive_trap': {'ap': 0.10}}
+CODE_AP = {'arcane_shot': {'ap': 0.105}, 'serpent_sting': {'tickAp': 0.05}, 'eviscerate': {'ap': 0.0323}, 'explosive_trap': {'ap': 0.10}, 'immolation_trap': {'tickAp': 0.02}}
 
 
 def r4(x):
@@ -193,7 +196,7 @@ def build(key, cls, ladder, shape, spells, ladders):
             row['perEnergy'] = r4(s['effects'][1]['bp'] / 100)
         if key == 'bloodthirst':
             row['ap'] = r4(s['effects'][1]['bp'] / 100)
-        if key in ('shield_slam', 'eviscerate', 'revenge', 'swipe', 'ferocious_bite', 'bloodthirst'):
+        if key in ('shield_slam', 'eviscerate', 'revenge', 'swipe', 'ferocious_bite', 'bloodthirst', 'wing_clip'):
             row.pop('sp', None)
         if shape == 'weapon':
             row['bonusDmg'] = r4(weapon['bp']) if weapon else 0
@@ -266,6 +269,15 @@ def build(key, cls, ladder, shape, spells, ladders):
             if t['ppl']:
                 row.setdefault('grow', {})['tick'] = r4(t['ppl'])
                 row['growFrom'], row['growTo'] = t['frm'], t['to']
+        elif shape == 'burntrap':  # the burn is the triggered spell's
+            burn = spells[s['refs'][0]]
+            add_dot(row, burn, find(burn, *TICK))
+        elif shape == 'ap':
+            row['ap'] = r4(find(s, 'MOD_ATTACK_POWER')['bp'])
+        elif shape == 'charge':  # rage it gives
+            gain = find(s, 'ENERGIZE')
+            if gain:
+                row['rageGain'] = r4(gain['bp'] / 10)
         elif shape == 'consecration':
             t = linked('ConsecrationTriggered')[n - 1]
             a, b = t['effects'][:2]  # the second effect lands on marked targets, which includes the main target
@@ -331,7 +343,7 @@ def creature_armor(root):
 
 # Spell modifiers a talent puts on named abilities: (aura, SpellModOp) -> field in TALENT_EFFECTS
 MODS = {
-    ('ADD_FLAT_MODIFIER', 0): 'dmgPct', ('ADD_PCT_MODIFIER', 0): 'dmgPct', ('ADD_PCT_MODIFIER', 22): 'dotPct',
+    ('ADD_FLAT_MODIFIER', 0): 'dmgPct', ('ADD_PCT_MODIFIER', 0): 'dmgPct', ('ADD_PCT_MODIFIER', 8): 'dmgPct', ('ADD_PCT_MODIFIER', 22): 'dotPct',
     ('ADD_FLAT_MODIFIER', 7): 'crit', ('ADD_PCT_MODIFIER', 15): 'critBonus', ('ADD_FLAT_MODIFIER', 16): 'hit',
     ('ADD_FLAT_MODIFIER', 10): 'castMs', ('ADD_FLAT_MODIFIER', 11): 'cdMs', ('ADD_PCT_MODIFIER', 11): 'cdPct',
     ('ADD_FLAT_MODIFIER', 14): 'cost', ('ADD_PCT_MODIFIER', 14): 'costPct', ('ADD_FLAT_MODIFIER', 1): 'durMs',
@@ -369,7 +381,8 @@ HEALS = {
 STANCE_THREAT = {'defensive': (7376, 127), 'battle': (7381, 127), 'bear': (21178, 127), 'righteousFury': (25780, 127), 'righteousFuryHoly': (25780, 2)}
 # Damage that comes from a triggered spell carries that spell's class flags, not the button's
 TRIGGERED = {'searing_totem': 'SearingTotemTriggered', 'magma_totem': 'MagmaTotemTriggered', 'fire_nova_totem': 'FireNovaTriggered',
-             'lightning_shield': 'LightningShieldTriggered', 'consecration': 'ConsecrationTriggered', 'blizzard': 'BlizzardTriggered', 'arcane_missiles': 'ArcaneMissilesTriggered'}
+             'lightning_shield': 'LightningShieldTriggered', 'consecration': 'ConsecrationTriggered', 'blizzard': 'BlizzardTriggered', 'arcane_missiles': 'ArcaneMissilesTriggered',
+             'explosive_trap': 'ExplosiveTrapTriggered', 'immolation_trap': 'ImmolationTrapTriggered'}
 
 
 def talents(root, ladders):

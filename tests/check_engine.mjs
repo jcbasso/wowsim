@@ -542,6 +542,42 @@ if (!isMainThread) {
       const early = (await go('Combat Rogue', { ...short, distance: 25 }, [{ actionType: 'move', yards: 4, prepull: 3, enabled: true }])); must(early.from === -3 && early.walks[0].start === -3 && early.walks[0].end <= 0.01, `before the pull: ${JSON.stringify(early.walks)}`);
       return notes.join(', ');
     }],
+    ['a hunter in melee: weaving and staying in deal what they do in wowsims, and a melee swing starts the Auto Shot over', async () => {
+      const e = loadEngine(json('tests/upstream_level60.json').items), presets = e.ALL_CLASS_ROTATIONS.hunter, notes = [];
+      const weave = { gear: { head: 252605, neck: 15411, shoulders: 272640, back: 13340, chest: 252483, wrist: 18375, hands: 15063, waist: 272397, legs: 15062, feet: 272496, ring1: 272408, ring2: 19325, trinket1: 22321, trinket2: 13965, mainhand: 12784, relic: 280020 },
+        enchants: { head: 1508, neck: 904, back: 7667, chest: 1891, wrist: 7656, hands: 8206, legs: 1508, feet: 911, mainhand: 2646, relic: 664 } };
+      const melee = { gear: { head: 252605, neck: 15411, shoulders: 18686, back: 13340, chest: 252483, wrist: 18375, hands: 15063, waist: 272397, legs: 15062, feet: 226881, ring1: 272408, ring2: 19325, trinket1: 22321, trinket2: 260205, mainhand: 1728, offhand: 18392, relic: 18323 },
+        enchants: { head: 2543, neck: 904, back: 7667, chest: 1891, wrist: 7656, hands: 931, legs: 2543, feet: 911, mainhand: 1900, offhand: 2564, relic: 664 } };
+      const go = (kit, talents, steps, extra = {}) => e.simulate({ ...base, ...kit, characterClass: 'hunter', characterRace: 'orc', spec: 'survival', level: 60, talents, buffs: {}, debuffs: { hunters_mark: true }, duration: 180, target_level_offset: 3, iterations: 300, custom_rotation: steps, distance: 12, ...extra });
+      const own = (r) => r.dps.avg - r.actions.filter(a => a.name.startsWith('Pet')).reduce((n, a) => n + a.dps, 0), of = (r, name) => r.actions.find(a => a.name.startsWith(name)) || { hits_per_sim: 0, damage_per_sim: 0, casts_per_sim: 0 };
+      const SV = '-00530501114-500230230050221051', MM = '502-0053552501520051-5', BM = '53200005001-005005-5002302300500221';
+      // DPS without the pet, and the damage of one landed hit, 3,000 fights each (tools/reference/requests/hunter_*.json)
+      for (const [name, kit, talents, steps, dps, hits] of [['Survival weaving', weave, SV, presets.weave_in_and_out, 319.7, { 'Auto Shot': 446, Melee: 341, 'Raptor Strike': 519, 'Mongoose Bite': 450, 'Wing Clip': 45.5 }],
+        ['Marksmanship weaving', weave, MM, presets.weave_in_and_out, 232.9, { 'Raptor Strike': 378 }], ['two weapons', melee, BM, presets.stay_in_melee, 206.1, { Melee: 203, 'Off-Hand': 66, 'Mongoose Bite': 271, 'Strider Kick': 236 }]]) {
+        const r = await go(kit, talents, steps), mine = own(r); must(Math.abs(mine / dps - 1) < 0.07, `${name}: ${mine.toFixed(0)} DPS, ${dps} in wowsims`);
+        for (const [hit, want] of Object.entries(hits)) { const a = of(r, hit), one = a.damage_per_sim / a.hits_per_sim; must(Math.abs(one / want - 1) < 0.08, `${name}: ${hit} hits for ${one.toFixed(0)}, ${want} in wowsims`); }
+        notes.push(`${name} ${(mine / dps).toFixed(2)}`);
+      }
+      const step = (spellId) => ({ spellId, condition: 'on_cd', enabled: true }), few = { iterations: 40 };
+      const shots = async (steps, extra) => of(await go(weave, SV, steps, { ...few, ...extra }), 'Auto Shot').casts_per_sim, still = await shots([step(20900)]), weaving = await shots(presets.weave_in_and_out);
+      must(weaving > still * 0.55 && weaving < still * 0.8, `${weaving} Auto Shots while weaving and ${still} standing still`);
+      const far = await go(weave, SV, [step(14266), step(14271), step(14268), step(20900)], few); must(!of(far, 'Raptor').casts_per_sim && !of(far, 'Melee').casts_per_sim, 'a hunter swings from 12 yards');
+      const closed = await go(weave, MM, [step(14271)], { ...few, distance: 4 }); must(!of(closed, 'Mongoose').casts_per_sim, 'Mongoose Bite works without Expose Prey');
+      const hawk = own(await go(melee, BM, [step(14268)], { iterations: 150, distance: 4 })), beast = own(await go(melee, BM, [step(1299447), step(14268)], { iterations: 150, distance: 4 })); must(beast > hawk * 1.05, `Aspect of the Beast: ${beast.toFixed(0)} DPS in melee, ${hawk.toFixed(0)} with the Hawk`);
+      return notes.join(', ');
+    }],
+    ['Blink, Charge, Intercept and Feral Charge move you, and a walk can stop when its condition ends', async () => {
+      const step = (spellId, condTree) => ({ spellId, condition: 'on_cd', enabled: true, ...(condTree ? { condTree } : {}) }), cond = (metric, cmp, val) => ({ op: 'compare', metric, cmp, val }), walk = (yards, condTree, recheck) => ({ spellId: 0, actionType: 'move', enabled: true, yards, condTree, recheck });
+      const go = async (characterClass, spec, talents, steps, distance, level = 60) => { const r = await engine.simulate({ ...base, characterClass, characterRace: { druid: 'tauren', mage: 'undead' }[characterClass] || 'orc', spec, level, talents, buffs: {}, duration: 40, iterations: 10, fastMode: false, custom_rotation: steps, distance }); return { ...r.single_iter_trace.movement, casts: r.single_iter_trace.events.filter(x => x.isCast) }; };
+      const when = (r, name) => r.casts.filter(x => x.name.startsWith(name)).map(x => x.t), pull = (at) => ({ op: 'all', clauses: [cond('time_passed', '>=', at), cond('time_passed', '<', at + 0.6)] }), [tree, at] = engine.TALENT_EFFECTS.druid.feralCharge.at, feral = [0, 1, 2].map(n => n === tree ? '0'.repeat(at) + '1' : '').join('-');
+      const blink = await go('mage', 'frost', '--', [step(1953, cond('distance', '>', 24)), step(10181)], 30); must(blink.walks[0].to === 10 && Math.abs(blink.walks[0].end - 1) < 0.01, `Blink from 30 yards: ${JSON.stringify(blink.walks)}`);
+      const war = await go('warrior', 'arms', '--', [step(11578), step(20617), walk(20, pull(12))], 20), ch = when(war, 'Charge'), ic = when(war, 'Intercept'); must(ch.length === 1 && ch[0] === 0 && war.walks[0].to === 4.5 && war.walks[0].end < 0.8, `Charge: ${JSON.stringify(war.walks[0])}`); must(ic.length && ic[0] >= 12, `Intercept at ${ic}, before the target was 8 yards away`);
+      const bear = await go('druid', 'feral_tank', feral, [step(16979), walk(20, pull(20)), walk(4)], 20), cat = await go('druid', 'feral', feral, [step(414924), walk(4)], 20), none = await go('druid', 'feral_tank', '1--', [step(16979), walk(4)], 20);
+      must(when(bear, 'Feral Charge').length === 2 && bear.walks[0].end < 0.9, `a bear charged at ${when(bear, 'Feral Charge')}`); must(cat.walks[0].end < 0.3 && cat.walks[0].to === 0, `the cat's leap: ${JSON.stringify(cat.walks[0])}`); must(!when(none, 'Feral Charge').length, 'Feral Charge works without the talent');
+      const early = cond('time_passed', '<', 1), whole = await go('mage', 'frost', '--', [walk(5, early), step(10181)], 30), part = await go('mage', 'frost', '--', [walk(5, early, true), step(10181)], 30);
+      must(whole.walks[0].to === 5, `without the option the walk ended at ${whole.walks[0].to} yards`); must(part.walks[0].to > 19 && part.walks[0].to < 24 && part.walks[0].end < 1.4, `the walk did not stop: ${JSON.stringify(part.walks[0])}`);
+      return `blinked to ${blink.walks[0].to} yards, stopped at ${part.walks[0].to.toFixed(1)}`;
+    }],
     ['moving stops casts, channels and auto shots, and costs what it does in wowsims', async () => {
       // 14 yards every 10 seconds, 180 s, level 60 reference characters. wowsims' share of the DPS that is left, 2,000 fights each
       const { items, cases } = json('tests/upstream_level60.json'), e = loadEngine(items), notes = [];

@@ -41,7 +41,7 @@ export function loadEngine(extraItems = []) {
   const code = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).join('\n;\n');
   const context = vm.createContext(fakePage());
   vm.runInContext(code + `
-;globalThis.__engine = { simulateCombatInBrowser, simulateSingleScenarioInBrowser, generateCandidateRotationsForLevel, WOW_CLASSES, CLASS_RACES, TALENT_EFFECTS,
+;globalThis.__engine = { simulateCombatInBrowser, simulateSingleScenarioInBrowser, generateCandidateRotationsForLevel, ALL_CLASS_ROTATIONS, WOW_CLASSES, CLASS_RACES, TALENT_EFFECTS,
   classBaseStats: getClassBaseStats,
   isUniqueItem, haveSecondCopyOfItem, UNAVAILABLE_ITEM_IDS,
   // Everything the in-game addon needs to score gear the way the page does (sync_addon.py writes it to SimData.lua)

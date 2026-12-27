@@ -6006,6 +6006,11 @@
     gap: 4px;
     flex-shrink: 0;
   }
+  @media (max-width: 600px) {
+    .ws-apl-card-top { flex-wrap: wrap; }
+    .ws-apl-if-row { flex-basis: 100%; min-width: 0; }
+    .ws-apl-card-tools { margin-left: auto; }
+  }
   .ws-apl-icon-btn {
     background: transparent;
     border: 1px solid transparent;
@@ -8819,6 +8824,95 @@
           { rank: 3, minLvl: 54, id: 14317, mana: 520, cd: 30, minD: 201, maxD: 257, grow: { minD: 1.2, maxD: 1.2 }, growFrom: 54, growTo: 60, tick: 33, tickEvery: 2, dur: 20, tickCrit: true, ap: 0.1 }
         ]
       },
+      raptor_strike: {
+        baseName: "Raptor Strike", icon: "ability_meleedamage", school: "Physical", minLvl: 1,
+        ranks: [
+          { rank: 1, minLvl: 1, id: 2973, mana: 10, cd: 6, bonusDmg: 5 },
+          { rank: 2, minLvl: 8, id: 14260, mana: 25, cd: 6, bonusDmg: 11 },
+          { rank: 3, minLvl: 16, id: 14261, mana: 35, cd: 6, bonusDmg: 21 },
+          { rank: 4, minLvl: 24, id: 14262, mana: 45, cd: 6, bonusDmg: 30 },
+          { rank: 5, minLvl: 32, id: 14263, mana: 55, cd: 6, bonusDmg: 35 },
+          { rank: 6, minLvl: 40, id: 14264, mana: 70, cd: 6, bonusDmg: 40 },
+          { rank: 7, minLvl: 48, id: 14265, mana: 85, cd: 6, bonusDmg: 55 },
+          { rank: 8, minLvl: 56, id: 14266, mana: 100, cd: 6, bonusDmg: 70 }
+        ]
+      },
+      mongoose_bite: {
+        baseName: "Mongoose Bite", icon: "ability_hunter_swiftstrike", school: "Physical", minLvl: 16,
+        ranks: [
+          { rank: 1, minLvl: 16, id: 1495, mana: 30, cd: 5, bonusDmg: 15, normalized: true },
+          { rank: 2, minLvl: 30, id: 14269, mana: 40, cd: 5, bonusDmg: 22, normalized: true },
+          { rank: 3, minLvl: 44, id: 14270, mana: 50, cd: 5, bonusDmg: 37, normalized: true },
+          { rank: 4, minLvl: 58, id: 14271, mana: 65, cd: 5, bonusDmg: 57, normalized: true }
+        ]
+      },
+      strider_kick: {
+        baseName: "Strider Kick", icon: "ability_hunter_pet_tallstrider", school: "Physical", minLvl: 30,
+        ranks: [
+          { rank: 1, minLvl: 30, id: 1317257, manaPct: 5.81, cd: 8, bonusDmg: 0, wpnPct: 1, normalized: true }
+        ]
+      },
+      wing_clip: {
+        baseName: "Wing Clip", icon: "ability_rogue_trip", school: "Physical", minLvl: 12,
+        ranks: [
+          { rank: 1, minLvl: 12, id: 2974, mana: 40, minD: 5, maxD: 5 },
+          { rank: 2, minLvl: 38, id: 14267, mana: 60, minD: 25, maxD: 25 },
+          { rank: 3, minLvl: 60, id: 14268, mana: 80, minD: 50, maxD: 50 }
+        ]
+      },
+      immolation_trap: {
+        baseName: "Immolation Trap", icon: "spell_fire_flameshock", school: "Fire", minLvl: 16,
+        ranks: [
+          { rank: 1, minLvl: 16, id: 13795, mana: 50, cd: 30, tick: 21, tickEvery: 3, dur: 15, tickCrit: true, tickAp: 0.02 },
+          { rank: 2, minLvl: 26, id: 14302, mana: 90, cd: 30, tick: 43, tickEvery: 3, dur: 15, tickCrit: true, tickAp: 0.02 },
+          { rank: 3, minLvl: 36, id: 14303, mana: 135, cd: 30, tick: 68, tickEvery: 3, dur: 15, tickCrit: true, tickAp: 0.02 },
+          { rank: 4, minLvl: 46, id: 14304, mana: 190, cd: 30, tick: 102, tickEvery: 3, dur: 15, tickCrit: true, tickAp: 0.02 },
+          { rank: 5, minLvl: 56, id: 14305, mana: 245, cd: 30, tick: 138, tickEvery: 3, dur: 15, tickCrit: true, tickAp: 0.02 }
+        ]
+      },
+      aspect_of_the_beast: {
+        baseName: "Aspect of the Beast", icon: "ability_mount_pinktiger", school: "Physical", minLvl: 30,
+        ranks: [
+          { rank: 1, minLvl: 30, id: 13161, mana: 50, ap: 50 },
+          { rank: 2, minLvl: 40, id: 1299445, mana: 70, ap: 70 },
+          { rank: 3, minLvl: 50, id: 1299446, mana: 90, ap: 90 },
+          { rank: 4, minLvl: 60, id: 1299447, mana: 110, ap: 110 }
+        ]
+      },
+      blink: {
+        baseName: "Blink", icon: "spell_arcane_blink", school: "Arcane", minLvl: 20,
+        ranks: [
+          { rank: 1, minLvl: 20, id: 1953, manaPct: 35, cd: 15 }
+        ]
+      },
+      charge: {
+        baseName: "Charge", icon: "ability_warrior_charge", school: "Physical", minLvl: 4,
+        ranks: [
+          { rank: 1, minLvl: 4, id: 100, cd: 15, rageGain: 9 },
+          { rank: 2, minLvl: 26, id: 6178, cd: 15, rageGain: 12 },
+          { rank: 3, minLvl: 46, id: 11578, cd: 15, rageGain: 15 }
+        ]
+      },
+      intercept: {
+        baseName: "Intercept", icon: "ability_rogue_sprint", school: "Physical", minLvl: 30,
+        ranks: [
+          { rank: 1, minLvl: 30, id: 20252, rageCost: 10, cd: 30 },
+          { rank: 2, minLvl: 42, id: 20616, rageCost: 10, cd: 30 },
+          { rank: 3, minLvl: 52, id: 20617, rageCost: 10, cd: 30 }
+        ]
+      },
+      feral_charge: { // Costs, cooldowns and form come from the game data; it is a talent with one rank for each form
+        baseName: "Feral Charge", icon: "ability_hunter_pet_bear", school: "Physical", minLvl: 20,
+        ranks: [
+          { rank: 1, minLvl: 20, id: 16979, rageCost: 5, cd: 15 }
+        ]
+      },
+      feral_charge_cat: {
+        baseName: "Feral Charge (Cat)", icon: "spell_druid_feralchargecat", school: "Physical", minLvl: 20,
+        ranks: [
+          { rank: 1, minLvl: 20, id: 414924, cd: 30 }
+        ]
+      },
       rain_of_fire: {
         baseName: "Rain of Fire", icon: "spell_shadow_rainoffire", school: "Fire", minLvl: 20,
         ranks: [
@@ -9683,7 +9777,7 @@
         improvedConcussiveShot: {"at": [1, 1], "v": [[4, 8, 12, 16, 20]]},
         lethalAttacks: {"at": [1, 2], "v": [[1, 2, 3, 4, 5]], "auras": [["crit", 0, [1, 2, 3, 4, 5]]]},
         improvedStings: {"at": [1, 3], "v": [[6, 13, 20], [-2000, -4000, -6000], [15000, 30000, 45000]], "mods": [["dotPct", [6, 13, 20], ["serpent_sting"]]]},
-        efficiency: {"at": [1, 4], "v": [[-3, -6, -9, -12, -15]], "mods": [["costPct", [-3, -6, -9, -12, -15], ["aimed_shot", "multi_shot", "arcane_shot", "serpent_sting", "sniper_shot", "volley"]]]},
+        efficiency: {"at": [1, 4], "v": [[-3, -6, -9, -12, -15]], "mods": [["costPct", [-3, -6, -9, -12, -15], ["aimed_shot", "multi_shot", "arcane_shot", "serpent_sting", "sniper_shot", "volley", "raptor_strike", "mongoose_bite", "strider_kick", "wing_clip"]]]},
         carefulAim: {"at": [1, 5], "v": [[20, 40, 60, 80, 100], [20, 40, 60, 80, 100]], "auras": [["rapFromStat", 3, [20, 40, 60, 80, 100]], ["apFromStat", 3, [20, 40, 60, 80, 100]]]},
         rapidKilling: {"at": [1, 6], "v": [[-60000, -120000], [10, 20]], "mods": [["cdMs", [-60000, -120000], ["rapid_fire"]]]},
         improvedArcaneShot: {"at": [1, 7], "v": [[-300, -600, -900, -1200, -1500]], "mods": [["cdMs", [-300, -600, -900, -1200, -1500], ["arcane_shot"]]]},
@@ -9698,18 +9792,18 @@
         improvedTracking: {"at": [2, 0], "v": [[1, 2, 3, 4, 5]]},
         deflection: {"at": [2, 1], "v": [[1, 2, 3, 4, 5]], "auras": [["parry", 0, [1, 2, 3, 4, 5]]]},
         entrapment: {"at": [2, 2], "v": [[1000, 2000, 3000, 4000, 5000]]},
-        savageStrikes: {"at": [2, 3], "v": [[2, 4]]},
+        savageStrikes: {"at": [2, 3], "v": [[2, 4]], "mods": [["crit", [2, 4], ["raptor_strike", "mongoose_bite", "strider_kick", "wing_clip"]]]},
         survivalist: {"at": [2, 4], "v": [[2, 4, 6, 8, 10]], "auras": [["healthPct", 0, [2, 4, 6, 8, 10]]]},
         improvedWingClip: {"at": [2, 5], "v": [[7, 13, 20]]},
-        cleverTraps: {"at": [2, 6], "v": [[15, 30], [15, 30]]},
+        cleverTraps: {"at": [2, 6], "v": [[15, 30], [15, 30]], "mods": [["dmgPct", [15, 30], ["explosive_trap", "immolation_trap"]]]},
         surefooted: {"at": [2, 7], "v": [[-10, -20, -30], [-10, -20, -30], [1, 2, 3], [1, 2, 3]], "auras": [["meleeHit", 0, [1, 2, 3]], ["spellHit", 0, [1, 2, 3]]]},
         deterrence: {"at": [2, 8], "v": [[25], [25]], "cd": 300, "dur": 10},
-        survivalTactics: {"at": [2, 9], "v": [[5, 10]]},
-        predatorsEdge: {"at": [2, 10], "v": [[6, 12, 18, 24, 30], [10, 20, 30, 40, 50]], "auras": [["offhandPct", 0, [10, 20, 30, 40, 50]]]},
+        survivalTactics: {"at": [2, 9], "v": [[5, 10]], "mods": [["hit", [5, 10], ["explosive_trap", "immolation_trap"]]]},
+        predatorsEdge: {"at": [2, 10], "v": [[6, 12, 18, 24, 30], [10, 20, 30, 40, 50]], "mods": [["critBonus", [6, 12, 18, 24, 30], ["raptor_strike", "mongoose_bite", "strider_kick", "wing_clip"]]], "auras": [["offhandPct", 0, [10, 20, 30, 40, 50]]]},
         counterattack: {"at": [2, 11], "v": [[26], [50], [0]], "cd": 5, "dur": 5, "equip": [2, 173555, 0]},
-        resourcefulness: {"at": [2, 12], "v": [[-30, -60], [50, 100]], "mods": [["costPct", [-30, -60], ["explosive_trap"]]]},
+        resourcefulness: {"at": [2, 12], "v": [[-30, -60], [50, 100]], "mods": [["costPct", [-30, -60], ["explosive_trap", "raptor_strike", "mongoose_bite", "strider_kick", "wing_clip", "immolation_trap"]]]},
         exposePrey: {"at": [2, 13], "v": [[5, 10]]},
-        survivalistsDiscipline: {"at": [2, 14], "v": [[-20, -40]], "mods": [["cdPct", [-20, -40], ["explosive_trap"]]]},
+        survivalistsDiscipline: {"at": [2, 14], "v": [[-20, -40]], "mods": [["cdPct", [-20, -40], ["explosive_trap", "immolation_trap"]]]},
         striderKick: {"at": [2, 15], "v": [[0], [100], [30]], "cd": 8, "dur": 3},
         lightningReflexes: {"at": [2, 16], "v": [[3, 6, 9, 12, 15]], "auras": [["statPct", 2, [3, 6, 9, 12, 15]]]},
         laceratingStrikes: {"at": [2, 17], "v": [[40]]}
@@ -9949,7 +10043,7 @@
         lightningOverload: {"at": [0, 13], "v": [[10, 20, 30]]},
         elementalFury: {"at": [0, 14], "v": [[20, 40, 60, 80, 100]], "mods": [["critBonus", [20, 40, 60, 80, 100], ["earth_shock", "flame_shock", "frost_shock", "chain_lightning", "lightning_bolt", "searing_totem", "fire_nova_totem", "lightning_shield"]]]},
         lightningMastery: {"at": [0, 15], "v": [[-500], [-100]], "cd": 120, "dur": 15},
-        earthsGrasp: {"at": [1, 0], "v": [[25, 50], [10, 20]]},
+        earthsGrasp: {"at": [1, 0], "v": [[25, 50], [10, 20]], "mods": [["dmgPct", [25, 50], ["stoneclaw_totem"]]]},
         thunderingStrikes: {"at": [1, 1], "v": [[1, 2, 3, 4, 5]], "auras": [["crit", 0, [1, 2, 3, 4, 5]]]},
         ancestralKnowledge: {"at": [1, 2], "v": [[2, 4, 6, 8, 10]], "auras": [["statPct", 8, [2, 4, 6, 8, 10]]]},
         guardianTotems: {"at": [1, 3], "v": [[10, 20], [-1000, -2000]], "mods": [["cdMs", [-1000, -2000], ["grounding_totem"]]]},
@@ -10049,7 +10143,7 @@
         deepWounds: {"at": [0, 7], "v": [[20, 40, 60]], "equip": [2, 173555, 0]},
         spearingStrike: {"at": [0, 8], "v": [[0], [75], [1], [150]], "cd": 15, "equip": [2, 173555, 0]},
         twohandedWeaponSpecialization: {"at": [0, 9], "v": [[2, 4, 6]], "auras": [["schoolPct", 1, [2, 4, 6]]], "equip": [2, 136546, 0]},
-        impale: {"at": [0, 10], "v": [[10, 20]], "mods": [["critBonus", [10, 20], ["mortal_strike", "bloodthirst", "shield_slam", "execute", "slam", "overpower", "heroic_strike", "rend", "whirlwind", "revenge", "sunder_armor", "spearing_strike", "cleave", "thunder_clap"]]]},
+        impale: {"at": [0, 10], "v": [[10, 20]], "mods": [["critBonus", [10, 20], ["mortal_strike", "bloodthirst", "shield_slam", "execute", "slam", "intercept", "overpower", "heroic_strike", "rend", "whirlwind", "revenge", "sunder_armor", "spearing_strike", "cleave", "thunder_clap"]]]},
         bloodthrill: {"at": [0, 11], "v": [[10, 20]]},
         sweepingStrikes: {"at": [0, 12], "v": [[0]], "cd": 30, "dur": 20},
         weaponmaster: {"at": [0, 13], "v": [[1, 2, 3, 4, 5], [3, 6, 9, 12, 15], [1, 2, 3, 4, 5]], "equip": [2, 0, 0]},
@@ -10070,7 +10164,7 @@
         improvedBerserkerRage: {"at": [1, 11], "v": [[50, 100], [50, 100]]},
         deathWish: {"at": [1, 12], "v": [[20], [100], [5]], "cd": 180, "dur": 30},
         goreDrinker: {"at": [1, 13], "v": [[3, 3], [1, 1]]},
-        improvedIntercept: {"at": [1, 14], "v": [[-5000, -10000]]},
+        improvedIntercept: {"at": [1, 14], "v": [[-5000, -10000]], "mods": [["cdMs", [-5000, -10000], ["intercept"]]]},
         improvedWhirlwind: {"at": [1, 15], "v": [[-1000, -2000], [15, 30]], "mods": [["cdMs", [-1000, -2000], ["whirlwind"]]]},
         flurry: {"at": [1, 16], "v": [[10, 20, 30]]},
         bloodthirst: {"at": [1, 17], "v": [[30], [45], [10]], "cd": 6, "dur": 10},
@@ -10089,7 +10183,7 @@
         improvedShieldBash: {"at": [2, 12], "v": [[50, 100]]},
         improvedShieldWall: {"at": [2, 13], "v": [[-330000, -660000]]},
         concussionBlow: {"at": [2, 14], "v": [[0]], "cd": 45, "dur": 5, "equip": [2, 173555, 0]},
-        focusedRage: {"at": [2, 15], "v": [[-10, -20, -30]], "mods": [["cost", [-10, -20, -30], ["mortal_strike", "bloodthirst", "shield_slam", "execute", "slam", "overpower", "heroic_strike", "rend", "whirlwind", "revenge", "sunder_armor", "spearing_strike", "cleave", "thunder_clap"]]]},
+        focusedRage: {"at": [2, 15], "v": [[-10, -20, -30]], "mods": [["cost", [-10, -20, -30], ["mortal_strike", "bloodthirst", "shield_slam", "execute", "slam", "intercept", "overpower", "heroic_strike", "rend", "whirlwind", "revenge", "sunder_armor", "spearing_strike", "cleave", "thunder_clap"]]]},
         bastion: {"at": [2, 16], "v": [[2, 4, 6, 8, 10]], "auras": [["schoolPct", 1, [2, 4, 6, 8, 10]]], "equip": [4, 64, 0]},
         shieldSlam: {"at": [2, 17], "v": [[1], [430]], "cd": 6, "equip": [4, 64, 0]}
       }
@@ -10121,21 +10215,21 @@
       221: {"name": "Garb of Thero-shan", "bonuses": {"6": {"stats": {"Crit": 1.0}}}},
       241: {"name": "Scale of the Gods", "bonuses": {"2": {"stats": {"FireResist": 10, "NatureResist": 10, "FrostResist": 10, "ShadowResist": 10, "ArcaneResist": 10}, "versus": [{"mobs": ["dragonkin"], "stats": {"SpellDmg": 53}}]}}},
       261: {"name": "Spirit of Eskhandar", "bonuses": {"2": {"versus": [{"mobs": ["humanoid"], "stats": {"AP": 30}}]}, "3": {"stats": {"Crit": 1.0}}}},
-      281: {"name": "Champion's Battlegear", "bonuses": {"2": {"stats": {"AP": 40}}, "6": {"stats": {"Sta": 20}}}},
-      282: {"name": "Lieutenant Commander's Battlegear", "bonuses": {"2": {"stats": {"AP": 40}}, "6": {"stats": {"Sta": 20}}}},
+      281: {"name": "Champion's Battlegear", "bonuses": {"2": {"stats": {"AP": 40}}, "4": {"mods": [["cdMs", -5000, ["intercept"]]]}, "6": {"stats": {"Sta": 20}}}},
+      282: {"name": "Lieutenant Commander's Battlegear", "bonuses": {"2": {"stats": {"AP": 40}}, "4": {"mods": [["cdMs", -5000, ["intercept"]]]}, "6": {"stats": {"Sta": 20}}}},
       301: {"name": "Champion's Earthshaker", "bonuses": {"2": {"stats": {"AP": 40}}, "4": {"mods": [["crit", 2, ["earth_shock", "flame_shock", "frost_shock"]]]}, "6": {"stats": {"Sta": 20}}}},
       321: {"name": "Imperial Plate", "bonuses": {"2": {"stats": {"Def": 7}}, "3": {"stats": {"Hit": 1.0}}, "5": {"stats": {"Str": 20}}, "6": {"stats": {"Crit": 1.0}}}},
-      343: {"name": "Lieutenant Commander's Regalia", "bonuses": {"2": {"stats": {"SP": 23}}, "6": {"stats": {"Sta": 20}}}},
+      343: {"name": "Lieutenant Commander's Regalia", "bonuses": {"2": {"stats": {"SP": 23}}, "4": {"mods": [["cdMs", -1500, ["blink"]]]}, "6": {"stats": {"Sta": 20}}}},
       348: {"name": "Lieutenant Commander's Vestments", "bonuses": {"2": {"stats": {"AP": 40}}, "6": {"stats": {"Sta": 20}}}},
       361: {"name": "Champion's Pursuit", "bonuses": {"2": {"stats": {"Agi": 20}}, "6": {"stats": {"Sta": 20}}}},
       362: {"name": "Lieutenant Commander's Pursuit", "bonuses": {"2": {"stats": {"Agi": 20}}, "6": {"stats": {"Sta": 20}}}},
       381: {"name": "Lieutenant Commander's Sanctuary", "bonuses": {"2": {"stats": {"AP": 40}}, "6": {"stats": {"Sta": 20}}}},
       382: {"name": "Champion's Sanctuary", "bonuses": {"2": {"stats": {"AP": 40}}, "6": {"stats": {"Sta": 20}}}},
-      383: {"name": "Warlord's Battlegear", "bonuses": {"2": {"stats": {"Sta": 20}}, "6": {"stats": {"AP": 40}}}},
-      384: {"name": "Field Marshal's Battlegear", "bonuses": {"2": {"stats": {"Sta": 20}}, "6": {"stats": {"AP": 40}}}},
+      383: {"name": "Warlord's Battlegear", "bonuses": {"2": {"stats": {"Sta": 20}}, "3": {"mods": [["cdMs", -5000, ["intercept"]]]}, "6": {"stats": {"AP": 40}}}},
+      384: {"name": "Field Marshal's Battlegear", "bonuses": {"2": {"stats": {"Sta": 20}}, "3": {"mods": [["cdMs", -5000, ["intercept"]]]}, "6": {"stats": {"AP": 40}}}},
       386: {"name": "Warlord's Earthshaker", "bonuses": {"2": {"stats": {"Sta": 20}}, "3": {"mods": [["crit", 2, ["earth_shock", "flame_shock", "frost_shock"]]]}, "6": {"stats": {"AP": 40}}}},
-      387: {"name": "Warlord's Regalia", "bonuses": {"2": {"stats": {"Sta": 20}}, "6": {"stats": {"SP": 23}}}},
-      388: {"name": "Field Marshal's Regalia", "bonuses": {"2": {"stats": {"Sta": 20}}, "6": {"stats": {"SP": 23}}}},
+      387: {"name": "Warlord's Regalia", "bonuses": {"2": {"stats": {"Sta": 20}}, "3": {"mods": [["cdMs", -1500, ["blink"]]]}, "6": {"stats": {"SP": 23}}}},
+      388: {"name": "Field Marshal's Regalia", "bonuses": {"2": {"stats": {"Sta": 20}}, "3": {"mods": [["cdMs", -1500, ["blink"]]]}, "6": {"stats": {"SP": 23}}}},
       393: {"name": "Warlord's Vestments", "bonuses": {"2": {"stats": {"Sta": 20}}, "6": {"stats": {"AP": 40}}}},
       394: {"name": "Field Marshal's Vestments", "bonuses": {"2": {"stats": {"Sta": 20}}, "6": {"stats": {"AP": 40}}}},
       395: {"name": "Field Marshal's Pursuit", "bonuses": {"2": {"stats": {"Sta": 20}}, "6": {"stats": {"Agi": 20}}}},
@@ -10174,13 +10268,16 @@
       490: {"name": "Green Dragon Mail", "bonuses": {"2": {"stats": {"MP5": 3}}}},
       491: {"name": "Blue Dragon Mail", "bonuses": {"2": {"stats": {"FireResist": 4, "NatureResist": 4, "FrostResist": 4, "ShadowResist": 4, "ArcaneResist": 4}}, "3": {"stats": {"SP": 28}}}},
       493: {"name": "Genesis Raiment", "bonuses": {"3": {"stats": {"Def": 15, "Armor": 150}}}},
+      495: {"name": "Battlegear of Unyielding Strength", "bonuses": {"3": {"mods": [["cost", -20, ["intercept"]]]}}},
+      496: {"name": "Conqueror's Battlegear", "bonuses": {"5": {"mods": [["dmgPct", 50, ["thunder_clap"]]]}}},
       497: {"name": "Deathdealer's Embrace", "bonuses": {"5": {"mods": [["dmgPct", 15, ["eviscerate"]]]}}},
       498: {"name": "Emblems of Veiled Shadows", "bonuses": {"3": {"mods": [["cost", -10, ["slice_and_dice"]]]}}},
-      499: {"name": "Doomcaller's Attire", "bonuses": {"5": {"mods": [["costPct", -15, ["shadow_bolt"]]]}}},
+      499: {"name": "Doomcaller's Attire", "bonuses": {"3": {"mods": [["dmgPct", 5, ["immolate"]]]}, "5": {"mods": [["costPct", -15, ["shadow_bolt"]]]}}},
       501: {"name": "Stormcaller's Garb", "bonuses": {"3": {"stats": {"NatureSP": 50}}, "5": {"mods": [["castMs", -400, ["chain_heal"]]]}}},
       503: {"name": "Enigma Vestments", "bonuses": {"5": {"stats": {"Hit": 5.0}}}},
       505: {"name": "Avenger's Battlegear", "bonuses": {"5": {"stats": {"SP": 71}}}},
       507: {"name": "Garments of the Oracle", "bonuses": {"5": {"mods": [["durMs", 3000, ["renew"]]]}}},
+      508: {"name": "Finery of Infinite Wisdom", "bonuses": {"3": {"mods": [["dmgPct", 5, ["shadow_word_pain"]]]}}},
       509: {"name": "Striker's Garb", "bonuses": {"3": {"mods": [["costPct", -10, ["arcane_shot"]]]}, "5": {"mods": [["cdMs", -120000, ["rapid_fire"]]]}}},
       520: {"name": "Ironweave Battlesuit", "bonuses": {"2": {"stats": {"Armor": 200}}, "5": {"stats": {"SP": 23}}}},
       521: {"name": "Dreamwalker Raiment", "bonuses": {"4": {"mods": [["costPct", -3, ["healing_touch", "regrowth", "rejuvenation"]]]}}},
@@ -10190,14 +10287,14 @@
       527: {"name": "The Earthshatterer", "bonuses": {"2": {"mods": [["costPct", -12, ["searing_totem", "magma_totem", "windfury_totem", "grace_of_air_totem", "strength_of_earth_totem", "mana_spring_totem", "flametongue_totem", "stoneskin_totem", "frost_resist_totem", "fire_resist_totem", "nature_resist_totem", "healing_stream_totem", "poison_cleansing_totem", "disease_cleansing_totem", "tremor_totem", "earthbind_totem", "stoneclaw_totem", "grounding_totem", "windwall_totem"]]]}}},
       529: {"name": "Plagueheart Raiment", "bonuses": {"4": {"mods": [["dotPct", 12, ["corruption"]]]}}},
       530: {"name": "Cryptstalker Armor", "bonuses": {"2": {"mods": [["durMs", 4000, ["rapid_fire"]]]}, "8": {"mods": [["cost", -20, ["aimed_shot", "multi_shot"]]]}}},
-      537: {"name": "Champion's Battlearmor", "bonuses": {"2": {"stats": {"AP": 40}}, "6": {"stats": {"Sta": 20}}}},
+      537: {"name": "Champion's Battlearmor", "bonuses": {"2": {"stats": {"AP": 40}}, "4": {"mods": [["cdMs", -5000, ["intercept"]]]}, "6": {"stats": {"Sta": 20}}}},
       538: {"name": "Champion's Stormcaller", "bonuses": {"2": {"stats": {"AP": 40}}, "4": {"mods": [["crit", 2, ["earth_shock", "flame_shock", "frost_shock"]]]}, "6": {"stats": {"Sta": 20}}}},
       539: {"name": "Champion's Refuge", "bonuses": {"2": {"stats": {"Healing": 44, "SpellDmg": 15}}, "6": {"stats": {"Sta": 20}}}},
-      542: {"name": "Champion's Arcanum", "bonuses": {"2": {"stats": {"SP": 23}}, "6": {"stats": {"Sta": 20}}}},
+      542: {"name": "Champion's Arcanum", "bonuses": {"2": {"stats": {"SP": 23}}, "4": {"mods": [["cdMs", -1500, ["blink"]]]}, "6": {"stats": {"Sta": 20}}}},
       543: {"name": "Champion's Pursuance", "bonuses": {"2": {"stats": {"Agi": 20}}, "6": {"stats": {"Sta": 20}}}},
       544: {"name": "Lieutenant Commander's Redoubt", "bonuses": {"2": {"stats": {"SP": 23}}, "6": {"stats": {"Sta": 20}}}},
-      545: {"name": "Lieutenant Commander's Battlearmor", "bonuses": {"2": {"stats": {"AP": 40}}, "6": {"stats": {"Sta": 20}}}},
-      546: {"name": "Champion's Regalia", "bonuses": {"2": {"stats": {"SP": 23}}, "6": {"stats": {"Sta": 20}}}},
+      545: {"name": "Lieutenant Commander's Battlearmor", "bonuses": {"2": {"stats": {"AP": 40}}, "4": {"mods": [["cdMs", -5000, ["intercept"]]]}, "6": {"stats": {"Sta": 20}}}},
+      546: {"name": "Champion's Regalia", "bonuses": {"2": {"stats": {"SP": 23}}, "4": {"mods": [["cdMs", -1500, ["blink"]]]}, "6": {"stats": {"Sta": 20}}}},
       548: {"name": "Lieutenant Commander's Guard", "bonuses": {"2": {"stats": {"AP": 40}}, "6": {"stats": {"Sta": 20}}}},
       550: {"name": "Lieutenant Commander's Pursuance", "bonuses": {"2": {"stats": {"Agi": 20}}, "6": {"stats": {"Sta": 20}}}},
       551: {"name": "Lieutenant Commander's Refuge", "bonuses": {"2": {"stats": {"Healing": 44, "SpellDmg": 15}}, "6": {"stats": {"Sta": 20}}}},
@@ -10237,7 +10334,7 @@
       2098: {"name": "Manaflare Regalia", "bonuses": {"2": {"stats": {"Hit": 1.0}}, "4": {"stats": {"SP": 14}, "versus": [{"mobs": ["elemental"], "stats": {"SpellDmg": 21}}]}, "5": {"talents": {"fingersOfFrost": 5, "arcanePower": -60, "combustion": 1}}}},
       2099: {"name": "Grimstitch Armor", "bonuses": {"2": {"stats": {"Hit": 1.0}}, "4": {"stats": {"AP": 24}, "versus": [{"mobs": ["humanoid"], "stats": {"AP": 36}}]}, "5": {"mods": [["cost", -5, ["eviscerate"]]]}}},
       2100: {"name": "Demonheart Raiment", "bonuses": {"2": {"stats": {"Hit": 1.0}}, "4": {"stats": {"SP": 14}, "versus": [{"mobs": ["demon"], "stats": {"SpellDmg": 21}}]}}},
-      2101: {"name": "Wildstalker Armor", "bonuses": {"2": {"stats": {"Haste": 1.0}}, "3": {"mods": [["cdMs", -3000, ["explosive_trap"]]]}, "4": {"stats": {"AP": 24}, "versus": [{"mobs": ["beast"], "stats": {"AP": 36}}]}, "5": {"mods": [["cdMs", -1000, ["aimed_shot", "multi_shot"]]]}}},
+      2101: {"name": "Wildstalker Armor", "bonuses": {"2": {"stats": {"Haste": 1.0}}, "3": {"mods": [["cdMs", -3000, ["explosive_trap", "immolation_trap"]]]}, "4": {"stats": {"AP": 24}, "versus": [{"mobs": ["beast"], "stats": {"AP": 36}}]}, "5": {"mods": [["cdMs", -1000, ["aimed_shot", "multi_shot", "strider_kick"]]]}}},
       2102: {"name": "Battlegear of Glory", "bonuses": {"2": {"stats": {"Haste": 1.0}}, "4": {"stats": {"AP": 24}, "versus": [{"mobs": ["humanoid"], "stats": {"AP": 36}}]}}},
       2103: {"name": "Battleplate of Glory", "bonuses": {"2": {"stats": {"Def": 7}}, "4": {"stats": {"Exp": 1.2}}}},
       2104: {"name": "Vestments of Conviction", "bonuses": {"2": {"stats": {"Spi": 10}}, "4": {"stats": {"Healing": 26, "SpellDmg": 9}}, "5": {"mods": [["cdMs", -1000, ["prayer_of_mending", "penance"]]]}}},
@@ -10688,6 +10785,18 @@
       10216: 'flamestrike',
       14295: 'volley',
       14317: 'explosive_trap',
+      14266: 'raptor_strike',
+      14271: 'mongoose_bite',
+      1317257: 'strider_kick',
+      14268: 'wing_clip',
+      14305: 'immolation_trap',
+      1299447: 'aspect_of_the_beast',
+      // Ways to move
+      1953: 'blink',
+      11578: 'charge',
+      20617: 'intercept',
+      16979: 'feral_charge',
+      414924: 'feral_charge_cat',
       11678: 'rain_of_fire',
       11684: 'hellfire',
       27801: 'holy_nova',
@@ -10922,7 +11031,7 @@
     const TALENT_ABILITIES = {
       1310222: 'spearingStrike', 1310786: 'sniperShot', 12294: 'mortalStrike', 23881: 'bloodthirst', 23925: 'shieldSlam', 17364: 'stormstrike', 16511: 'hemorrhage', 13877: 'bladeFlurry', 13021: 'blastWave',
       10199: 'pyroblast', 17877: 'shadowburn', 17962: 'conflagrate', 18265: 'siphonLife', 18807: 'mindFlay', 20925: 'holyShield', 20375: 'sealOfCommand',
-      400574: 'arcaneBlast', 1326079: 'arcaneWrath', 1312002: 'iceLance', 412758: 'incinerate', 1316697: 'wrack', 5570: 'insectSwarm', 1328617: 'lacerate', 407995: 'primalBite'
+      400574: 'arcaneBlast', 1326079: 'arcaneWrath', 1312002: 'iceLance', 412758: 'incinerate', 1316697: 'wrack', 5570: 'insectSwarm', 1328617: 'lacerate', 407995: 'primalBite', 1317257: 'striderKick', 16979: 'feralCharge', 414924: 'feralCharge'
     };
 
     // Unbuffed class stats before race: [str, agi, sta, int, spi, health, mana, Agility per 1% crit, Intellect per 1% spell crit]
@@ -11539,6 +11648,8 @@
         913: { name: "Healing Wave", icon: "spell_nature_magicimmunity", school: "Nature (Heal)", defaultCondition: "continuous_heal", conditions: [{ id: "continuous_heal", label: "Continuous Throughput Spam (Max HPS)" }, { id: "self_heal_hp50", label: "Emergency Heal (HP < 50%)" }] }
       },
       warrior: {
+        11578: { name: "Charge", icon: "ability_warrior_charge", school: "Physical", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "Run in as the fight starts, and gain rage" }] },
+        20617: { name: "Intercept", icon: "ability_rogue_sprint", school: "Physical", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "Run in from 8 to 25 yards" }] },
         20569: { name: "Cleave", icon: "ability_warrior_cleave", school: "Physical", defaultCondition: "rage_gt_30", conditions: [{ id: "rage_gt_30", label: "Next swing at 30 rage or more" }] },
         11581: { name: "Thunder Clap", icon: "spell_nature_thunderclap", school: "Physical", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "Cast on Cooldown" }] },
         12294: { name: "Mortal Strike", icon: "ability_warrior_savageblow", school: "Physical", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "Cast on Cooldown (Primary Strike)" }] },
@@ -11564,6 +11675,7 @@
         11305: { name: "Eviscerate", icon: "ability_rogue_eviscerate", school: "Physical", defaultCondition: "cp_gt_4", conditions: [{ id: "cp_gt_4", label: "Finish at 4-5 Combo Points" }, { id: "cp_gt_3", label: "Finish at 3+ Combo Points" }] }
       },
       mage: {
+        1953: { name: "Blink", icon: "spell_arcane_blink", school: "Arcane", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "20 yards towards the target" }] },
         10202: { name: "Arcane Explosion", icon: "spell_nature_wispsplode", school: "Arcane", defaultCondition: "continuous", conditions: [{ id: "continuous", label: "Cast whenever nothing above is ready" }] },
         13021: { name: "Blast Wave", icon: "spell_holy_excorcism_02", school: "Fire", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "Cast on Cooldown" }] },
         10187: { name: "Blizzard", icon: "spell_frost_icestorm", school: "Frost", defaultCondition: "continuous", conditions: [{ id: "continuous", label: "Cast whenever nothing above is ready" }] },
@@ -11581,6 +11693,12 @@
       },
       hunter: {
         14295: { name: "Volley", icon: "ability_marksmanship", school: "Arcane", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "Cast on Cooldown" }] },
+        14266: { name: "Raptor Strike", icon: "ability_meleedamage", school: "Physical", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "On the next melee swing, whenever ready" }] },
+        14271: { name: "Mongoose Bite", icon: "ability_hunter_swiftstrike", school: "Physical", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "When Expose Prey allows it" }] },
+        1317257: { name: "Strider Kick", icon: "ability_hunter_pet_tallstrider", school: "Physical", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "In melee: a hit, and 30% faster for 3 sec" }] },
+        14268: { name: "Wing Clip", icon: "ability_rogue_trip", school: "Physical", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "In melee: a small hit" }] },
+        14305: { name: "Immolation Trap", icon: "spell_fire_flameshock", school: "Fire", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "At your feet, in melee" }] },
+        1299447: { name: "Aspect of the Beast", icon: "ability_mount_pinktiger", school: "Physical", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "Up all fight, in place of Aspect of the Hawk" }] },
         14317: { name: "Explosive Trap", icon: "spell_fire_selfdestruct", school: "Fire", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "Cast on Cooldown" }] },
         3045: { name: "Rapid Fire", icon: "ability_hunter_runninghot", school: "Physical", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "+40% Ranged Speed Burst" }] },
         20904: { name: "Aimed Shot", icon: "inv_spear_07", school: "Physical", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "Cast on 6s Cooldown" }] },
@@ -11626,6 +11744,8 @@
         20423: { name: "Seal of Fury", icon: "spell_holy_sealoffury", school: "Holy", defaultCondition: "buff_not_active", conditions: [{ id: "buff_not_active", label: "Maintain (tank seal)" }] }
       },
       druid: {
+        16979: { name: "Feral Charge (Bear)", icon: "ability_hunter_pet_bear", school: "Physical", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "Run in from 8 to 25 yards" }] },
+        414924: { name: "Feral Charge (Cat)", icon: "spell_druid_feralchargecat", school: "Physical", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "Leap in from 8 to 25 yards" }] },
         17402: { name: "Hurricane", icon: "spell_nature_cyclone", school: "Nature", defaultCondition: "continuous", conditions: [{ id: "continuous", label: "Cast whenever nothing above is ready" }] },
         9880: { name: "Maul", icon: "ability_druid_maul", school: "Physical", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "Bear High-Threat Strike" }, { id: "rage_gt_30", label: "When Rage >= 30" }] },
         9908: { name: "Swipe", icon: "inv_misc_monsterclaw_03", school: "Physical", defaultCondition: "rage_gt_30", conditions: [{ id: "rage_gt_30", label: "Bear Cleave / Rage Dump (>= 30 Rage)" }, { id: "on_cd", label: "Spam on Cooldown" }] },
@@ -11738,6 +11858,30 @@
           { spellId: 2643, condition: "on_cd", enabled: true },
           { spellId: 13555, condition: "dot_not_active", enabled: true },
           { spellId: 20900, condition: "on_cd", enabled: true }
+        ],
+        // After wowsims' own two: step in for a swing between Auto Shots, or stay in melee and leave it only to renew the sting
+        weave_in_and_out: [
+          { spellId: 14266, condition: "on_cd", enabled: true },
+          { spellId: 1317257, condition: "on_cd", enabled: true },
+          { spellId: 14271, condition: "on_cd", enabled: true },
+          { spellId: 14305, condition: "on_cd", enabled: true },
+          { spellId: 14268, condition: "on_cd", enabled: true },
+          { spellId: 13555, condition: "dot_not_active", enabled: true },
+          { spellId: 20900, condition: "on_cd", enabled: true },
+          { spellId: 20904, condition: "on_cd", enabled: true, condTree: { op: 'compare', metric: 'mana_pct', cmp: '>', val: 30 } },
+          { spellId: 0, actionType: 'move', yards: 13.2, enabled: true, condTree: { op: 'not', clauses: [{ op: 'shot_since_strike' }] } },
+          { spellId: 0, actionType: 'move', yards: 4.9, enabled: true, condTree: { op: 'shot_since_strike' } }
+        ],
+        stay_in_melee: [
+          { spellId: 1299447, condition: "on_cd", enabled: true },
+          { spellId: 14266, condition: "on_cd", enabled: true },
+          { spellId: 0, actionType: 'move', yards: 13.2, enabled: true, condTree: { op: 'all', clauses: [{ op: 'aura_active', aura: 'Strider Kick' }, { op: 'compare', metric: 'dot_left', spellId: 13555, cmp: '<=', val: 0 }, { op: 'compare', metric: 'mana_pct', cmp: '>', val: 30 }] } },
+          { spellId: 0, actionType: 'move', yards: 4.9, enabled: true, condTree: { op: 'compare', metric: 'distance', cmp: '>', val: 5 } },
+          { spellId: 14305, condition: "on_cd", enabled: true },
+          { spellId: 14271, condition: "on_cd", enabled: true },
+          { spellId: 1317257, condition: "on_cd", enabled: true },
+          { spellId: 13555, condition: "dot_not_active", enabled: true },
+          { spellId: 14268, condition: "on_cd", enabled: true }
         ]
       },
       priest: {
@@ -12096,7 +12240,7 @@
     function summarizeRotationSteps(steps, lvl, max = 4) {
       const names = [];
       (steps || []).forEach(s => {
-        if (s.enabled === false) return;
+        if (s.enabled === false || s.actionType === 'move') return;
         const inf = getSpellDisplayInfo(s.spellId, lvl);
         if (inf && inf.isUnlocked) names.push(inf.baseName);
       });
@@ -12628,7 +12772,7 @@
         if (roleMode === 'healer') {
           if (isHealPreset) candidateRotations[key] = steps;
         } else {
-          if (!isHealPreset && key !== 'melee') candidateRotations[key] = steps;
+          if (!isHealPreset && key !== 'melee' && !steps.some(s => s.actionType === 'move')) candidateRotations[key] = steps; // Walking in and out is for you to choose
         }
       }
 
@@ -20941,10 +21085,14 @@
         const shout = TALENT_RANKS.battleShout.filter(x => x.minLvl <= Math.min(level, 59)).pop();
         if (shout) totalAP += Math.round(shout.ap + shout.grow * (level - shout.minLvl));
       }
+      // A hunter in melee can trade Aspect of the Hawk for the Beast's attack power
+      const beastAspect = charClass === 'hunter' && (reqBody.custom_rotation || []).some(s => s && s.enabled !== false && Number(s.spellId) === 1299447)
+        ? SPELL_RANK_TABLE.aspect_of_the_beast.ranks.filter(x => x.minLvl <= level).pop() : null;
       let rangedAP = Math.max(0, (totalAgi * 2) + classBase.rap + (gearStats.RAP || 0) + (gearStats.AP || 0) - meleeOnlyAP + Math.round(statShare('rapFromStat')));
       if (charClass === 'hunter') {
         const rankRap = (list) => (list.filter(r => r.minLvl <= level).pop() || { rap: 0 }).rap;
-        rangedAP += rankRap(TALENT_RANKS.aspectOfTheHawk);
+        if (beastAspect) totalAP += beastAspect.ap;
+        else rangedAP += rankRap(TALENT_RANKS.aspectOfTheHawk);
         if (rankOf('trueshotAura') > 0 && !buffs['buff_trueshot']) rangedAP += rankRap(TALENT_RANKS.trueshotAura);
       }
 
@@ -21141,6 +21289,13 @@
       const caster = ['mage', 'priest', 'warlock'].includes(charClass) || ['elemental', 'restoration', 'balance', 'holy'].includes(reqBody.spec);
       const standAt = Math.min(45, Number(reqBody.distance) || (charClass === 'hunter' ? 12 : caster ? 20 : MELEE_RANGE));
       const autoReach = charClass === 'hunter' ? [MIN_RANGED_RANGE, 35] : [0, MELEE_RANGE];
+      // A hunter within 5 yards swings the melee weapons, on a hit table of their own: they can be dodged and glance
+      const hunterMelee = charClass === 'hunter' && placed && mhItem && mhItem.itemClass === 2 ? (() => {
+        const miss = (extra) => Math.max(0, (5.0 + lvlDiffMiss + extra - (meleeHitPct - gearStats.RangedHit)) / 100);
+        const off = level >= DUAL_WIELD_LEVEL_BY_CLASS[3] && !is2H && ohItem && ohItem.itemClass === 2 && ohItem.speed > 0 && ohItem.dmgMax > 0 ? ohItem : null;
+        return { off, miss: miss(0), white: miss(off ? 19 : 0), glance: 0.10 + lvlDiff * 0.10,
+          dodge: Math.max(0, 0.05 + lvlDiff * 0.005 - passive.expertise / 100) + Math.max(0, frontParry - (frontParry ? passive.expertise / 100 : 0)) };
+      })() : null;
       const spellReach = (sid, info) => SPELL_REACH[sid] || SPELL_REACH[info.spellKey] || (info.spellKey?.endsWith('_totem') ? null
         : charClass === 'hunter' ? [MIN_RANGED_RANGE, 35] : info.school === 'Physical' ? [0, MELEE_RANGE] : [0, 30]);
       const moveDuration = moveInterval > 0 ? Math.min(moveInterval, (Number(reqBody.movement_yards) || 5) / runSpeed) : 0;
@@ -21273,7 +21428,7 @@
         24275, 20924,                                   // Paladin
         9835, 2912, 9756, 5570,                         // Druid
         400574, 1326079, 1312002, 412758, 603, 1316697, 1309595, 17923, 1311680,
-        11581, 10202, 13021, 10216, 27801, 14317        // Area spells
+        11581, 10202, 13021, 10216, 27801, 14317, 14305 // Area spells and traps
       ]);
       const BINARY_SPELL_IDS = new Set([8045, 8056, 120, 10181, 17877, 11713, 11668, 18807, 5570, 1326079, 1312002, 412758, 1309595]);
       const PIERCING_TICK_IDS = new Set([2944, 10199, 5570]); // The DoTs whose ticks take the piercing bonus (EV-0092, EV-0142)
@@ -21380,6 +21535,7 @@
       const ripPlanned = castable.some(s => Number(s.spellId) === 1079);
       const stanceRage = 10 + tv('improvedTacticalMastery');
       const heroicInfo = getSpellInfoCached(queuedStrike);
+      const raptorInfo = hunterMelee && castable.some(s => Number(s.spellId) === 14266) ? getSpellInfoCached(14266) : null;
       const cleaveInfo = getSpellInfoCached(20569), cleaveStep = charClass === 'warrior' && cleaveInfo.isUnlocked && castable.some(s => Number(s.spellId) === 20569);
       const furySeal = charClass === 'paladin' && castable.some(s => Number(s.spellId) === 20423) ? getSpellInfoCached(20423) : null;
 
@@ -21495,8 +21651,10 @@
       const LANDING_PROC_KEYS = new Set(['sunder_armor', 'rend', 'rupture', 'expose_armor', 'serpent_sting']); // Weapon procs also roll when these land
     const PHYSICAL_HIT_ROLL_IDS = new Set([
         12294, 1680, 7384, 23881, 23925, 5308, 1464, 11574, 11597, 11601, 17364, 20271, 1943, 11305, 11294, 16511, 11286,
-        9827, 1079, 22829, 9880, 9908, 9830, 9881, 20904, 2643, 20900, 13555, 679, 1328617, 407995, 1310222, 1310786, 1329549
+        9827, 1079, 22829, 9880, 9908, 9830, 9881, 20904, 2643, 20900, 13555, 679, 1328617, 407995, 1310222, 1310786, 1329549, 14271, 1317257, 14268
       ]);
+      const HUNTER_STRIKES = new Set([14271, 1317257, 14268]); // Melee attacks, unlike the rest of a hunter's
+      const DASHES = new Set([1953, 11578, 20617, 16979, 414924]); // Blink and the charges move you
       // How many enemies an ability reaches; the ground ones hit everything that stands in them
       const REACH = { 421: 3, 1680: 4, 2643: 3, 9908: 3, 11581: 4, 120: 99, 10202: 99, 13021: 99, 10216: 99, 27801: 99, 14317: 99 };
       const GROUND_CHANNELS = new Set([10187, 14295, 11678, 11684, 17402]);
@@ -21580,6 +21738,25 @@
         // Walking: `leg` is the last walk, also once it has ended. It takes no global cooldown
         let leg = null;
         const yardsAt = (at) => !leg ? standAt : at >= leg.end ? leg.to : leg.from + (leg.to - leg.from) * Math.max(0, at - leg.start) / (leg.end - leg.start);
+        // From when to when you stand within a range, as far as the walk under way tells
+        const reachSpan = ([near, far]) => {
+          if (!leg || t >= leg.end || leg.from === leg.to) return within([near, far], yardsAt(t)) ? [t, Infinity] : [Infinity, Infinity];
+          const inward = leg.from > leg.to, at = (yards) => leg.start + (yards - leg.from) / (leg.to - leg.from) * (leg.end - leg.start);
+          const from = Math.max(t, at(inward ? far : near)), to = within([near, far], leg.to) ? Infinity : at(inward ? near : far);
+          return from <= to ? [from, to] : [Infinity, Infinity];
+        };
+        // A hunter's melee swings, and when a player who moves next looks at the rotation: 0.15 to 0.35 sec after something happened
+        let nextStrike = 0, nextOffStrike = hunterMelee && hunterMelee.off ? 0 : Infinity, lastShot = -1, lastStrike = -1;
+        let lookAt = moveSteps ? 0 : Infinity, idle = false, walkingFor = null, dashUntil = -1;
+        const lookSoon = (at = t) => {
+          if (!moveSteps) return;
+          lookAt = at + 0.15 + Math.random() * 0.20;
+          if (idle) nextGcdTime = Math.min(nextGcdTime, lookAt);
+        };
+        const strikeAt = (ready) => {
+          const [from, to] = hunterMelee ? reachSpan([0, MELEE_RANGE]) : [Infinity, Infinity], at = Math.max(ready, from);
+          return at <= to ? at : Infinity;
+        };
         const addWalk = (list, w) => {
           if (!isTracingThisIter) return;
           const last = list[list.length - 1];
@@ -21592,23 +21769,35 @@
           if (from === yards) return;
           moveFrom = at;
           movingUntil = leg.end;
+          walkingFor = null;
+          lookSoon(leg.end);
           addWalk(walks, leg);
           if (nextSwingTime === Infinity) nextSwingTime = Math.max(0, at); // Out of reach until now: look again
           if (nextOhSwingTime === Infinity) nextOhSwingTime = Math.max(0, at);
           recordAction('Moving', 'Physical', 'ability_rogue_sprint', 0, true, false, false, false);
         };
+        const halt = () => { // Stop where you are
+          const here = yardsAt(t), last = walks[walks.length - 1];
+          leg = { start: leg.start, end: t, from: leg.from, to: here };
+          if (isTracingThisIter && last && last.end > t) { last.end = t; last.to = here; }
+          movingUntil = t;
+          walkingFor = null;
+          if (nextSwingTime === Infinity) nextSwingTime = t;
+          if (nextOhSwingTime === Infinity) nextOhSwingTime = t;
+        };
         const within = ([near, far], yards) => yards >= near - 1e-6 && yards <= far + 1e-6;
         // When the walk under way brings the target into reach of the auto attack, or never
         const autoReachAt = () => {
           if (!leg || t >= leg.end || !within(autoReach, leg.to)) return Infinity;
-          return Math.max(t + 1e-4, leg.start + Math.abs((leg.from > leg.to ? autoReach[1] : autoReach[0]) - leg.from) / runSpeed);
+          return Math.max(t + 1e-4, reachSpan(autoReach)[0]);
         };
         if (isTracingThisIter) traceFrom = 0 - Math.max(0, ...prepullSteps.map(s => s.prepull), demon ? 1 : 0);
         for (const s of prepullSteps) if (s.actionType === 'move') walkTo(Number(s.yards) || MELEE_RANGE, -s.prepull);
         // Nobody stands and waits out of reach: without a Move of its own, a melee character goes in at the pull, a warrior with Charge
         if (placed && !moveSteps && !isPureCaster && !caster && charClass !== 'hunter' && standAt > MELEE_RANGE) {
-          const charges = charClass === 'warrior' && !isTankStance && level >= 4 && standAt >= 8 && standAt <= 25;
+          const charges = charClass === 'warrior' && !isTankStance && level >= 4 && standAt >= 8 && standAt <= 25 && !castable.some(s => Number(s.spellId) === 11578);
           walkTo(charges ? 4.5 : MELEE_RANGE - 1, 0, charges ? 3 * runSpeed : runSpeed);
+          if (charges) rage += (getSpellInfoCached(11578).data.rageGain || 0) + tv('improvedCharge') / 10;
         }
         // A pet starts beside you and runs in. Warlocks send theirs a second before the pull; an Imp fights from 30 yards
         const petReach = pet && pet.bolt ? 30 : MELEE_RANGE, petStart = demon ? -1 : 0, petFrom = yardsAt(petStart);
@@ -21651,13 +21840,13 @@
         const itemAP = () => itemStat('AP') + (charClass === 'hunter' ? itemStat('RAP') + 2 * itemStat('Agi') * agiMult : apPerStr * itemStat('Str') * strMult + apPerAgi * itemStat('Agi') * agiMult);
         const itemMeleeCrit = () => (itemStat('Crit') + itemStat('Agi') * agiMult / agiPerCrit) / 100;
         const itemSpellCrit = () => (itemStat('Crit') + (classBase.intPerCrit ? itemStat('Int') * statMult.int * allStatsMult / classBase.intPerCrit : 0)) / 100;
-        const meleeAP = () => totalAP + itemAP();
+        const meleeAP = () => charClass === 'hunter' ? totalAP + itemStat('AP') + itemStat('Str') * strMult + itemStat('Agi') * agiMult : totalAP + itemAP();
         // Windfury Totem, the Shaman's own or the party's: 20% on a landed main-hand swing or ability for an extra hit (EV-0008), which
         // armor does reduce (Warcraft Logs, December 2026) and which counts as a swing (EV-0138). wind: { ap, name } while one stands
         let wind = null, flame = null;
         const rollWindfuryTotem = (ap, critNow) => {
           if (!wind || Math.random() >= 0.20) return;
-          if (Math.random() < Math.max(0, missChance - itemStat('Hit') / 100) + dodgeChance) { recordAction(wind.name, 'Physical', 'spell_nature_windfury', 0, false, false, false, true); return; }
+          if (Math.random() < Math.max(0, (hunterMelee ? hunterMelee.miss : missChance) - itemStat('Hit') / 100) + (hunterMelee ? hunterMelee.dodge : dodgeChance)) { recordAction(wind.name, 'Physical', 'spell_nature_windfury', 0, false, false, false, true); return; }
           const crit = Math.random() < critNow;
           const dmg = (wpnMin + Math.random() * (wpnMax - wpnMin) + (ap + wind.ap) / 14.0 * wpnSpeed) * (1.0 - curArmorDR) * schoolMult('Physical') * (crit ? 2.0 : 1.0);
           iterDamage += dmg;
@@ -21725,6 +21914,33 @@
             if (p.tick) itemDot(p);
             if (p.dmg) itemHit(p);
           }
+        };
+        // One melee swing of a hunter, Raptor Strike in its place once that is ready. It starts the Auto Shot over: the next one comes a full shot later
+        const hunterStrike = (offhand) => {
+          const weapon = offhand ? hunterMelee.off : mhItem, speed = offhand ? weapon.speed : wpnSpeed;
+          const raptor = !offhand && raptorInfo && t >= (cdUntil[14266] || 0) && curMana >= raptorInfo.mana ? raptorInfo : null;
+          const itemHaste = 1 + (itemStat('Haste') + itemStat('MeleeHaste')) / 100;
+          const name = raptor ? raptor.name : offhand ? 'Off-Hand (Auto-Attack)' : 'Melee (Auto-Attack)', icon = raptor ? raptor.icon : weapon.icon || 'inv_sword_04';
+          if (raptor) { curMana -= raptor.mana; manaSpent += raptor.mana; spentMana(t); cdUntil[14266] = t + raptor.cd; }
+          const next = t + speed / (hasteFactor * itemHaste * (up('quickStrikes') ? 1.30 : 1));
+          if (offhand) nextOffStrike = next; else nextStrike = next;
+          nextSwingTime = t + rangedSpeed / (hasteFactor * itemHaste * quiverHaste * (up('quickShots') ? 1.30 : 1) * (t <= rapidFireActiveUntil ? 1.40 : 1));
+          lastStrike = t;
+          lookSoon();
+          const roll = Math.random() - Math.max(0, (raptor ? hunterMelee.miss : hunterMelee.white) - itemStat('Hit') / 100) - hunterMelee.dodge;
+          if (roll < 0) { recordAction(name, 'Physical', icon, 0, true, false, false, true); return; }
+          const chance = critChance + itemMeleeCrit(), glanced = !raptor && roll < hunterMelee.glance;
+          const crit = raptor ? Math.random() < chance + raptor.crit : !glanced && roll < hunterMelee.glance + chance;
+          const least = offhand ? weapon.dmgMin + (weaponDmgBonus.offhand || 0) : wpnMin, most = offhand ? weapon.dmgMax + (weaponDmgBonus.offhand || 0) : wpnMax;
+          // Predator's Edge counts twice for Raptor Strike's crits (upstream evidence note EV-0134)
+          const extra = raptor ? raptor.critBonus + tv('predatorsEdge') / 100 * (1 + tv('predatorsEdge') / 100) : 0;
+          const dmg = ((least + Math.random() * (most - least) + meleeAP() / 14 * speed) * (offhand ? ohDmgMult : 1) + (raptor ? raptor.data.bonusDmg || 0 : 0) + (offhand ? 0 : giftArthasBonus))
+            * (1 - curArmorDR) * schoolMult('Physical') * (raptor ? raptor.dmgMult : 1) * (glanced ? glanceMin + Math.random() * (glanceMax - glanceMin) : crit ? 2 + extra : 1);
+          iterDamage += dmg;
+          recordAction(name, 'Physical', icon, dmg, true, true, crit, false);
+          onMeleeHit(crit, !raptor, offhand);
+          rollItemProcs('m', speed, offhand ? 'offhand' : 'mainhand');
+          if (!offhand) { rollWindfuryTotem(meleeAP(), chance); flametongueHit(); }
         };
         // What raises all damage of a school also raises what an item deals; talents that name spells do not
         const itemDamageMult = (school) => (schoolPct[school] || 1) * (school === 'Physical' ? (up('deathWish') ? 1 + tv('deathWish') / 100 : 1)
@@ -21895,8 +22111,13 @@
         };
 
         // Everything a landed weapon attack can trigger. white: auto-attacks and Heroic Strike
+        // Any attack of a hunter that lands can open the window Mongoose Bite needs. The target carries Hunter's Mark
+        const exposePrey = () => { if (hunterMelee && Math.random() < tv('exposePrey') / 100) buffUntil.exposePrey = t + 10.0; };
         const onMeleeHit = (isCrit, white, offhand = false, skip = '') => {
-          if (charClass === 'warrior') {
+          if (charClass === 'hunter') {
+            exposePrey();
+            if (white && beastAspect && Math.random() < tv('deadlyAspects', 1) / 100) buffUntil.quickStrikes = t + 12.0;
+          } else if (charClass === 'warrior') {
             if (isCrit) {
               if (flurryHaste > 1) flurryCharges = 3;
               const share = tv('deepWounds') / 100;
@@ -22049,6 +22270,8 @@
           if (nextMoveAt <= duration) candidates.push(nextMoveAt);
           if (!isPureCaster && nextSwingTime > t && nextSwingTime <= duration) candidates.push(nextSwingTime);
           if (nextOhSwingTime > t && nextOhSwingTime <= duration) candidates.push(nextOhSwingTime);
+          const strikeNow = hunterMelee ? strikeAt(nextStrike) : Infinity, offStrikeNow = hunterMelee ? strikeAt(nextOffStrike) : Infinity;
+          for (const at of [strikeNow, offStrikeNow, lookAt]) if (at > t && at <= duration) candidates.push(at);
           if (nextResourceTick > t && nextResourceTick <= duration) candidates.push(nextResourceTick);
           if (nextPetAttackTime >= 0 && nextPetAttackTime > t && nextPetAttackTime <= duration) candidates.push(nextPetAttackTime);
           if (nextTotemBoltTime > t && nextTotemBoltTime <= duration) candidates.push(nextTotemBoltTime);
@@ -22072,6 +22295,7 @@
           let hasPendingEvent = (
             (!isPureCaster && t >= nextSwingTime) ||
             (nextOhSwingTime >= 0 && t >= nextOhSwingTime) ||
+            t >= strikeNow || t >= offStrikeNow || t >= lookAt ||
             (t >= nextResourceTick) ||
             hasPendingDot ||
             (fireNovaExplodeAt > 0 && t >= fireNovaExplodeAt) ||
@@ -22329,6 +22553,7 @@
             if (nextOhSwingTime >= 0 && t >= nextOhSwingTime) nextOhSwingTime = autoReachAt();
           }
           if (charClass === 'hunter' && t >= nextSwingTime && t > moveFrom && t < movingUntil + 0.5) nextSwingTime = movingUntil + 0.5; // Moving stops the shot, and it draws again for half a second
+          if (hunterMelee && t <= duration) for (const offhand of [false, true]) if (strikeAt(offhand ? nextOffStrike : nextStrike) <= t) hunterStrike(offhand);
           if (!isPureCaster && t >= nextSwingTime && t <= duration) {
             let hasteMult = hasteFactor * (1 + (itemStat('Haste') + itemStat('MeleeHaste')) / 100);
             if (flurryCharges > 0) {
@@ -22407,7 +22632,8 @@
               }
 
               if (isRanged) {
-                if (Math.random() < tv('deadlyAspects') / 100) buffUntil.quickShots = t + 12.0;
+                if (!beastAspect && Math.random() < tv('deadlyAspects') / 100) buffUntil.quickShots = t + 12.0;
+                exposePrey();
               } else onMeleeHit(isCrit, true);
 
               // Seal of Fury adds a Holy hit to every swing
@@ -22497,6 +22723,7 @@
               }
             }
             nextSwingTime = t + swingSpeed;
+            if (isRanged) { lastShot = t; lookSoon(); }
             if (reckoningStored > 0) { reckoningStored--; nextSwingTime = t + 0.01; }
           }
 
@@ -22533,11 +22760,14 @@
           }
 
           // 5. TRUE STEP-BY-STEP APL INTERPRETER ON GCD (Evaluates P1 -> P2 -> P3... in exact user/optimizer order!)
-          if (t >= nextGcdTime && t <= duration) {
+          const gcdReady = t >= nextGcdTime;
+          if ((gcdReady || t >= lookAt) && t <= duration) {
             let actionCast = false;
+            idle = false;
+            if (moveSteps && t >= lookAt) lookAt = t + 0.25;
 
             const pulling = beforePull.length > 0;
-            for (const u of itemUses) { // On-use effects as soon as they are ready. Two trinkets do not run at the same time
+            if (gcdReady) for (const u of itemUses) { // On-use effects as soon as they are ready. Two trinkets do not run at the same time
               if (pulling) break;
               if (t < (cdUntil[u.key] || 0)) continue;
               if (u.mana) { // Used once none of its mana would be wasted
@@ -22560,7 +22790,7 @@
               itemBuffs[u.key] = { until: t + u.dur, stats: u.stats };
               recordAction(u.name, 'Physical', u.icon, 0, true, false, false, false);
             }
-            if (!pulling && recklessSwings && rage < 50 && t >= (cdUntil.recklessSwings || 0) && nextSwingTime - t <= 1.0) { // 5 rage from each of the next 4 hits
+            if (gcdReady && !pulling && recklessSwings && rage < 50 && t >= (cdUntil.recklessSwings || 0) && nextSwingTime - t <= 1.0) { // 5 rage from each of the next 4 hits
               cdUntil.recklessSwings = t + 15.0;
               buffUntil.recklessSwings = t + 8.0;
               st.reckless = 4;
@@ -22569,7 +22799,7 @@
               actionCast = true;
             }
             // Mana abilities take the global cooldown before the rotation does
-            if (maxMana > 0 && !clearcasting && !pulling) {
+            if (gcdReady && maxMana > 0 && !clearcasting && !pulling) {
               const left = duration - t;
               const nearlyEmpty = curMana < Math.max(maxMana * 0.10, dearestSpell);
               if (hasEvocation && t >= movingUntil && nearlyEmpty && left > MANA_RECOVERY.evocation.dur + 3 && t >= (cdUntil.evocation || 0)) {
@@ -22604,7 +22834,7 @@
             }
 
             for (const [name, label, icon] of cooldownTalents) {
-              if (pulling || actionCast || t < (cdUntil[name] || 0)) continue;
+              if (!gcdReady || pulling || actionCast || t < (cdUntil[name] || 0)) continue;
               if (name === 'iceBarrier') {
                 if (up('iceBarrier') || curMana < iceBarrierRank.mana) continue;
                 curMana -= iceBarrierRank.mana;
@@ -22630,14 +22860,16 @@
             }
 
             if (sequence && t > sequence.since + 5) sequence = null; // Could not go on for 5 seconds
-            const early = pulling ? beforePull.shift() : null, timers = early && { cd: { ...cdUntil }, buff: { ...buffUntil } };
+            const early = pulling && gcdReady ? beforePull.shift() : null, timers = early && { cd: { ...cdUntil }, buff: { ...buffUntil } };
             const stepsNow = early ? [early] : sequence ? [sequence.step] : aplSteps;
             let setAside = null; // The main target's DoT while its twin goes on another enemy
             for (let sIdx = 0; !actionCast && sIdx < stepsNow.length; sIdx++) {
               const step = stepsNow[sIdx];
               const inSequence = Boolean(sequence), isWait = step.actionType === 'wait', isMove = step.actionType === 'move';
+              if (!gcdReady && !isMove) continue; // Walking needs no global cooldown
               const sid = isWait || isMove ? 0 : Number(step.actionType === 'sequence' ? step.spells[inSequence ? sequence.at : 0] : step.spellId);
-              if (sid === queuedStrike || sid === 20569) continue; // Queued on the next melee swing
+              if (sid === queuedStrike || sid === 20569 || sid === 14266 || sid === 1299447) continue; // Queued on the next melee swing, or up all fight
+              if (HUNTER_STRIKES.has(sid) || sid === 14305 ? !hunterMelee : DASHES.has(sid) && !placed) continue;
 
               if (setAside) { activeDots[setAside.sid] = setAside.dot; setAside = null; }
               if (step.actionType === 'multidot' && step.maxDots > 1 && activeDots[sid] && activeDots[sid].until > t) { // The main target has it, so the next enemy without it gets it
@@ -22670,6 +22902,7 @@
                     return true;
                   }
                   if (node.op === 'aura_active') return auraState(node.aura).stacks > 0;
+                  if (node.op === 'shot_since_strike') return lastShot >= 0 && lastShot >= lastStrike;
                   if (node.op === 'is_moving') return t < movingUntil && t >= moveFrom;
                   if (node.op === 'execute_phase') return t >= duration * executeFrom;
                   if (node.op === 'spell_ready') return t >= (cdUntil[node.spellId] || 0);
@@ -22731,7 +22964,10 @@
                   }
                   return true;
                 };
-                if (!evalCondNode(step.condTree)) continue;
+                if (!evalCondNode(step.condTree)) {
+                  if (isMove && step.recheck && step === walkingFor && t < movingUntil) halt();
+                  continue;
+                }
               } else {
                 const cond = step.condition || 'on_cd';
                 if ((sid === 1943 || sid === 1079) && !cond.startsWith('cp_') && comboPoints < 4) continue; // Rupture and Rip grow with combo points
@@ -22802,7 +23038,7 @@
 
               if (isMove) {
                 const yards = Math.max(0, Number(step.yards) || 0);
-                if (t >= movingUntil && t >= castingUntil && Math.abs(yards - yardsAt(t)) > 0.01) walkTo(yards, t);
+                if (t >= movingUntil && t >= castingUntil && Math.abs(yards - yardsAt(t)) > 0.01) { walkTo(yards, t, runSpeed * (up('striderKick') ? 1.3 : 1)); walkingFor = step; }
                 continue; // Walking takes no global cooldown, so what works on the move can follow
               }
               if (placed && !early) {
@@ -22859,6 +23095,10 @@
               // Consecration leaves enough mana for the next seal and its Judgements, which are worth more per point
               if (sid === 20924 && sealInUse && curMana - manaCost < getSpellInfoCached(sealInUse).mana + 3 * getSpellInfoCached(20271).mana) continue;
               if (sid === 5308 && t < duration * executeFrom) continue; // Execute needs a target below 20% health
+              if (DASHES.has(sid) && t < dashUntil) continue; // One leap at a time
+              if (sid === 14271 && !up('exposePrey')) continue; // Mongoose Bite needs an opening
+              if (sid === 11578 && !early && t > 0.05) continue; // Charge works only out of combat
+              if (sid === 414924 && !isCat) continue;
               if (sid === 1535 && t > totemActiveUntil) continue; // Fire Nova detonates from a standing fire totem
 
               if (manaCost > 0 && curMana < manaCost) {
@@ -22866,7 +23106,7 @@
                 continue;
               }
               // Whirlwind needs Berserker Stance, Overpower and Rend do not work in it. Changing stance keeps only some rage
-              const needStance = charClass === 'warrior' && !isTankStance && level >= 30 ? { 1680: 'berserker', 7384: 'battle', 11574: 'battle', 1310222: 'battle' }[sid] || stance : stance;
+              const needStance = charClass === 'warrior' && !isTankStance && level >= 30 ? { 1680: 'berserker', 7384: 'battle', 11574: 'battle', 1310222: 'battle', 11578: 'battle', 20617: 'berserker' }[sid] || stance : stance;
               if (needStance !== stance && Math.min(rage, stanceRage) < rageCost) continue;
               if (rageCost > 0 && rage < rageCost) continue;
               if (energyCost > 0 && energy < energyCost) continue;
@@ -22887,6 +23127,7 @@
 
               const isTotem = Boolean(sInfo.spellKey && sInfo.spellKey.endsWith('_totem') && sid !== 1535);
               let gcdAdvance = Math.max(castTime, (charClass === 'rogue' || isTotem || (charClass === 'druid' && rData.energy)) ? 1.0 : 1.5);
+              if (sid !== 1953 && sid !== 414924 && DASHES.has(sid)) gcdAdvance = 0;
               if (graceHaste > 1) gcdAdvance = Math.max(castTime, 1.5 * 0.9 / 1.10);
               if (fillerRanks[sid]) { fillerSpent += manaCost; fillerTime += gcdAdvance; }
               if (usesInstant) st.instant = false;
@@ -22895,8 +23136,9 @@
 
               const isWeaponHit = PHYSICAL_HIT_ROLL_IDS.has(sid);
               const hitRoll = Math.random();
-              const physicalMiss = Math.max(0, missChance - sInfo.hit);
-              const spellMissed = isWeaponHit ? hitRoll < physicalMiss + (NO_DODGE_IDS.has(sid) ? 0 : dodgeChance)
+              const handStrike = HUNTER_STRIKES.has(sid), atRange = charClass === 'hunter' && !handStrike;
+              const physicalMiss = Math.max(0, (handStrike ? hunterMelee.miss : missChance) - sInfo.hit);
+              const spellMissed = isWeaponHit ? hitRoll < physicalMiss + (NO_DODGE_IDS.has(sid) ? 0 : handStrike ? hunterMelee.dodge : dodgeChance)
                 : SPELL_HIT_ROLL_IDS.has(sid) && hitRoll < spellMissChance - sInfo.hit - itemStat('Hit') / 100 - (BINARY_SPELL_IDS.has(sid) ? binaryHit : 0);
               if (isWeaponHit && spellMissed) {
                 if (charClass === 'warrior' && hitRoll >= physicalMiss) overpowerAvailableUntil = t + 5.0;
@@ -22966,6 +23208,7 @@
                 onSpellHit(sid, sInfo.school, dmg, isCrit);
                 if (sid === 403 || sid === 421) overload();
               };
+              let lastHit = 0;
               const dealPhysical = (raw, chance = critChance, takenCoef = 0) => {
                 if (spellMissed) return false;
                 let dmg = raw * sInfo.dmgMult * schoolMult(sInfo.school) + crusaderTaken * takenCoef;
@@ -22973,14 +23216,15 @@
                 chance += itemMeleeCrit();
                 // Only Judgement of Command rolls weapon procs (EV-0156), and shield strikes roll none (EV-0155)
                 if (sid !== 23925 && !(sid === 20271 && t > sealCommandUntil)) {
-                  rollItemProcs(charClass === 'hunter' ? 'r' : inFeralForm ? 'f' : 'm', charClass === 'hunter' ? rangedSpeed : wpnSpeed, charClass === 'hunter' ? 'relic' : 'mainhand');
-                  if (charClass !== 'hunter') rollWindfuryTotem(curAP, effCritChance);
+                  rollItemProcs(atRange ? 'r' : inFeralForm ? 'f' : 'm', atRange ? rangedSpeed : wpnSpeed, atRange ? 'relic' : 'mainhand');
+                  if (!atRange) rollWindfuryTotem(handStrike ? meleeAP() : curAP, effCritChance);
                 }
                 const isCrit = Math.random() < Math.min(1.0, chance + sInfo.crit);
                 if (isCrit) dmg *= 2.0 + sInfo.critBonus;
                 iterDamage += dmg;
+                lastHit = dmg;
                 recordAction(sInfo.name, sInfo.school, sInfo.icon, dmg, true, true, isCrit, false);
-                if (charClass !== 'hunter') { onMeleeHit(isCrit, false); copyHit(dmg / (1 - curArmorDR), sid); }
+                if (!atRange) { onMeleeHit(isCrit, false); copyHit(dmg / (1 - curArmorDR), sid); } else exposePrey();
                 return isCrit;
               };
               // Combo points from a builder, and what finishers give back
@@ -23006,7 +23250,34 @@
               };
 
               // SHAMAN SPELLS
-              if (sid === 17364) { // Stormstrike (100% normalized weapon damage, +20% on the next LB/CL/ES)
+              if (DASHES.has(sid)) {
+                castNoDamage();
+                const from = yardsAt(t);
+                if (sid === 1953) walkTo(Math.abs(from - 20), t, Math.max(0.1, Math.abs(Math.abs(from - 20) - from))); // Blink: 20 yards towards the target, in a second
+                else if (sid === 414924) { // A cat leaps at 80 yards a second and swings again shortly after it lands
+                  walkTo(0, t, 80);
+                  nextSwingTime = Math.max(nextSwingTime, leg.end + 0.15 + Math.random() * 0.60);
+                  gcdAdvance += from / 80;
+                } else {
+                  walkTo(MELEE_RANGE - (sid === 16979 ? 1 : 0.5), t, 3 * runSpeed);
+                  rage = Math.min(100, rage + (rData.rageGain ? rData.rageGain + tv('improvedCharge') / 10 : 0));
+                }
+                dashUntil = leg.end;
+              } else if (handStrike) {
+                const landed = damageDone => { if (sid === 14271 && !spellMissed && rankOf('laceratingStrikes') > 0) // The bite leaves a bleed of 40% of its damage
+                  activeDots.lacerating = { until: t + 21.001, nextTick: t + 3, interval: 3, tickDmg: damageDone * tv('laceratingStrikes') / 700, name: 'Lacerating Strikes', school: 'Physical', icon: 'ability_hunter_swiftstrike', canCrit: true, plain: true }; };
+                if (sid === 14268) dealPhysical(rollHit(rData) * armorMult);
+                else dealPhysical(rollStrike(rData, meleeAP()) * armorMult);
+                landed(lastHit);
+                if (sid === 14271) buffUntil.exposePrey = -1;
+                if (sid === 1317257) buffUntil.striderKick = t + 3.0; // Also when it is avoided
+              } else if (sid === 14305) { // Immolation Trap: it takes a moment to arm
+                const armed = 0.8 + Math.random() * 0.4 + (Math.random() < 0.24 ? 0.4 : 0);
+                startDot((spellTick() + (rangedAP + itemAP()) * (rData.tickAp || 0)) * sInfo.dmgMult);
+                Object.assign(activeDots[sid], { until: t + armed + rData.dur + 0.001, nextTick: t + armed + rData.tickEvery });
+                cdUntil[14317] = cdUntil[sid];
+                castNoDamage();
+              } else if (sid === 17364) { // Stormstrike (100% normalized weapon damage, +20% on the next LB/CL/ES)
                 const hasRageOfTheStorm = Boolean(mhItem && mhItem.id === 280604); // Rage of the Storm: +10% Stormstrike damage
                 const isCrit = dealPhysical(rollStrike(rData, curAP) * (hasRageOfTheStorm ? 1.10 : 1.0) * armorMult, effCritChance);
                 rollShamanMeleeProcs(isCrit);
@@ -23544,10 +23815,14 @@
               if (actionCast && activeDots[sid]) activeDots[key] = Object.assign(activeDots[sid], { enemy });
               activeDots[sid] = dot;
             }
-            if (!actionCast && !early) {
+            if (gcdReady && actionCast && moveSteps) lookSoon();
+            if (gcdReady && !actionCast && !early) {
+              idle = true;
               nextGcdTime = movingUntil > t ? Math.min(t + 0.5, movingUntil) : t + 0.5; // Look again soon, and as soon as a cooldown ends
               for (const k in cdUntil) if (cdUntil[k] > t && cdUntil[k] < nextGcdTime) nextGcdTime = cdUntil[k];
               if (placed && !within(autoReach, yardsAt(t))) nextGcdTime = Math.min(nextGcdTime, autoReachAt());
+              if (hunterMelee && t < movingUntil && !within([0, MELEE_RANGE], yardsAt(t))) nextGcdTime = Math.min(nextGcdTime, Math.max(t + 1e-4, reachSpan([0, MELEE_RANGE])[0]));
+              if (lookAt > t) nextGcdTime = Math.min(nextGcdTime, lookAt);
             }
           }
         }
@@ -24016,6 +24291,8 @@
     // [closest, farthest]. Not listed: melee abilities 5, a hunter's shots as far as Auto Shot, other spells 30. null: works anywhere
     const SPELL_REACH = {
       fireball: [0, 35], pyroblast: [0, 35], fire_blast: [0, 20], earth_shock: [0, 20], flame_shock: [0, 20], frost_shock: [0, 20], mind_flay: [0, 20],
+      raptor_strike: [0, MELEE_RANGE], mongoose_bite: [0, MELEE_RANGE], strider_kick: [0, MELEE_RANGE], wing_clip: [0, MELEE_RANGE], immolation_trap: [0, MELEE_RANGE],
+      blink: null, charge: [8, 25], intercept: [8, 25], feral_charge: [8, 25], feral_charge_cat: [8, 25],
       sniper_shot: [MIN_RANGED_RANGE, 45], volley: [0, 35], explosive_trap: [0, 10], judgement: [0, 10], 20271: [0, 10], holy_strike: [0, MELEE_RANGE],
       consecration: [0, 8], arcane_explosion: [0, 10], blast_wave: [0, 10], cone_of_cold: [0, 10], hellfire: [0, 10], holy_nova: [0, 10],
       whirlwind: [0, 8], thunder_clap: [0, 8], demoralizing_roar: [0, 10], rapid_fire: null, blade_flurry: null, slice_and_dice: null, enrage: null,
@@ -28141,10 +28418,10 @@
 
     // Effects the simulator keeps by key. The label is what the rotation editor shows, the class who can have it
     const AURA_CLASS = { mage: ['Clearcasting', 'Arcane Blast', 'Missile Barrage', 'Heating Up', "Winter's Chill", 'Frozen', 'Arcane Power', 'Scorch'], priest: ['Clearcasting', 'Shadow Weaving', 'Power Infusion', 'Revelation'],
-      warlock: ['Nightfall', 'Improved Shadow Bolt'], druid: ['Clearcasting', 'Eclipse', "Nature's Grace"], hunter: ['Quick Shots', 'Bestial Wrath'], rogue: ['Slice and Dice', 'Adrenaline Rush'],
+      warlock: ['Nightfall', 'Improved Shadow Bolt'], druid: ['Clearcasting', 'Eclipse', "Nature's Grace"], hunter: ['Quick Shots', 'Bestial Wrath', 'Expose Prey', 'Strider Kick', 'Quick Strikes'], rogue: ['Slice and Dice', 'Adrenaline Rush'],
       warrior: ['Flurry', 'Sunder Armor', 'Death Wish', 'Bloodrage'], paladin: ['Seal of Command', 'Vengeance'], shaman: ['Maelstrom Weapon', 'Stormstrike', 'Flurry', 'Lightning Shield', 'Clearcasting', 'Elemental Devastation', 'Lightning Mastery'] };
     const AURA_KEYS = { 'Arcane Blast': 'arcaneCharges', 'Missile Barrage': 'missileBarrage', "Winter's Chill": 'wintersChill', Frozen: 'frozen', 'Arcane Power': 'arcanePower', 'Shadow Weaving': 'shadowWeaving', 'Power Infusion': 'powerInfusion',
-      Revelation: 'revelation', 'Improved Shadow Bolt': 'improvedShadowBolt', Eclipse: 'eclipse', "Nature's Grace": 'naturesGrace', 'Quick Shots': 'quickShots', 'Bestial Wrath': 'bestialWrath', 'Adrenaline Rush': 'adrenalineRush',
+      Revelation: 'revelation', 'Improved Shadow Bolt': 'improvedShadowBolt', Eclipse: 'eclipse', "Nature's Grace": 'naturesGrace', 'Quick Shots': 'quickShots', 'Expose Prey': 'exposePrey', 'Strider Kick': 'striderKick', 'Quick Strikes': 'quickStrikes', 'Bestial Wrath': 'bestialWrath', 'Adrenaline Rush': 'adrenalineRush',
       'Death Wish': 'deathWish', Bloodrage: 'bloodrage', Vengeance: 'vengeance', 'Elemental Devastation': 'elementalDevastation', 'Lightning Mastery': 'lightningMastery' };
     const prettyTalentKey = (k) => k.replace(/([A-Z])/g, ' $1').replace(/^./, c => c.toUpperCase());
     const WS_APL_TOTEM_IDS = new Set([8512, 8835, 8177, 15107, 25908, 10595, 8075, 8071, 8143, 2484, 5730, 5675, 5394, 8166, 8184, 8170, 3599, 8190, 1535, 8227, 8181]);
@@ -28190,7 +28467,7 @@
         spellId: sid,
         maxDots: step.maxDots || 1,
         overlapMs: step.overlapMs || 0,
-        ...(step.wait ? { wait: step.wait } : {}), ...(step.actionType === 'move' ? { yards: step.yards } : {}), ...(step.spells ? { spells: step.spells.slice() } : {}), ...(step.prepull ? { prepull: step.prepull } : {}),
+        ...(step.wait ? { wait: step.wait } : {}), ...(step.actionType === 'move' ? { yards: step.yards, recheck: Boolean(step.recheck) } : {}), ...(step.spells ? { spells: step.spells.slice() } : {}), ...(step.prepull ? { prepull: step.prepull } : {}),
         condition: step.condition || 'on_cd',
         condTree
       };
@@ -28283,7 +28560,7 @@
           actionType: act.actionType,
           maxDots: act.maxDots || 1,
           overlapMs: act.overlapMs || 0,
-          ...(act.actionType === 'wait' ? { wait: Number(act.wait) || 0.5 } : {}), ...(act.actionType === 'move' ? { yards: Number(act.yards) || 0 } : {}), ...(act.actionType === 'sequence' ? { spells: (act.spells || []).map(Number) } : {}),
+          ...(act.actionType === 'wait' ? { wait: Number(act.wait) || 0.5 } : {}), ...(act.actionType === 'move' ? { yards: Number(act.yards) || 0, ...(act.recheck ? { recheck: true } : {}) } : {}), ...(act.actionType === 'sequence' ? { spells: (act.spells || []).map(Number) } : {}),
           condTree: withNumbers(mergedCond)
         });
       };
@@ -28351,7 +28628,8 @@
         ['totem_expiring', 'Totem <= 1s'],
         ['spell_ready', 'Cooldown Ready'],
         ['execute_phase', 'Target Below 20%'],
-        ['is_moving', 'You Are Moving']
+        ['is_moving', 'You Are Moving'],
+        ...(activeCharacterClass === 'hunter' || n.op === 'shot_since_strike' ? [['shot_since_strike', 'Auto Shot Since Last Swing']] : [])
       ].map(([v, l]) => `<option value="${v}" ${n.op === v ? 'selected' : ''}>${l}</option>`).join('');
 
       let extra = '';
@@ -28433,7 +28711,8 @@
         const pull = scope === 'prepull', types = pull ? [['cast', 'Cast'], ['move', 'Move']] : [['cast', 'Cast'], ['multidot', 'Multi Dot'], ['sequence', 'Sequence'], ['wait', 'Wait'], ['move', 'Move']].concat(scope === 'priority' ? [['group_ref', 'Group Reference']] : []);
         actionControls = (pull ? `<input aria-label="Seconds before the pull" type="number" min="0.1" max="30" step="0.1" class="ws-apl-num" value="${act.prepull || 1.5}" onchange="wsAplUpdateAction('prepull',${idx},'prepull',Number(this.value))"><span style="color:#94a3b8;font-size:0.75rem;">seconds before the pull</span>` : '') + `<select aria-label="Action type" class="ws-apl-sel" onchange="wsAplUpdateAction('${scope}',${idx},'actionType',this.value)">${types.map(([v, l]) => `<option value="${v}" ${v === act.actionType ? 'selected' : ''}>${l}</option>`).join('')}</select>`
           + (act.actionType === 'wait' ? `<input aria-label="Seconds to wait" type="number" min="0.1" max="30" step="0.1" class="ws-apl-num" value="${act.wait || 0.5}" onchange="wsAplUpdateAction('${scope}',${idx},'wait',Number(this.value))"><span style="color:#94a3b8;font-size:0.75rem;">seconds without casting</span>`
-            : act.actionType === 'move' ? `<span style="color:#94a3b8;font-size:0.75rem;">to</span><input aria-label="Yards from the target" type="number" min="0" max="45" step="1" class="ws-apl-num" value="${act.yards ?? 5}" onchange="wsAplUpdateAction('${scope}',${idx},'yards',Number(this.value))"><span style="color:#94a3b8;font-size:0.75rem;">yards from the target</span>`
+            : act.actionType === 'move' ? `<span style="color:#94a3b8;font-size:0.75rem;">to</span><input aria-label="Yards from the target" type="number" min="0" max="45" step="any" class="ws-apl-num" value="${act.yards ?? 5}" onchange="wsAplUpdateAction('${scope}',${idx},'yards',Number(this.value))"><span style="color:#94a3b8;font-size:0.75rem;">yards from the target</span>`
+              + (pull ? '' : `<label style="display:inline-flex;align-items:center;gap:5px;color:#cbd5e1;font-size:0.75rem;" title="Looks at the condition again while walking, and stops where you are once it no longer holds"><input type="checkbox" ${act.recheck ? 'checked' : ''} onchange="wsAplUpdateAction('${scope}',${idx},'recheck',this.checked)"> stop when the condition ends</label>`)
             : (act.spells || []).map((id, k) => `<span style="color:#94a3b8;">${k + 1}.</span><select aria-label="Spell ${k + 1}" class="ws-apl-sel" onchange="wsAplSetSequence('${scope}',${idx},${k},Number(this.value))">${wsGetClassSpellOptionsHtml(id)}</select>`).join('')
               + `<button type="button" class="ws-apl-plus-btn" aria-label="Add a spell to the sequence" onclick="wsAplSetSequence('${scope}',${idx},${(act.spells || []).length},${Number((act.spells || [])[0]) || 0})">+</button><button type="button" class="ws-apl-icon-btn" aria-label="Remove the last spell of the sequence" onclick="wsAplSetSequence('${scope}',${idx},-1)">−</button>`);
       } else {

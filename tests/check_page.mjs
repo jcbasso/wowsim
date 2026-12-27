@@ -281,6 +281,22 @@ const features = [
     await p.click('#ws-rtab-log'); await sleep(200); must(/Moving\s+from 25.0 to 4.0 yards/.test(await text(p, '#ws-combat-log-container')), 'the log does not say where you walked');
     await choose(p, 'cfg-active-class', 'mage'); await settle(p); await choose(p, 'ws-enc-distance', ''); await sim(); await open(); must(await see('ws-mv-none') && !await see('ws-mv-view'), 'a mage that stands still has a playback');
   }],
+  ['hunter melee rotations: the presets walk in and out, and a Move can stop when its condition ends', async () => {
+    const p = await visit({}); await choose(p, 'cfg-active-class', 'hunter'); await settle(p); await choose(p, 'cfg-level', 60); await settle(p); await autoBuild(p); await choose(p, 'cfg-duration', 60); await settle(p); await sleep(1500);
+    must(!await p.run(`currentRotation.some(s => s.actionType === 'move')`), 'the automatic rotation walks in and out by itself');
+    await tab(p, 'rotation'); await p.click('#chip-rot-weave_in_and_out'); await settle(p); await sleep(500);
+    must(await p.run(`currentRotation.filter(s => s.actionType === 'move').length === 2 && activeRotationPresetKey === 'weave_in_and_out'`), 'the weaving preset did not load');
+    must(/Raptor Strike/.test(await text(p, '#chip-rot-weave_in_and_out')) && !/Spell 0/.test(await text(p, '#rotation-presets-container')), 'the preset does not name its abilities');
+    await p.run('runSimulation()'); await settle(p); const names = await p.run(`latestSimData.actions.map(a => a.name.replace(/ \\(Rank.*/, ''))`);
+    for (const n of ['Auto Shot', 'Melee (Auto-Attack)', 'Raptor Strike', 'Moving']) must(names.includes(n), `no ${n} in the results: ${names}`);
+    await tab(p, 'results'); await p.click('#ws-rtab-movement'); await sleep(300);
+    const zones = await p.run(`(() => { const seen = {}; for (let t = 5; t < 30; t += 0.1) { wsMoveSeek(t); seen[document.getElementById('ws-mv-zone').textContent] = 1; } return Object.keys(seen); })()`); must(zones.length === 3, `the Movement tab shows only ${zones}`);
+    await tab(p, 'rotation'); await sleep(200);
+    const box = `[...document.querySelectorAll('input[type=checkbox][onchange*="recheck"]')]`; must(await p.run(`${box}.length`) === 2, 'no option to stop walking');
+    await p.run(`${box}[0].click()`); await settle(p); must(await p.run(`currentRotation.find(s => s.actionType === 'move').recheck === true`), 'the option is not kept'); must(await p.run(`${box}[0].checked`), 'the box does not stay ticked');
+    const q = await visit({ width: 390, height: 844, mobile: true }); await tab(q, 'rotation'); await sleep(500); must(await q.run(`Math.max(...[...document.querySelectorAll('.ws-apl-card-tools button')].map(b => b.getBoundingClientRect().right)) <= document.documentElement.clientWidth - 8`), 'on a phone the buttons of a rotation card stick out');
+    must(await p.run(`[...document.querySelectorAll('select[aria-label="Condition"]')].some(s => s.selectedOptions[0].textContent === 'Auto Shot Since Last Swing')`), 'the condition has no name');
+  }],
   ['upgrade roadmap lists upgrades by level and by slot', async () => {
     const p = main; await choose(p, 'cfg-level', 30); await settle(p); await tab(p, 'gear'); await p.click('#btn-gear-subview-roadmap'); await sleep(300);
     const size = () => p.run(`document.getElementById('roadmap-list-body').innerText.length`);
