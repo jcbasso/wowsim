@@ -71,6 +71,10 @@ export async function launch() {
       const size = (w, h, m = false) => call('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: m });
       await size(width, height, mobile);
       // Returning visitors do not get the tour. The check for the tour itself removes this mark.
+      // __soon holds the timers of up to 0.6 seconds that have not run yet: the page starts a simulation that way shortly after a change
+      await call('Page.addScriptToEvaluateOnNewDocument', { source: `(() => { const soon = window.__soon = new Set(), set = window.setTimeout, clear = window.clearTimeout;
+        window.setTimeout = (f, ms = 0, ...rest) => { const id = set(() => { soon.delete(id); if (typeof f === 'function') f(...rest); }, ms); if (ms <= 600) soon.add(id); return id; };
+        window.clearTimeout = (id) => { soon.delete(id); clear(id); }; })()` });
       await call('Page.addScriptToEvaluateOnNewDocument', { source: `try { if (!sessionStorage.firstVisit) localStorage.setItem('wowsim_tour_seen_v1', '1'); } catch (e) {}` });
       const page = {
         errors, failed, size,
@@ -88,6 +92,12 @@ export async function launch() {
         async open(url) {
           await call('Page.navigate', { url });
           await page.until(`typeof isInitializing !== 'undefined' && !isInitializing && Object.keys(catalog || {}).length > 0 && !document.getElementById('btn-simulate').disabled`, 'the simulator to load');
+        },
+        // Leaves the page and removes everything it has stored
+        async forget(url) {
+          await page.run('sessionStorage.clear()').catch(() => {});
+          await call('Page.navigate', { url: 'about:blank' });
+          await call('Storage.clearDataForOrigin', { origin: new URL(url).origin, storageTypes: 'local_storage,indexeddb,cache_storage' });
         },
         // A real mouse click in the middle of an element. Fails if something else covers it.
         async click(selector) {

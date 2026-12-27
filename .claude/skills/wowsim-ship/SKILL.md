@@ -29,7 +29,9 @@ The user wants every change checked for features, look, usability and agreement 
 node tests/run.mjs
 ```
 
-It takes 3-4 minutes, so run it in the background. While it runs, do not edit files it reads. One part alone: `node tests/check_engine.mjs`, `node tests/compare_upstream.mjs --detail`, `node tests/check_page.mjs`.
+It takes about 5 minutes on 4 cores, so run it in the background. While it runs, do not edit files it reads. It does not repeat the addon check and the wowsims comparisons that passed before with the same scripts, data, addon and tests; `--all` does. One part alone: `node tests/check_engine.mjs`, `node tests/compare_upstream.mjs --detail`, `node tests/check_page.mjs`; the first and last take `--only <part of a check's name>`.
+
+Checks run side by side in any order, and each browser check starts as a first visitor. So a check sets up everything it needs itself, and never relies on another one.
 
 Then **look at the screenshots** in `tests/report/local/` for the parts you changed, at 1440px and 390px at least. The checks find cut-off text, low contrast, missing labels and overflow. They cannot tell whether something looks right beside the rest of the page.
 

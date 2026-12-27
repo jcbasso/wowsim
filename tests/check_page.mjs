@@ -1,12 +1,15 @@
 // Uses the page like a person would, in a real browser: features, look, usability and speed.
 //   node tests/check_page.mjs                 the files in this folder
 //   node tests/check_page.mjs --url <address> a published copy
+//   node tests/check_page.mjs --only <text>   the checks whose name contains the text
 // Screenshots go to tests/report/.
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { launch, serve, sleep, ROOT } from './browser.mjs';
 import { audit } from './audit.mjs';
-import { runChecks, must, none } from './report.mjs';
+import { isMainThread } from 'node:worker_threads';
+import { runChecks, runShared, must, none } from './report.mjs';
 
 const at = process.argv.indexOf('--url');
 const site = at > 0 ? { url: process.argv[at + 1], close() {} } : await serve();
@@ -14,12 +17,13 @@ const shots = path.join(ROOT, 'tests', 'report', at > 0 ? 'live' : 'local');
 const reference = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests', 'wowsims_reference.json'), 'utf8'));
 const TABS = ['gear', 'buffs', 'talents', 'rotation', 'results'];
 const BUDGET = { 'page load': 10, 'one simulation with 12 scenarios': 15, 'Auto-Build BiS': 25 }; // seconds
-const browser = await launch();
+let browser; // each worker has its own
 
-const IDLE = `!document.getElementById('btn-simulate').disabled && /simulate/i.test(document.getElementById('btn-text').innerText)`;
-async function settle(p, ms = 60000) { // wait until no simulation has run for half a second. The page starts one shortly after a change.
-  await sleep(500);
-  for (let quiet = 0, end = Date.now() + ms; quiet < 5; await sleep(100)) { quiet = await p.run(IDLE) ? quiet + 1 : 0; must(Date.now() < end, 'the simulation did not finish within ' + ms / 1000 + ' s'); }
+const IDLE = `!(window.__soon && window.__soon.size) && !document.getElementById('btn-simulate').disabled && /simulate/i.test(document.getElementById('btn-text').innerText)`;
+// Wait until no simulation runs and nothing is about to start one: no short timer (see browser.mjs) is waiting, twice in a row
+async function settle(p, ms = 60000) {
+  await sleep(30);
+  for (let quiet = 0, end = Date.now() + ms; quiet < 2; await sleep(40)) { quiet = await p.run(IDLE) ? quiet + 1 : 0; must(Date.now() < end, 'the simulation did not finish within ' + ms / 1000 + ' s'); }
 }
 async function visit(options) { const p = await browser.page(options); await p.open(site.url); await settle(p); return p; }
 const choose = (p, id, value) => p.run((id, value) => { const e = document.getElementById(id); e.value = value; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }, id, value);
@@ -69,12 +73,9 @@ async function classes(names) {
   none(problems, 'problems');
 }
 
-let main;
-const queue = [], started = {};
-const job = (name, work) => { started[name] = new Promise((done, fail) => queue.push(() => work().then(done, fail))); started[name].catch(() => {}); };
-const startJobs = () => Array.from({ length: 3 }, async () => { while (queue.length) await queue.shift()(); });
+let main; // the page most checks use. Each check gets it as a first visitor would (see fresh)
 const features = [
-  ['page opens without errors', async () => { main = await visit(); noErrors(main); must(await dps(main) > 0, 'no first result'); }],
+  ['page opens without errors', async () => { noErrors(main); must(await dps(main) > 0, 'no first result'); }],
   ['pick an item: search, equip, stats change, unequip', async () => {
     const p = main;
     await choose(p, 'cfg-active-class', 'warrior'); await choose(p, 'cfg-level', 60); await settle(p);
@@ -136,7 +137,7 @@ const features = [
     must(text[0].includes('(2/3)') && text[1] === 1 && text[0].includes('(3) Set'), `two of three pieces worn shows "${text[0].slice(0, 90)}" with ${text[1]} active bonuses`);
   }],
   ['changing gear or talents updates the DPS without pressing Simulate', async () => {
-    const p = main; await autoBuild(p); const full = await dps(p);
+    const p = main; await warrior60(p); await autoBuild(p); const full = await dps(p);
     await p.click('#pd-slot-mainhand .ws-slot-clear-btn'); await settle(p); const bare = await dps(p); must(bare < full * 0.8, `without a weapon the DPS shows ${bare}, with one ${full}`);
     await autoBuild(p); const again = await dps(p); await tab(p, 'talents'); await p.click(`[onclick^="resetAllTalents"]`); await settle(p); must(await dps(p) < again, 'removing all talents did not lower the DPS'); await tab(p, 'gear');
   }],
@@ -195,8 +196,18 @@ const features = [
     if (now[0] !== 'raid' || now[1] !== 180 || now[2]) problems.push(`after the click: ${now}`);
     none(problems, 'healer results');
   }],
+  ['a newer simulation stops the older one, and whoever waits for the older one gets the newer result', async () => {
+    const p = main; await warrior60(p); await choose(p, 'cfg-iterations', 2000); await settle(p);
+    const out = await p.run(async () => {
+      const real = simulateCombatInBrowser, fights = []; simulateCombatInBrowser = async (...a) => { const r = await real(...a); fights.push(r.iterations); return r; };
+      try { const older = runSimulation(); await new Promise(r => setTimeout(r, 60)); document.getElementById('cfg-duration').value = 45; const newer = runSimulation(); await older; const shown = latestSimData.fight_duration; await newer; return { fights, shown }; }
+      finally { simulateCombatInBrowser = real; }
+    });
+    must(Math.min(...out.fights) < 2000 && Math.max(...out.fights) === 2000, `both ran ${out.fights} fights`); must(out.shown === 45, `the older one ended with the result of a ${out.shown} s fight`);
+    return `stopped after ${Math.min(...out.fights)} fights`;
+  }],
   ['talents: add, remove and reset points', async () => {
-    const p = main; await tab(p, 'talents');
+    const p = main; await warrior60(p); await tab(p, 'talents');
     const spent = () => p.run('getTotalSpentPoints()');
     await p.click(`[onclick^="resetAllTalents"]`); await settle(p); must(await spent() === 0, 'reset left points spent');
     await p.click('.talent-node.available'); must(await spent() === 1, 'a click did not add a point');
@@ -212,7 +223,7 @@ const features = [
     return `+${on - none_} attack power`;
   }],
   ['rotation: switching an ability off changes the result', async () => {
-    const p = main; await autoBuild(p); await tab(p, 'rotation');
+    const p = main; await warrior60(p); await autoBuild(p); await tab(p, 'rotation');
     const rows = await p.run(`document.querySelectorAll('[onclick^="wsAplToggleAction"]').length`); must(rows > 1, 'the rotation is empty');
     const on = () => p.run(`currentRotation.filter(s => s.enabled !== false).length`), before = await on();
     const toggle = () => p.run(`[...document.querySelectorAll('[onclick^="wsAplToggleAction"]')].find(e => e.checkVisibility()).click()`);
@@ -262,7 +273,8 @@ const features = [
     const death = async (hps) => { await choose(p, 'ws-heal-hps', hps); await p.run('runSimulation()'); await settle(p); return p.run(`({ death: parseFloat(document.getElementById('tank-death').textContent), title: document.getElementById('tank-curve-title').textContent, rows: document.querySelectorAll('#tank-log tbody tr').length, dtps: Number(document.getElementById('ws-rkpi-dtps').textContent) })`); };
     const weak = await death(100); await choose(p, 'ws-heal-every', 0.5); await choose(p, 'ws-heal-vary', 0); const strong = await death(20000);
     must(weak.death === 100 && /you lose/.test(weak.title), `with 100 healing per second: ${JSON.stringify(weak)}`); must(strong.death < 50 && strong.death < weak.death, `with 20,000 healing per second: ${JSON.stringify(strong)}`);
-    must(weak.rows > 3 && strong.rows > 50 && weak.dtps > 100, `the log or the damage taken is empty: ${JSON.stringify([weak, strong])}`);
+    // 200 random fights with much healing can still hold a lost one, and the page then shows that short fight
+    const whole = /you lose/.test(strong.title) ? 3 : 50; must(weak.rows > 3 && strong.rows > whole && weak.dtps > 100, `the log or the damage taken is empty: ${JSON.stringify([weak, strong])}`);
     await tab(p, 'results'); must(await p.run(`document.querySelector('#tank-curve path').getBoundingClientRect().width > 100`), 'no health curve'); must(await p.run(`document.documentElement.scrollWidth <= document.documentElement.clientWidth`), 'the results are wider than the page');
   }],
   ['the Movement tab plays the fight: distances, casts, pets, speeds and the time slider', async () => {
@@ -327,7 +339,7 @@ const features = [
     await p.click('#btn-gear-subview-paperdoll');
   }],
   ['pin a result and compare with it', async () => {
-    const p = main; await p.click('#btn-set-reference'); must(/Clear ref/.test(await text(p, '#btn-set-reference')), 'the result was not pinned');
+    const p = main; await warrior60(p); await autoBuild(p); await p.click('#btn-set-reference'); must(/Clear ref/.test(await text(p, '#btn-set-reference')), 'the result was not pinned');
     await p.run(`document.querySelector('#pd-slot-mainhand .ws-slot-clear-btn').click()`); await settle(p); must(await p.run(`document.getElementById('ws-ref-delta-line').checkVisibility()`), 'no comparison is shown');
     await p.click('#btn-set-reference');
   }],
@@ -479,12 +491,8 @@ const features = [
     await p.open(site.url); await settle(p); const after = await p.run(state); must(after === before, `after the reload: ${after.slice(0, 200)}\nbefore: ${before.slice(0, 200)}`);
     must(await p.run(`document.body.innerText.includes('Check Set')`), 'the saved set is gone');
   }],
-  ['all classes and specs: switch, Auto-Build, 12 scenarios', async () => {
-    const done = await Promise.allSettled(Object.keys(started).filter(k => k.startsWith('class')).map(k => started[k]));
-    const bad = done.filter(d => d.reason); if (bad.length) throw new Error(bad.map(d => d.reason.message).join('\n'));
-    return '9 classes, 29 specs, healers see their best mix';
-  }],
-  ['no errors after all of the above', () => noErrors(main)],
+  ...[['warrior', 60], ['mage', 60], ['rogue', 19], ['paladin', 60], ['priest', 60], ['hunter', 35], ['shaman', 60], ['warlock', 60], ['druid', 45]]
+    .map(([name, level]) => [`every ${name} spec at level ${level}: switch, Auto-Build, 12 scenarios`, () => classes([[name, level]])]),
   ['same features as wowsims, as recorded', async () => {
     const p = main; const lost = [];
     for (const f of [...reference.features, ...reference.onlyHere]) if (f.here && !await p.run((s) => !!document.querySelector(s), f.here)) lost.push(`${f.wowsims || f.name} (${f.here})`);
@@ -496,8 +504,8 @@ const features = [
 // ---- LOOK AND USABILITY
 const DIALOGS = { items: `openPickerModal('head')`, enchants: `openEnchantPickerModal('head')`, weights: 'openWeightsModal()', 'patch notes': 'openPatchNotesModal()', SimLab: 'openSimLabDialog()', import: 'openArmoryImportModal()', compare: 'openCompareModal()', sweep: `openCompareModal('sweep')`, combinations: `openCompareModal('combos')`, drops: `openCompareModal('drops')`, share: 'openShareModal()' };
 const DIALOG_OPEN = `[...document.querySelectorAll('.modal-overlay.open, dialog[open], #armory-import-modal')].some(e => e.checkVisibility())`;
-const found = {}, notClosing = [], pageErrors = [];
 async function inspect(width, height, mobile) {
+  const found = {}, notClosing = [];
   const p = await visit({ width, height, mobile }), size = `${width}px`;
   const look = async (where) => {
     await sleep(350);
@@ -513,12 +521,13 @@ async function inspect(width, height, mobile) {
     await p.key('Escape'); await sleep(200);
     if (await p.run(DIALOG_OPEN)) { notClosing.push(`${name} at ${size}`); await p.open(site.url); await settle(p); }
   }
-  pageErrors.push(...p.errors.map(e => `${size}: ${e}`));
-  await p.close();
+  noErrors(p); await p.close();
+  return { note: 'screenshots in tests/report', data: { found, notClosing } };
 }
-const report = (kind) => () => none(Object.entries(found[kind] || {}).map(([what, where]) => `${what}  [${where.slice(0, 3).join(', ')}]`), 'problems');
+let seen = []; // what the three sizes found
+const report = (kind) => () => { const found = {}; for (const d of seen) for (const [what, where] of Object.entries(d.found[kind] || {})) (found[what] ??= []).push(...where); none(Object.entries(found).map(([what, where]) => `${what}  [${where.slice(0, 3).join(', ')}]`), 'problems'); };
+const sizes = [[1440, 900], [768, 1024], [390, 844, true]].map(([w, h, mobile]) => [`looked at every tab and dialog at ${w} px`, () => inspect(w, h, mobile)]);
 const look = [
-  ['looked at every tab and dialog at 1440, 768 and 390 px', async () => { await Promise.all([started.desktop, started.tablet, started.phone]); none(pageErrors, 'errors'); return 'screenshots in tests/report'; }],
   ['nothing is wider than the window', report('overflow')], ['no text or button is cut off', report('clipped')], ['text is readable against its background', report('contrast')],
   ['no text under 9px', report('tiny')], ['no emoji shows as an empty box', report('glyphs')], ['no broken pictures', report('images')],
   ['item and class colours match wowsims', async () => {
@@ -531,7 +540,7 @@ const look = [
 ];
 const ux = [
   ['every button and link has a name', report('unnamed')], ['every field has a label', report('unlabelled')], ['buttons are big enough to tap on a phone', report('targets')],
-  ['Escape closes every dialog', () => none(notClosing, 'dialogs stay open')],
+  ['Escape closes every dialog', () => none(seen.flatMap(d => d.notClosing), 'dialogs stay open')],
   ['keyboard: Tab shows where you are, Enter opens a gear slot', async () => {
     const p = main; await p.run(`document.activeElement?.blur()`); const hidden = [];
     for (let i = 0; i < 12; i++) { await p.key('Tab'); const f = await p.run(() => { const e = document.activeElement, s = getComputedStyle(e); return { name: e.tagName + '#' + e.id, seen: e === document.body || s.outlineStyle !== 'none' || s.boxShadow !== 'none' }; }); if (!f.seen) hidden.push(f.name); }
@@ -545,10 +554,14 @@ const ux = [
     must(longest < 1500, `the page froze for ${(longest / 1000).toFixed(1)} s`); return `longest pause ${Math.round(longest)} ms`;
   }]
 ];
-// One failure must not make the next steps fail too: close whatever it left open
+// Every check starts from the page as a first visitor sees it, so none depends on what another one left behind.
+// Checks that open pages of their own do not need `main`.
 const fresh = (checks) => checks.map(([name, check]) => [name, async () => {
-  if (main) await main.run(() => { document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open')); document.querySelectorAll('dialog[open]').forEach(d => d.close()); toggleBuildSubPanel('gear'); });
-  return check();
+  browser ??= await launch();
+  if (!/\bmain\b/.test(check.toString())) return check();
+  if (main) { main.errors.length = 0; await main.forget(site.url); } else main = await browser.page();
+  await main.open(site.url); await settle(main);
+  const note = await check(); noErrors(main); return note;
 }]);
 const speed = Object.entries({
   'page load': async () => { const p = await browser.page(); const t = performance.now(); await p.open(site.url); await p.close(); return performance.now() - t; },
@@ -556,22 +569,20 @@ const speed = Object.entries({
   'Auto-Build BiS': async () => { const t = performance.now(); await autoBuild(main); return performance.now() - t; }
 }).map(([name, measure]) => [`${name} within ${BUDGET[name]} s`, async () => { const s = await measure() / 1000; must(s <= BUDGET[name], `took ${s.toFixed(1)} s`); return s.toFixed(1) + ' s'; }]);
 
-// --only <text>: just the feature steps whose name contains the text, for use while building
-const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1].toLowerCase() : '';
-if (!only) { job('desktop', () => inspect(1440, 900)); job('phone', () => inspect(390, 844, true)); job('tablet', () => inspect(768, 1024)); }
-if (!only || 'all classes and specs'.includes(only)) {
-job('class 1', () => classes([['warrior', 60], ['mage', 60], ['rogue', 19]])); job('class 2', () => classes([['paladin', 60], ['priest', 60], ['hunter', 35]])); job('class 3', () => classes([['shaman', 60], ['warlock', 60], ['druid', 45]]));
-}
+// --only <text>: just the checks whose name contains the text, for use while building
+const only = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : '';
+const alone = ux.pop(); // needs the computer to itself, like the speed checks
+const shared = [['FEATURES  ' + site.url, fresh(features)], ['LOOK AND USABILITY', fresh([...sizes, ...ux.splice(-2)])]];
 let failed = 0;
 try {
-  startJobs();
-  if (only) failed += await runChecks('ONLY ' + only, fresh([features[0], ...features.slice(1).filter(([name]) => name.toLowerCase().includes(only))]));
-  else {
-  failed += await runChecks('FEATURES  ' + site.url, fresh(features));
-  failed += await runChecks('LOOK', look);
-  failed += await runChecks('USABILITY', fresh(ux));
-  failed += await runChecks('SPEED', fresh(speed));
+  const done = await runShared(new URL(import.meta.url), shared, { workers: Math.max(2, os.availableParallelism() + 2), only });
+  if (isMainThread) {
+    failed += done.failed; seen = done.data;
+    if (!only) {
+      failed += await runChecks('ALL SIZES TOGETHER', fresh([...look, ...ux]));
+      failed += await runChecks('SPEED', fresh([alone, ...speed]));
+    }
+    console.log(failed ? `\n${failed} page check(s) failed` : '\nAll page checks passed');
+    process.exitCode = failed ? 1 : 0;
   }
-} finally { await browser.close(); site.close(); }
-console.log(failed ? `\n${failed} page check(s) failed` : '\nAll page checks passed');
-process.exitCode = failed ? 1 : 0;
+} finally { if (browser) await browser.close(); site.close(); }

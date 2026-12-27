@@ -20771,10 +20771,12 @@
       let s = (reqBody.seed !== undefined && reqBody.seed !== null) ? ((reqBody.seed >>> 0) || 12345) : null;
       const Math = Object.create(globalThis.Math);
       if (s !== null) {
+        const imul = globalThis.Math.imul;
+        s |= 0;
         Math.random = function() {
-          let t = s += 0x6D2B79F5;
-          t = globalThis.Math.imul(t ^ (t >>> 15), t | 1);
-          t ^= t + globalThis.Math.imul(t ^ (t >>> 7), t | 61);
+          let t = s = (s + 0x6D2B79F5) | 0;
+          t = imul(t ^ (t >>> 15), t | 1);
+          t ^= t + imul(t ^ (t >>> 7), t | 61);
           return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
         };
       }
@@ -20819,7 +20821,9 @@
 
       // Talents by name: rankOf = points spent, tv = value of one of its effects at that rank (0 when not taken)
       const TAL = TALENT_EFFECTS[charClass] || {};
-      const rankOf = (name) => (TAL[name] ? getTal([t0, t1, t2][TAL[name].at[0]], TAL[name].at[1]) : 0);
+      const talentRanks = {}; // Read once: the fight asks for them all the time
+      for (const name in TAL) talentRanks[name] = getTal([t0, t1, t2][TAL[name].at[0]], TAL[name].at[1]);
+      const rankOf = (name) => talentRanks[name] || 0;
       const tv = (name, effect = 0) => {
         const rank = rankOf(name);
         return rank > 0 ? TAL[name].v[effect][Math.min(rank, TAL[name].v[effect].length) - 1] : 0;
@@ -21818,6 +21822,7 @@
       };
 
       // Monte Carlo loop
+      let lastPause = performance.now();
       const batchSize = within95 ? 25 : Math.max(4, Math.ceil(iterations / 35));
       let dpsSum = 0, dpsSquares = 0, dpsCounted = 0, expected = 1000;
       let totalOomDurationSum = 0;
@@ -21839,8 +21844,11 @@
             if (it >= 100 && margin <= within95) { iterations = it; break; }
             if (it >= 100) expected = Math.min(most, Math.ceil(it * (margin / within95) ** 2)); // the margin shrinks with the root of the fights
           }
-          if (!reqBody.fastMode && onProgress) onProgress(it, within95 ? expected : iterations);
-          await new Promise(r => setTimeout(r, reqBody.fastMode ? 0 : 12));
+          if (!reqBody.fastMode && onProgress && onProgress(it, within95 ? expected : iterations) === false) { iterations = it; break; } // Nobody waits for this result any more
+          if (performance.now() - lastPause > 24) { // Let the page draw and react
+            await new Promise(r => setTimeout(r, 0));
+            lastPause = performance.now();
+          }
         }
         let t = 0;
         const isPureCaster = (charClass === 'mage' || charClass === 'priest' || charClass === 'warlock' || (charClass === 'shaman' && reqBody.spec === 'elemental') || (charClass === 'druid' && reqBody.spec === 'balance'));
@@ -22410,32 +22418,31 @@
             traceManaSamples.push({ t: Math.round(t * 10) / 10, mana: Math.round(curMana), maxMana: Math.round(maxMana), pct: pctM });
             nextManaSampleTime = Math.floor(t) + 1.0;
           }
-          let candidates = [duration];
-          if (nextMoveAt <= duration) candidates.push(nextMoveAt);
-          if (!isPureCaster && nextSwingTime > t && nextSwingTime <= duration) candidates.push(nextSwingTime);
-          if (nextOhSwingTime > t && nextOhSwingTime <= duration) candidates.push(nextOhSwingTime);
+          let nextFutureEvent = duration;
+          if (nextMoveAt <= duration) nextFutureEvent = Math.min(nextFutureEvent, nextMoveAt);
+          if (!isPureCaster && nextSwingTime > t && nextSwingTime <= duration) nextFutureEvent = Math.min(nextFutureEvent, nextSwingTime);
+          if (nextOhSwingTime > t && nextOhSwingTime <= duration) nextFutureEvent = Math.min(nextFutureEvent, nextOhSwingTime);
           const strikeNow = hunterMelee ? strikeAt(nextStrike) : Infinity, offStrikeNow = hunterMelee ? strikeAt(nextOffStrike) : Infinity;
-          for (const at of [strikeNow, offStrikeNow, lookAt]) if (at > t && at <= duration) candidates.push(at);
-          if (nextResourceTick > t && nextResourceTick <= duration) candidates.push(nextResourceTick);
-          if (nextPetAttackTime >= 0 && nextPetAttackTime > t && nextPetAttackTime <= duration) candidates.push(nextPetAttackTime);
-          for (const h of hawks) if (h.next > t && h.next <= Math.min(h.until, duration)) candidates.push(h.next);
-          if (nextTotemBoltTime > t && nextTotemBoltTime <= duration) candidates.push(nextTotemBoltTime);
-          if (pet && pet.moves && nextPetAbility > t && nextPetAbility < petLeaves && nextPetAbility <= duration) candidates.push(nextPetAbility);
-          if (pet && pet.lash && nextLash > t && nextLash <= duration) candidates.push(nextLash);
-          if (fireNovaExplodeAt > t && fireNovaExplodeAt <= duration) candidates.push(fireNovaExplodeAt);
+          if (strikeNow > t && strikeNow < nextFutureEvent) nextFutureEvent = strikeNow;
+          if (offStrikeNow > t && offStrikeNow < nextFutureEvent) nextFutureEvent = offStrikeNow;
+          if (lookAt > t && lookAt < nextFutureEvent) nextFutureEvent = lookAt;
+          if (nextResourceTick > t && nextResourceTick <= duration) nextFutureEvent = Math.min(nextFutureEvent, nextResourceTick);
+          if (nextPetAttackTime >= 0 && nextPetAttackTime > t && nextPetAttackTime <= duration) nextFutureEvent = Math.min(nextFutureEvent, nextPetAttackTime);
+          for (const h of hawks) if (h.next > t && h.next <= Math.min(h.until, duration)) nextFutureEvent = Math.min(nextFutureEvent, h.next);
+          if (nextTotemBoltTime > t && nextTotemBoltTime <= duration) nextFutureEvent = Math.min(nextFutureEvent, nextTotemBoltTime);
+          if (pet && pet.moves && nextPetAbility > t && nextPetAbility < petLeaves && nextPetAbility <= duration) nextFutureEvent = Math.min(nextFutureEvent, nextPetAbility);
+          if (pet && pet.lash && nextLash > t && nextLash <= duration) nextFutureEvent = Math.min(nextFutureEvent, nextLash);
+          if (fireNovaExplodeAt > t && fireNovaExplodeAt <= duration) nextFutureEvent = Math.min(nextFutureEvent, fireNovaExplodeAt);
+          let hasPendingDot = false, nextDotTick = Infinity;
           for (const dKey in activeDots) {
             const d = activeDots[dKey];
-            if (d.nextTick > t && d.nextTick <= d.until && d.nextTick <= duration) candidates.push(d.nextTick);
+            if (!(d.nextTick > 0 && d.nextTick <= d.until)) continue;
+            if (d.nextTick > t) { if (d.nextTick < nextDotTick) nextDotTick = d.nextTick; }
+            else if (t <= d.until) hasPendingDot = true;
           }
-          if (nextGcdTime > t && nextGcdTime <= duration) candidates.push(nextGcdTime);
+          if (nextDotTick < nextFutureEvent) nextFutureEvent = nextDotTick;
+          if (nextGcdTime > t && nextGcdTime <= duration) nextFutureEvent = Math.min(nextFutureEvent, nextGcdTime);
 
-          let nextFutureEvent = Math.min(...candidates);
-
-          let hasPendingDot = false;
-          for (const dKey in activeDots) {
-            const d = activeDots[dKey];
-            if (d.nextTick > 0 && t >= d.nextTick && t <= d.until) { hasPendingDot = true; break; }
-          }
 
           let hasPendingEvent = (
             (!isPureCaster && t >= nextSwingTime) ||
@@ -22621,7 +22628,7 @@
           if (scorchStacks > 0 && !up('scorch')) scorchStacks = 0;
 
           // 1. Process Active DoT Ticks
-          for (const dKey in activeDots) {
+          if (hasPendingDot || nextDotTick <= t || others().length) for (const dKey in activeDots) {
             const d = activeDots[dKey];
             if (d.enemy && !others().includes(d.enemy)) { delete activeDots[dKey]; continue; } // It died with its DoT
             if (d.nextTick > 0 && t >= d.nextTick && t <= d.until) {
@@ -23086,7 +23093,7 @@
               if (charClass === 'druid' && (isBearTank ? sInfo.energy > 0 : sInfo.rage > 0)) continue; // Bears cannot use cat abilities, nor the other way round
 
               // Check cooldown
-              const readyAt = Math.max(cdUntil[sid] || 0, [8045, 8052, 8056].includes(sid) ? shockCdUntil : 0);
+              const readyAt = Math.max(cdUntil[sid] || 0, sid === 8045 || sid === 8052 || sid === 8056 ? shockCdUntil : 0);
               if (readyAt - t > SPELL_QUEUE) continue;
               if ((sid === 17877 || sid === 17924) && shards < 1) continue;
               const isShock = (sid === 8045 || sid === 8052 || sid === 8056);
@@ -24718,7 +24725,7 @@
       };
     }
 
-    async function simulateSuiteInBrowser(payload, cat, encCat, buffCat, onProgress) {
+    async function simulateSuiteInBrowser(payload, cat, encCat, buffCat, onProgress, superseded) {
       const activeScenarios = payload.scenarios || [];
       const results = [];
 
@@ -24729,7 +24736,8 @@
         if (res) {
           results.push(res);
         }
-        await new Promise(r => setTimeout(r, 65));
+        if (superseded && superseded()) return null;
+        await new Promise(r => setTimeout(r, 0));
       }
       if (onProgress) onProgress(activeScenarios.length, activeScenarios.length, 'Complete');
 
@@ -25515,7 +25523,10 @@
     }
     function startTourOnFirstVisit() { try { if (!localStorage.getItem(TOUR_KEY)) startTour(); } catch (e) {} }
 
-    async function runSimulation(onProgress) {
+    // A newer run replaces one that is still going: the older one stops, and whoever waits for it gets the newer result
+    let _simNewest = null, _suiteRun = 0, _suiteNewest = null;
+    function runSimulation(onProgress) { return (_simNewest = runSimulationOnce(onProgress)); }
+    async function runSimulationOnce(onProgress) {
       clearTimeout(_refreshTimer);
       const thisRun = ++_simRun;
       const btn = document.getElementById('btn-simulate');
@@ -25532,7 +25543,8 @@
       if (metaEl) metaEl.innerText = 'Status: Simulating...';
 
       const t0 = performance.now();
-      const simData = await simulateCombatInBrowser(reqBody, catalog, enchantsCatalog, buffsCatalog, onProgress);
+      const simData = await simulateCombatInBrowser(reqBody, catalog, enchantsCatalog, buffsCatalog, (done, total) => { if (onProgress) onProgress(done, total); return thisRun === _simRun; });
+      if (thisRun !== _simRun) return _simNewest;
       renderCooldownTimes(simData.cooldowns);
       renderClassNote(simData.helpers);
       simData._clientTimeMs = Math.max(1, Math.round(performance.now() - t0));
@@ -25541,7 +25553,6 @@
         sessionStorage.setItem(simKey, JSON.stringify(simData));
       } catch (e) {}
 
-      if (thisRun !== _simRun) return; // a newer run has replaced this one
       updateResults(simData);
 
       const metaText = `⚡ In-Browser Engine: ${simData.iterations} iters${simData.dps.avg > 0 ? ` (±${(196 * compareError(simData)).toFixed(2)}%)` : ''} in ${simData._clientTimeMs}ms • ${simData.fight_duration}s fight`;
@@ -26558,7 +26569,9 @@
       container.innerHTML = html;
     }
 
-    async function runAllScenariosSuite(onProgress) {
+    function runAllScenariosSuite(onProgress) { return (_suiteNewest = runScenariosOnce(onProgress)); }
+    async function runScenariosOnce(onProgress) {
+      const thisRun = ++_suiteRun;
       const runBtn = document.getElementById('btn-run-all-scenarios');
       if (runBtn) {
         runBtn.innerHTML = '⏳ Simulating Suite...';
@@ -26594,7 +26607,8 @@
         };
 
         const t0 = performance.now();
-        const data = await simulateSuiteInBrowser(payload, catalog, enchantsCatalog, buffsCatalog, onProgress);
+        const data = await simulateSuiteInBrowser(payload, catalog, enchantsCatalog, buffsCatalog, onProgress, () => thisRun !== _suiteRun);
+        if (!data) return _suiteNewest;
         data.execution_time_ms = Math.max(1, Math.round(performance.now() - t0));
 
         suiteResultsData = data;

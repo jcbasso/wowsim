@@ -1,6 +1,7 @@
 // Runs every check. This is the command to use before publishing.
 //   node tests/run.mjs           check the files in this folder
 //   node tests/run.mjs --head    check exactly what the last commit contains, ignoring uncommitted changes
+//   node tests/run.mjs --all     also repeat the comparisons that passed before with the same simulator, data, addon and tests
 //   node tests/run.mjs --live    wait until the published site matches the last commit, then check it there
 import fs from 'node:fs';
 import os from 'node:os';
@@ -21,6 +22,16 @@ const run = (file, args = [], cwd = root) => new Promise(done => {
   child.on('exit', code => { console.log(text.trimEnd()); done(code === 0); });
 });
 const start = Date.now(), results = {};
+// The addon check and the wowsims comparisons see only the page's scripts, the data, the addon and their own files. When one passed
+// with exactly these before, its result still holds, so a change to texts or styles does not repeat it.
+const PASSED = path.join(root, 'tests', 'report', 'passed.json');
+const passed = (() => { try { return JSON.parse(fs.readFileSync(PASSED, 'utf8')); } catch { return {}; } })();
+const inputs = (folder) => {
+  const files = fs.readdirSync(folder).filter(f => f.endsWith('.json')).concat(...['tests', 'addon'].map(d => fs.readdirSync(path.join(folder, d), { recursive: true }).map(f => path.join(d, f))))
+    .filter(f => !/^tests[\\/](report([\\/]|$)|(check_page|check_engine|browser|audit)\.mjs$)/.test(f) && fs.statSync(path.join(folder, f)).isFile()).sort();
+  const scripts = [...fs.readFileSync(path.join(folder, 'index.html'), 'utf8').matchAll(/<script[\s\S]*?<\/script>/g)].join('\n');
+  return hash(JSON.stringify([process.version, hash(scripts), files.map(f => [f, hash(fs.readFileSync(path.join(folder, f)))])]));
+};
 
 if (process.argv.includes('--live')) {
   const commit = git('rev-parse', 'HEAD').toString().trim();
@@ -45,16 +56,20 @@ if (process.argv.includes('--live')) {
   }
   // The simulator checks use every core, so the browser checks come after them
   results['data and simulator'] = await run('check_engine.mjs', [], folder);
-  console.log('\nIN-GAME ADDON (its own code, against the page)');
-  results['in-game addon'] = await run('check_addon.mjs', [], folder);
-  console.log('\nWOWSIMS COMPARISON (level 60, no buffs or consumables)');
-  results['wowsims comparison'] = await run('compare_upstream.mjs', [], folder);
-  console.log('\nGEAR COMPARISON (item swaps at level 60 against wowsims)');
-  results['gear comparison'] = await run('compare_gear.mjs', [], folder);
-  console.log('\nLEVELLING COMPARISON (DPS and item swaps at levels 22 to 52 against wowsims)');
-  results['levelling comparison'] = await run('compare_levels.mjs', [], folder);
-  console.log('\nTANKS AND HEALERS (level 60 against wowsims)');
-  results['tanks and healers'] = await run('compare_roles.mjs', [], folder);
+  const key = inputs(folder);
+  for (const [name, file, title] of [
+    ['in-game addon', 'check_addon.mjs', 'IN-GAME ADDON (its own code, against the page)'],
+    ['wowsims comparison', 'compare_upstream.mjs', 'WOWSIMS COMPARISON (level 60, no buffs or consumables)'],
+    ['gear comparison', 'compare_gear.mjs', 'GEAR COMPARISON (item swaps at level 60 against wowsims)'],
+    ['levelling comparison', 'compare_levels.mjs', 'LEVELLING COMPARISON (DPS and item swaps at levels 22 to 52 against wowsims)'],
+    ['tanks and healers', 'compare_roles.mjs', 'TANKS AND HEALERS (level 60 against wowsims)']
+  ]) {
+    console.log('\n' + title);
+    if (passed[file] === key && !process.argv.includes('--all')) { console.log('  passed before, and nothing it uses has changed since (--all repeats it)'); results[name] = true; continue; }
+    results[name] = await run(file, [], folder);
+    if (results[name]) passed[file] = key; else delete passed[file];
+    fs.mkdirSync(path.dirname(PASSED), { recursive: true }); fs.writeFileSync(PASSED, JSON.stringify(passed));
+  }
   results.page = await run('check_page.mjs', [], folder);
   if (folder !== root) {
     fs.cpSync(path.join(folder, 'tests', 'report'), path.join(root, 'tests', 'report'), { recursive: true });

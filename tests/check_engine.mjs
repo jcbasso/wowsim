@@ -1,9 +1,10 @@
 // Data and simulator checks that need no browser.
 //   node tests/check_engine.mjs
+//   node tests/check_engine.mjs --only <text>   the checks whose name contains the text
 import fs from 'node:fs';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { loadEngine } from './engine.mjs';
-import { runChecks, must, none } from './report.mjs';
+import { runShared, isShared, must, none } from './report.mjs';
 
 const read = (name) => fs.readFileSync(new URL('../' + name, import.meta.url), 'utf8');
 // The Fire Mage rotation of wowsims, step by step. Ours drops to cheaper Fireballs instead of running dry, so extra mana or lost time is worth less in it
@@ -16,7 +17,7 @@ const LEVELS = [1, 10, 20, 30, 40, 50, 60];
 const FULL_TREES = Array(3).fill('5'.repeat(24)).join('-');
 const base = { characterRace: 'human', gear: {}, enchants: {}, buffs: {}, misc_consumables: {}, imbue: 'None', duration: 90, iterations: 10, seed: 3, target_level_offset: 0, fastMode: true };
 
-if (!isMainThread) {
+if (!isMainThread && !isShared()) {
   // Every spec, level and rotation, without talents and with every talent
   const engine = loadEngine(), problems = [];
   let runs = 0;
@@ -42,7 +43,7 @@ if (!isMainThread) {
   const best = (request) => engine.simulate({ ...base, iterations: 60, characterClass: 'warrior', spec: 'arms', level: 60, talents: '', ...request });
   const rotation = (cls, spec, level) => { const [name, steps] = Object.entries(engine.generateCandidateRotationsForLevel(cls, spec, level))[0]; return { characterClass: cls, spec, level, rotation_preset: name, custom_rotation: steps }; };
 
-  const failed = await runChecks('DATA', [
+  const suites = [['DATA', [
     ['every item is complete and listed once per slot', () => {
       const problems = []; let count = 0;
       for (const slot in catalog) { const seen = new Set(); for (const i of catalog[slot]) { count++;
@@ -93,7 +94,7 @@ if (!isMainThread) {
       const code = [...html.matchAll(/<script[\s\S]*?<\/script>/g)].join(''), markup = html.replace(/<script[\s\S]*?<\/script>/g, '');
       none([...markup.matchAll(/<(?:input|select|textarea)\b[^>]*?\sid="([^"]+)"[^>]*>/g)].filter(([tag, id]) => !code.includes(id) && !code.includes(id.replace(/[^-]+$/, '${')) && !/\sdisabled\s/.test(tag) && !/on(?:change|input)="[^"]*(?:this\.|event)/.test(tag)).map(m => m[1]), 'settings that do nothing');
     }]
-  ]) + await runChecks('SIMULATOR', [
+  ]], ['SIMULATOR', [
     [`all ${specs.length} specs run at levels ${LEVELS.join(', ')}`, async () => {
       const groups = Array.from({ length: 4 }, (_, n) => specs.filter((_, i) => i % 4 === n));
       const done = await Promise.all(groups.map(workerData => new Promise((ok, fail) => new Worker(new URL(import.meta.url), { workerData }).on('message', ok).on('error', fail))));
@@ -826,6 +827,7 @@ if (!isMainThread) {
       if (!(two > one * 1.05)) problems.push(`off-hand ${off.name} changed ${one.toFixed(0)} DPS to ${two.toFixed(0)}`);
       none(problems, 'stats without effect');
     }]
-  ]);
-  process.exitCode = failed ? 1 : 0;
+  ]]];
+  const only = process.argv.indexOf('--only'), { failed } = await runShared(new URL(import.meta.url), suites, { only: only > 0 ? process.argv[only + 1] : '' });
+  if (isMainThread) process.exitCode = failed ? 1 : 0;
 }

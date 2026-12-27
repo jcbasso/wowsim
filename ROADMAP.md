@@ -163,3 +163,8 @@ healer, the mix of heals, the in-game addon's advice.
 - [x] Summon Hawk, worth about nothing for either hunter in both simulators.
 - [x] The mages of the comparisons have Arcane Intellect, because wowsims' mages cast it on themselves. Damage per hit then agrees within about 2%. Fire (1.10) and Frost (1.11) stay above wowsims without raid buffs because our rotations drop to cheaper ranks: the same trick in wowsims lifts Frost from 407 to 429 and Fire from 488 to 563. With wowsims' own rotation our Fire Mage does 488 DPS against 487, which a check now holds. With raid buffs they are at 1.01 and 1.03.
 - Left as they are: Destruction at 42 and 52 (0.90, no Life Tap below 30% health while levelling), Affliction's Wrack started on the move (looks like a mistake of wowsims), Elemental, which loses more when moving but from a higher start.
+
+### 14. Faster checks
+
+- [x] The simulator is about 40% faster with identical results (714 full results compared), and a newer simulation in the page stops the older one.
+- [x] Simulator and browser checks run side by side, each from a clean start; waits end as soon as the page is idle; comparisons that passed with the same simulator are not repeated. A full run takes about 5 minutes instead of 15.

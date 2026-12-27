@@ -68,7 +68,8 @@
 ## 🧪 Checking the site
 
 ```bash
-node tests/run.mjs          # everything, 3-4 minutes
+node tests/run.mjs          # everything, about 5 minutes; comparisons that passed with the same simulator are not repeated
+node tests/run.mjs --all    # repeats those too
 node tests/run.mjs --head   # exactly what the last commit contains
 node tests/run.mjs --live   # wait for GitHub Pages to publish the last commit, then check it there
 ```

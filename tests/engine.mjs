@@ -39,7 +39,9 @@ function fakePage() {
 export function loadEngine(extraItems = []) {
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const code = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).join('\n;\n');
-  const context = vm.createContext(fakePage());
+  // An ordinary global object where Node has it (22.8 and later): the usual one makes every use of Number or Infinity slow
+  const plain = vm.constants?.DONT_CONTEXTIFY, context = plain ? vm.createContext(plain) : vm.createContext(fakePage());
+  if (plain) { const page = fakePage(); page.window = page.self = context; Object.assign(context, page); }
   vm.runInContext(code + `
 ;globalThis.__engine = { simulateCombatInBrowser, simulateSingleScenarioInBrowser, generateCandidateRotationsForLevel, ALL_CLASS_ROTATIONS, WOW_CLASSES, CLASS_RACES, TALENT_EFFECTS,
   classBaseStats: getClassBaseStats,
