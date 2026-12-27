@@ -712,6 +712,39 @@ if (!isMainThread) {
       if (!(free.cooldowns || []).includes('Bestial Wrath')) problems.push('the cooldowns are not listed');
       none(problems, 'class options');
     }],
+    ['buffs and debuffs from other people change damage and damage taken as in wowsims', async () => {
+      const { items, cases } = json('tests/upstream_level60.json'), lab = loadEngine(items), problems = [], best = {}, plain = {};
+      const go = async (who, extra = {}, iterations = 500) => {
+        const c = cases.find(x => x.name === who), pool = lab.generateCandidateRotationsForLevel(c.characterClass, c.spec, 60);
+        const one = (k, n) => lab.simulate({ ...base, characterClass: c.characterClass, characterRace: c.race, spec: c.spec, level: 60, talents: c.talents, gear: c.gear, enchants: c.enchants, buffs: {}, misc_consumables: {}, no_poison: true, imbue: 'None', duration: 180, iterations: n, seed: 7, target_level_offset: 3, custom_rotation: pool[k], rotation_preset: k, fastMode: true, ...extra });
+        if (!best[who]) { let top = 0; for (const k in pool) { const d = (await one(k, 60)).dps.avg; if (d > top) { top = d; best[who] = k; } } }
+        return one(best[who], iterations);
+      };
+      // DPS gained in wowsims (commit 9cb908d), 1,200 fights or more, in %: [group or debuff, id, how many, gain, how far off it may be]
+      const ref = {
+        'Fury Warrior': [['p', 'strength_of_earth_ext', true, 5.3, 1.5], ['p', 'darkspear', true, 1.3, 1.2], ['d', 'armor_shatter', true, 4.7, 1.5]],
+        'Combat Rogue': [['p', 'strength_of_earth_ext', true, 1.9, 1.2], ['p', 'furious_howl', true, 3.7, 1.8], ['d', 'armor_shatter', true, 3.7, 1.8]],
+        'Protection Warrior': [['p', 'retribution_aura_ext', true, 1.5, 1.2]],
+        'Shadow Priest': [['p', 'headmasters_charge', true, 2.6, 1.5], ['p', 'atiesh_warlock', 1, 2.3, 1.5], ['p', 'atiesh_druid', 1, 4.3, 1.5], ['p', 'innervate', 3, 41.5, 5], ['p', 'power_infusion', 3, 6.8, 2.5]],
+        'Fire Mage': [['p', 'atiesh_mage', 1, 2.1, 1.5], ['p', 'power_infusion', 1, 2.9, 1.5]]
+      };
+      for (const who in ref) {
+        plain[who] = await go(who);
+        for (const [where, id, n, gain, off] of ref[who]) {
+          const got = 100 * ((await go(who, { [where === 'p' ? 'party_buffs' : 'debuffs']: { [id]: n } })).dps.avg / plain[who].dps.avg - 1);
+          if (!(Math.abs(got - gain) <= off)) problems.push(`${who}, ${id} x${Number(n)}: ${got.toFixed(1)}% more damage, ${gain}% in wowsims`);
+        }
+      }
+      const taken = async (x) => (await go('Protection Warrior', x, 200)).tank.dtps, none0 = await taken({});
+      for (const [name, x] of Object.entries({ 'Stoneskin Totem': { party_buffs: { stoneskin_ext: true } }, 'less enemy hit': { debuffs: { hit_reduction: true } }, 'Curse of Weakness': { debuffs: { curse_weakness: true } }, 'Judgement of Light': { debuffs: { judgement_light: true } }, 'Fire Resistance': { party_buffs: { resist_fire: true }, boss_school: 'fire' } }))
+        if (!(await taken(x) < none0 * 0.997)) problems.push(`${name} does not lower the damage a tank takes`);
+      if (await taken({ party_buffs: { resist_fire: true }, boss_school: 'nature' }) !== await taken({ boss_school: 'nature' })) problems.push('Fire Resistance helps against Nature');
+      const stats = async (party_buffs) => (await go('Combat Rogue', { party_buffs }, 20)).stats, agi = (await stats({ grace_of_air_ext: true })).agi - (await stats({})).agi;
+      if (!(agi >= 77 && agi <= 80)) problems.push(`Grace of Air gives ${agi} Agility`);
+      const sp = async (n) => (await go('Fire Mage', { party_buffs: { atiesh_warlock: n } }, 20)).stats.sp, two = await sp(2) - await sp(0);
+      if (two !== 66) problems.push(`two Atiesh of Warlocks give ${two} spell damage`);
+      none(problems, 'buffs');
+    }],
     ['every combat stat and an off-hand weapon raise DPS', async () => {
       // Made-up trinkets with a lot of one stat, so that a stat the simulator ignores stands out. Two are worn, against a
       // boss 3 levels higher. Percentages stay within what real items have: the simulator reads crit and hit from 5 up as ratings.

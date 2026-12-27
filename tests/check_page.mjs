@@ -310,6 +310,16 @@ const features = [
     must(await p.run(`!Object.keys(buildSimRequest().class_options).length`), 'the hunter choices are used for a warlock');
     const q = await visit({ width: 390, height: 844, mobile: true }); await tab(q, 'buffs'); await sleep(300); must(await q.run(`(() => { const b = document.getElementById('ws-class-block'); return b.scrollWidth <= b.clientWidth + 1; })()`), 'the options stick out on a phone');
   }],
+  ['party buffs: a tile counts how many people give one, and reaches the simulation', async () => {
+    const p = await visit({}); await choose(p, 'cfg-level', 60); await settle(p); await tab(p, 'buffs'); await sleep(200);
+    const tile = (id) => `document.querySelector('[data-buff="${id}"]')`, sent = (id) => p.run(`buildSimRequest().party_buffs.${id}`);
+    for (const n of [1, 2]) { await p.run(`${tile('innervate')}.click()`); await settle(p); must(await sent('innervate') === n, `${n} clicks send ${await sent('innervate')} Innervates`); }
+    must(/×2/.test(await p.run(`${tile('innervate')}.innerText`)), 'the count is not shown');
+    for (let n = 0; n < 4; n++) await p.run(`${tile('innervate')}.click()`); await settle(p); must(!await sent('innervate'), 'more clicks do not switch it off');
+    await p.run(`${tile('resist_fire')}.click()`); await settle(p); await p.run('runSimulation()'); await settle(p);
+    must(Number(await p.run(`document.getElementById('attr-res-fire').textContent`)) >= 60, 'the resistance is not shown');
+    const q = await visit({ width: 390, height: 844, mobile: true }); await tab(q, 'buffs'); await sleep(300); must(await q.run(`(() => { const b = document.getElementById('ws-settings-party-buffs'); return b.scrollWidth <= b.clientWidth + 1; })()`), 'the party buffs do not fit a phone');
+  }],
   ['upgrade roadmap lists upgrades by level and by slot', async () => {
     const p = main; await choose(p, 'cfg-level', 30); await settle(p); await tab(p, 'gear'); await p.click('#btn-gear-subview-roadmap'); await sleep(300);
     const size = () => p.run(`document.getElementById('roadmap-list-body').innerText.length`);

@@ -7188,6 +7188,7 @@
                   <div class="ws-tank-grid">
                     <div class="ws-form-field"><label for="ws-tank-hit" title="Average damage of one hit before your armor. Empty: measured in raid and dungeon logs for your level.">Target Hits For</label><input type="number" id="ws-tank-hit" class="ws-save-input" min="0" max="60000" step="50" placeholder="Auto" onchange="onSettingChanged()"></div>
                     <div class="ws-form-field"><label for="ws-tank-swing" title="Seconds between two of its attacks. Empty: automatic.">Every (s)</label><input type="number" id="ws-tank-swing" class="ws-save-input" min="0.5" max="10" step="0.1" placeholder="Auto" onchange="onSettingChanged()"></div>
+                    <div class="ws-form-field"><label for="ws-tank-school" title="Your resistance to this school lowers the damage of its spells.">Its Spells Are</label><select id="ws-tank-school" class="ws-save-input" onchange="onSettingChanged()"><option value="">Mixed</option><option value="fire">Fire</option><option value="frost">Frost</option><option value="nature">Nature</option><option value="shadow">Shadow</option><option value="arcane">Arcane</option></select></div>
                     <div class="ws-form-field"><label for="ws-heal-hps" title="Healing you receive per second. Empty: half more than the damage you take, so set a number to compare gear.">Healing on You / s</label><input type="number" id="ws-heal-hps" class="ws-save-input" min="0" max="20000" step="10" placeholder="Auto" onchange="onSettingChanged()"></div>
                     <div class="ws-form-field"><label for="ws-heal-every" title="Average time between two heals.">A Heal Every (s)</label><input type="number" id="ws-heal-every" class="ws-save-input" min="0.2" max="20" step="0.1" value="2" onchange="onSettingChanged()"></div>
                     <div class="ws-form-field"><label for="ws-heal-vary" title="How much earlier or later a heal can come.">Give or Take (s)</label><input type="number" id="ws-heal-vary" class="ws-save-input" min="0" max="20" step="0.1" value="1" onchange="onSettingChanged()"></div>
@@ -20948,6 +20949,7 @@
         }
       }
 
+      const own = reqBody.class_options || {}; // Choices for the class: pet, demon, Soul Shards, rage at the pull, shout, armor
       // Buffs stats
       const targetBuffCat = buffCat || buffsCatalog || {};
       if (buffs && targetBuffCat) {
@@ -20971,6 +20973,13 @@
           if (bObj.damageOnly) damageOnlySP += bObj.stats.SP || 0;
         }
       }
+
+      const partyStats = getPartyStats(reqBody.party_buffs || {}, level);
+      if (reqBody.party_buffs?.furious_howl && !(buffs && buffs.buff_battle_shout) && !(charClass === 'warrior' && own.shout !== 'none')) { // A wolf's howl and Battle Shout do not add up
+        const howl = resolveRankForLevel(PET_MOVES.FuriousHowl.ranks.filter(x => x.minLvl <= level).pop() || null, level);
+        if (howl) { gearStats.AP += howl.ap; meleeOnlyAP += howl.ap; }
+      }
+      for (const k in partyStats) if (k !== 'SpellCrit') gearStats[k] = (gearStats[k] || 0) + partyStats[k];
 
       // Virtual bonus stats (e.g. for finite-difference perturbation)
       if (reqBody.bonusStats && typeof reqBody.bonusStats === 'object') {
@@ -20996,7 +21005,6 @@
       const inMoonkinForm = charClass === 'druid' && !inFeralForm && rankOf('moonkinForm') > 0;
 
       // Pets: a hunter fights with one unless Lone Wolf is taken. A warlock brings the demon their talents favour.
-      const own = reqBody.class_options || {}; // Choices for the class: pet, demon, Soul Shards, rage at the pull, shout, armor
       let demon = null, sacrificed = null;
       if (charClass === 'warlock') {
         const fireDamage = ['conflagrate', 'fireAndBrimstone'].some(n => rankOf(n) > 0) && rankOf('shadowMastery') === 0;
@@ -21050,6 +21058,7 @@
         }
       }
       if (isCat) statMult.str *= 1 + tv('heartOfTheWild', 2) / 100;
+      if (reqBody.party_buffs?.dark_inspiration_ext) statMult.spi *= 1.15; // a Shadow Priest's, kept up
       if (isBearTank) statMult.sta *= 1 + tv('heartOfTheWild', 1) / 100;
       if (inMoonkinForm) raiseSchools(72, 10);
       if (charClass === 'hunter') raiseSchools(127, tv('improvedTracking')); // assumes the target's type is being tracked
@@ -21204,7 +21213,10 @@
       [fireSP, natureSP, frostSP, shadowSP, holySP, arcaneSP] = [fireSP, natureSP, frostSP, shadowSP, holySP, arcaneSP].map(x => x * bloodFury);
       const SCHOOL_SP = { Fire: fireSP, Nature: natureSP, Frost: frostSP, Shadow: shadowSP, Holy: holySP, Arcane: arcaneSP, Physical: 0 };
       let healPower = spellPower - damageOnlySP + (gearStats.Healing || 0) + Math.round(statShare('healFromStat'));
-      let spellCritPct = classBase.spellCrit + (classBase.intPerCrit ? totalInt / classBase.intPerCrit : 0) + allCrit + (charRace === 'human' ? 1 : 0) + (inMoonkinForm && !buffs['buff_moonkin'] ? 3 : 0) + (gearStats.Crit || 0) - (wears(13965) ? 1 : 0); // Blackhand's Breadth: melee and ranged crit only
+      // Darkspear: 4% crit for the group for 20 sec, on 5% of a 3.2 speed spear's hits, at most once a minute
+      const darkspearCrit = reqBody.party_buffs?.darkspear && level >= 55 ? 4 * 20 / (60 + 3.2 / 0.05) : 0;
+      meleeCritPct += darkspearCrit;
+      let spellCritPct = darkspearCrit + (partyStats.SpellCrit || 0) + classBase.spellCrit + (classBase.intPerCrit ? totalInt / classBase.intPerCrit : 0) + allCrit + (charRace === 'human' ? 1 : 0) + (inMoonkinForm && !buffs['buff_moonkin'] ? 3 : 0) + (gearStats.Crit || 0) - (wears(13965) ? 1 : 0); // Blackhand's Breadth: melee and ranged crit only
 
       // WoW Forever Dec 1, 2026 Hotfix: first 20 Sta/Int give 1 HP/Mana per point, remaining give 15 HP (up from 10) / 15 Mana
       const staHpBonus = totalSta <= 20 ? totalSta : 20 + (totalSta - 20) * 15;
@@ -21290,11 +21302,6 @@
       });
       const executeFrom = Number(reqBody.execute_pct ?? 20) > 0 ? 1 - Math.min(100, Number(reqBody.execute_pct ?? 20)) / 100 : Infinity; // The share of the fight after which the target is below 20% health
 
-      // External Party Buffs stat bonuses
-      if (reqPartyBuffs.grace_of_air_ext) {
-        totalAgi += Math.round(level * 0.9);
-        meleeCritPct += (level * 0.9) / agiPerCrit;
-      }
       if (reqDebuffs.hunters_mark && charClass === 'hunter') {
         rangedAP += [[58, 90], [40, 60], [22, 35], [6, 15]].find(([lvl]) => level >= lvl)?.[1] || 0;
       }
@@ -21657,7 +21664,9 @@
       const innervateCost = classBase.mana * MANA_RECOVERY.innervate.manaPct / 100;
       // From someone else: an Innervate, and a Mana Tide Totem from 40 seconds into the fight or halfway through a shorter one, as upstream does,
       // and once none of its mana would be wasted
-      const innervateGiven = Boolean(reqPartyBuffs.innervate) && maxMana > 0;
+      let lightHits = 0; // Hits that Judgement of Light answered with a heal
+      const innervateGiven = maxMana > 0 ? Math.min(5, Number(reqPartyBuffs.innervate) || 0) : 0, infusionsGiven = Math.min(5, Number(reqPartyBuffs.power_infusion) || 0); // How many people give you theirs
+      const nextFrom = (list, at, cd) => { list.sort((x, y) => x - y)[0] = at + cd; }; // The one that was ready first starts its cooldown
       const tideGiven = reqPartyBuffs.mana_tide_ext ? bestFor(MANA_RECOVERY.manaTide) || MANA_RECOVERY.manaTide[0] : null;
       const tideGivenAt = Math.min(duration / 2, 40);
       const POWER_INFUSION = { mult: 1.20, dur: 15, cd: 180 };
@@ -21665,6 +21674,7 @@
       const flametongueGiven = reqPartyBuffs.flametongue_totem_ext && charClass !== 'hunter' ? (bestFor(SPELL_RANK_TABLE.flametongue_totem.ranks) || SPELL_RANK_TABLE.flametongue_totem.ranks[0]).perSpeed : 0;
       const windfuryGiven = reqPartyBuffs.windfury_totem_ext && charClass !== 'hunter' ? bestFor(SPELL_RANK_TABLE.windfury_totem.ranks) || SPELL_RANK_TABLE.windfury_totem.ranks[0] : null;
       // At 60 the druid's spell power adds to it: 30 or 31 is what it did most often in raid logs (6,270 hits, December 2026)
+      const auraGiven = reqPartyBuffs.retribution_aura_ext && isAttacked && charClass !== 'paladin' ? [[56, 20], [46, 16], [36, 12], [26, 8], [16, 5]].find(([lvl]) => level >= lvl)?.[1] || 0 : 0;
       const thornsGiven = reqPartyBuffs.thorns ? level >= 60 ? 30 : 3 * Math.max(1, [6, 14, 24, 34, 44, 54].filter(l => l <= level).length) : 0;
       // How often an enemy's attack lands: upstream's attack table (from the front, one roll)
       const round1 = (x) => Math.round(x * 10) / 10;
@@ -21672,7 +21682,7 @@
       const defBonus = gearStats.Def * 0.04 - (targetLvl - level) * 0.2;
       const baseDodge = { paladin: 0.7, priest: 3, shaman: 1.7, mage: 3.2, warlock: 2, druid: 0.9 }[charClass] || 0;
       const agiDodge = totalAgi / agiPerCrit * (charClass === 'rogue' || charClass === 'hunter' ? 2 : 1);
-      const missPct = round1(pct(5 + defBonus));
+      const missPct = round1(pct(5 + defBonus + (reqDebuffs.hit_reduction && level >= 20 ? 2 : 0))); // Scorpid Sting or Insect Swarm
       const dodgePct = round1(pct(baseDodge + agiDodge + defBonus + gearStats.Dodge + (charRace === 'nightelf' ? 1 : 0)));
       const canParry = !inFeralForm && (['warrior', 'paladin', 'rogue', 'hunter'].includes(charClass) || spiritWpnRank > 0);
       const parryPct = canParry ? round1(pct(5 + defBonus + gearStats.Parry)) : 0;
@@ -22030,6 +22040,9 @@
           recordAction(p.name, p.school, p.icon, dmg, false, true, crit, false);
         };
         const itemArmor = {};
+        const strikesGiven = [reqDebuffs.armor_shatter && level >= 58 && { name: 'Armor Shatter', armor: 165, dur: 45, ppm: 1, speed: 2.4 }, reqDebuffs.puncture_armor && level >= 55 && { name: 'Puncture Armor', armor: 100, dur: 30, ppm: 3, speed: 1.8 }]
+          .filter(Boolean).map(p => ({ ...p, stacks: 3, perSec: (60 / p.speed + 48) / 60 * p.ppm * p.speed / 60 })) // Its owner swings and lands 48 other hits a minute
+          .map(p => ({ ...p, next: -Math.log(1 - Math.random()) / p.perSec }));
         let iterDamage = 0;
         let curMana = maxMana;
         let firstOomAt = -1;
@@ -22049,6 +22062,7 @@
         };
         let health = maxHP;
         let evocationUntil = -1, innervateUntil = -1;
+        const innervatesReady = Array(innervateGiven).fill(0), infusionsReady = Array(infusionsGiven).fill(0);
         let clearcasting = false;
         let gemsLeft = manaGems.slice();
         let rage = (charClass === 'warrior' || isBearTank) ? Math.min(100, (own.rage >= 0 ? own.rage : 20) + chargeRage) : 0;
@@ -22415,7 +22429,7 @@
               const rested = restedShare(t - 2.0);
               const spiShare = (evocating || innervated) ? 1.0
                 : rested + (1 - rested) * Math.min(1.0, castingRegen + (charClass === 'shaman' && t <= impSsRegenUntil ? 0.50 : 0));
-              let spiGain = fullSpiTick * (up('darkInspiration') ? 1 + tv('darkInspiration') / 100 : 1) * spiShare * (evocating ? 1 + MANA_RECOVERY.evocation.regen : 1);
+              let spiGain = fullSpiTick * (up('darkInspiration') && !reqPartyBuffs.dark_inspiration_ext ? 1 + tv('darkInspiration') / 100 : 1) * spiShare * (evocating ? 1 + MANA_RECOVERY.evocation.regen : 1);
               if (innervated) { spiGain *= 1 + MANA_RECOVERY.innervate.regen; mp5Gain *= 1 + MANA_RECOVERY.innervate.regen; }
               let manaSpringTick = (charClass === 'shaman' && t <= waterTotemUntil && activeWaterTotem === 'mana_spring_totem') ? activeWaterMp2 : (reqPartyBuffs.mana_spring_ext ? Math.round(4 + level * 0.12) : 0);
               curMana = Math.min(maxMana, curMana + mp5Gain + spiGain + manaSpringTick + (sacrificed === 'voidwalker' ? maxMana * 0.01 : 0)); // Fel Energy: 2% every 4 sec
@@ -22423,9 +22437,9 @@
                 curMana += tideGiven.restored;
                 cdUntil.tideGiven = t + tideGiven.cd;
               }
-              if (innervateGiven && t >= (cdUntil.innervateGiven || 0) && t > innervateUntil && curMana < maxMana * 0.50 && duration - t > 10) {
+              if (innervateGiven && t >= Math.min(...innervatesReady) && t > innervateUntil && curMana < maxMana * 0.50 && duration - t > 10) {
                 innervateUntil = t + MANA_RECOVERY.innervate.dur;
-                cdUntil.innervateGiven = t + MANA_RECOVERY.innervate.cd;
+                nextFrom(innervatesReady, t, MANA_RECOVERY.innervate.cd);
               }
               // The Shaman's own Mana Tide Totem, once none of its mana would be wasted
               if (manaTide && t >= (cdUntil.manaTide || 0) && curMana <= maxMana - manaTide.restored) {
@@ -22505,10 +22519,16 @@
                 if (charClass === 'warrior') revengeAvailableUntil = t + 4.0;
               }
             }
-            if (reqPartyBuffs.power_infusion && t >= (cdUntil.powerInfusionGiven || 0) && !up('powerInfusion')) { // used whenever it is ready
+            if (infusionsGiven && t >= Math.min(...infusionsReady) && !up('powerInfusion')) { // used whenever it is ready
               buffUntil.powerInfusion = t + POWER_INFUSION.dur;
-              cdUntil.powerInfusionGiven = t + POWER_INFUSION.cd;
+              nextFrom(infusionsReady, t, POWER_INFUSION.cd);
             }
+            if (auraGiven) perAttack(() => {
+              if (Math.random() >= lands) return;
+              const missed = Math.random() < spellMissChance;
+              if (!missed) iterDamage += auraGiven;
+              recordAction('Retribution Aura', 'Holy', 'spell_holy_auraoflight', missed ? 0 : auraGiven, false, !missed, false, missed);
+            });
             // Thorns hurts whatever lands an attack, by its own damage alone
             if (thornsGiven) perAttack(() => {
               if (Math.random() >= lands) return;
@@ -22529,6 +22549,10 @@
           }
 
           // Dynamic Target Mitigation (Sunder Armor reduces enemy armor!)
+          for (const p of strikesGiven) for (; p.next <= t; p.next -= Math.log(1 - Math.random()) / p.perSec) {
+            const now = itemArmor[p.name];
+            itemArmor[p.name] = { until: p.next + p.dur, amount: Math.min(p.armor * p.stacks, (now && now.until >= p.next ? now.amount : 0) + p.armor) };
+          }
           let itemArmorTaken = 0;
           for (const k in itemArmor) if (itemArmor[k].until >= t) itemArmorTaken += itemArmor[k].amount;
           if (t > sunderUntil) sunderStacks = 0;
@@ -22642,8 +22666,9 @@
           }
 
           // 4. Process Weapon Auto-Attack (Melee / Hunter Auto Shot)
-          let dynamicEarthAP = (charClass === 'shaman' && t <= earthTotemUntil && activeEarthTotem === 'strength_of_earth_totem') ? (activeEarthStr * 2) : 0;
-          let dynamicAirCrit = (charClass === 'shaman' && t <= airTotemUntil && activeAirTotem === 'grace_of_air_totem') ? (activeAirAgi / (agiPerCrit * 100)) : 0;
+          // Someone else's totem of the same kind does not add to your own
+          let dynamicEarthAP = (charClass === 'shaman' && !reqPartyBuffs.strength_of_earth_ext && t <= earthTotemUntil && activeEarthTotem === 'strength_of_earth_totem') ? (activeEarthStr * 2) : 0;
+          let dynamicAirCrit = (charClass === 'shaman' && !reqPartyBuffs.grace_of_air_ext && t <= airTotemUntil && activeAirTotem === 'grace_of_air_totem') ? (activeAirAgi / (agiPerCrit * 100)) : 0;
           let effCritChance = Math.min(1.0, critChance + (stance === 'berserker' ? 0.03 : 0) + itemMeleeCrit() + dynamicAirCrit + (up('elementalDevastation') ? tv('elementalDevastation') / 100 : 0));
           wind = charClass === 'shaman' && t <= airTotemUntil && activeAirTotem === 'windfury_totem' ? { ap: activeAirWfAP, name: `Windfury Totem (Rank ${activeAirWfRank})` }
             : windfuryGiven ? { ap: windfuryGiven.apBonus, name: 'Windfury Totem (External)' } : null;
@@ -22696,6 +22721,7 @@
               if (glanced) mitigatedDmg *= glanceMin + Math.random() * (glanceMax - glanceMin);
               if (isCrit) mitigatedDmg *= 2.0;
 
+              if (reqDebuffs.judgement_light && !isRanged && Math.random() < 0.50) lightHits++;
               // Judgement of Wisdom mana return on hit (~50% proc)
               if (reqDebuffs.judgement_wisdom && maxMana > 0 && Math.random() < 0.50) {
                 curMana = Math.min(maxMana, curMana + Math.round(15 + level * 0.75));
@@ -23892,6 +23918,7 @@
                   curMana = Math.min(maxMana, curMana + (rData.mana || 0) * critManaRefund);
                 }
                 if (sid === 20271 && sealRefund > 0) curMana = Math.min(maxMana, curMana + sealRefund);
+                if (landed && reqDebuffs.judgement_light && charClass !== 'hunter' && (sInfo.school === 'Physical' || /Strike/.test(sInfo.name)) && Math.random() < 0.50) lightHits++;
                 if (landed && reqDebuffs.judgement_wisdom && Math.random() < 0.50) {
                   curMana = Math.min(maxMana, curMana + Math.round(15 + level * 0.75));
                 }
@@ -24028,7 +24055,7 @@
       const innervateMana = MANA_RECOVERY.innervate.dur * (((gearStats.MP5 || 0) / 5 + spiritPerSec) * (1 + MANA_RECOVERY.innervate.regen) - ((gearStats.MP5 || 0) / 5 + spiritPerSec * Math.min(1, castingRegen)));
       const healMana = maxMana + (midMana(manaPotion) + midMana(manaRune)) * uses(20, 120)
         + (charClass === 'druid' && hasInnervate ? Math.max(0, innervateMana - innervateCost) * uses(30, MANA_RECOVERY.innervate.cd) : 0)
-        + (innervateGiven ? innervateMana * uses(30, MANA_RECOVERY.innervate.cd) : 0)
+        + (innervateGiven ? innervateGiven * innervateMana * uses(30, MANA_RECOVERY.innervate.cd) : 0)
         + (manaTide ? (manaTide.restored - manaTide.mana) * uses(tideGivenAt, manaTide.cd) : 0)
         + (tideGiven ? tideGiven.restored * uses(tideGivenAt, tideGiven.cd) : 0);
       const standing = moveInterval > 0 ? Math.max(0.05, 1 - Math.floor(duration / moveInterval) * moveDuration / duration) : 1; // Share of the fight in which heals with a cast time are possible
@@ -24096,7 +24123,7 @@
       healOptions.sort((a, b) => b.sustained_hps - a.sustained_hps);
       // The mix that heals the most after overhealing, given the time and mana of the fight, cooldowns, and how many people need a heal
       // Power Infusion, your own and someone else's, raises heals but not shields while it lasts
-      const infused = 1 + (POWER_INFUSION.mult - 1) * Math.min(1, ((rankOf('powerInfusion') > 0) + Boolean(reqPartyBuffs.power_infusion)) * Math.ceil(duration / POWER_INFUSION.cd) * POWER_INFUSION.dur / duration);
+      const infused = 1 + (POWER_INFUSION.mult - 1) * Math.min(1, ((rankOf('powerInfusion') > 0) + infusionsGiven) * Math.ceil(duration / POWER_INFUSION.cd) * POWER_INFUSION.dur / duration);
       const wasted = (key) => level < 50 ? HEAL_USE[key].low ?? HEAL_USE[key].over : HEAL_USE[key].over;
       const useful = (o) => (o.mix_heal * (1 - wasted(o.key)) + o.bloom * (1 - BLOOM_OVERHEAL)) * (o.key === 'power_word_shield' ? 1 : infused);
       const healKeys = [...new Set(healOptions.map(o => o.key))];
@@ -24193,14 +24220,23 @@
       const specials = raidBoss && !reqBody.melee_only ? RAID_BOSS_SPECIALS : inDungeon ? { physical: enemyDps * DUNGEON_ENEMIES.special, magic: enemyDps * DUNGEON_ENEMIES.magic, ehpShare: DUNGEON_ENEMIES.ehpShare } : null;
       const rawBossDps = raidBoss && !bossHit ? RAID_BOSS_DPS : inDungeon ? enemyDps - specials.physical - specials.magic : enemyDps;
       const blockMitDps = (blockedPct / 100.0) * (Math.min(blockVal, rawBossDps * usualSwing * (1 - armorDr)) / enemySwing); // no more than the whole hit
-      // A Shaman tank keeps Stoneskin Totem up: less from every swing, taken off before armor and never more than half of it
-      const stoneskin = charClass === 'shaman' && isTankStance ? ([[54, 30], [44, 22], [34, 16], [24, 11], [14, 7], [4, 4]].find(([lvl]) => level >= lvl) || [0, 0])[1] * (1 + tv('guardianTotems') / 100) : 0;
+      // Stoneskin Totem, a Shaman tank's own or someone else's: less from every swing, taken off before armor and never more than half of it.
+      // Curse of Weakness takes off a fixed amount the same way
+      const byLevel = (rows) => rows.find(([lvl]) => level >= lvl)?.[1] || 0;
+      const ownStoneskin = charClass === 'shaman' && isTankStance;
+      const stoneskin = (ownStoneskin || reqPartyBuffs.stoneskin_ext ? byLevel([[54, 30], [44, 22], [34, 16], [24, 11], [14, 7], [4, 4]]) * (1 + (ownStoneskin ? tv('guardianTotems') : 0) / 100) : 0)
+        + (reqDebuffs.curse_weakness ? byLevel([[52, 37], [42, 26], [32, 18], [22, 12], [12, 7], [4, 4]]) : 0);
       const stoneskinMit = Math.min(stoneskin, rawBossDps * usualSwing / 2) * (1 - armorDr) * takenMult * landedPct / 100 / enemySwing;
-      const hp5Regen = (gearStats.HP5 || 0) / 5.0;
+      const lightHeals = reqDebuffs.judgement_light ? byLevel([[60, 61], [50, 49], [40, 34], [30, 25]]) * lightHits / iterations / duration : 0;
+      const hp5Regen = (gearStats.HP5 || 0) / 5.0 + lightHeals;
       // Demoralizing Shout takes 204 of a level 63 boss's 320 attack power, which is 13% of its hits
       const debuffedDps = rawBossDps * (enemyOn('ap_reduction') ? 0.87 : 1) * usualSwing / enemySwing;
       // Enemies also use special attacks, which armor reduces, and magic, which it does not
-      const bossSpecialDps = specials ? (specials.physical * (1 - armorDr) * (1 - 0.5 * (100 - landedPct) / 100) + specials.magic) * takenMult : 0;
+      const racial = { fire: '', frost: 'dwarf', nature: 'tauren nightelf', shadow: 'undead', arcane: 'gnome' };
+      const resist = Object.fromEntries(Object.keys(racial).map(k => [k, (gearStats[k[0].toUpperCase() + k.slice(1) + ' Res'] || 0) + (racial[k].split(' ').includes(charRace) ? 10 : 0)]));
+      // The share of a spell that resistance takes away on average, as upstream: R / (R + 8 x the caster's level + 19)
+      const resisted = resist[reqBody.boss_school] || 0, magicKept = 1 - Math.min(0.75, resisted / (resisted + 8 * targetLvl + 19));
+      const bossSpecialDps = specials ? (specials.physical * (1 - armorDr) * (1 - 0.5 * (100 - landedPct) / 100) + specials.magic * magicKept) * takenMult : 0;
       const bossSpecialRaw = specials ? specials.physical + specials.magic : 0;
       const ehp = Math.round(maxHP * (rawBossDps + bossSpecialRaw) / (rawBossDps * damageShare + bossSpecialDps));
       // The other attackers, each through the same table
@@ -24240,7 +24276,7 @@
           const rare = (cap) => Math.min(cap, -Math.log(1 - Math.random())), specialEvery = 2.9;
           for (let at = rare(5) * specialEvery; bossSpecialDps > 0 && at < duration; at += rare(5) * specialEvery) {
             const magic = Math.random() < magicShare;
-            events.push([at, bossSpecialRaw * specialEvery * takenMult * rare(4.5) * (magic ? 1 : (1 - armorDr) * (1 - 0.5 * (100 - landedPct) / 100)), true, magic ? 'Spell' : 'Special attack']);
+            events.push([at, bossSpecialRaw * specialEvery * takenMult * rare(4.5) * (magic ? magicKept : (1 - armorDr) * (1 - 0.5 * (100 - landedPct) / 100)), true, magic ? 'Spell' : 'Special attack']);
           }
           let sinceHeal = 0;
           for (let at = -Math.random() * healEvery; at < duration;) { // healers do not time their heals to the swings
@@ -24365,11 +24401,7 @@
           blockValue: blockVal || 0,
           hasShield: hasShield,
 
-          fireRes: gearStats['Fire Res'] || 0,
-          frostRes: (gearStats['Frost Res'] || 0) + (charRace === 'dwarf' ? 10 : 0),
-          natureRes: (gearStats['Nature Res'] || 0) + ((charRace === 'tauren' || charRace === 'nightelf') ? 10 : 0),
-          shadowRes: (gearStats['Shadow Res'] || 0) + (charRace === 'undead' ? 10 : 0),
-          arcaneRes: (gearStats['Arcane Res'] || 0) + (charRace === 'gnome' ? 10 : 0)
+          fireRes: resist.fire, frostRes: resist.frost, natureRes: resist.nature, shadowRes: resist.shadow, arcaneRes: resist.arcane
         },
         healing: healingSummary,
         tank: tankSummary,
@@ -26674,6 +26706,24 @@
     }
 
     // A class buff's stats at the player's level: its best rank they could receive
+    // What other people's buffs add, by level (rows: [level, amount]). Aura and totem of one resistance do not add up, so each school has one switch
+    const RESIST_ROWS = [[30, 30], [45, 45], [60, 60]];
+    const PARTY_STATS = {
+      grace_of_air_ext: { Agi: () => SPELL_RANK_TABLE.grace_of_air_totem.ranks.map(x => [x.minLvl, x.agiBonus]) },
+      strength_of_earth_ext: { Str: () => SPELL_RANK_TABLE.strength_of_earth_totem.ranks.map(x => [x.minLvl, x.strBonus]) },
+      atiesh_mage: { SpellCrit: [[60, 2]] }, atiesh_warlock: { SP: [[60, 33]] }, atiesh_druid: { MP5: [[60, 11]] }, atiesh_priest: { Healing: [[60, 62]] },
+      headmasters_charge: { Int: [[57, 20]] }, admirals_hat: { Sta: [[43, 10]] },
+      resist_fire: { 'Fire Res': RESIST_ROWS }, resist_frost: { 'Frost Res': RESIST_ROWS }, resist_nature: { 'Nature Res': RESIST_ROWS }, resist_shadow: { 'Shadow Res': RESIST_ROWS }
+    };
+    function getPartyStats(partyBuffs, level) {
+      const sum = {};
+      for (const id in PARTY_STATS) if (partyBuffs[id]) for (const stat in PARTY_STATS[id]) {
+        const rows = PARTY_STATS[id][stat], row = (typeof rows === 'function' ? rows() : rows).filter(([lvl]) => lvl <= level).pop();
+        if (row) sum[stat] = (sum[stat] || 0) + row[1] * Number(partyBuffs[id]); // true is one, a number is how many
+      }
+      return sum;
+    }
+
     function getBuffStats(buff, level) {
       if (!buff) return {};
       const rank = (buff.ranks || []).filter(r => r.level <= level).pop();
@@ -29335,21 +29385,42 @@
       { id: 'windfury_totem_ext', name: 'Windfury Totem', shortStat: '20% Extra Attack (Ext)', category: 'party', icon: 'spell_nature_windfury', desc: 'Use: 20% chance on melee hit for an extra attack with bonus Attack Power (External).' },
       { id: 'flametongue_totem_ext', name: 'Flametongue Totem', shortStat: '+Fire On-Hit (Ext)', category: 'party', icon: 'spell_nature_guardianward', desc: 'Use: Adds bonus Fire damage on melee swings (External).' },
       { id: 'devotion_aura', name: 'Devotion Aura', shortStat: '+Armor', category: 'party', icon: 'spell_holy_devotionaura', desc: 'Increases the Armor of party members by 55 to 735, depending on level. A Protection Paladin outside raids uses it in place of Retribution Aura.' },
+      { id: 'strength_of_earth_ext', name: 'Strength of Earth Totem', shortStat: '+Strength', category: 'party', icon: 'spell_nature_earthbindtotem', desc: 'Strength from a Shaman in your group: 7 to 42, depending on level.' },
+      { id: 'stoneskin_ext', name: 'Stoneskin Totem', shortStat: '-Melee Dmg Taken', category: 'party', icon: 'spell_nature_stoneskintotem', desc: 'Takes 4 to 30 damage off every melee hit on you, depending on level. Counts for tanks.' },
+      { id: 'retribution_aura_ext', name: 'Retribution Aura', shortStat: 'Reflects Holy Dmg', category: 'party', icon: 'spell_holy_auraoflight', desc: 'Hurts whatever hits you for 5 to 20, depending on level. A Paladin uses their own instead.' },
+      { id: 'furious_howl', name: 'Furious Howl', shortStat: '+Melee AP (Wolf)', category: 'party', icon: 'ability_hunter_pet_wolf', desc: "A hunter's wolf gives melee attack power, 84 at level 60. It does not add up with Battle Shout, which gives more." },
+      { id: 'darkspear', name: 'Darkspear', shortStat: '+4% Crit at Times', category: 'party', icon: 'inv_spear_08', itemId: 12802, desc: 'Someone in your group fights with this spear: 4% crit for 20 sec, about one sixth of the fight. From level 55.' },
+      { id: 'headmasters_charge', name: "Headmaster's Charge", shortStat: '+20 Intellect', category: 'party', icon: 'inv_jewelry_talisman_12', itemId: 13937, desc: 'Someone in your group uses this staff: 20 Intellect for everyone. From level 57.' },
+      { id: 'admirals_hat', name: "Admiral's Hat", shortStat: '+10 Stamina', category: 'party', icon: 'inv_helmet_29', itemId: 10030, desc: 'Someone in your group uses this hat: 10 Stamina for everyone. From level 43.' },
+      { id: 'dark_inspiration_ext', name: 'Dark Inspiration', shortStat: '+15% Spirit', category: 'party', icon: 'spell_shadow_shadowworddominate', desc: "A Shadow Priest's talent: 15% Spirit for the group." },
+      { id: 'atiesh_warlock', name: 'Atiesh (Warlock)', shortStat: '+33 Spell Dmg & Healing', category: 'party', icon: 'inv_staff_30', max: 4, desc: 'For each Warlock with this staff in your group. Level 60.' },
+      { id: 'atiesh_mage', name: 'Atiesh (Mage)', shortStat: '+2% Spell Crit', category: 'party', icon: 'inv_staff_30', max: 4, desc: 'For each Mage with this staff in your group. Level 60.' },
+      { id: 'atiesh_druid', name: 'Atiesh (Druid)', shortStat: '+11 Mana per 5s', category: 'party', icon: 'inv_staff_30', max: 4, desc: 'For each Druid with this staff in your group. Level 60.' },
+      { id: 'atiesh_priest', name: 'Atiesh (Priest)', shortStat: '+62 Healing', category: 'party', icon: 'inv_staff_30', max: 4, desc: 'For each Priest with this staff in your group. Level 60.' },
+      ...[['fire', 'Fire', 'spell_fire_firearmor'], ['frost', 'Frost', 'spell_frost_wizardmark'], ['nature', 'Nature', 'spell_nature_resistnature'], ['shadow', 'Shadow', 'spell_shadow_antishadow']].map(([id, name, icon]) => ({
+        id: 'resist_' + id, name: name + ' Resistance', shortStat: '+60 at Level 60', category: 'party', icon,
+        desc: `${{ nature: 'Totem or Aspect of the Wild', shadow: 'Priest buff or Paladin aura' }[id] || 'Totem or Paladin aura'}; they do not add up. 30 from level 30, 45 from 45, 60 at 60. It lowers what a tank takes when the target's spells are of this school (Settings, target).`
+      })),
       { id: 'thorns', name: 'Thorns', shortStat: 'Reflects Nature Dmg', category: 'party', icon: 'spell_nature_thorns', desc: 'Use: Causes Nature damage to attackers when struck in melee.' },
-      { id: 'power_infusion', name: 'Power Infusion', shortStat: '+20% Spell Dmg CD', category: 'party', icon: 'spell_holy_powerinfusion', desc: 'Use: Infuses the target with power, increasing spell damage and healing by 20% for 15 sec.' },
-      { id: 'innervate', name: 'Innervate', shortStat: '+400% Mana Regen', category: 'party', icon: 'spell_nature_lightning', desc: 'Use: Increases Mana regeneration by 400% and allows full regen while casting for 20 sec.' }
+      { id: 'power_infusion', max: 5, name: 'Power Infusion', shortStat: '+20% Spell Dmg CD', category: 'party', icon: 'spell_holy_powerinfusion', desc: 'Use: Infuses the target with power, increasing spell damage and healing by 20% for 15 sec.' },
+      { id: 'innervate', max: 5, name: 'Innervate', shortStat: '+400% Mana Regen', category: 'party', icon: 'spell_nature_lightning', desc: 'Use: Increases Mana regeneration by 400% and allows full regen while casting for 20 sec.' }
     ];
     const WS_DEBUFFS_DEF = [
-      { id: 'major_armor', name: 'Major Armor Reduction', shortStat: '-2,250 Armor (Sunder)', category: 'debuff', icon: 'ability_warrior_sunder', desc: 'Sunder Armor (5 stacks) / Expose Armor: Reduces target Armor by 2,250.' },
-      { id: 'minor_armor', name: 'Minor Armor Reduction', shortStat: '-505 Armor (Faerie Fire)', category: 'debuff', icon: 'spell_nature_faeriefire', desc: 'Faerie Fire: Decreases the armor of the target by 505 for 40 sec.' },
+      { id: 'major_armor', name: 'Major Armor Reduction', shortStat: '-2,250 Armor (Sunder, Expose)', category: 'debuff', icon: 'ability_warrior_sunder', desc: 'Sunder Armor (5 stacks) / Expose Armor: Reduces target Armor by 2,250.' },
+      { id: 'minor_armor', name: 'Minor Armor Reduction', shortStat: '-505 Armor (Faerie Fire, Dust Cloud)', category: 'debuff', icon: 'spell_nature_faeriefire', desc: 'Faerie Fire: Decreases the armor of the target by 505 for 40 sec.' },
       { id: 'curse_recklessness', name: 'Curse of Recklessness', shortStat: '-505 Armor', category: 'debuff', icon: 'spell_shadow_unholystrength', desc: 'Curses the target with recklessness, reducing Armor by 505. Does not add to Faerie Fire.' },
       { id: 'curse_elements', name: 'Curse of the Elements', shortStat: '+10% Fire/Frost Dmg', category: 'debuff', icon: 'spell_shadow_chilltouch', desc: 'Reduces Fire & Frost resistances by 75 and increases Fire & Frost damage taken by 10%.' },
       { id: 'judgement_wisdom', name: 'Judgement of Wisdom', shortStat: '+Mana on Hit (50%)', category: 'debuff', icon: 'spell_holy_righteousnessaura', desc: 'Attacks against the target have a 50% chance to restore Mana to the attacker.' },
       { id: 'judgement_crusader', name: 'Judgement of Crusader', shortStat: '+Holy Spell Dmg', category: 'debuff', icon: 'spell_holy_holysmite', desc: 'Increases Holy spell damage taken by the target.' },
       { id: 'hunters_mark', name: "Hunter's Mark", shortStat: '+90 Ranged AP', category: 'debuff', icon: 'ability_hunter_snipershot', desc: 'Increases the Ranged Attack Power of all attackers against that target.' },
       { id: 'gift_arthas', name: 'Gift of Arthas', shortStat: '+8 Physical Dmg Taken', category: 'debuff', icon: 'spell_shadow_fingerofdeath', desc: 'Increases physical damage taken by the target by 8 for 3 min.' },
-      { id: 'ap_reduction', name: 'Attack Power Reduction', shortStat: '-Enemy Melee Dmg', category: 'debuff', icon: 'ability_warrior_warcry', desc: 'Demoralizing Shout / Roar: Reduces melee attack power of nearby enemies.' },
-      { id: 'as_reduction', name: 'Attack Speed Reduction', shortStat: '-20% Enemy Atk Spd', category: 'debuff', icon: 'spell_nature_thunderclap', desc: 'Thunder Clap: Slows the attack speed of nearby enemies by 20%.' }
+      { id: 'judgement_light', name: 'Judgement of Light', shortStat: 'Heals on Hit (50%)', category: 'debuff', icon: 'spell_holy_healingaura', desc: 'Half of your melee hits heal you for 25 to 61, depending on level. Counts in what a tank takes; its little threat is left out. From level 30.' },
+      { id: 'armor_shatter', name: 'Armor Shatter', shortStat: 'up to -495 Armor', category: 'debuff', icon: 'inv_axe_12', itemId: 12798, desc: 'Someone else fights with Annihilator: 165 armor per stack, up to 3. It adds to Sunder Armor. From level 58.' },
+      { id: 'puncture_armor', name: 'Puncture Armor', shortStat: 'up to -300 Armor', category: 'debuff', icon: 'inv_mace_15', itemId: 13204, desc: 'Someone else fights with Bashguuder: 100 armor per stack, up to 3. It adds to Sunder Armor. From level 55.' },
+      { id: 'curse_weakness', name: 'Curse of Weakness', shortStat: '-Enemy Melee Dmg', category: 'debuff', icon: 'spell_shadow_curseofmannoroth', desc: 'Takes 4 to 37 damage off every hit of the target, depending on level. Counts for tanks.' },
+      { id: 'hit_reduction', name: 'Hit Reduction', shortStat: '-2% Enemy Hit', category: 'debuff', icon: 'ability_hunter_criticalshot', desc: 'Scorpid Sting or Insect Swarm: the target misses 2% more. They do not add up. From level 20.' },
+      { id: 'ap_reduction', name: 'Attack Power Reduction', shortStat: '-Enemy Melee Dmg', category: 'debuff', icon: 'ability_warrior_warcry', desc: 'Demoralizing Shout, Roar or Screech, Hex of Weakness or Vindication: less melee attack power. Only the strongest counts.' },
+      { id: 'as_reduction', name: 'Attack Speed Reduction', shortStat: '-20% Enemy Atk Spd', category: 'debuff', icon: 'spell_nature_thunderclap', desc: 'Thunder Clap or Thunderfury: attacks 20% slower. They do not add up.' }
     ];
     const WS_MISC_CONS_DEF = [
       { id: 'dragonbreath_chili', name: 'Dragonbreath Chili', shortStat: 'Fire Breath Proc', category: 'misc', itemId: 12217, level: 35, icon: 'inv_misc_food_49', desc: 'Use: Occasionally belch flame at enemies struck in melee for Fire damage.' },
@@ -29367,7 +29438,7 @@
       if (!host) return;
       host.innerHTML = '';
       defs.forEach(item => {
-        const active = Boolean(stateObj[item.id]);
+        const active = Boolean(stateObj[item.id]), count = item.max && active ? Number(stateObj[item.id]) : 0;
         const iconUrl = getIconUrl(item.icon);
         const whUrl = item.itemId
           ? `https://www.wowhead.com/classic/item=${item.itemId}`
@@ -29393,16 +29464,18 @@
         } else {
           const tile = document.createElement('div');
           tile.className = `ws-buff-tile${active ? ' active' : ''}`;
+          tile.dataset.buff = item.id;
           tile.innerHTML = `
             <div class="ws-buff-tile-ico" style="background-image:url('${iconUrl}');"></div>
             <div class="ws-buff-tile-txt">
-              <div class="ws-buff-tile-name">${item.name}</div>
+              <div class="ws-buff-tile-name">${item.name}${count > 1 ? ` ×${count}` : ''}</div>
               <div class="ws-buff-tile-stat">${item.shortStat || ''}</div>
             </div>
             <a href="${whUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="Open on Wowhead" style="font-size:0.58rem;color:#fbbf24;text-decoration:none;opacity:0.75;flex-shrink:0;">🔗</a>
           `;
+          if (item.max) tile.title = `Click again for more, up to ${item.max}`;
           tile.onclick = () => {
-            stateObj[item.id] = !stateObj[item.id];
+            stateObj[item.id] = item.max ? (count + 1) % (item.max + 1) : !stateObj[item.id];
             wsRenderToggleGrid(hostId, defs, stateObj, mode);
             if (typeof onSettingChanged === 'function') onSettingChanged();
           };
@@ -29426,7 +29499,7 @@
 
     // Enemies next to the target: how many, their level and armor, and in seconds when they arrive, how long they live and when the next ones come
     let wsEnemies = [];
-    const WS_TANK_FIELDS = ['ws-tank-hit', 'ws-tank-swing', 'ws-heal-hps', 'ws-heal-every', 'ws-heal-vary', 'ws-heal-absorb', 'ws-heal-window'];
+    const WS_TANK_FIELDS = ['ws-tank-hit', 'ws-tank-swing', 'ws-tank-school', 'ws-heal-hps', 'ws-heal-every', 'ws-heal-vary', 'ws-heal-absorb', 'ws-heal-window'];
     const WS_ENEMY = { count: 1, level: 0, armor: 'auto', from: 0, life: 0, gap: 0, hit: 'auto', swing: 2 };
     function wsPresetEnemies(preset) {
       const D = getCurrentFightDuration();
@@ -29633,6 +29706,7 @@
         shield_procs_per_min: Math.max(0, Number(document.getElementById('ws-other-shield-rate')?.value) || 0),
         tank_role: document.getElementById('ws-other-tank-role')?.value || 'none',
         boss_hit: Number(document.getElementById('ws-tank-hit')?.value) || 0,
+        boss_school: document.getElementById('ws-tank-school')?.value || '',
         boss_swing: Number(document.getElementById('ws-tank-swing')?.value) || 0,
         healing: Object.fromEntries(['hps', 'every', 'vary', 'absorb', 'window'].map(k => [k, Number(document.getElementById('ws-heal-' + k)?.value) || 0])),
         weapon_swap: document.getElementById('ws-other-item-swap')?.checked ? {
@@ -29656,7 +29730,7 @@
     function wsApplyFullRaidWithDebuffs() {
       if (typeof applyBuffPreset === 'function') applyBuffPreset('full_raid');
       wsActiveDebuffs = { major_armor: true, minor_armor: true, curse_recklessness: true, curse_elements: true, judgement_wisdom: true, gift_arthas: true };
-      wsActivePartyBuffs = { mana_spring_ext: true, grace_of_air_ext: true, devotion_aura: true };
+      wsActivePartyBuffs = { mana_spring_ext: true, grace_of_air_ext: true, strength_of_earth_ext: true, devotion_aura: true };
       wsActiveMiscCons = { dragonbreath_chili: true, major_mana_pot: true };
       wsRenderExtendedSettingsGrids();
       if (typeof onSettingChanged === 'function') onSettingChanged();

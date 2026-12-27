@@ -139,8 +139,11 @@ Compared on 26 December 2026 with wowsims `9cb908d`. In order of how much they c
   sacrifice and Soul Shards, the warrior's Battle Shout and starting rage, mage armor, and times for each cooldown. Every choice changes DPS as in
   wowsims within 4 points. Found on the way: Shadowburn cost no mana here, an Imp got no mana from Life Tap (Demonic Energies), and Soul Fire
   was missing. Not here: pet abilities that change no damage, and Swipe and the like are only used with several enemies up (EV-0187).
-- [ ] Missing buffs and debuffs: resistance auras and totems, Furious Howl, Insect Swarm, Scorpid Sting, Curse of Weakness, Atiesh, Stoneskin,
-  Concentration Aura, Blessing of Salvation, more than one Innervate or Power Infusion. First check each against `buffs_data.json`.
+- [x] Missing buffs and debuffs: Strength of Earth and Stoneskin Totem, Retribution Aura, Furious Howl, Darkspear, Headmaster's Charge, Admiral's Hat,
+  Dark Inspiration, Atiesh, resistances (with the school of the target's spells), Judgement of Light, Armor Shatter, Puncture Armor, Curse of Weakness,
+  less enemy hit, and up to 5 Innervates and Power Infusions. Grace of Air from a group gives the game's 77 Agility and its attack power, not 54 and crit
+  alone. Left out because they change no result in wowsims either: Concentration Aura and Blessing of Salvation. Fire Mage and Elemental gain less from
+  several Innervates here than in wowsims.
 - [ ] Batch simulation: every combination of chosen items simulated instead of scored, gain per boss drop, CSV.
 - [ ] Runs until a chosen precision instead of a fixed number of fights. Season (the menu is there but off).
 - [ ] Import and export: Wowhead gear planner, SixtyUpgrades, Pawn, a link that holds the whole setup.
