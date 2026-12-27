@@ -124,7 +124,8 @@ Compared on 26 December 2026 with wowsims `9cb908d`. In order of how much they c
   enemies attack the tank. Damage from three enemies is within 8% of wowsims, the chance of death within 15 points in six cases. The size of
   boss spells comes from 444 raid boss fights in logs. Not modelled: a bear's own healing (Frenzied Regeneration, about 50 per second in
   wowsims) and parry haste.
-- [ ] Destruction Warlock: item swaps are 1.8% off wowsims on average over five fight lengths (1.1% at exactly 180 s): find out why.
+- [x] Destruction Warlock: item swaps are 1.8% off wowsims on average over five fight lengths (1.1% at exactly 180 s). The reference gear itself
+  loses a cast in wowsims at 150 and 210 s, which lifts every swap there by the same 2 to 4%. The order of the items is not affected.
 - [ ] Retribution loses 11% of its DPS in wowsims when it moves 14 yards every 10 seconds and almost nothing here: find out why.
 - [ ] Class settings: hunter pet family and pet uptime, warlock soul shards, warrior starting rage and shout choice, cooldown timings chosen by hand.
 - [ ] Missing buffs and debuffs: resistance auras and totems, Furious Howl, Insect Swarm, Scorpid Sting, Curse of Weakness, Atiesh, Stoneskin,
