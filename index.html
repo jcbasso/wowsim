@@ -22020,8 +22020,10 @@
         // Windfury Totem, the Shaman's own or the party's: 20% on a landed main-hand swing or ability for an extra hit (EV-0008), which
         // armor does reduce (Warcraft Logs, December 2026) and which counts as a swing (EV-0138). wind: { ap, name } while one stands
         let wind = null, flame = null;
+        let windAt = -1;
         const rollWindfuryTotem = (ap, critNow) => {
-          if (!wind || Math.random() >= 0.20) return;
+          if (!wind || t === windAt || Math.random() >= 0.20) return; // One for a swing and all it sets off
+          windAt = t;
           if (Math.random() < Math.max(0, (hunterMelee ? hunterMelee.miss : missChance) - itemStat('Hit') / 100) + (hunterMelee ? hunterMelee.dodge : dodgeChance)) { recordAction(wind.name, 'Physical', 'spell_nature_windfury', 0, false, false, false, true); return; }
           const crit = Math.random() < critNow;
           const dmg = (wpnMin + Math.random() * (wpnMax - wpnMin) + (ap + wind.ap) / 14.0 * wpnSpeed) * (1.0 - curArmorDR) * schoolMult('Physical') * (crit ? 2.0 : 1.0);
@@ -22030,6 +22032,7 @@
           rollShamanMeleeProcs(crit);
           if (charClass === 'warrior' || isBearTank) rage = Math.min(maxRage, rage + swingRage(wpnSpeed, is2H || isBearTank) * (crit ? 2 : 1));
           onMeleeHit(crit, true);
+          swingSeals(critNow); // Without the echoes (EV-0002)
           rollItemProcs(inFeralForm ? 'f' : 'm', wpnSpeed, 'mainhand');
         };
         // Flametongue Totem: fire damage by weapon speed on every landed main-hand swing. Nothing under a Windfury Totem (EV-0102)
@@ -22051,6 +22054,8 @@
           recordAction(name, 'Physical', icon, dmg, false, true, crit, false);
           if (charClass === 'warrior' || isBearTank) rage = Math.min(maxRage, rage + swingRage(wpnSpeed, is2H || isBearTank) * (crit ? 2 : 1));
           onMeleeHit(crit, true, false, key);
+          swingSeals(critChance + itemMeleeCrit());
+          useEchoes(critChance + itemMeleeCrit());
           rollItemProcs('m', wpnSpeed, 'mainhand', key);
           rollWindfuryTotem(meleeAP(), critChance + itemMeleeCrit());
           flametongueHit();
@@ -22441,6 +22446,14 @@
         };
         const rightHit = (chance, name = '') => sealHit(name || rightSeal.name, rightSeal.icon,
           (rightSeal.data.swingPer * wpnSpeed * rightHand[0] + rightHand[1] * (holySP + crusaderTaken)) * (1 + tv('improvedSeals') / 100) * schoolMult('Holy'), chance);
+        // What the active Seal adds to a swing or a Windfury Totem hit
+        let commandAt = -1;
+        const swingSeals = (chance) => {
+          if (charClass !== 'paladin') return;
+          furyHit(chance);
+          if (t <= sealCommandUntil && t !== commandAt && Math.random() < socChance) { commandAt = t; commandHit(chance); } // Once for a swing and its Windfury Totem hit
+          if (t <= sealRightUntil) rightHit(chance);
+        };
         const useEchoes = (chance) => {
           const active = t <= sealCommandUntil ? 'command' : t <= sealFuryUntil ? 'fury' : t <= sealRightUntil ? 'right' : '';
           if (!sealEchoes || !active) return;
@@ -22921,15 +22934,8 @@
                 exposePrey();
               } else onMeleeHit(isCrit, true);
 
-              // Seal of Fury adds a Holy hit to every swing
-              furyHit(effCritChance);
-
-              // Paladin Seal of Command proc
-              if (charClass === 'paladin') {
-                if (t <= sealCommandUntil && Math.random() < socChance) commandHit(effCritChance);
-                if (t <= sealRightUntil) rightHit(effCritChance);
-                useEchoes(effCritChance);
-              }
+              swingSeals(effCritChance);
+              useEchoes(effCritChance);
 
               if (!isRanged) {
                 rollWindfuryTotem(curAP, effCritChance);
