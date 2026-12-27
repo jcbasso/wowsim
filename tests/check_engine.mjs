@@ -357,6 +357,18 @@ if (!isMainThread) {
       if (!(trinket('Shadow Priest') > 40)) problems.push(`Mindtap Talisman scores ${trinket('Shadow Priest')} for a Shadow Priest: its mana is not counted`);
       none(problems, 'sets');
     }],
+    ['races: what each one adds, as in wowsims (8,000 fights each)', async () => {
+      const problems = [], { items: worn, cases } = JSON.parse(read('tests/upstream_level60.json')), e = loadEngine(worn);
+      // [spec, race, race it is compared with, enemy, percent more DPS in wowsims]
+      const rows = [['Fury Warrior', 'undead', 'orc', 'none', 2.9], ['Fury Warrior', 'windshaper_skyborne', 'orc', 'elemental', 5.5], ['Fury Warrior', 'troll', 'orc', 'beast', 5.4], ['Fury Warrior', 'high_order_skyborne', 'human', 'none', -0.6],
+        ['Fire Mage', 'gnome', 'human', 'none', 0.6], ['Fire Mage', 'high_order_skyborne', 'human', 'none', 7.5], ['Combat Rogue', 'undead', 'human', 'none', 2.4]];
+      const memo = {}, dps = (name, race, mob_type) => (memo[name + race + mob_type] ||= (async () => {
+        const c = cases.find(x => x.name === name), pool = e.generateCandidateRotationsForLevel(c.characterClass, c.spec, 60), run = async (custom_rotation, iterations) => (await e.simulate({ characterClass: c.characterClass, characterRace: race, spec: c.spec, level: 60, talents: c.talents, gear: c.gear, enchants: c.enchants, no_poison: true, buffs: {}, misc_consumables: {}, mob_type, duration: 180, iterations, seed: 7, target_level_offset: 3, custom_rotation, fastMode: true })).dps.avg;
+        const tried = await Promise.all(Object.values(pool).map(async rot => [await run(rot, 60), rot])); return run(tried.sort((a, b) => b[0] - a[0])[0][1], 500);
+      })());
+      for (const [name, race, other, mob, want] of rows) { const got = (await dps(name, race, mob) / await dps(name, other, mob) - 1) * 100; if (!(Math.abs(got - want) < 1.7)) problems.push(`${name}, ${race} against ${other}, enemy ${mob}: ${got.toFixed(1)}%, wowsims ${want}%`); }
+      none(problems, 'races');
+    }],
     ['mana from others: Innervate, Mana Tide and Mana Spring help healers and casters, by what they give in the game', async () => {
       const problems = [], sim = (c, spec, race, talents, party_buffs, misc = {}, duration = 180) => engine.simulate({ characterClass: c, characterRace: race, spec, level: 60, talents, gear: {}, enchants: {}, buffs: {}, debuffs: {}, party_buffs, misc_consumables: misc,
         bonusStats: { Healing: 500, SpellPower: 300, Spi: 150 }, duration, iterations: 60, seed: 7, target_level_offset: 3, custom_rotation: Object.values(engine.generateCandidateRotationsForLevel(c, spec, 60))[0], fastMode: true });

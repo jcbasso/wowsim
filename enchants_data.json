@@ -17,7 +17,8 @@
     "summary": "+1 Sta, +8 Armor",
     "quality": 1,
     "reqLvl": 5,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 2831
   },
   {
     "effectId": 24,
@@ -33,7 +34,8 @@
     "summary": "+2 Int",
     "quality": 2,
     "reqLvl": 12,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 7443
   },
   {
     "effectId": 30,
@@ -49,7 +51,8 @@
     "summary": "+1 WeaponDmg",
     "quality": 1,
     "reqLvl": 12,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 3974
   },
   {
     "effectId": 32,
@@ -65,7 +68,8 @@
     "summary": "+2 WeaponDmg",
     "quality": 1,
     "reqLvl": 22,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 3975
   },
   {
     "effectId": 33,
@@ -81,7 +85,8 @@
     "summary": "+3 WeaponDmg",
     "quality": 1,
     "reqLvl": 36,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 3976
   },
   {
     "effectId": 34,
@@ -98,7 +103,8 @@
     "summary": "+3 Haste",
     "quality": 1,
     "reqLvl": 33,
-    "enchantType": 1
+    "enchantType": 1,
+    "spell": 7218
   },
   {
     "effectId": 36,
@@ -113,7 +119,8 @@
     "summary": "Enchant: Fiery Blaze",
     "quality": 1,
     "reqLvl": 45,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 6296
   },
   {
     "effectId": 37,
@@ -128,7 +135,8 @@
     "summary": "Weapon Chain",
     "quality": 1,
     "reqLvl": 38,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 7220
   },
   {
     "effectId": 41,
@@ -144,7 +152,8 @@
     "summary": "+2 Sta",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 7420
   },
   {
     "effectId": 41,
@@ -160,7 +169,8 @@
     "summary": "+2 Sta",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 7418
   },
   {
     "effectId": 43,
@@ -175,7 +185,8 @@
     "summary": "Iron Shield Spike",
     "quality": 1,
     "reqLvl": 30,
-    "enchantType": 2
+    "enchantType": 2,
+    "spell": 7216
   },
   {
     "effectId": 44,
@@ -189,7 +200,8 @@
     "summary": "Enchant Chest - Minor Absorption",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 7426
   },
   {
     "effectId": 63,
@@ -203,7 +215,8 @@
     "summary": "Enchant Chest - Lesser Absorption",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 13538
   },
   {
     "effectId": 65,
@@ -217,7 +230,8 @@
     "summary": "Enchant Cloak - Minor Resistance",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 7454
   },
   {
     "effectId": 66,
@@ -233,7 +247,8 @@
     "summary": "+3 Sta",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 7457
   },
   {
     "effectId": 66,
@@ -249,7 +264,8 @@
     "summary": "+3 Sta",
     "quality": 2,
     "reqLvl": 25,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 7863
   },
   {
     "effectId": 66,
@@ -266,7 +282,8 @@
     "summary": "+3 Sta",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 2
+    "enchantType": 2,
+    "spell": 13378
   },
   {
     "effectId": 241,
@@ -283,7 +300,8 @@
     "summary": "+2 WeaponDmg",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 13503
   },
   {
     "effectId": 242,
@@ -299,7 +317,8 @@
     "summary": "+3 Sta",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 7748
   },
   {
     "effectId": 243,
@@ -315,7 +334,8 @@
     "summary": "+3 Spi",
     "quality": 2,
     "reqLvl": 17,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 7766
   },
   {
     "effectId": 246,
@@ -331,7 +351,8 @@
     "summary": "+3 Int",
     "quality": 2,
     "reqLvl": 19,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 7776
   },
   {
     "effectId": 246,
@@ -347,7 +368,8 @@
     "summary": "+3 Int",
     "quality": 2,
     "reqLvl": 14,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 1248458
   },
   {
     "effectId": 247,
@@ -363,7 +385,8 @@
     "summary": "+3 Agi",
     "quality": 2,
     "reqLvl": 22,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 13419
   },
   {
     "effectId": 247,
@@ -379,7 +402,8 @@
     "summary": "+3 Agi",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 7779
   },
   {
     "effectId": 247,
@@ -395,7 +419,8 @@
     "summary": "+3 Agi",
     "quality": 2,
     "reqLvl": 25,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 7867
   },
   {
     "effectId": 248,
@@ -411,7 +436,8 @@
     "summary": "+3 Str",
     "quality": 2,
     "reqLvl": 19,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 7782
   },
   {
     "effectId": 249,
@@ -426,7 +452,8 @@
     "summary": "Enchant Weapon - Minor Beastslayer",
     "quality": 2,
     "reqLvl": 20,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 7786
   },
   {
     "effectId": 250,
@@ -443,7 +470,8 @@
     "summary": "+1 WeaponDmg",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 7788
   },
   {
     "effectId": 254,
@@ -459,7 +487,8 @@
     "summary": "+4 Sta",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 7857
   },
   {
     "effectId": 254,
@@ -475,7 +504,8 @@
     "summary": "+4 Sta",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 13501
   },
   {
     "effectId": 254,
@@ -491,7 +521,8 @@
     "summary": "+4 Sta",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 13644
   },
   {
     "effectId": 255,
@@ -508,7 +539,8 @@
     "summary": "+3 Spi",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 2
+    "enchantType": 2,
+    "spell": 13485
   },
   {
     "effectId": 256,
@@ -522,7 +554,8 @@
     "summary": "Enchant Cloak - Lesser Fire Resistance",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 7861
   },
   {
     "effectId": 463,
@@ -537,7 +570,8 @@
     "summary": "Mithril Shield Spike",
     "quality": 2,
     "reqLvl": 43,
-    "enchantType": 2
+    "enchantType": 2,
+    "spell": 9781
   },
   {
     "effectId": 464,
@@ -551,7 +585,8 @@
     "summary": "Mithril Spurs",
     "quality": 2,
     "reqLvl": 43,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 9783
   },
   {
     "effectId": 663,
@@ -567,7 +602,8 @@
     "summary": "+5 WeaponDmg",
     "quality": 1,
     "reqLvl": 42,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 12459
   },
   {
     "effectId": 664,
@@ -583,7 +619,8 @@
     "summary": "+7 WeaponDmg",
     "quality": 1,
     "reqLvl": 48,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 12460
   },
   {
     "effectId": 723,
@@ -600,7 +637,8 @@
     "summary": "+5 Int",
     "quality": 1,
     "reqLvl": 20,
-    "enchantType": 1
+    "enchantType": 1,
+    "spell": 7793
   },
   {
     "effectId": 744,
@@ -616,7 +654,8 @@
     "summary": "+20 Armor",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 13421
   },
   {
     "effectId": 783,
@@ -632,7 +671,8 @@
     "summary": "+10 Armor",
     "quality": 2,
     "reqLvl": 18,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 7771
   },
   {
     "effectId": 803,
@@ -647,7 +687,8 @@
     "summary": "Chance on hit: 40 Fire Damage",
     "quality": 2,
     "reqLvl": 53,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 13898
   },
   {
     "effectId": 804,
@@ -661,7 +702,8 @@
     "summary": "Enchant Cloak - Lesser Shadow Resistance",
     "quality": 2,
     "reqLvl": 27,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 13522
   },
   {
     "effectId": 805,
@@ -678,7 +720,8 @@
     "summary": "+4 WeaponDmg",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 1
+    "enchantType": 1,
+    "spell": 7745
   },
   {
     "effectId": 805,
@@ -695,7 +738,8 @@
     "summary": "+4 WeaponDmg",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 13943
   },
   {
     "effectId": 823,
@@ -711,7 +755,8 @@
     "summary": "+4 Str",
     "quality": 2,
     "reqLvl": 28,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 13536
   },
   {
     "effectId": 843,
@@ -727,7 +772,8 @@
     "summary": "+4 Int",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 13607
   },
   {
     "effectId": 844,
@@ -741,7 +787,8 @@
     "summary": "Enchant Gloves - Mining",
     "quality": 2,
     "reqLvl": 29,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 13612
   },
   {
     "effectId": 845,
@@ -755,7 +802,8 @@
     "summary": "Enchant Gloves - Herbalism",
     "quality": 2,
     "reqLvl": 29,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 13617
   },
   {
     "effectId": 846,
@@ -769,7 +817,8 @@
     "summary": "Enchant Gloves - Fishing",
     "quality": 2,
     "reqLvl": 29,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 13620
   },
   {
     "effectId": 847,
@@ -789,7 +838,8 @@
     "summary": "+1 Str, +1 Agi, +1 Sta, +1 Int, +1 Spi",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 13626
   },
   {
     "effectId": 848,
@@ -805,7 +855,8 @@
     "summary": "+30 Armor",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 13635
   },
   {
     "effectId": 848,
@@ -822,7 +873,8 @@
     "summary": "+30 Armor",
     "quality": 2,
     "reqLvl": 22,
-    "enchantType": 2
+    "enchantType": 2,
+    "spell": 13464
   },
   {
     "effectId": 849,
@@ -838,7 +890,8 @@
     "summary": "+3 Agi",
     "quality": 2,
     "reqLvl": 45,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 13882
   },
   {
     "effectId": 850,
@@ -854,7 +907,8 @@
     "summary": "+6 Sta",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 13640
   },
   {
     "effectId": 851,
@@ -870,7 +924,8 @@
     "summary": "+5 Spi",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 13642
   },
   {
     "effectId": 851,
@@ -886,7 +941,8 @@
     "summary": "+5 Spi",
     "quality": 2,
     "reqLvl": 55,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 20024
   },
   {
     "effectId": 851,
@@ -903,7 +959,8 @@
     "summary": "+5 Spi",
     "quality": 2,
     "reqLvl": 22,
-    "enchantType": 1
+    "enchantType": 1,
+    "spell": 13380
   },
   {
     "effectId": 851,
@@ -920,7 +977,8 @@
     "summary": "+5 Spi",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 2
+    "enchantType": 2,
+    "spell": 13659
   },
   {
     "effectId": 852,
@@ -936,7 +994,8 @@
     "summary": "+5 Sta",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 13648
   },
   {
     "effectId": 852,
@@ -952,7 +1011,8 @@
     "summary": "+5 Sta",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 13836
   },
   {
     "effectId": 852,
@@ -969,7 +1029,8 @@
     "summary": "+5 Sta",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 2
+    "enchantType": 2,
+    "spell": 13631
   },
   {
     "effectId": 853,
@@ -984,7 +1045,8 @@
     "summary": "Enchant Gloves - Minor Haste (+1%)",
     "quality": 2,
     "reqLvl": 35,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 13653
   },
   {
     "effectId": 854,
@@ -999,7 +1061,8 @@
     "summary": "Enchant Weapon - Lesser Elemental Slayer",
     "quality": 2,
     "reqLvl": 35,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 13655
   },
   {
     "effectId": 856,
@@ -1015,7 +1078,8 @@
     "summary": "+5 Str",
     "quality": 2,
     "reqLvl": 42,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 1249019
   },
   {
     "effectId": 856,
@@ -1031,7 +1095,8 @@
     "summary": "+5 Str",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 13661
   },
   {
     "effectId": 857,
@@ -1047,7 +1112,8 @@
     "summary": "+6 Int",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 13663
   },
   {
     "effectId": 863,
@@ -1064,7 +1130,8 @@
     "summary": "+2 BlockPct",
     "quality": 2,
     "reqLvl": 39,
-    "enchantType": 2
+    "enchantType": 2,
+    "spell": 13689
   },
   {
     "effectId": 865,
@@ -1078,7 +1145,8 @@
     "summary": "Enchant Gloves - Skinning",
     "quality": 2,
     "reqLvl": 40,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 13698
   },
   {
     "effectId": 866,
@@ -1098,7 +1166,8 @@
     "summary": "+2 Str, +2 Agi, +2 Sta, +2 Int, +2 Spi",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 13700
   },
   {
     "effectId": 884,
@@ -1114,7 +1183,8 @@
     "summary": "+60 Armor",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 13746
   },
   {
     "effectId": 903,
@@ -1128,7 +1198,8 @@
     "summary": "Enchant Cloak - Resistance",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 13794
   },
   {
     "effectId": 904,
@@ -1144,7 +1215,8 @@
     "summary": "+5 Agi",
     "quality": 2,
     "reqLvl": 42,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 1249059
   },
   {
     "effectId": 904,
@@ -1160,7 +1232,8 @@
     "summary": "+5 Agi",
     "quality": 2,
     "reqLvl": 38,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 1248497
   },
   {
     "effectId": 904,
@@ -1176,7 +1249,8 @@
     "summary": "+5 Agi",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 13935
   },
   {
     "effectId": 905,
@@ -1192,7 +1266,8 @@
     "summary": "+5 Int",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 13822
   },
   {
     "effectId": 906,
@@ -1206,7 +1281,8 @@
     "summary": "Enchant Gloves - Advanced Mining",
     "quality": 2,
     "reqLvl": 43,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 13841
   },
   {
     "effectId": 907,
@@ -1222,7 +1298,8 @@
     "summary": "+7 Spi",
     "quality": 2,
     "reqLvl": 44,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 13846
   },
   {
     "effectId": 907,
@@ -1239,7 +1316,8 @@
     "summary": "+7 Spi",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 2
+    "enchantType": 2,
+    "spell": 13905
   },
   {
     "effectId": 908,
@@ -1255,7 +1333,8 @@
     "summary": "+8 Sta",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 13858
   },
   {
     "effectId": 909,
@@ -1269,7 +1348,8 @@
     "summary": "Enchant Gloves - Advanced Herbalism",
     "quality": 2,
     "reqLvl": 45,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 13868
   },
   {
     "effectId": 910,
@@ -1283,7 +1363,8 @@
     "summary": "Enchant Cloak - Stealth",
     "quality": 3,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 25083
   },
   {
     "effectId": 911,
@@ -1299,7 +1380,8 @@
     "summary": "Increases movement speed by 8%",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 13890
   },
   {
     "effectId": 912,
@@ -1314,7 +1396,8 @@
     "summary": "Enchant Weapon - Demonslaying",
     "quality": 2,
     "reqLvl": 46,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 13915
   },
   {
     "effectId": 913,
@@ -1330,7 +1413,8 @@
     "summary": "+8 Int",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 13917
   },
   {
     "effectId": 923,
@@ -1346,7 +1430,8 @@
     "summary": "+7 Def",
     "quality": 2,
     "reqLvl": 47,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 13931
   },
   {
     "effectId": 924,
@@ -1362,7 +1447,8 @@
     "summary": "+3 Def",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 7428
   },
   {
     "effectId": 925,
@@ -1378,7 +1464,8 @@
     "summary": "+5 Def",
     "quality": 2,
     "reqLvl": 42,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 1249060
   },
   {
     "effectId": 925,
@@ -1394,7 +1481,8 @@
     "summary": "+5 Def",
     "quality": 2,
     "reqLvl": 34,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 13646
   },
   {
     "effectId": 926,
@@ -1409,7 +1497,8 @@
     "summary": "Enchant Shield - Frost Resistance",
     "quality": 2,
     "reqLvl": 47,
-    "enchantType": 2
+    "enchantType": 2,
+    "spell": 13933
   },
   {
     "effectId": 927,
@@ -1425,7 +1514,8 @@
     "summary": "+7 Str",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 13939
   },
   {
     "effectId": 927,
@@ -1441,7 +1531,8 @@
     "summary": "+7 Str",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 13887
   },
   {
     "effectId": 928,
@@ -1461,7 +1552,8 @@
     "summary": "+3 Str, +3 Agi, +3 Sta, +3 Int, +3 Spi",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 13941
   },
   {
     "effectId": 929,
@@ -1477,7 +1569,8 @@
     "summary": "+7 Sta",
     "quality": 2,
     "reqLvl": 49,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 13945
   },
   {
     "effectId": 929,
@@ -1493,7 +1586,8 @@
     "summary": "+7 Sta",
     "quality": 2,
     "reqLvl": 52,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 20020
   },
   {
     "effectId": 929,
@@ -1510,7 +1604,8 @@
     "summary": "+7 Sta",
     "quality": 2,
     "reqLvl": 42,
-    "enchantType": 2
+    "enchantType": 2,
+    "spell": 13817
   },
   {
     "effectId": 930,
@@ -1524,7 +1619,8 @@
     "summary": "Enchant Gloves - Riding Skill",
     "quality": 2,
     "reqLvl": 50,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 13947
   },
   {
     "effectId": 931,
@@ -1540,7 +1636,8 @@
     "summary": "+1 Haste",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 13948
   },
   {
     "effectId": 943,
@@ -1557,7 +1654,8 @@
     "summary": "+3 WeaponDmg",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 13693
   },
   {
     "effectId": 963,
@@ -1574,7 +1672,8 @@
     "summary": "+7 WeaponDmg",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 1
+    "enchantType": 1,
+    "spell": 13937
   },
   {
     "effectId": 1483,
@@ -1591,7 +1690,8 @@
     "summary": "+150 Mana",
     "quality": 2,
     "reqLvl": 50,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 15340
   },
   {
     "effectId": 1503,
@@ -1608,7 +1708,8 @@
     "summary": "+150 HP",
     "quality": 2,
     "reqLvl": 50,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 15389
   },
   {
     "effectId": 1504,
@@ -1625,7 +1726,8 @@
     "summary": "+125 Armor",
     "quality": 2,
     "reqLvl": 50,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 15391
   },
   {
     "effectId": 1505,
@@ -1640,7 +1742,8 @@
     "summary": "Libram of Resilience (+20 Fire Resist)",
     "quality": 2,
     "reqLvl": 50,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 15394
   },
   {
     "effectId": 1506,
@@ -1657,7 +1760,8 @@
     "summary": "+8 Str",
     "quality": 2,
     "reqLvl": 50,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 15397
   },
   {
     "effectId": 1507,
@@ -1674,7 +1778,8 @@
     "summary": "+8 Sta",
     "quality": 2,
     "reqLvl": 50,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 15400
   },
   {
     "effectId": 1508,
@@ -1691,7 +1796,8 @@
     "summary": "+8 Agi",
     "quality": 2,
     "reqLvl": 50,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 15402
   },
   {
     "effectId": 1509,
@@ -1708,7 +1814,8 @@
     "summary": "+8 Int",
     "quality": 2,
     "reqLvl": 50,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 15404
   },
   {
     "effectId": 1510,
@@ -1725,7 +1832,8 @@
     "summary": "+8 Spi",
     "quality": 2,
     "reqLvl": 50,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 15406
   },
   {
     "effectId": 1704,
@@ -1740,7 +1848,8 @@
     "summary": "Thorium Shield Spike",
     "quality": 2,
     "reqLvl": 55,
-    "enchantType": 2
+    "enchantType": 2,
+    "spell": 16623
   },
   {
     "effectId": 1883,
@@ -1756,7 +1865,8 @@
     "summary": "+7 Int",
     "quality": 2,
     "reqLvl": 51,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 20008
   },
   {
     "effectId": 1884,
@@ -1772,7 +1882,8 @@
     "summary": "+9 Spi",
     "quality": 2,
     "reqLvl": 54,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 20009
   },
   {
     "effectId": 1885,
@@ -1788,7 +1899,8 @@
     "summary": "+9 Str",
     "quality": 2,
     "reqLvl": 59,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 20010
   },
   {
     "effectId": 1886,
@@ -1804,7 +1916,8 @@
     "summary": "+9 Sta",
     "quality": 2,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 20011
   },
   {
     "effectId": 1886,
@@ -1821,7 +1934,8 @@
     "summary": "+9 Sta",
     "quality": 1,
     "reqLvl": 53,
-    "enchantType": 2
+    "enchantType": 2,
+    "spell": 20017
   },
   {
     "effectId": 1887,
@@ -1837,7 +1951,8 @@
     "summary": "+7 Agi",
     "quality": 2,
     "reqLvl": 48,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 1248500
   },
   {
     "effectId": 1887,
@@ -1853,7 +1968,8 @@
     "summary": "+7 Agi",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 13815
   },
   {
     "effectId": 1887,
@@ -1869,7 +1985,8 @@
     "summary": "+7 Agi",
     "quality": 2,
     "reqLvl": 59,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 20023
   },
   {
     "effectId": 1888,
@@ -1883,7 +2000,8 @@
     "summary": "Enchant Cloak - Greater Resistance",
     "quality": 2,
     "reqLvl": 53,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 20014
   },
   {
     "effectId": 1889,
@@ -1899,7 +2017,8 @@
     "summary": "+70 Armor",
     "quality": 1,
     "reqLvl": 57,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 20015
   },
   {
     "effectId": 1890,
@@ -1916,7 +2035,8 @@
     "summary": "+9 Spi",
     "quality": 2,
     "reqLvl": 56,
-    "enchantType": 2
+    "enchantType": 2,
+    "spell": 20016
   },
   {
     "effectId": 1891,
@@ -1936,7 +2056,8 @@
     "summary": "+4 Str, +4 Agi, +4 Sta, +4 Int, +4 Spi",
     "quality": 2,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 20025
   },
   {
     "effectId": 1892,
@@ -1952,7 +2073,8 @@
     "summary": "+10 Sta",
     "quality": 1,
     "reqLvl": 55,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 20026
   },
   {
     "effectId": 1893,
@@ -1968,7 +2090,8 @@
     "summary": "+10 Int",
     "quality": 2,
     "reqLvl": 58,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 20028
   },
   {
     "effectId": 1894,
@@ -1983,7 +2106,8 @@
     "summary": "Enchant Weapon - Agility (+15)",
     "quality": 2,
     "reqLvl": 57,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 20029
   },
   {
     "effectId": 1896,
@@ -2000,7 +2124,8 @@
     "summary": "+9 WeaponDmg",
     "quality": 2,
     "reqLvl": 59,
-    "enchantType": 1
+    "enchantType": 1,
+    "spell": 20030
   },
   {
     "effectId": 1897,
@@ -2017,7 +2142,8 @@
     "summary": "+5 WeaponDmg",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 1
+    "enchantType": 1,
+    "spell": 13529
   },
   {
     "effectId": 1897,
@@ -2034,7 +2160,8 @@
     "summary": "+5 WeaponDmg",
     "quality": 2,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 20031
   },
   {
     "effectId": 1898,
@@ -2049,7 +2176,8 @@
     "summary": "Chance on hit: 30 Shadow Damage & Heal 30",
     "quality": 3,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 20032
   },
   {
     "effectId": 1899,
@@ -2064,7 +2192,8 @@
     "summary": "Enchant Weapon - Lifestealing",
     "quality": 2,
     "reqLvl": 59,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 20033
   },
   {
     "effectId": 1900,
@@ -2079,7 +2208,8 @@
     "summary": "Chance on hit: Heal 73-118 & +100 Str (15s)",
     "quality": 2,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 20034
   },
   {
     "effectId": 1901,
@@ -2095,7 +2225,8 @@
     "summary": "+9 Int",
     "quality": 2,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 1248661
   },
   {
     "effectId": 1903,
@@ -2112,7 +2243,8 @@
     "summary": "+9 Spi",
     "quality": 2,
     "reqLvl": 60,
-    "enchantType": 1
+    "enchantType": 1,
+    "spell": 20035
   },
   {
     "effectId": 1904,
@@ -2129,7 +2261,8 @@
     "summary": "+9 Int",
     "quality": 2,
     "reqLvl": 60,
-    "enchantType": 1
+    "enchantType": 1,
+    "spell": 20036
   },
   {
     "effectId": 2443,
@@ -2146,7 +2279,8 @@
     "summary": "+15 FrostSP",
     "quality": 2,
     "reqLvl": 38,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 21931
   },
   {
     "effectId": 2463,
@@ -2160,7 +2294,8 @@
     "summary": "Enchant Cloak - Fire Resistance",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 13657
   },
   {
     "effectId": 2483,
@@ -2174,7 +2309,8 @@
     "summary": "Flame Mantle of the Dawn",
     "quality": 2,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 22593
   },
   {
     "effectId": 2484,
@@ -2188,7 +2324,8 @@
     "summary": "Frost Mantle of the Dawn",
     "quality": 2,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 22594
   },
   {
     "effectId": 2485,
@@ -2202,7 +2339,8 @@
     "summary": "Arcane Mantle of the Dawn",
     "quality": 2,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 22598
   },
   {
     "effectId": 2486,
@@ -2216,7 +2354,8 @@
     "summary": "Nature Mantle of the Dawn",
     "quality": 2,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 22597
   },
   {
     "effectId": 2487,
@@ -2230,7 +2369,8 @@
     "summary": "Shadow Mantle of the Dawn",
     "quality": 2,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 22596
   },
   {
     "effectId": 2488,
@@ -2244,7 +2384,8 @@
     "summary": "Chromatic Mantle of the Dawn",
     "quality": 2,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 22599
   },
   {
     "effectId": 2503,
@@ -2263,7 +2404,8 @@
     "summary": "+3 Def",
     "quality": 3,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 22725
   },
   {
     "effectId": 2504,
@@ -2280,7 +2422,8 @@
     "summary": "+30 SP",
     "quality": 3,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 22749
   },
   {
     "effectId": 2505,
@@ -2298,7 +2441,8 @@
     "summary": "+36 Healing, +19 SP",
     "quality": 3,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 22750
   },
   {
     "effectId": 2523,
@@ -2314,7 +2458,8 @@
     "summary": "+3 Hit",
     "quality": 3,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 22779
   },
   {
     "effectId": 2543,
@@ -2331,7 +2476,8 @@
     "summary": "+1 Haste",
     "quality": 2,
     "reqLvl": 50,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 22840
   },
   {
     "effectId": 2544,
@@ -2348,7 +2494,8 @@
     "summary": "+8 SP",
     "quality": 2,
     "reqLvl": 50,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 22844
   },
   {
     "effectId": 2545,
@@ -2365,7 +2512,8 @@
     "summary": "+1 Dodge",
     "quality": 2,
     "reqLvl": 50,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 22846
   },
   {
     "effectId": 2563,
@@ -2381,7 +2529,8 @@
     "summary": "+15 Str",
     "quality": 3,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 1248640
   },
   {
     "effectId": 2563,
@@ -2398,7 +2547,8 @@
     "summary": "+15 Str",
     "quality": 1,
     "reqLvl": 58,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 23799
   },
   {
     "effectId": 2563,
@@ -2415,7 +2565,8 @@
     "summary": "+15 Str",
     "quality": 2,
     "reqLvl": 44,
-    "enchantType": 1
+    "enchantType": 1,
+    "spell": 1248511
   },
   {
     "effectId": 2564,
@@ -2431,7 +2582,8 @@
     "summary": "+15 Agi",
     "quality": 3,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 25080
   },
   {
     "effectId": 2564,
@@ -2448,7 +2600,8 @@
     "summary": "+15 Agi",
     "quality": 1,
     "reqLvl": 58,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 23800
   },
   {
     "effectId": 2565,
@@ -2464,7 +2617,8 @@
     "summary": "+4 MP5",
     "quality": 1,
     "reqLvl": 58,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 23801
   },
   {
     "effectId": 2566,
@@ -2481,7 +2635,8 @@
     "summary": "+16 Healing, +8 SP",
     "quality": 1,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 23802
   },
   {
     "effectId": 2567,
@@ -2498,7 +2653,8 @@
     "summary": "+22 Spi",
     "quality": 1,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 23803
   },
   {
     "effectId": 2568,
@@ -2515,7 +2671,8 @@
     "summary": "+22 Int",
     "quality": 1,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 23804
   },
   {
     "effectId": 2583,
@@ -2535,6 +2692,7 @@
     "quality": 3,
     "reqLvl": 60,
     "enchantType": 0,
+    "spell": 24149,
     "classes": [
       "warrior"
     ]
@@ -2557,6 +2715,7 @@
     "quality": 3,
     "reqLvl": 60,
     "enchantType": 0,
+    "spell": 24160,
     "classes": [
       "paladin"
     ]
@@ -2578,6 +2737,7 @@
     "quality": 3,
     "reqLvl": 60,
     "enchantType": 0,
+    "spell": 24161,
     "classes": [
       "rogue"
     ]
@@ -2599,6 +2759,7 @@
     "quality": 3,
     "reqLvl": 60,
     "enchantType": 0,
+    "spell": 24162,
     "classes": [
       "hunter"
     ]
@@ -2620,6 +2781,7 @@
     "quality": 3,
     "reqLvl": 60,
     "enchantType": 0,
+    "spell": 24163,
     "classes": [
       "shaman"
     ]
@@ -2641,6 +2803,7 @@
     "quality": 3,
     "reqLvl": 60,
     "enchantType": 0,
+    "spell": 24164,
     "classes": [
       "mage"
     ]
@@ -2662,6 +2825,7 @@
     "quality": 3,
     "reqLvl": 60,
     "enchantType": 0,
+    "spell": 24165,
     "classes": [
       "warlock"
     ]
@@ -2684,6 +2848,7 @@
     "quality": 3,
     "reqLvl": 60,
     "enchantType": 0,
+    "spell": 24167,
     "classes": [
       "priest"
     ]
@@ -2706,6 +2871,7 @@
     "quality": 3,
     "reqLvl": 60,
     "enchantType": 0,
+    "spell": 24168,
     "classes": [
       "druid"
     ]
@@ -2723,7 +2889,8 @@
     "summary": "Eternium Fishing Line",
     "quality": 2,
     "reqLvl": 45,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 24302
   },
   {
     "effectId": 2604,
@@ -2739,7 +2906,8 @@
     "summary": "+33 Healing",
     "quality": 3,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 24420
   },
   {
     "effectId": 2605,
@@ -2755,7 +2923,8 @@
     "summary": "+18 SP",
     "quality": 3,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 24421
   },
   {
     "effectId": 2606,
@@ -2771,7 +2940,8 @@
     "summary": "+30 AP",
     "quality": 3,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 24422
   },
   {
     "effectId": 2613,
@@ -2785,7 +2955,8 @@
     "summary": "Enchant Gloves - Threat",
     "quality": 3,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 25072
   },
   {
     "effectId": 2614,
@@ -2801,7 +2972,8 @@
     "summary": "+20 ShadowSP",
     "quality": 3,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 25073
   },
   {
     "effectId": 2615,
@@ -2817,7 +2989,8 @@
     "summary": "+20 FrostSP",
     "quality": 3,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 25074
   },
   {
     "effectId": 2616,
@@ -2833,7 +3006,8 @@
     "summary": "+20 FireSP",
     "quality": 3,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 25078
   },
   {
     "effectId": 2617,
@@ -2850,7 +3024,8 @@
     "summary": "+23 Healing, +12 SP",
     "quality": 3,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 25079
   },
   {
     "effectId": 2618,
@@ -2867,7 +3042,8 @@
     "summary": "+9 Agi",
     "quality": 2,
     "reqLvl": 42,
-    "enchantType": 1
+    "enchantType": 1,
+    "spell": 1248510
   },
   {
     "effectId": 2619,
@@ -2881,7 +3057,8 @@
     "summary": "Enchant Cloak - Greater Fire Resistance",
     "quality": 1,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 25081
   },
   {
     "effectId": 2620,
@@ -2895,7 +3072,8 @@
     "summary": "Enchant Cloak - Greater Nature Resistance",
     "quality": 1,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 25082
   },
   {
     "effectId": 2621,
@@ -2909,7 +3087,8 @@
     "summary": "Enchant Cloak - Subtlety",
     "quality": 3,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 25084
   },
   {
     "effectId": 2622,
@@ -2925,7 +3104,8 @@
     "summary": "+1 Dodge",
     "quality": 3,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 25086
   },
   {
     "effectId": 2646,
@@ -2942,7 +3122,8 @@
     "summary": "+25 Agi",
     "quality": 1,
     "reqLvl": 58,
-    "enchantType": 1
+    "enchantType": 1,
+    "spell": 27837
   },
   {
     "effectId": 2681,
@@ -2957,7 +3138,8 @@
     "summary": "Savage Guard",
     "quality": 3,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 28161
   },
   {
     "effectId": 2682,
@@ -2972,7 +3154,8 @@
     "summary": "Ice Guard",
     "quality": 3,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 28163
   },
   {
     "effectId": 2683,
@@ -2987,7 +3170,8 @@
     "summary": "Shadow Guard",
     "quality": 3,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 28165
   },
   {
     "effectId": 2715,
@@ -3004,7 +3188,8 @@
     "summary": "+31 Healing, +5 MP5",
     "quality": 4,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 29475
   },
   {
     "effectId": 2716,
@@ -3021,7 +3206,8 @@
     "summary": "+16 Sta, +100 Armor",
     "quality": 4,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 29480
   },
   {
     "effectId": 2717,
@@ -3038,7 +3224,8 @@
     "summary": "+26 AP, +1 Crit",
     "quality": 4,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 29483
   },
   {
     "effectId": 2721,
@@ -3055,7 +3242,8 @@
     "summary": "+15 SP, +1 Crit",
     "quality": 4,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 29467
   },
   {
     "effectId": 7210,
@@ -3071,6 +3259,7 @@
     "quality": 1,
     "reqLvl": 0,
     "enchantType": 0,
+    "spell": 435481,
     "noSource": true
   },
   {
@@ -3086,6 +3275,7 @@
     "quality": 1,
     "reqLvl": 0,
     "enchantType": 0,
+    "spell": 435903,
     "noSource": true
   },
   {
@@ -3105,6 +3295,7 @@
     "quality": 1,
     "reqLvl": 0,
     "enchantType": 2,
+    "spell": 463871,
     "noSource": true
   },
   {
@@ -3126,6 +3317,7 @@
     "quality": 1,
     "reqLvl": 0,
     "enchantType": 0,
+    "spell": 1213616,
     "noSource": true
   },
   {
@@ -3142,7 +3334,8 @@
     "summary": "+20 HolySP",
     "quality": 2,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 1213622
   },
   {
     "effectId": 7647,
@@ -3158,7 +3351,8 @@
     "summary": "+20 ArcaneSP",
     "quality": 2,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 1213626
   },
   {
     "effectId": 7655,
@@ -3175,6 +3369,7 @@
     "quality": 1,
     "reqLvl": 0,
     "enchantType": 0,
+    "spell": 1217189,
     "noSource": true
   },
   {
@@ -3191,7 +3386,8 @@
     "summary": "+9 Agi",
     "quality": 2,
     "reqLvl": 59,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 1248599
   },
   {
     "effectId": 7656,
@@ -3208,6 +3404,7 @@
     "quality": 1,
     "reqLvl": 0,
     "enchantType": 0,
+    "spell": 1217203,
     "noSource": true
   },
   {
@@ -3225,7 +3422,8 @@
     "summary": "+9 Int",
     "quality": 3,
     "reqLvl": 60,
-    "enchantType": 5
+    "enchantType": 5,
+    "spell": 1219577
   },
   {
     "effectId": 7660,
@@ -3242,7 +3440,8 @@
     "summary": "+12 Spi",
     "quality": 3,
     "reqLvl": 60,
-    "enchantType": 5
+    "enchantType": 5,
+    "spell": 1219578
   },
   {
     "effectId": 7661,
@@ -3260,7 +3459,8 @@
     "summary": "+6 Int, +5 Spi",
     "quality": 3,
     "reqLvl": 60,
-    "enchantType": 5
+    "enchantType": 5,
+    "spell": 1219579
   },
   {
     "effectId": 7662,
@@ -3277,7 +3477,8 @@
     "summary": "+65 SP",
     "quality": 3,
     "reqLvl": 60,
-    "enchantType": 1
+    "enchantType": 1,
+    "spell": 1219580
   },
   {
     "effectId": 7663,
@@ -3294,7 +3495,8 @@
     "summary": "+12 Sta",
     "quality": 3,
     "reqLvl": 60,
-    "enchantType": 2
+    "enchantType": 2,
+    "spell": 1219581
   },
   {
     "effectId": 7664,
@@ -3311,7 +3513,8 @@
     "summary": "+1 Crit",
     "quality": 3,
     "reqLvl": 60,
-    "enchantType": 2
+    "enchantType": 2,
+    "spell": 1220623
   },
   {
     "effectId": 7665,
@@ -3327,7 +3530,8 @@
     "summary": "+16 SP",
     "quality": 3,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 1220624
   },
   {
     "effectId": 7667,
@@ -3343,7 +3547,8 @@
     "summary": "+5 Agi",
     "quality": 3,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 1219587
   },
   {
     "effectId": 7940,
@@ -3359,6 +3564,7 @@
     "quality": 1,
     "reqLvl": 0,
     "enchantType": 0,
+    "spell": 1231128,
     "noSource": true
   },
   {
@@ -3375,6 +3581,7 @@
     "quality": 1,
     "reqLvl": 0,
     "enchantType": 1,
+    "spell": 1231139,
     "noSource": true
   },
   {
@@ -3391,6 +3598,7 @@
     "quality": 1,
     "reqLvl": 0,
     "enchantType": 0,
+    "spell": 1231164,
     "noSource": true
   },
   {
@@ -3407,6 +3615,7 @@
     "quality": 1,
     "reqLvl": 0,
     "enchantType": 0,
+    "spell": 1232172,
     "noSource": true
   },
   {
@@ -3423,7 +3632,8 @@
     "summary": "+4 Spi",
     "quality": 2,
     "reqLvl": 24,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 7859
   },
   {
     "effectId": 8203,
@@ -3439,7 +3649,8 @@
     "summary": "+4 Spi",
     "quality": 2,
     "reqLvl": 38,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 13687
   },
   {
     "effectId": 8204,
@@ -3455,7 +3666,8 @@
     "summary": "+4 Agi",
     "quality": 2,
     "reqLvl": 0,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 1248460
   },
   {
     "effectId": 8204,
@@ -3471,7 +3683,8 @@
     "summary": "+4 Agi",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 13637
   },
   {
     "effectId": 8205,
@@ -3488,7 +3701,8 @@
     "summary": "+6 WeaponDmg",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 1
+    "enchantType": 1,
+    "spell": 13695
   },
   {
     "effectId": 8206,
@@ -3504,7 +3718,8 @@
     "summary": "+10 Agi",
     "quality": 2,
     "reqLvl": 54,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 20012
   },
   {
     "effectId": 8207,
@@ -3520,7 +3735,8 @@
     "summary": "+10 Str",
     "quality": 2,
     "reqLvl": 59,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 20013
   },
   {
     "effectId": 8208,
@@ -3537,7 +3753,8 @@
     "summary": "+5 Healing, +3 SP",
     "quality": 2,
     "reqLvl": 18,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 1248459
   },
   {
     "effectId": 8209,
@@ -3554,7 +3771,8 @@
     "summary": "+10 Healing, +6 SP",
     "quality": 2,
     "reqLvl": 0,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 1248498
   },
   {
     "effectId": 8210,
@@ -3568,7 +3786,8 @@
     "summary": "Enchant Gloves - Advanced Skinning",
     "quality": 2,
     "reqLvl": 50,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 1248528
   },
   {
     "effectId": 8211,
@@ -3585,7 +3804,8 @@
     "summary": "+55 SP",
     "quality": 2,
     "reqLvl": 60,
-    "enchantType": 1
+    "enchantType": 1,
+    "spell": 1248607
   },
   {
     "effectId": 8212,
@@ -3603,7 +3823,8 @@
     "summary": "+66 Healing, +34 SP",
     "quality": 2,
     "reqLvl": 60,
-    "enchantType": 1
+    "enchantType": 1,
+    "spell": 1248636
   },
   {
     "effectId": 8213,
@@ -3619,7 +3840,8 @@
     "summary": "+20 NatureSP",
     "quality": 2,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 1248645
   },
   {
     "effectId": 8214,
@@ -3635,7 +3857,8 @@
     "summary": "+9 Def",
     "quality": 2,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 1248665
   },
   {
     "effectId": 8215,
@@ -3652,7 +3875,8 @@
     "summary": "+25 Str",
     "quality": 2,
     "reqLvl": 58,
-    "enchantType": 1
+    "enchantType": 1,
+    "spell": 1248668
   },
   {
     "effectId": 8216,
@@ -3667,7 +3891,8 @@
     "summary": "Enchant Weapon - Insight",
     "quality": 2,
     "reqLvl": 28,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 1248757
   },
   {
     "effectId": 8217,
@@ -3682,7 +3907,8 @@
     "summary": "Enchant Weapon - Revelation",
     "quality": 2,
     "reqLvl": 28,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 1248805
   },
   {
     "effectId": 8218,
@@ -3698,7 +3924,8 @@
     "summary": "+6 SP",
     "quality": 2,
     "reqLvl": 42,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 1249057
   },
   {
     "effectId": 8219,
@@ -3715,7 +3942,8 @@
     "summary": "+7 Healing, +4 SP",
     "quality": 2,
     "reqLvl": 42,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 1249058
   },
   {
     "effectId": 8220,
@@ -3729,7 +3957,8 @@
     "summary": "Enchant Chest - Absorption",
     "quality": 2,
     "reqLvl": 44,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 1249071
   },
   {
     "effectId": 8481,
@@ -3749,7 +3978,8 @@
     "summary": "+2 Sta, +16 Armor",
     "quality": 1,
     "reqLvl": 15,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 2832
   },
   {
     "effectId": 8482,
@@ -3769,7 +3999,8 @@
     "summary": "+2 SP, +16 Armor",
     "quality": 2,
     "reqLvl": 15,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 1254742
   },
   {
     "effectId": 8483,
@@ -3789,7 +4020,8 @@
     "summary": "+4 AP, +16 Armor",
     "quality": 2,
     "reqLvl": 15,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 1254740
   },
   {
     "effectId": 8484,
@@ -3809,7 +4041,8 @@
     "summary": "+3 Sta, +24 Armor",
     "quality": 1,
     "reqLvl": 30,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 2833
   },
   {
     "effectId": 8485,
@@ -3829,7 +4062,8 @@
     "summary": "+4 SP, +24 Armor",
     "quality": 2,
     "reqLvl": 30,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 1254750
   },
   {
     "effectId": 8486,
@@ -3849,7 +4083,8 @@
     "summary": "+6 AP, +24 Armor",
     "quality": 2,
     "reqLvl": 30,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 1254748
   },
   {
     "effectId": 8487,
@@ -3869,7 +4104,8 @@
     "summary": "+4 Sta, +32 Armor",
     "quality": 1,
     "reqLvl": 40,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 10344
   },
   {
     "effectId": 8488,
@@ -3889,7 +4125,8 @@
     "summary": "+8 AP, +32 Armor",
     "quality": 2,
     "reqLvl": 40,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 1254768
   },
   {
     "effectId": 8489,
@@ -3909,7 +4146,8 @@
     "summary": "+5 SP, +32 Armor",
     "quality": 2,
     "reqLvl": 40,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 1254767
   },
   {
     "effectId": 8490,
@@ -3929,7 +4167,8 @@
     "summary": "+5 Sta, +40 Armor",
     "quality": 1,
     "reqLvl": 50,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 19057
   },
   {
     "effectId": 8491,
@@ -3949,7 +4188,8 @@
     "summary": "+10 AP, +40 Armor",
     "quality": 2,
     "reqLvl": 50,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 1254772
   },
   {
     "effectId": 8492,
@@ -3969,7 +4209,8 @@
     "summary": "+6 SP, +40 Armor",
     "quality": 2,
     "reqLvl": 50,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 1254770
   },
   {
     "effectId": 8695,
@@ -3983,7 +4224,8 @@
     "summary": "Enchant Gloves - Lotus Claw",
     "quality": 2,
     "reqLvl": 55,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 1294054
   },
   {
     "effectId": 8719,
@@ -4003,7 +4245,8 @@
     "summary": "+10 Sta, +4 Def",
     "quality": 3,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 1306907
   },
   {
     "effectId": 8720,
@@ -4019,7 +4262,8 @@
     "summary": "+2 Crit",
     "quality": 3,
     "reqLvl": 60,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 1307050
   },
   {
     "effectId": 8721,
@@ -4034,7 +4278,8 @@
     "summary": "Enchant Weapon - Recovery",
     "quality": 2,
     "reqLvl": 28,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 1248760
   },
   {
     "effectId": 8726,
@@ -4049,7 +4294,8 @@
     "summary": "Arcanum of Binding",
     "quality": 2,
     "reqLvl": 50,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 1314331
   },
   {
     "effectId": 8734,
@@ -4065,7 +4311,8 @@
     "summary": "+3 Int",
     "quality": 1,
     "reqLvl": 0,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 13622
   },
   {
     "effectId": 8737,
@@ -4081,6 +4328,7 @@
     "summary": "Enchant Boots - Speed",
     "quality": 2,
     "reqLvl": 50,
-    "enchantType": 0
+    "enchantType": 0,
+    "spell": 1328948
   }
 ]

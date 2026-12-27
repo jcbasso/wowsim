@@ -6429,6 +6429,9 @@
           <button id="btn-open-simlab" type="button" class="ws-nav-action" onclick="openSimLabDialog()" title="Open SimLab Combat Log Validator">
             <i class="fa-solid fa-flask"></i> SimLab
           </button>
+          <button id="btn-open-share" type="button" class="ws-nav-action" onclick="openShareModal()" title="A link to this setup, and import and export for other sites">
+            <i class="fa-solid fa-share-nodes"></i> Share
+          </button>
           <button type="button" class="ws-nav-action" onclick="syncFourSetsToAddon()" title="Export Gear Sets">
             <i class="fa-solid fa-file-export"></i> Export
           </button>
@@ -13577,6 +13580,7 @@
         });
 
         // Try restoring user preferences from previous session
+        await openSetupLink();
         const restored = loadUserSettings();
         loadImportedCharacterFromStorage();
         await checkArmoryHashImport();
@@ -13619,6 +13623,8 @@
         updateAllInOneView();
         switchCockpitRightTab('single');
         
+        applyLinkedSettings();
+
         // Initial simulation run (both single-target and 10-scenario suite)
         runOneStopSimulate();
       } catch (err) {
@@ -14389,6 +14395,7 @@
         passives: [
           { name: 'Will of the Forsaken', desc: 'Immunity to Charm, Fear and Sleep effects' },
           { name: 'Shadow Resistance', desc: '+10 Shadow Resistance' },
+          { name: 'Touch of the Grave', desc: 'Attacks and spells can drain 4% of your maximum health from the target, at most every 15 sec' },
           { name: 'Cannibalize', desc: 'Accelerated health regeneration after combat' }
         ]
       },
@@ -14435,7 +14442,8 @@
         icon: '🧔',
         stats: { str: 2, agi: -4, sta: 3, int: -1, spi: -1 },
         passives: [
-          { name: 'Stoneform', desc: '+10% Armor and immunity to Bleed, Poison and Disease' },
+          { name: 'Stoneform', desc: '10% less physical damage taken for 8 sec, every 3 min' },
+          { name: 'Big Game Hunter', desc: '5% bonus damage to Beasts' },
           { name: 'Frost Resistance', desc: '+10 Frost Resistance' },
           { name: "Artisan's Precision", desc: '+1% Hit' }
         ]
@@ -14459,73 +14467,55 @@
         icon: '🧙',
         stats: { str: -5, agi: 3, sta: -1, int: 4, spi: 0 },
         passives: [
-          { name: 'Expansive Mind', desc: '+5% Total Intellect' },
+          { name: 'Expansive Mind', desc: '+5% maximum Mana, Rage or Energy' },
           { name: 'Arcane Resistance', desc: '+10 Arcane Resistance' },
-          { name: 'Eureka!', desc: 'Casters: +10% spell damage for 8 sec, every 2 min' }
+          { name: 'Eureka!', desc: '+10% ability damage and 10% lower costs for 8 sec, every 2 min' }
+        ]
+      },
+      high_order_skyborne: {
+        id: 'high_order_skyborne',
+        name: 'High Order Skyborne',
+        faction: 'Alliance',
+        icon: '🪶',
+        stats: { str: -3, agi: 4, sta: -1, int: 4, spi: -3 },
+        passives: [
+          { name: 'Wind Blessed', desc: '+2% attack and casting speed' },
+          { name: 'Elemental Insight', desc: '5% bonus damage to Elementals' },
+          { name: 'Read Leyline', desc: '+50% mana regeneration for 15 sec, every 2 min. Mages use it for Evocation' }
+        ]
+      },
+      windshaper_skyborne: {
+        id: 'windshaper_skyborne',
+        name: 'Windshaper Skyborne',
+        faction: 'Horde',
+        icon: '🪶',
+        stats: { str: -4, agi: 3, sta: 0, int: -1, spi: 3 },
+        passives: [
+          { name: 'Wind Blessed', desc: '+2% attack and casting speed' },
+          { name: 'Elemental Insight', desc: '5% bonus damage to Elementals' },
+          { name: 'Skysight', desc: '+15% movement speed for 15 sec, every 2 min (not simulated)' }
         ]
       }
     };
 
-    const CLASS_RACES = {
-      shaman: [
-        { id: 'orc', name: 'Orc', faction: 'Horde', icon: '👹' },
-        { id: 'tauren', name: 'Tauren', faction: 'Horde', icon: '🐂' },
-        { id: 'troll', name: 'Troll', faction: 'Horde', icon: '🏹' }
-      ],
-      warrior: [
-        { id: 'orc', name: 'Orc', faction: 'Horde', icon: '👹' },
-        { id: 'undead', name: 'Undead', faction: 'Horde', icon: '🧟' },
-        { id: 'tauren', name: 'Tauren', faction: 'Horde', icon: '🐂' },
-        { id: 'troll', name: 'Troll', faction: 'Horde', icon: '🏹' },
-        { id: 'human', name: 'Human', faction: 'Alliance', icon: '🧑' },
-        { id: 'dwarf', name: 'Dwarf', faction: 'Alliance', icon: '🧔' },
-        { id: 'nightelf', name: 'Night Elf', faction: 'Alliance', icon: '🧝' },
-        { id: 'gnome', name: 'Gnome', faction: 'Alliance', icon: '🧙' }
-      ],
-      paladin: [
-        { id: 'human', name: 'Human', faction: 'Alliance', icon: '🧑' },
-        { id: 'dwarf', name: 'Dwarf', faction: 'Alliance', icon: '🧔' }
-      ],
-      hunter: [
-        { id: 'orc', name: 'Orc', faction: 'Horde', icon: '👹' },
-        { id: 'tauren', name: 'Tauren', faction: 'Horde', icon: '🐂' },
-        { id: 'troll', name: 'Troll', faction: 'Horde', icon: '🏹' },
-        { id: 'dwarf', name: 'Dwarf', faction: 'Alliance', icon: '🧔' },
-        { id: 'nightelf', name: 'Night Elf', faction: 'Alliance', icon: '🧝' }
-      ],
-      rogue: [
-        { id: 'orc', name: 'Orc', faction: 'Horde', icon: '👹' },
-        { id: 'undead', name: 'Undead', faction: 'Horde', icon: '🧟' },
-        { id: 'troll', name: 'Troll', faction: 'Horde', icon: '🏹' },
-        { id: 'human', name: 'Human', faction: 'Alliance', icon: '🧑' },
-        { id: 'dwarf', name: 'Dwarf', faction: 'Alliance', icon: '🧔' },
-        { id: 'nightelf', name: 'Night Elf', faction: 'Alliance', icon: '🧝' },
-        { id: 'gnome', name: 'Gnome', faction: 'Alliance', icon: '🧙' }
-      ],
-      priest: [
-        { id: 'undead', name: 'Undead', faction: 'Horde', icon: '🧟' },
-        { id: 'troll', name: 'Troll', faction: 'Horde', icon: '🏹' },
-        { id: 'human', name: 'Human', faction: 'Alliance', icon: '🧑' },
-        { id: 'dwarf', name: 'Dwarf', faction: 'Alliance', icon: '🧔' },
-        { id: 'nightelf', name: 'Night Elf', faction: 'Alliance', icon: '🧝' }
-      ],
-      mage: [
-        { id: 'undead', name: 'Undead', faction: 'Horde', icon: '🧟' },
-        { id: 'troll', name: 'Troll', faction: 'Horde', icon: '🏹' },
-        { id: 'human', name: 'Human', faction: 'Alliance', icon: '🧑' },
-        { id: 'gnome', name: 'Gnome', faction: 'Alliance', icon: '🧙' }
-      ],
-      warlock: [
-        { id: 'orc', name: 'Orc', faction: 'Horde', icon: '👹' },
-        { id: 'undead', name: 'Undead', faction: 'Horde', icon: '🧟' },
-        { id: 'human', name: 'Human', faction: 'Alliance', icon: '🧑' },
-        { id: 'gnome', name: 'Gnome', faction: 'Alliance', icon: '🧙' }
-      ],
-      druid: [
-        { id: 'tauren', name: 'Tauren', faction: 'Horde', icon: '🐂' },
-        { id: 'nightelf', name: 'Night Elf', faction: 'Alliance', icon: '🧝' }
-      ]
-    };
+    // The first race of a faction is the one a class starts with
+    const CLASS_RACES = Object.fromEntries(Object.entries({
+      warrior: 'orc undead tauren troll human dwarf nightelf gnome high_order_skyborne windshaper_skyborne',
+      paladin: 'human dwarf undead',
+      hunter: 'orc tauren troll dwarf nightelf human high_order_skyborne windshaper_skyborne',
+      rogue: 'orc undead troll human dwarf nightelf gnome high_order_skyborne windshaper_skyborne',
+      priest: 'undead troll human dwarf nightelf gnome',
+      shaman: 'orc tauren troll dwarf windshaper_skyborne',
+      mage: 'undead troll human gnome orc high_order_skyborne',
+      warlock: 'orc undead human gnome troll',
+      druid: 'tauren nightelf high_order_skyborne windshaper_skyborne'
+    }).map(([cls, races]) => [cls, races.split(' ').map(id => { const { name, faction, icon } = WOW_RACES[id]; return { id, name, faction, icon }; })]));
+    // The race a game client, website or addon means. Both Skyborne may be called just that
+    function raceKeyOf(name, faction) {
+      const plain = String(name || '').toLowerCase().replace(/[^a-z]/g, '');
+      if (plain === 'scourge' || plain === 'forsaken') return 'undead';
+      return Object.keys(WOW_RACES).find(k => [k, WOW_RACES[k].name].some(x => x.toLowerCase().replace(/[^a-z]/g, '') === plain)) || (plain.includes('skyborne') ? (faction === 'Alliance' ? 'high_order_skyborne' : 'windshaper_skyborne') : undefined);
+    }
 
     function updateRaceDropdown() {
       const raceSelect = document.getElementById('cfg-active-race');
@@ -14692,12 +14682,13 @@
       const cDef = WOW_CLASSES[classKey];
 
       // 1. Update Faction defaults
-      if (classKey === 'shaman') {
+      // Shamans start as Horde and Paladins as Alliance, unless a character is being loaded
+      if (classKey === 'shaman' && !isInitializing) {
         activeCharacterFaction = 'Horde';
         localStorage.setItem('twinksim_active_faction', 'Horde');
         const fEl = document.getElementById('cfg-active-faction');
         if (fEl) fEl.value = 'Horde';
-      } else if (classKey === 'paladin') {
+      } else if (classKey === 'paladin' && !isInitializing) {
         activeCharacterFaction = 'Alliance';
         localStorage.setItem('twinksim_active_faction', 'Alliance');
         const fEl = document.getElementById('cfg-active-faction');
@@ -15577,7 +15568,7 @@
       const rKey = applyRacialStatMult ? (activeCharacterRace || '').toLowerCase() : '';
       for (const [k, val] of Object.entries(statsObj)) {
         if (!val) continue;
-        const mult = (rKey === 'human' && k === 'Spi') ? 1.10 : ((rKey === 'gnome' && k === 'Int') ? 1.05 : 1.0);
+        const mult = (rKey === 'human' && k === 'Spi') ? 1.10 : 1.0;
         if (k === 'WeaponDmg') {
           s += val * wpnDmgW;
         } else if (k === 'SpellDmg') {
@@ -21096,7 +21087,8 @@
       const impCharRef = (typeof importedCharacter !== 'undefined' && importedCharacter && importedCharacter.armoryStats &&
         importedCharacter.class === charClass && importedCharacter.level === level) ? importedCharacter : null;
       const armoryRef = impCharRef ? impCharRef.armoryStats : null;
-      const intMult = statMult.int * (charRace === 'gnome' ? 1.05 : 1.0);
+      const intMult = statMult.int;
+      if (charRace === 'gnome') passive.manaPct *= 1.05; // Expansive Mind
 
       if (armoryRef) {
         const baseGearSt = { Str: 0, Agi: 0, Sta: 0, Int: 0, Spi: 0 };
@@ -21140,13 +21132,11 @@
       let totalAgi = Math.round((baseAgi + gearStats.Agi) * statMult.agi * allStatsMult);
       let totalSta = Math.round((baseSta + gearStats.Sta) * statMult.sta * allStatsMult);
       let totalInt = Math.round((baseInt + gearStats.Int) * statMult.int * allStatsMult);
-      if (charRace === 'gnome') totalInt = Math.round(totalInt * 1.05); // Gnome Expansive Mind (+5% Int)
       let totalSpi = Math.round((baseSpi + gearStats.Spi) * statMult.spi * allStatsMult);
       if (charRace === 'human') totalSpi = Math.round(totalSpi * 1.10); // The Human Spirit (+10% Spi)
       const bearArmorMult = isBearTank ? (level >= 40 ? 4.60 : 2.80) : 1.0; // Dire Bear Form (+360% gear armor at 40+, +180% Bear Form)
       let totalArmor = (totalAgi * 2) + Math.round((gearStats.Armor * passive.armorPct + (inFeralForm || inMoonkinForm ? level * tv('thickHide', 1) + (gearStats.Def || 0) * tv('thickHide') / 100 : 0)) * (inMoonkinForm ? 4.60 : bearArmorMult));
       for (const [kind, stat, share] of fromStat) if (kind === 'armorFromStat') totalArmor += Math.round((stat === 'spi' ? totalSpi : totalInt) * share);
-      if (charRace === 'dwarf') totalArmor = Math.round(totalArmor * 1.10); // Dwarf Stoneform (+10% Armor)
       const devotionAura = reqBody.party_buffs?.devotion_aura ? [[60, 735], [50, 620], [40, 505], [30, 390], [20, 275], [10, 160], [1, 55]].find(([lvl]) => level >= lvl)[1] : 0;
       totalArmor += devotionAura; // not multiplied by Bear Form
 
@@ -21190,8 +21180,14 @@
       totalAP = Math.round(totalAP * bloodFury);
       rangedAP = Math.round(rangedAP * bloodFury);
       const racialCrit = charRace === 'nightelf' ? 0.10 * racialShare(15, 180) : 0; // Elune's Light
-      const racialHaste = charRace === 'troll' ? 1 + 0.10 * racialShare(15, 180) : 1; // Berserking
-      if (charRace === 'gnome' && ['mage', 'warlock', 'priest'].includes(charClass)) raiseSchools(126, 10 * racialShare(8, 120)); // Eureka!
+      const racialHaste = charRace === 'troll' ? 1 + 0.10 * racialShare(15, 180) : charRace.endsWith('skyborne') ? 1.02 : 1; // Berserking, Wind Blessed
+      if (charRace === 'gnome' && ['mage', 'warlock', 'priest', 'warrior', 'rogue'].includes(charClass)) { // Eureka!: damage of abilities and channels, and costs
+        const share = 10 * racialShare(8, 120), any = { includes: () => true };
+        gearMods.push(['dmgPct', share, any], ['costPct', -share, any], ['dotPct', share, ['mind_flay', 'drain_life', 'drain_soul']]);
+      }
+      if (charRace === 'dwarf') passive.takenPct *= 1 - 0.10 * racialShare(8, 180); // Stoneform
+      const skyborne = charRace === 'high_order_skyborne' || charRace === 'windshaper_skyborne';
+      if ({ dwarf: 'beast', troll: 'beast' }[charRace] === reqBody.mob_type || (skyborne && reqBody.mob_type === 'elemental')) raiseSchools(127, 5); // Big Game Hunter, Beast Slaying, Elemental Insight
 
       passive.expertise += gearStats.Exp;
       gearStats.Def = (gearStats.Def || 0) + passive.skill;
@@ -21244,7 +21240,7 @@
         if (armoryRef && typeof armoryRef.mana === 'number' && armoryRef.mana > 0) {
           const baseIntForArmory = armoryRef.int || totalInt;
           const baseIntMana = baseIntForArmory <= 20 ? baseIntForArmory : 20 + (baseIntForArmory - 20) * 15;
-          baseClassMana = Math.round(armoryRef.mana - baseIntMana);
+          baseClassMana = Math.round(armoryRef.mana / (charRace === 'gnome' ? 1.05 : 1) - baseIntMana);
         }
         maxMana = Math.max(0, Math.round(baseClassMana + intManaBonus + gearStats.Mana));
         maxMana = Math.round(maxMana * passive.manaPct);
@@ -21405,6 +21401,7 @@
       for (const bonus of activeSetBonuses(gear, itemLookup)) for (const p of (bonus.procs || [])) {
         itemProcs.push({ ...p, slot: '', key: bonus.set + ':' + itemProcs.length, icon: 'spell_nature_lightning' });
       }
+      if (charRace === 'undead') itemProcs.push({ name: 'Touch of the Grave', icon: 'spell_shadow_fingerofdeath', on: 'd', pct: ['warrior', 'paladin', 'rogue'].includes(charClass) ? 20 : 30, icd: 15, school: 'Shadow', dmg: 0.04 * maxHP, fixed: true, slot: '', key: 'racial' });
       // Weapon enchants roll on every hit of their weapon, at the rates measured in logs (upstream evidence notes EV-0130, EV-0135, EV-0228)
       const WEAPON_ENCHANT_PROCS = [
         ['grand crusader', { name: 'Holy Strength (Crusader)', icon: 'spell_holy_blessingofstrength', stats: { Str: 120 }, dur: 20, ppm: 1 }],
@@ -21758,7 +21755,7 @@
       const poison = charClass === 'rogue' && level >= 20 && !reqBody.no_poison ? rankFor(TALENT_RANKS.instantPoison) : null; // assumes Instant Poison on every weapon, unless the request says no_poison
       const poisonChance = 0.20 + tv('improvedPoisons') / 100;
       const FINISHERS = [6774, 1943, 11305, 1079, 22829];
-      const maxEnergy = 100 + passive.energy;
+      const maxEnergy = (100 + passive.energy) * (charRace === 'gnome' ? 1.05 : 1), maxRage = charRace === 'gnome' ? 105 : 100; // Expansive Mind
       const flurryHaste = 1 + tv('flurry') / 100;
       const mhAverage = (wpnMin + wpnMax) / 2;
       const consGround = 1 + tv('consecratedGround') / 100;
@@ -21950,7 +21947,7 @@
           iterDamage += dmg;
           recordAction(wind.name, 'Physical', 'spell_nature_windfury', dmg, false, true, crit, false);
           rollShamanMeleeProcs(crit);
-          if (charClass === 'warrior' || isBearTank) rage = Math.min(100, rage + swingRage(wpnSpeed, is2H || isBearTank) * (crit ? 2 : 1));
+          if (charClass === 'warrior' || isBearTank) rage = Math.min(maxRage, rage + swingRage(wpnSpeed, is2H || isBearTank) * (crit ? 2 : 1));
           onMeleeHit(crit, true);
           rollItemProcs(inFeralForm ? 'f' : 'm', wpnSpeed, 'mainhand');
         };
@@ -21971,7 +21968,7 @@
             * (glanced ? glanceMin + Math.random() * (glanceMax - glanceMin) : crit ? 2.0 : 1.0);
           iterDamage += dmg;
           recordAction(name, 'Physical', icon, dmg, false, true, crit, false);
-          if (charClass === 'warrior' || isBearTank) rage = Math.min(100, rage + swingRage(wpnSpeed, is2H || isBearTank) * (crit ? 2 : 1));
+          if (charClass === 'warrior' || isBearTank) rage = Math.min(maxRage, rage + swingRage(wpnSpeed, is2H || isBearTank) * (crit ? 2 : 1));
           onMeleeHit(crit, true, false, key);
           rollItemProcs('m', wpnSpeed, 'mainhand', key);
           rollWindfuryTotem(meleeAP(), critChance + itemMeleeCrit());
@@ -22048,6 +22045,7 @@
           recordAction(p.name, p.school, p.icon, 0, true, false, false, false);
         };
         const itemHit = (p) => {
+          if (p.fixed) { iterDamage += p.dmg; recordAction(p.name, p.school, p.icon, p.dmg, false, true, false, false); return; } // nothing raises it
           const physical = p.school === 'Physical';
           const crit = Math.random() < (physical ? critChance + itemMeleeCrit() : spellCritChance + itemSpellCrit());
           const dmg = (p.dmg * (1 + (Math.random() - 0.5) * p.vary) + (p.sp ? p.sp * ((SCHOOL_SP[p.school] || 0) + itemStat('SP') + itemStat(p.school + 'SP')) : 0)) * itemDamageMult(p.school)
@@ -22077,7 +22075,8 @@
           return Math.min(1, sum / (t - from));
         };
         let health = maxHP;
-        let evocationUntil = -1, innervateUntil = -1;
+        let evocationUntil = -1, innervateUntil = -1, leylineUntil = -1;
+        const leylineReady = () => charRace === 'high_order_skyborne' && t >= (cdUntil.leyline || 0);
         const innervatesReady = Array(innervateGiven).fill(0), infusionsReady = Array(infusionsGiven).fill(0);
         let clearcasting = false;
         let gemsLeft = manaGems.slice();
@@ -22213,7 +22212,7 @@
           activeDots[key] = { until: t + dur + 0.001, nextTick: t + interval, interval, tickDmg, name, school, icon, canCrit: false, plain: true };
         };
         const outstanding = (d) => (d && d.nextTick > 0 && d.until >= t ? d.tickDmg * (Math.floor((d.until - d.nextTick) / d.interval) + 1) : 0);
-        const addRage = (x) => { rage = Math.min(100, rage + x); };
+        const addRage = (x) => { rage = Math.min(maxRage, rage + x); };
         const addCombo = (n) => { comboPoints = Math.min(5, comboPoints + n); };
 
         // Omen of Clarity: 2 procs a minute, rolled by every landed hit at the paw's speed or the spell's cast time (1.5 sec for an instant),
@@ -22345,7 +22344,7 @@
         const manaToCome = (left) => {
           let sum = 0;
           if (hasEvocation && left > MANA_RECOVERY.evocation.dur + 3 && t >= (cdUntil.evocation || 0)) {
-            sum += MANA_RECOVERY.evocation.dur / 2 * 2 * (0.25 * Math.min(totalSpi, 50) + 0.125 * Math.max(0, totalSpi - 50)) * (1 + MANA_RECOVERY.evocation.regen);
+            sum += MANA_RECOVERY.evocation.dur / 2 * 2 * (0.25 * Math.min(totalSpi, 50) + 0.125 * Math.max(0, totalSpi - 50)) * (1 + MANA_RECOVERY.evocation.regen) * (leylineReady() ? 1.5 : 1);
           }
           if (t < 20 || !cdUntil.conjured) sum += gemsLeft.slice(0, 1 + Math.floor(left / 120)).reduce((n, g) => n + mid(g), 0);
           if (manaPotion && !cdUntil.mana_pot && left > 5) sum += mid(manaPotion);
@@ -22447,6 +22446,7 @@
                 : rested + (1 - rested) * Math.min(1.0, castingRegen + (charClass === 'shaman' && t <= impSsRegenUntil ? 0.50 : 0));
               let spiGain = fullSpiTick * (up('darkInspiration') && !reqPartyBuffs.dark_inspiration_ext ? 1 + tv('darkInspiration') / 100 : 1) * spiShare * (evocating ? 1 + MANA_RECOVERY.evocation.regen : 1);
               if (innervated) { spiGain *= 1 + MANA_RECOVERY.innervate.regen; mp5Gain *= 1 + MANA_RECOVERY.innervate.regen; }
+              if (t <= leylineUntil + 0.001) { spiGain *= 1.5; mp5Gain *= 1.5; }
               let manaSpringTick = (charClass === 'shaman' && t <= waterTotemUntil && activeWaterTotem === 'mana_spring_totem') ? activeWaterMp2 : (reqPartyBuffs.mana_spring_ext ? Math.round(4 + level * 0.12) : 0);
               curMana = Math.min(maxMana, curMana + mp5Gain + spiGain + manaSpringTick + (sacrificed === 'voidwalker' ? maxMana * 0.01 : 0)); // Fel Energy: 2% every 4 sec
               if (tideGiven && t >= (cdUntil.tideGiven || tideGivenAt) && curMana <= maxMana - tideGiven.restored) {
@@ -22508,7 +22508,7 @@
               }
             }
             if (charClass === 'warrior' || isBearTank) {
-              if (rankOf('angerManagement') > 0) rage = Math.min(100, rage + 2 / 3);
+              if (rankOf('angerManagement') > 0) rage = Math.min(maxRage, rage + 2 / 3);
               if (charClass === 'warrior' && level >= 10 && rage < 70 && t >= (cdUntil.bloodrage || 0)) { // Bloodrage: 10 rage at once and 10 over 10 sec
                 cdUntil.bloodrage = t + 60.0;
                 buffUntil.bloodrage = t + 10.0;
@@ -22521,11 +22521,11 @@
                 rage += tv('improvedBerserkerRage') / 10;
                 recordAction('Berserker Rage', 'Physical', 'spell_nature_ancestralguardian', 0, true, false, false, false);
               }
-              if (up('bloodrage')) rage = Math.min(100, rage + bloodrageTick);
+              if (up('bloodrage')) rage = Math.min(maxRage, rage + bloodrageTick);
               // Periodic incoming/dodge rage & procs
               if (isAttacked) {
                 perAttack(() => rollItemProcs('t', 2.0, ''));
-                for (const e of attackers) if (isThere(e, t)) rage = Math.min(100, rage + rageFrom(e));
+                for (const e of attackers) if (isThere(e, t)) rage = Math.min(maxRage, rage + rageFrom(e));
                 // Shield Block is off the global cooldown. It waits for 20 rage so that it does not starve the rotation
                 if (charClass === 'warrior' && isTankStance && hasShield && level >= 16 && rage >= 20 && t >= (cdUntil.shieldBlock || 0)) {
                   rage -= 10;
@@ -22777,7 +22777,7 @@
                 if (!isRanged) copyHit(mitigatedDmg / (1 - curArmorDR));
                 rollShamanMeleeProcs(isCrit);
                 if (charClass === 'warrior' || isBearTank) {
-                  rage = Math.min(100, rage + swingRage(wpnSpeed, is2H || isBearTank) * (isCrit ? 2 : 1));
+                  rage = Math.min(maxRage, rage + swingRage(wpnSpeed, is2H || isBearTank) * (isCrit ? 2 : 1));
                 }
               }
 
@@ -22901,7 +22901,7 @@
               recordAction(ohName, 'Physical', ohIcon, ohDmg, true, true, ohCrit, false);
               copyHit(ohDmg / (1 - curArmorDR));
               if (charClass === 'warrior') {
-                rage = Math.min(100, rage + swingRage(ohItem.speed, false) * ohRageMult * (ohCrit ? 2 : 1));
+                rage = Math.min(maxRage, rage + swingRage(ohItem.speed, false) * ohRageMult * (ohCrit ? 2 : 1));
               }
               onMeleeHit(ohCrit, true, true);
               rollItemProcs('m', ohItem.speed, 'offhand');
@@ -22955,10 +22955,17 @@
               const left = duration - t;
               const nearlyEmpty = curMana < Math.max(maxMana * 0.10, dearestSpell);
               if (hasEvocation && t >= movingUntil && nearlyEmpty && left > MANA_RECOVERY.evocation.dur + 3 && t >= (cdUntil.evocation || 0)) {
+                if (leylineReady()) { // Read Leyline first: half as much mana again from Evocation
+                  leylineUntil = t + 0.5 + 15;
+                  cdUntil.leyline = t + 120;
+                  nextGcdTime = t + 1.5;
+                  recordAction('Read Leyline', 'Arcane', 'spell_arcane_arcane01', 0, true, false, false, false);
+                } else {
                 evocationUntil = t + MANA_RECOVERY.evocation.dur;
                 cdUntil.evocation = t + MANA_RECOVERY.evocation.cd;
                 nextGcdTime = castingUntil = evocationUntil;
                 recordAction('Evocation', 'Arcane', 'spell_nature_purge', 0, true, false, false, false);
+                }
                 actionCast = true;
               } else if (shift && energy <= maxEnergy - shift.energy - 7 && curMana >= shift.cost && t >= (cdUntil.shiftingPower || 0)) {
                 curMana -= shift.cost;
@@ -23418,7 +23425,7 @@
                   gcdAdvance += from / 80;
                 } else {
                   walkTo(MELEE_RANGE - (sid === 16979 ? 1 : 0.5), t, 3 * runSpeed);
-                  rage = Math.min(100, rage + (rData.rageGain ? rData.rageGain + tv('improvedCharge') / 10 : 0));
+                  rage = Math.min(maxRage, rage + (rData.rageGain ? rData.rageGain + tv('improvedCharge') / 10 : 0));
                 }
                 dashUntil = leg.end;
               } else if (handStrike) {
@@ -23574,7 +23581,7 @@
 
               // WARRIOR SPELLS
               else if (sid === 12294 || sid === 1680 || sid === 7384 || sid === 1310222) { // Mortal Strike / Whirlwind / Overpower / Spearing Strike
-                if (sid === 1310222) rage = Math.min(100, rage + 15);
+                if (sid === 1310222) rage = Math.min(maxRage, rage + 15);
                 dealPhysical(rollStrike(rData, curAP) * armorMult * (sid === 1680 ? 1 + tv('improvedWhirlwind', 1) / 100 : 1));
                 if (sid === 7384) overpowerAvailableUntil = -1;
                 if (sid === 1680 && hasOffhandWeapon && Math.random() >= missChance + dodgeChance) { // the off hand strikes too
@@ -23856,7 +23863,7 @@
                 cdUntil[sid] = t + 28.0;
                 castNoDamage();
               } else if (sid === 5229) { // Bear Tank: Enrage (+20 Rage)
-                rage = Math.min(100, rage + 20);
+                rage = Math.min(maxRage, rage + 20);
                 recordAction(sInfo.name, 'Physical', sInfo.icon, 0, true, false, false, false);
               } else if (sid === 9830 || sid === 9881) { // Shred / Claw
                 buildCombo(dealPhysical(rollStrike(rData, curAP) * armorMult * rendTear));
@@ -24893,6 +24900,246 @@
       closeCompareModal();
       renderGearSlots();
       onSettingChanged();
+    }
+
+    // --- SHARE: a link that holds the whole setup, and the formats of other sites ---
+    const WOWHEAD_PLANNER = 'https://www.wowhead.com/forever/gear-planner', WOWHEAD_ENV = 16;
+    const WOWHEAD_SLOTS = { head: 1, neck: 2, shoulders: 3, chest: 5, waist: 6, legs: 7, feet: 8, wrist: 9, hands: 10, ring1: 11, ring2: 12, trinket1: 13, trinket2: 14, back: 15, mainhand: 16, offhand: 17, relic: 18 };
+    const PLANNER_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+    const OWN_SETUP_KEY = 'wowsim_before_link_v1', SETUP_KEYS = () => [STORAGE_KEY, 'twinksim_active_buffs', 'ws_class_options_v1', 'twinksim_active_faction', 'twinksim_active_race', ARMORY_STORAGE_KEY];
+    // Everything on the Settings tab that has no storage of its own
+    const setupFields = () => [...document.querySelectorAll('#view-buffs input, #view-buffs select')].filter(e => /^(ws-(enc|other|tank|heal)-|swap-)/.test(e.id) && !/name|preset$/.test(e.id) && e.type !== 'file');
+    async function setupLink() {
+      saveUserSettings();
+      const setup = {
+        v: 1, config: JSON.parse(localStorage.getItem(STORAGE_KEY)), buffs: activeBuffs, options: { options: classOptions, times: cooldownTimes },
+        fields: Object.fromEntries([...setupFields(), document.getElementById('ws-enc-preset')].filter(Boolean).map(e => [e.id, e.type === 'checkbox' ? e.checked : e.value])),
+        enemies: wsEnemies, party: wsActivePartyBuffs, debuffs: wsActiveDebuffs, misc: wsActiveMiscCons, apl: wsAplState
+      };
+      // Only the versions of random-stat items that are worn
+      setup.config.suffixes = Object.fromEntries(Object.entries(itemSuffixes).filter(([id]) => Object.values(currentGear).includes(Number(id))));
+      const packed = new Uint8Array(await new Response(new Blob([JSON.stringify(setup)]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
+      let text = ''; for (const b of packed) text += String.fromCharCode(b);
+      return `${location.origin === 'null' ? location.href.split('#')[0] : location.origin + location.pathname}#setup=${btoa(text).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}`;
+    }
+    // A link can come from anybody. Its text is shown on the page, so nothing that could be read as HTML or code stays in it
+    const plainText = (x) => typeof x === 'string' ? (/^[<>=!]=?$/.test(x) ? x : x.replace(/[<>"`&\\]/g, '').replace(/'(?!s\b)/g, ''))
+      : Array.isArray(x) ? x.map(plainText) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [plainText(k), plainText(v)])) : x;
+    async function readSetupLink(hash) {
+      const bytes = Uint8Array.from(atob(hash.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+      const setup = plainText(JSON.parse(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()));
+      if (setup.v !== 1 || !setup.config || !WOW_CLASSES[setup.config.characterClass]) throw new Error('not a setup');
+      return setup;
+    }
+    let _linkedSetup = null;
+    // At the start, before the saved setup is read. Your own setup is put aside, so that the link does not cost you anything
+    async function openSetupLink() {
+      const hash = (location.hash.match(/^#setup=([\w-]+)/) || [])[1];
+      if (!hash) return;
+      history.replaceState(null, '', location.pathname + location.search);
+      try {
+        const setup = await readSetupLink(hash);
+        if (!localStorage.getItem(OWN_SETUP_KEY)) localStorage.setItem(OWN_SETUP_KEY, JSON.stringify(Object.fromEntries(SETUP_KEYS().map(k => [k, localStorage.getItem(k)]))));
+        for (const k of SETUP_KEYS()) localStorage.removeItem(k);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(setup.config));
+        activeBuffs = setup.buffs || {};
+        localStorage.setItem('twinksim_active_buffs', JSON.stringify(activeBuffs));
+        ({ options: classOptions = {}, times: cooldownTimes = {} } = setup.options || {});
+        saveClassOptions();
+        _linkedSetup = setup;
+      } catch (e) {
+        console.warn('The setup link could not be read:', e);
+        setTimeout(() => showToastNotice('This setup link is damaged or cut off, so your own setup is shown.'), 500);
+      }
+    }
+    // At the end of the start, once the page is drawn
+    function applyLinkedSettings() {
+      const setup = _linkedSetup; _linkedSetup = null;
+      if (!setup) return;
+      const put = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined && /^(INPUT|SELECT)$/.test(el.tagName)) { if (el.type === 'checkbox') el.checked = v === true; else el.value = v; } };
+      const number = (v, or) => v === 'auto' ? v : Number.isFinite(Number(v)) ? Number(v) : or;
+      for (const [id, v] of Object.entries(setup.fields || {})) if (/^(ws-(enc|other|tank|heal)-|swap-)/.test(id)) put(id, v);
+      wsEnemies = (setup.enemies || []).slice(0, 12).map(e => Object.fromEntries(Object.entries(WS_ENEMY).map(([k, v]) => [k, number(e[k], v)])));
+      wsActivePartyBuffs = setup.party || {}; wsActiveDebuffs = setup.debuffs || {}; wsActiveMiscCons = setup.misc || {};
+      wsRenderEnemies(); wsRenderExtendedSettingsGrids(); renderWeaponSwap(); renderClassOptions(); renderBuffsView();
+      for (const id of ['swap-mainhand', 'swap-offhand']) put(id, (setup.fields || {})[id]);
+      if (setup.config.rotationPreset) activeRotationPresetKey = setup.config.rotationPreset;
+      if (Array.isArray(setup.config.customRotation) && setup.config.customRotation.length) currentRotation = setup.config.customRotation;
+      if (setup.apl && Array.isArray(setup.apl.priorityList) && Array.isArray(setup.apl.groups)) { wsAplState = setup.apl; wsRenderAplEditor(); }
+      if (setup.config.totems) Object.assign(currentTotems, setup.config.totems);
+      renderRotationUI(); updateSimCfgSummaryLabel(); wsSyncSettingsControls();
+      showToastNotice('This is the setup from the link. Yours is kept: Share, then "Back to my own setup".');
+    }
+    function backToOwnSetup() {
+      const own = JSON.parse(localStorage.getItem(OWN_SETUP_KEY) || 'null');
+      if (!own) return;
+      isInitializing = true; // nothing may save the linked setup over it any more
+      for (const k of SETUP_KEYS()) if (typeof own[k] === 'string') localStorage.setItem(k, own[k]); else localStorage.removeItem(k);
+      localStorage.removeItem(OWN_SETUP_KEY);
+      location.reload();
+    }
+
+    // Wowhead's gear planner: after the version, six bits per character. A number's leading bits say how many characters follow
+    function writePlanner({ level, talents, items }) {
+      const out = [5], num = (value) => {
+        for (let length = 1, lead = 0; length <= 5; length++) {
+          if (value < 2 ** (5 * length)) { for (let k = length - 1; k >= 0; k--) out.push((Math.floor(value / 64 ** k) & 63) | (k === length - 1 ? lead : 0)); return; }
+          value -= 2 ** (5 * length); lead = (64 | lead) >> 1;
+        }
+        throw new Error(`${value} is too large for a gear planner link`);
+      };
+      num(WOWHEAD_ENV); num(0); num(level);
+      const trees = talents.split('-');
+      for (let t = 0; t < 3; t++) {
+        const digits = trees[t] || ''; num(digits.length);
+        for (let at = 0; at < digits.length; at += 7) num([...digits.slice(at, at + 7)].reduce((n, d) => n * 8 + Number(d), 0));
+      }
+      num(0); num(0); num(items.length);
+      for (const i of items.slice().sort((a, b) => a.slot - b.slot)) {
+        num((i.suffix ? 128 : 0) | (i.enchant ? 1 : 0)); num(i.slot); num(i.id);
+        if (i.suffix) num(Math.abs(i.suffix) * 2 + (i.suffix < 0 ? 1 : 0));
+        if (i.enchant) num(i.enchant);
+      }
+      const hash = out.map(c => PLANNER_ALPHABET[c]).join('');
+      return hash.endsWith('_') ? hash + 'A' : hash; // a link would lose the last character
+    }
+    function readPlanner(hash) {
+      if (hash[0] !== 'F') throw new Error('This gear planner link has another format. Open it on Wowhead and copy the link again.');
+      const chars = [...hash.slice(1)].map(c => PLANNER_ALPHABET.indexOf(c)), num = () => {
+        if (!chars.length) return 0;
+        let more = 0; for (let lead = chars[0]; lead & 32; lead <<= 1) more++;
+        let value = chars.shift() & (63 >> (more + 1)), offset = 0;
+        for (let n = 1; n <= more; n++) { offset += 2 ** (5 * n); value = value * 64 + (chars.shift() || 0); }
+        return value + offset;
+      };
+      const env = num(); num();
+      const level = num(), trees = [], items = [];
+      for (let t = 0; t < 3; t++) {
+        let digits = '';
+        for (let count = Math.min(60, num()); count > 0;) { let group = ''; for (let packed = num(); count > 0 && group.length < 7; count--, packed = Math.floor(packed / 8)) group = (packed & 7) + group; digits += group; }
+        trees.push(digits);
+      }
+      for (let skip = 0; skip < 2; skip++) chars.splice(0, num());
+      for (let count = num(); count > 0 && chars.length; count--) {
+        const flags = num(), item = { slot: num(), id: num() };
+        if (flags & 128) { const n = num(); item.suffix = n & 1 ? -(n >> 1) : n >> 1; }
+        if (flags & 64) num();
+        if (flags & 32) num();
+        for (let gems = (flags >> 2) & 7; gems > 0; gems--) num();
+        for (let e = flags & 3; e > 0; e--) { const id = num(); item.enchant = item.enchant || id; }
+        items.push(item);
+      }
+      return { level, talents: env === WOWHEAD_ENV ? trees.join('-').replace(/-+$/, '') : '', items };
+    }
+    const linkName = (name) => name.toLowerCase().replace(/ /g, '-'), sameName = (x) => String(x || '').toLowerCase().replace(/[^a-z]/g, '');
+    function plannerLink() {
+      const items = Object.keys(WOWHEAD_SLOTS).filter(s => currentGear[s]).map(s => {
+        const item = catalogItem(s, currentGear[s]), enchant = currentEnchants[s] && enchantsCatalog.find(e => e.effectId === Number(currentEnchants[s]));
+        return { slot: WOWHEAD_SLOTS[s], id: currentGear[s], enchant: enchant ? enchant.spell : 0, suffix: item && item.rand ? itemSuffixes[item.id] || (getRandomSuffixes(item).find(x => x.name === calculateItemScore(item, getCurrentPlayerLevel(), { slotContext: s }).suffixName) || {}).id || 0 : 0 };
+      });
+      return `${WOWHEAD_PLANNER}/${linkName(WOW_CLASSES[activeCharacterClass].name)}/${linkName(WOW_RACES[activeCharacterRace].name)}/${writePlanner({ level: getCurrentPlayerLevel(), talents: getSerializedTalents(), items })}`;
+    }
+    // Stat weights under the names the other tools use. The site's are per point, and per 1% for hit, crit, haste, dodge, parry and block, which is what both tools want
+    const WEIGHT_NAMES = {
+      Str: ['Strength', 'strength'], Agi: ['Agility', 'agility'], Sta: ['Stamina', 'stamina'], Int: ['Intellect', 'intellect'], Spi: ['Spirit', 'spirit'], MP5: ['Mp5', 'mp5'], AP: ['Ap', 'attackPower'], RAP: ['Rap', 'attackPower'],
+      Healing: ['Healing', 'healing'], SP: ['SpellDamage', 'spellDamage'], ArcaneSP: ['ArcaneSpellDamage', 'arcaneDamage'], FireSP: ['FireSpellDamage', 'fireDamage'], FrostSP: ['FrostSpellDamage', 'frostDamage'], HolySP: ['HolySpellDamage', 'holyDamage'],
+      NatureSP: ['NatureSpellDamage', 'natureDamage'], ShadowSP: ['ShadowSpellDamage', 'shadowDamage'], Hit: ['HitRating', 'hit'], Crit: ['CritRating', 'crit'], Haste: ['HasteRating', 'haste'], SpellPen: ['SpellPenetration', 'spellPen'], Exp: ['ExpertiseRating', 'expertise'],
+      Armor: ['Armor', 'armor'], Dodge: ['DodgeRating', 'dodge'], Parry: ['ParryRating', 'parry'], Def: ['DefenseRating', 'defense'], Block: ['BlockRating', 'block'], BlockValue: ['BlockValue', 'blockValueBonus'], FeralAP: ['FeralAp', ''],
+      dps: ['MeleeDps', 'dps'], rangedDps: ['RangedDps', 'rangedDps']
+    };
+    function weightsFor(tool) {
+      const w = getEffectiveStatWeights(getCurrentPlayerLevel()), out = {};
+      for (const [key, names] of Object.entries(WEIGHT_NAMES)) if (names[tool] && Number(w[key])) out[names[tool]] = (out[names[tool]] || 0) + Number(w[key]);
+      if (tool === 0 && out.Rap) out.Ap = (out.Ap || 0) + out.Rap; // Pawn reads "+10 Attack Power" as Ap alone, and it raises both
+      return Object.entries(out);
+    }
+    const weightsName = () => `${WOW_CLASSES[activeCharacterClass].name} ${currentCharacterSpec.replace(/_/g, ' ')} ${getCurrentPlayerLevel()}`;
+    const SHARE_EXPORTS = {
+      setup: ['Link to this whole setup', 'Character, gear, talents, rotation, buffs, enemies and settings', setupLink],
+      wowhead: ['Wowhead gear planner', 'Gear, enchants and talents', plannerLink, true],
+      sixty: ['SixtyUpgrades stat weights', 'Opens SixtyUpgrades with the weights of this spec and level', () => `https://sixtyupgrades.com/forever/ep/import?name=${encodeURIComponent(weightsName() + ' (WoW Sim)')}${weightsFor(1).map(([k, v]) => `&${k}=${v.toFixed(3)}`).join('')}`, true],
+      pawn: ['Pawn stat weights', 'In the game: /pawn, Scale, Import, then paste', () => `( Pawn: v1: "${weightsName()} (WoW Sim)": Class=${WOW_CLASSES[activeCharacterClass].name},${weightsFor(0).map(([k, v]) => `${k}=${v.toFixed(3)}`).join(',')} )`]
+    };
+    function openShareModal() {
+      document.getElementById('share-exports').innerHTML = Object.entries(SHARE_EXPORTS).map(([k, [name, about, , opens]]) => `<div class="share-row"><span><strong>${name}</strong><small>${about}</small></span>${opens ? `<button type="button" class="chip" onclick="shareExport('${k}', true)" aria-label="Open ${name}">Open</button>` : '<span></span>'}<button type="button" class="chip" onclick="shareExport('${k}')" aria-label="Copy ${name}">Copy</button></div>`).join('');
+      document.getElementById('share-back').style.display = localStorage.getItem(OWN_SETUP_KEY) ? '' : 'none';
+      document.getElementById('share-status').innerText = '';
+      document.getElementById('share-modal').classList.add('open');
+    }
+    const closeShareModal = () => document.getElementById('share-modal').classList.remove('open');
+    async function shareExport(kind, open) {
+      const status = document.getElementById('share-status'), text = await SHARE_EXPORTS[kind][2]();
+      if (open) { window.open(text, '_blank', 'noopener'); return; }
+      try { await navigator.clipboard.writeText(text); status.innerText = `Copied (${text.length} characters).`; }
+      catch (e) { const box = document.getElementById('share-paste'); box.value = text; box.focus(); box.select(); status.innerText = 'Your browser does not allow copying from here. The text is selected in the box above: copy it from there.'; }
+    }
+    async function importShared() {
+      const text = document.getElementById('share-paste').value.trim(), status = document.getElementById('share-status');
+      try {
+        const setup = (text.match(/#setup=([\w-]+)/) || [])[1], planner = text.match(/wowhead\.com\/(?:[a-z-]+\/)?gear-planner\/([a-z-]+)\/([a-z-]+)\/([\w-]+)/);
+        if (setup) {
+          await readSetupLink(setup).catch(() => { throw new Error('This setup link is damaged or cut off.'); });
+          location.hash = `setup=${setup}`; location.reload(); return;
+        }
+        let notes;
+        if (planner) {
+          const p = readPlanner(planner[3]), slots = Object.fromEntries(Object.entries(WOWHEAD_SLOTS).map(([k, v]) => [v, k]));
+          notes = applyForeignSetup({ cls: planner[1], race: planner[2], level: p.level, talents: p.talents, items: p.items.filter(i => slots[i.slot]).map(i => ({ ...i, slot: slots[i.slot], enchant: i.enchant && (enchantsCatalog.find(e => e.spell === i.enchant) || { missing: i.enchant }) })) });
+        } else {
+          let data; try { data = JSON.parse(text); } catch (e) { throw new Error('This is none of the four formats.'); }
+          if (data.character && Array.isArray(data.items)) {
+            const used = {};
+            notes = applyForeignSetup({ cls: data.character.gameClass, race: data.character.race, level: Number(data.character.level) || 60, talents: '', items: data.items.map(i => {
+              const at = Object.keys(WOWHEAD_SLOTS).find(s => !used[s] && catalogItem(s, i.id) && !(s === 'mainhand' && /OFF/i.test(i.slot))) || '';
+              used[at] = true;
+              return { slot: at, id: i.id, name: i.name, enchant: i.enchant && i.enchant.id && (enchantsCatalog.find(e => e.effectId === i.enchant.id) || { missing: i.enchant.id }), suffix: 0 };
+            }) });
+            if ((data.talents || []).length) notes.push('SixtyUpgrades does not say how many points each talent has, so the talents were chosen automatically');
+          } else {
+            document.getElementById('armory-json-input').value = text;
+            closeShareModal(); await applyArmoryJsonImport(); return;
+          }
+        }
+        closeShareModal();
+        await runOneStopSimulate();
+        showToastNotice(['Imported', ...notes].join('. ') + '.');
+      } catch (e) { status.innerText = e.message; }
+    }
+    // Gear from another site: { cls, race, level, talents: '05-3', items: [{ slot, id, enchant, suffix }] }. Returns what did not fit
+    function applyForeignSetup({ cls, race, level, talents, items }) {
+      const classKey = Object.keys(WOW_CLASSES).find(k => sameName(k) === sameName(cls)), raceKey = raceKeyOf(race), notes = [];
+      if (!classKey) throw new Error(`Unknown class: ${sameName(cls)}`);
+      level = Math.max(1, Math.min(60, Math.round(level) || 60));
+      isInitializing = true;
+      try {
+        if (raceKey) onFactionChanged(WOW_RACES[raceKey].faction || getActiveCharacterFaction()); else notes.push('the race is not known here');
+        document.getElementById('cfg-active-class').value = classKey; onClassSelected(classKey);
+        if (raceKey) { activeCharacterRace = raceKey; document.getElementById('cfg-active-race').value = raceKey; }
+        document.getElementById('cfg-level').value = level; maxTalentPoints = talentPointsAtLevel(level);
+        document.querySelectorAll('.cur-lvl-label').forEach(el => { el.innerText = level; });
+        const points = talentTrees.map((tree, t) => tree.talents.map((x, i) => Math.min(x.maxPoints || 5, Number((talents.split('-')[t] || '')[i]) || 0))), sums = points.map(tree => tree.reduce((a, b) => a + b, 0));
+        if (sums.some(Boolean)) {
+          const tree = sameName(talentTrees[sums.indexOf(Math.max(...sums))].name).slice(0, 4), spec = WOW_CLASSES[classKey].specs.find(x => sameName(x.name).startsWith(tree) || sameName(x.id).startsWith(tree));
+          if (spec) selectCharacterSpec(spec.id, false);
+          talentPoints = points; setLegacyTalentedFrom(sums.reduce((a, b) => a + b, 0), level);
+        }
+        syncSpellRanksForLevel(level);
+        const gear = Object.fromEntries(Object.keys(currentGear).map(k => [k, 0])), enchants = Object.fromEntries(Object.keys(currentEnchants).map(k => [k, 0])), unknown = [], noEnchant = [];
+        for (const i of items) {
+          const item = i.slot && catalogItem(i.slot, Number(i.id));
+          if (!item) { unknown.push(Number(i.id)); continue; }
+          gear[i.slot] = item.id;
+          if (i.enchant && i.enchant.missing) noEnchant.push(Number(i.enchant.missing)); else if (i.enchant) enchants[i.slot] = i.enchant.effectId;
+          if (item.rand) { if (i.suffix && getRandomSuffixes(item).some(x => x.id === i.suffix)) itemSuffixes[item.id] = i.suffix; else { delete itemSuffixes[item.id]; notes.push(`choose the version of ${item.name} yourself`); } }
+        }
+        currentGear = gear; currentEnchants = enchants;
+        if (unknown.length) notes.push(`not in the item list: ${unknown.join(', ')}`);
+        if (noEnchant.length) notes.push(`unknown enchants: ${noEnchant.join(', ')}`);
+        if (!sums.some(Boolean)) autoOptimizeTalentsForLevel(true);
+      } finally { isInitializing = false; }
+      updateRotationForClass(activeCharacterClass);
+      updateTalentHeader(); renderTalentTrees(); renderGearSlots(); saveUserSettings();
+      return notes;
     }
 
     // --- BATCH: many whole gear sets simulated and ranked. First a few fights each, then more for those that can still win ---
@@ -30180,6 +30427,26 @@
   </script>
 
   <!-- COMPARE GEAR AND STAT SWEEPS -->
+  <div class="modal-overlay" id="share-modal" onclick="if (event.target === this) closeShareModal()">
+    <div class="modal-box" style="max-width: 640px;" role="dialog" aria-label="Share, import and export">
+      <div class="modal-header">
+        <h3 style="color: var(--gold-bright);">🔗 Share, import and export</h3>
+        <button class="modal-close" onclick="closeShareModal()" aria-label="Close">✕</button>
+      </div>
+      <div style="padding: 14px 18px; overflow-y: auto;">
+        <h4 class="share-title">Export</h4>
+        <div id="share-exports"></div>
+        <h4 class="share-title">Import</h4>
+        <label class="cmp-help" for="share-paste">A setup link of this site, a Wowhead gear planner link, a SixtyUpgrades export (JSON) or the text of the addon's <strong>/simsync</strong></label>
+        <textarea id="share-paste" rows="4" spellcheck="false" placeholder="Paste it here"></textarea>
+        <div class="cmp-row">
+          <button type="button" class="btn-sim cmp-go" onclick="importShared()">Import</button>
+          <button type="button" class="chip" id="share-back" onclick="backToOwnSetup()">Back to my own setup</button>
+        </div>
+        <div id="share-status" class="cmp-help" role="status"></div>
+      </div>
+    </div>
+  </div>
   <div class="modal-overlay" id="compare-modal" onclick="if (event.target === this) closeCompareModal()">
     <div class="modal-box" style="max-width: 860px;" role="dialog" aria-label="Compare gear and stats">
       <div class="modal-header">
@@ -30290,6 +30557,10 @@
     .cmp-gain.down { color: #f87171; }
     .cmp-gain.even { color: #cbd5e1; }
     .cmp-best { margin: 12px 0; padding: 10px 12px; border: 1px solid rgba(74, 222, 128, 0.45); border-radius: 8px; background: rgba(20, 83, 45, 0.25); font-size: 0.84rem; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+    .share-title { margin: 6px 0 4px; font-size: 0.9rem; }
+    .share-row { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(148, 163, 184, 0.16); font-size: 0.8rem; }
+    .share-row small { display: block; color: #a8b5c8; }
+    #share-paste { width: 100%; box-sizing: border-box; margin: 6px 0; padding: 8px; background: #0b0e14; color: #f8fafc; border: 1px solid #475569; border-radius: 6px; font: 0.76rem monospace; }
     .batch-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
     .batch-chips .chip { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .batch-boss { margin: 14px 0 2px; font-size: 0.86rem; font-weight: 700; display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: space-between; }
@@ -31957,7 +32228,7 @@
       const charName = data.name || cSub.name || (urlVal.split('/character/')[1] || 'Imported Hero').split(/[?#]/)[0];
       const cls = (data.class || cSub.class || activeCharacterClass || 'shaman').toLowerCase();
       let faction = data.faction || cSub.faction || activeCharacterFaction || 'Horde';
-      const race = (data.race || cSub.race || activeCharacterRace || 'tauren').toLowerCase().replace(/\s+/g, '_');
+      const race = raceKeyOf(data.race || cSub.race, /alliance/i.test(faction) ? 'Alliance' : 'Horde') || activeCharacterRace || 'tauren';
       const lvl = Math.max(1, Math.min(60, parseInt(data.level || cSub.level) || getCurrentPlayerLevel()));
       const profs = (Array.isArray(data.professions) ? data.professions : []).filter(p => p && p.id && !['cooking', 'fishing', 'first aid'].includes(p.id)); // the two main ones
       const reps = (data.reputations && typeof data.reputations === 'object') ? data.reputations : {};
@@ -32711,6 +32982,7 @@
         <button type="button" id="armory-tab-btn-import" onclick="switchArmoryModalTab('import')" style="cursor: pointer; padding: 6px 12px; border-radius: 5px; font-size: 0.76rem; font-weight: 700; border: 1px solid #3b82f6; background: rgba(59,130,246,0.22); color: #fff;"><i class="fa-solid fa-user-check" style="margin-right:5px;"></i>Armory Import</button>
         <button type="button" id="armory-tab-btn-builds" onclick="switchArmoryModalTab('builds')" style="cursor: pointer; padding: 6px 12px; border-radius: 5px; font-size: 0.76rem; font-weight: 700; border: 1px solid #334155; background: #1e293b; color: #94a3b8;"><i class="fa-solid fa-layer-group" style="margin-right:5px;"></i>Multi-Build Locker</button>
         <button type="button" id="armory-tab-btn-limits" onclick="switchArmoryModalTab('limits')" style="cursor: pointer; padding: 6px 12px; border-radius: 5px; font-size: 0.76rem; font-weight: 700; border: 1px solid #334155; background: #1e293b; color: #94a3b8;"><i class="fa-solid fa-sliders" style="margin-right:5px;"></i>Skills, Reps &amp; PvP Rank</button>
+        <button type="button" onclick="closeArmoryImportModal(); openShareModal()" style="cursor: pointer; padding: 6px 12px; border-radius: 5px; font-size: 0.76rem; font-weight: 700; border: 1px solid #334155; background: #1e293b; color: #cbd5e1;">Links &amp; other sites</button>
         <button type="button" id="armory-tab-btn-inventory" onclick="switchArmoryModalTab('inventory')" style="display: none;">Bags &amp; Bank Inventory</button>
       </div>
 

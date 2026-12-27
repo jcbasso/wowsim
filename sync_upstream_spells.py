@@ -899,7 +899,8 @@ def enchants(root, db):
         row = dict(effectId=e['effectId'], name=e['name'], shortName=was.get('shortName', e['name'].split(' - ')[-1]),
                    icon=e.get('icon') or was.get('icon', ''), slots=slots, stats={**stats, **keep},
                    summary=', '.join(f'{v:+g} {k}' for k, v in stats.items()) or was.get('summary', '') or e['name'],
-                   quality=e.get('quality', 1), reqLvl=min(60, e.get('lvl') or (60 if e.get('quality', 1) >= 3 else 0)), enchantType=kind)
+                   quality=e.get('quality', 1), reqLvl=min(60, e.get('lvl') or (60 if e.get('quality', 1) >= 3 else 0)), enchantType=kind,
+                   spell=(e.get('applySpellIds') or [e.get('spellId', 0)])[0])  # how Wowhead's gear planner names it
         if not e.get('sources') and not e.get('lvl') and not e.get('itemId') and e['effectId'] >= 7000:
             row['noSource'] = True  # nobody teaches or drops it: still selectable, never picked automatically
         classes = [CLASSES[c] for c in e.get('classAllowlist', []) if c in CLASSES]

@@ -433,6 +433,28 @@ const features = [
     must(Math.abs(seen.within1.casts - 1) < 0.02, `the damage table adds up to ${seen.within1.casts} of the DPS`); must(/±0\.\d+%/.test(await text(p, '#sim-meta')), await text(p, '#sim-meta')); noErrors(p); await p.close();
     return Object.values(seen).map(x => `${x.n} fights`).join(', ');
   }],
+  ['share: a setup link carries everything, and Wowhead, SixtyUpgrades and Pawn formats work', async () => {
+    const p = await visit({}); await warrior60(p); await autoBuild(p);
+    await p.run(async () => { wsActiveDebuffs = { major_armor: true }; activeBuffs = { ...activeBuffs, mark_of_the_wild: true }; wsEnemies = [{ ...WS_ENEMY, count: 3, from: 5 }]; document.getElementById('ws-enc-execute').value = '35'; document.getElementById('cfg-duration').value = '77'; currentRotation = currentRotation.slice(1); saveClassOptions(); onSettingChanged(); });
+    await settle(p); const what = `JSON.stringify([buildSimRequest(), currentRotation])`, mine = await p.run(what), link = await p.run(`setupLink()`); must(link.length < 12000, `the link has ${link.length} characters`);
+    // Somebody else with a Mage opens it, sees the same, and gets the Mage back
+    const other = await visit({}); await choose(other, 'cfg-active-class', 'mage'); await settle(other); await other.run(`openShareModal()`); await other.run(`document.getElementById('share-paste').value = ${JSON.stringify(link)}; importShared()`).catch(() => {});
+    await other.until(`typeof latestSimData !== 'undefined' && latestSimData && activeCharacterClass === 'warrior' && !isInitializing`, 'the linked setup', 60000); await settle(other); const theirs = JSON.parse(await other.run(what)), own = JSON.parse(mine);
+    const same = (x) => JSON.stringify(x && typeof x === 'object' && !Array.isArray(x) ? Object.entries(x).filter(([, v]) => v).sort() : x);
+    const differs = Object.keys(own[0]).filter(k => same(own[0][k]) !== same(theirs[0][k])); must(!differs.length, `the link changes ${differs.map(k => `${k}: ${JSON.stringify(own[0][k])} to ${JSON.stringify(theirs[0][k])}`).join('; ').slice(0, 500)}`);
+    await other.run(`openShareModal(); backToOwnSetup()`).catch(() => {}); await other.until(`typeof latestSimData !== 'undefined' && latestSimData && activeCharacterClass === 'mage'`, 'the own setup', 60000);
+    // Text in a link is not run as code
+    must(await p.run(`JSON.stringify(plainText({ a: ["<img src=x onerror=alert(1)>", "Nature's Grace", ">=", "x');alert(1)//"] }))`) === `{"a":["img src=x onerror=alert(1)","Nature's Grace",">=","x);alert(1)//"]}`, 'HTML or code survives in a link');
+    // A gear planner link that Wowhead made (from wowsims' tests)
+    const made = 'https://www.wowhead.com/forever/gear-planner/shaman/windshaper-skyborne/FQBgcQ8Bfy54KvrgJI4kvgBDgLGvgakgdAQBB4vKa1UcBC1Nj8AosBAD4vKbBF48HZ8AqFSAG4vKgBH41Ym1UcBI4vKf8AqFSBJ4vKZ8AhvwBK4vKe8AollAL46P2AM1MjAN46QWAO0QHBP46P713cBQzJR8AhfcAS1Z_A'; await p.run(`openShareModal(); document.getElementById('share-paste').value = ${JSON.stringify(made)}; importShared()`); await settle(p);
+    const got = await p.run(`({ cls: activeCharacterClass, race: activeCharacterRace, level: getCurrentPlayerLevel(), talents: getSerializedTalents(), gear: currentGear, spell: enchantsCatalog.find(e => e.effectId === currentEnchants.head)?.spell, link: plannerLink() })`);
+    must(got.cls === 'shaman' && got.race === 'windshaper_skyborne' && got.level === 60 && got.talents === '5500331023001351-05500001-053' && got.gear.neck === 22403 && got.gear.mainhand === 13937 && got.gear.head === 227002 && got.spell === 22844, `the gear planner link gives ${JSON.stringify(got)}`);
+    const both = await p.run(`JSON.stringify([${JSON.stringify(made)}, plannerLink()].map(l => [l.split('/').slice(0, -1), readPlanner(l.split('/').pop())]))`).then(JSON.parse); must(JSON.stringify(both[0]) === JSON.stringify(both[1]), `written again it says ${JSON.stringify(both[1])}`); // Wowhead also writes the gender and a block of its own
+    const sixty = { character: { gameClass: 'WARRIOR', race: 'ORC', level: 60 }, items: [{ id: 12640, slot: 'HEAD', name: 'Lionheart Helm' }, { id: 19325, slot: 'FINGER_1' }, { id: 17063, slot: 'FINGER_2' }] }; await p.run(`document.getElementById('share-paste').value = ${JSON.stringify(JSON.stringify(sixty))}; importShared()`); await settle(p);
+    const worn = await p.run(`[activeCharacterClass, activeCharacterRace, currentGear.head, currentGear.ring1 + currentGear.ring2]`); must(worn.join() === `warrior,orc,12640,${worn[3]}` && worn[3] > 0, `SixtyUpgrades gives ${worn}`);
+    const pawn = await p.run(`SHARE_EXPORTS.pawn[2]()`), ep = await p.run(`SHARE_EXPORTS.sixty[2]()`); must(/^\( Pawn: v1: "Warrior .*": Class=Warrior,.*Strength=\d+\.\d{3}.*HitRating=.*MeleeDps=.* \)$/.test(pawn), pawn); must(/^https:\/\/sixtyupgrades\.com\/forever\/ep\/import\?name=[^&]+&strength=\d.*&hit=/.test(ep), ep);
+    noErrors(p); noErrors(other); await other.close(); await p.close(); return `link of ${link.length} characters`;
+  }],
   ['stat sweep: attack power helps, stamina does not', async () => {
     const p = main; await warrior60(p); await autoBuild(p); const result = {};
     for (const stat of ['AP', 'Sta']) { await p.run(`openCompareModal('sweep')`); await choose(p, 'sweep-stat', stat); await p.click('#sweep-run'); await p.until(`!document.getElementById('sweep-run').disabled`, 'the sweep'); result[stat] = await text(p, '#sweep-status'); }
@@ -472,7 +494,7 @@ const features = [
 ];
 
 // ---- LOOK AND USABILITY
-const DIALOGS = { items: `openPickerModal('head')`, enchants: `openEnchantPickerModal('head')`, weights: 'openWeightsModal()', 'patch notes': 'openPatchNotesModal()', SimLab: 'openSimLabDialog()', import: 'openArmoryImportModal()', compare: 'openCompareModal()', sweep: `openCompareModal('sweep')`, combinations: `openCompareModal('combos')`, drops: `openCompareModal('drops')` };
+const DIALOGS = { items: `openPickerModal('head')`, enchants: `openEnchantPickerModal('head')`, weights: 'openWeightsModal()', 'patch notes': 'openPatchNotesModal()', SimLab: 'openSimLabDialog()', import: 'openArmoryImportModal()', compare: 'openCompareModal()', sweep: `openCompareModal('sweep')`, combinations: `openCompareModal('combos')`, drops: `openCompareModal('drops')`, share: 'openShareModal()' };
 const DIALOG_OPEN = `[...document.querySelectorAll('.modal-overlay.open, dialog[open], #armory-import-modal')].some(e => e.checkVisibility())`;
 const found = {}, notClosing = [], pageErrors = [];
 async function inspect(width, height, mobile) {

@@ -148,7 +148,10 @@ Compared on 26 December 2026 with wowsims `9cb908d`. In order of how much they c
   rotation, ranked by damage or, for tanks, damage taken or chance of death, as CSV. At most 1,500 combinations at once.
 - [x] Runs until a chosen precision instead of a fixed number of fights. Season: only Bulwark of Lost Seasons depends on it; which spell belongs to
   which season is wowsims' assumption.
-- [ ] Import and export: Wowhead gear planner, SixtyUpgrades, Pawn, a link that holds the whole setup.
+- [x] Import and export (Share dialog): Wowhead gear planner both ways, SixtyUpgrades gear in and weights out, Pawn weights out, and a link that
+  holds the whole setup. SixtyUpgrades does not give talent points or usable random suffixes.
+- [x] Races: the two Skyborne and the new class combinations, Touch of the Grave, bonus damage against Beasts and Elementals, Read Leyline before
+  Evocation, and the Gnome and Dwarf bonuses as the game states them. Within about 1% of wowsims, except Retribution as a Human: +2% there, 0% here.
 - [?] Translations and the text form of rotations (SimL import): a lot of work that changes no result.
 
 This site has and wowsims does not: levels 1 to 59, levelling gear lists and the upgrade roadmap, dungeon enemies from real logs, a druid

@@ -470,12 +470,12 @@ function Scoring:CanDualWield(level)
     return from ~= nil and (level or UnitLevel("player") or 1) >= from
 end
 
--- Points for a table of stats. onItem: stats of an item, which Humans and Gnomes get a little more from
+-- Points for a table of stats. onItem: stats of an item, which Humans get a little more Spirit from
 local function ScoreStats(stats, w, onItem)
     local _, race = UnitRace("player")
     local s = 0
     for k, val in pairs(stats) do
-        local mult = (onItem and ((race == "Human" and k == "Spi" and 1.10) or (race == "Gnome" and k == "Int" and 1.05))) or 1
+        local mult = (onItem and race == "Human" and k == "Spi" and 1.10) or 1
         if k == "WeaponDmg" then
             s = s + val * (w.dps or 0) / (w.speedRef or 2.8)
         elseif k == "SpellDmg" then
