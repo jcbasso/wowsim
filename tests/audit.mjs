@@ -15,7 +15,8 @@ export function audit({ mobile = false } = {}) {
   }
   // The page hides what sticks out of the window instead of scrolling to it, so look for that too. Inside a box of its own, the check for cut-off text applies
   const boxed = (e) => { for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) if (getComputedStyle(p).overflowX !== 'visible') return true; return false; };
-  for (const e of all) { const right = e.getBoundingClientRect().right; if (right > innerWidth + 2 && e.matches('button, a, input, select, textarea, table, h1, h2, h3, h4, label') && getComputedStyle(e).position !== 'fixed' && !boxed(e)) out.overflow.push(`${label(e)} sticks out of the window by ${Math.round(right - innerWidth)}px`); }
+  const room = mobile ? Math.min(innerWidth, screen.width) : innerWidth; // a phone zooms out to fit something too wide, which widens the window too
+  for (const e of all) { const right = e.getBoundingClientRect().right; if (right > room + 2 && e.matches('button, a, input, select, textarea, table, h1, h2, h3, h4, label') && getComputedStyle(e).position !== 'fixed' && !boxed(e)) out.overflow.push(`${label(e)} sticks out of the window by ${Math.round(right - room)}px`); }
   // An emoji the browser has no picture for shows as an empty box: it is drawn exactly like a character that does not exist
   const pen = Object.assign(document.createElement('canvas'), { width: 24, height: 24 }).getContext('2d', { willReadFrequently: true });
   const draw = (ch) => { pen.clearRect(0, 0, 24, 24); pen.font = '16px ' + getComputedStyle(document.body).fontFamily; pen.fillText(ch, 2, 18); return pen.getImageData(0, 0, 24, 24).data.join(); };
