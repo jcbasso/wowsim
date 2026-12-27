@@ -7062,6 +7062,11 @@
                     <input type="number" id="ws-enc-move-yds" class="ws-save-input" value="5" min="0" max="40" step="1" onchange="onSettingChanged()">
                   </div>
                 </div>
+                <div class="ws-form-field">
+                  <label for="ws-enc-distance">Distance From Target (yd)</label>
+                  <input type="number" id="ws-enc-distance" class="ws-save-input" value="" min="1" max="45" step="1" placeholder="Auto" onchange="onSettingChanged()">
+                </div>
+                <p style="margin:4px 0 0;font-size:0.72rem;color:#8b9bb3;">Where you stand at the pull. With a distance set, attacks and spells need to be in range. To walk during the fight, add a Move to your rotation.</p>
               </div>
 
               <div class="ws-sec-block">
@@ -7281,6 +7286,7 @@
                 <button type="button" id="ws-rtab-casts" class="ws-res-subtab" onclick="wsSwitchResultsSubTab('casts')">Casts</button>
                 <button type="button" id="ws-rtab-resources" class="ws-res-subtab" onclick="wsSwitchResultsSubTab('resources')">Resources</button>
                 <button type="button" id="ws-rtab-timeline" class="ws-res-subtab" onclick="wsSwitchResultsSubTab('timeline')">Timeline</button>
+                <button type="button" id="ws-rtab-movement" class="ws-res-subtab" onclick="wsSwitchResultsSubTab('movement')">Movement</button>
                 <button type="button" id="ws-rtab-log" class="ws-res-subtab" onclick="wsSwitchResultsSubTab('log')">Log</button>
                 <button type="button" id="ws-rtab-scenarios" class="ws-res-subtab" onclick="wsSwitchResultsSubTab('scenarios')">🌐 12-Scenarios</button>
                 <button type="button" id="ws-rtab-attributes" class="ws-res-subtab" onclick="wsSwitchResultsSubTab('attributes')">👤 Attributes</button>
@@ -7489,6 +7495,25 @@
               </div>
               <div class="ws-tl-footer-bar" id="ws-tl-footer-bar">
                 <button type="button" class="ws-tl-allrows-btn" id="ws-tl-show-all-btn" onclick="wsTimelineResetHidden()"><i class="fa-solid fa-eye"></i> All rows shown</button>
+              </div>
+            </div>
+
+            <!-- RESULTS PANE: MOVEMENT (wowsims' Movement tab) -->
+            <div id="ws-rp-movement" class="ws-results-pane" style="display:none;">
+              <p id="ws-mv-none" style="padding:24px;text-align:center;color:#cbd5e1;">No unit walked in this run.<br><span style="font-size:0.8rem;color:#94a3b8;">Set a distance or a move interval under Settings → Movement, or add a Move to your rotation.</span></p>
+              <div id="ws-mv-view" style="display:none;">
+                <p style="margin:0 0 8px;font-size:0.8rem;color:#cbd5e1;">Shows the same single iteration as the timeline. Distances are to the target, and each unit has a bearing of its own so the circles stay apart.</p>
+                <canvas id="ws-mv-field" role="img" aria-label="The player and pets around the target" style="display:block;inline-size:100%;block-size:clamp(340px,56vh,512px);"></canvas>
+                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-block:8px;">
+                  <button type="button" id="ws-mv-play" class="ws-ref-btn" aria-label="Play" onclick="wsMovePlay()" style="min-inline-size:40px;"><i class="fa-solid fa-play"></i></button>
+                  <div class="ws-tl-mode-seg" role="group" aria-label="Playback speed" id="ws-mv-speeds"></div>
+                  <span style="display:flex;flex-wrap:wrap;gap:2px 16px;font-size:0.82rem;color:#e2e8f0;font-variant-numeric:tabular-nums;"><span id="ws-mv-time"></span><span id="ws-mv-yards"></span><span id="ws-mv-zone"></span></span>
+                </div>
+                <input type="range" id="ws-mv-slider" aria-label="Time" step="0.1" oninput="wsMoveSeek(Number(this.value))" style="inline-size:100%;margin:0;accent-color:#3b82f6;">
+                <div style="position:relative;block-size:64px;margin-block-start:6px;">
+                  <canvas id="ws-mv-strip" aria-hidden="true" style="position:absolute;inset:0;inline-size:100%;block-size:100%;cursor:pointer;touch-action:none;"></canvas>
+                  <div id="ws-mv-now" aria-hidden="true" style="position:absolute;inset-block:0;inline-size:1px;background:#f8fafc;pointer-events:none;"></div>
+                </div>
               </div>
             </div>
 
@@ -12425,6 +12450,7 @@
       const curLvl = getCurrentPlayerLevel();
       activeSteps.forEach((s, i) => {
         if (s.actionType === 'wait') { banner.innerHTML += `<span class="flow-step-pill">${i + 1}. Wait ${s.wait}s</span><span class="flow-arrow">➔</span>`; return; }
+        if (s.actionType === 'move') { banner.innerHTML += `<span class="flow-step-pill">${i + 1}. Move to ${s.yards} yd${s.prepull ? ` (${s.prepull}s before)` : ''}</span><span class="flow-arrow">➔</span>`; return; }
         if (s.actionType === 'sequence') { banner.innerHTML += `<span class="flow-step-pill">${i + 1}. ${s.spells.map(id => getSpellDisplayInfo(id, curLvl).baseName).join(', then ')}</span><span class="flow-arrow">➔</span>`; return; }
         const sInfo = getSpellDisplayInfo(s.spellId, curLvl);
         const isLocked = !sInfo.isUnlocked;
@@ -21109,6 +21135,14 @@
       const moveInterval = Math.max(0, Number(reqBody.movement_interval) || 0);
       // Yards at 7 a second, faster with boot enchants (4% and 8%) and for Night Elves
       const runSpeed = 7 * (1 + ({ 911: 0.04, 2939: 0.04, 2940: 0.04, 8737: 0.08 }[(reqBody.enchants || {}).feet] || 0)) * (/^night/.test(charRace || '') ? 1.02 : 1);
+      // Where you stand, in yards from the target. Left empty you stand where your attacks reach; once a distance or a Move is chosen, reach counts
+      const moveSteps = (reqBody.custom_rotation || []).some(s => s && s.enabled !== false && s.actionType === 'move');
+      const placed = Number(reqBody.distance) > 0 || moveSteps;
+      const caster = ['mage', 'priest', 'warlock'].includes(charClass) || ['elemental', 'restoration', 'balance', 'holy'].includes(reqBody.spec);
+      const standAt = Math.min(45, Number(reqBody.distance) || (charClass === 'hunter' ? 12 : caster ? 20 : MELEE_RANGE));
+      const autoReach = charClass === 'hunter' ? [MIN_RANGED_RANGE, 35] : [0, MELEE_RANGE];
+      const spellReach = (sid, info) => SPELL_REACH[sid] || SPELL_REACH[info.spellKey] || (info.spellKey?.endsWith('_totem') ? null
+        : charClass === 'hunter' ? [MIN_RANGED_RANGE, 35] : info.school === 'Physical' ? [0, MELEE_RANGE] : [0, 30]);
       const moveDuration = moveInterval > 0 ? Math.min(moveInterval, (Number(reqBody.movement_yards) || 5) / runSpeed) : 0;
 
       // Enchants (match by ID, effectId, OR enchant name so Grand Crusader 7940 works!)
@@ -21217,7 +21251,7 @@
       // Actions tracker across iterations + 1-iteration trace for WoWSims Timeline, Resources & Log
       let actionsMap = {};
       let captureTrace = !reqBody.fastMode;
-      let traceEvents = [];
+      let traceEvents = [], traceCasts = [], walks = [], petWalks = [], traceFrom = 0; // casts and walks for the Movement tab
       let holyShieldSeconds = 0; // over all fights
       for (const e of otherEnemies) {
         e.miss = Math.max(0, (5.0 + e.over - meleeHitPct) / 100);
@@ -21261,6 +21295,7 @@
         if (isHit) actionsMap[name].hits += 1;
         if (isCrit) actionsMap[name].crits += 1;
         if (isMiss) actionsMap[name].misses += 1;
+        if (isTracingThisIter && isCast && name !== 'Moving') traceCasts.push(name === 'Auto Shot' ? { name, icon, start: currentIterTime - 0.5, castTime: 0.5 } : { name, icon, start: currentIterTime, castTime: 0 });
         if (isTracingThisIter && traceEvents.length < 1200) {
           traceEvents.push({
             t: Math.round(currentIterTime * 100) / 100,
@@ -21299,7 +21334,7 @@
       // Automatically bypass any abilities requiring higher player level
       aplSteps = aplSteps.filter(s => {
         if (!s) return false;
-        if (s.actionType === 'wait') return true;
+        if (s.actionType === 'wait' || s.actionType === 'move') return true;
         if (s.actionType === 'sequence') return (s.spells || []).length > 0 && s.spells.every(id => getSpellDisplayInfo(id, level)?.isUnlocked);
         if (typeof getSpellDisplayInfo === 'function') {
           const sInfo = getSpellDisplayInfo(s.spellId, level);
@@ -21312,7 +21347,7 @@
       // Heroic Strike and Maul replace the next swing
       const prepullSteps = aplSteps.filter(s => s.prepull > 0).sort((a, b) => b.prepull - a.prepull); // Cast before the fight, the earliest first
       aplSteps = aplSteps.filter(s => !(s.prepull > 0));
-      const castable = aplSteps.flatMap(s => s.actionType === 'sequence' ? s.spells.map(id => ({ spellId: id })) : s.actionType === 'wait' ? [] : [s]);
+      const castable = aplSteps.flatMap(s => s.actionType === 'sequence' ? s.spells.map(id => ({ spellId: id })) : s.actionType === 'wait' || s.actionType === 'move' ? [] : [s]);
       const queuedStrike = isBearTank ? 9880 : 25289;
       const hsStep = castable.find(s => Number(s.spellId) === queuedStrike);
       const hsRageThreshold = hsStep ? (hsStep.condition === 'rage_gt_30' ? 30 : (hsStep.condition === 'on_cd' ? 15 : (hsStep.condition === 'rage_gt_60' ? 60 : 40))) : 999;
@@ -21539,11 +21574,48 @@
         let nextOhSwingTime = hasOffhandWeapon ? 0 : -1;
         let nextGcdTime = 0;
         // Moving waits for the cast under way. Until it ends there are no casts, channels or auto shots; instants and melee swings go on
-        const beforePull = prepullSteps.slice();
+        const beforePull = prepullSteps.filter(s => s.actionType !== 'move');
         let sequence = null; // The sequence under way: { step, at, since }
         let nextMoveAt = moveInterval || Infinity, moveFrom = Infinity, movingUntil = -1, castingUntil = -1;
-        let nextPetAttackTime = pet ? 0 : -1;
-        let nextPetAbility = 0, petFocus = 100, petMana = pet ? pet.mana || 0 : 0, petFrenzyUntil = -1, nextLash = 0, nextBite = 0;
+        // Walking: `leg` is the last walk, also once it has ended. It takes no global cooldown
+        let leg = null;
+        const yardsAt = (at) => !leg ? standAt : at >= leg.end ? leg.to : leg.from + (leg.to - leg.from) * Math.max(0, at - leg.start) / (leg.end - leg.start);
+        const addWalk = (list, w) => {
+          if (!isTracingThisIter) return;
+          const last = list[list.length - 1];
+          if (last && last.end > w.start) { last.end = w.start; last.to = w.from; }
+          list.push({ ...w });
+        };
+        const walkTo = (yards, at, speed = runSpeed) => {
+          const from = yardsAt(at);
+          leg = { start: at, end: at + Math.abs(yards - from) / speed, from, to: yards };
+          if (from === yards) return;
+          moveFrom = at;
+          movingUntil = leg.end;
+          addWalk(walks, leg);
+          if (nextSwingTime === Infinity) nextSwingTime = Math.max(0, at); // Out of reach until now: look again
+          if (nextOhSwingTime === Infinity) nextOhSwingTime = Math.max(0, at);
+          recordAction('Moving', 'Physical', 'ability_rogue_sprint', 0, true, false, false, false);
+        };
+        const within = ([near, far], yards) => yards >= near - 1e-6 && yards <= far + 1e-6;
+        // When the walk under way brings the target into reach of the auto attack, or never
+        const autoReachAt = () => {
+          if (!leg || t >= leg.end || !within(autoReach, leg.to)) return Infinity;
+          return Math.max(t + 1e-4, leg.start + Math.abs((leg.from > leg.to ? autoReach[1] : autoReach[0]) - leg.from) / runSpeed);
+        };
+        if (isTracingThisIter) traceFrom = 0 - Math.max(0, ...prepullSteps.map(s => s.prepull), demon ? 1 : 0);
+        for (const s of prepullSteps) if (s.actionType === 'move') walkTo(Number(s.yards) || MELEE_RANGE, -s.prepull);
+        // Nobody stands and waits out of reach: without a Move of its own, a melee character goes in at the pull, a warrior with Charge
+        if (placed && !moveSteps && !isPureCaster && !caster && charClass !== 'hunter' && standAt > MELEE_RANGE) {
+          const charges = charClass === 'warrior' && !isTankStance && level >= 4 && standAt >= 8 && standAt <= 25;
+          walkTo(charges ? 4.5 : MELEE_RANGE - 1, 0, charges ? 3 * runSpeed : runSpeed);
+        }
+        // A pet starts beside you and runs in. Warlocks send theirs a second before the pull; an Imp fights from 30 yards
+        const petReach = pet && pet.bolt ? 30 : MELEE_RANGE, petStart = demon ? -1 : 0, petFrom = yardsAt(petStart);
+        const petIn = petFrom > petReach ? petStart + (petFrom - petReach + 1) / PET_SPEED : 0;
+        if (pet && petIn > petStart && petFrom > petReach) addWalk(petWalks, { start: petStart, end: petIn, from: petFrom, to: petReach - 1 });
+        let nextPetAttackTime = pet ? Math.max(0, petIn) : -1;
+        let nextPetAbility = Math.max(0, petIn), petFocus = 100, petMana = pet ? pet.mana || 0 : 0, petFrenzyUntil = -1, nextLash = Math.max(0, petIn), nextBite = 0;
         let totemActiveUntil = -1; // Fire totem timer
         let activeFireTotem = null;
         let activeFtTotemDmg = 0;
@@ -22016,8 +22088,9 @@
           }
           if (t >= nextMoveAt) {
             nextMoveAt = t + moveInterval;
-            moveFrom = Math.max(t, castingUntil);
+            moveFrom = Math.max(t, castingUntil, leg ? leg.end : 0); // A walk under way is finished first
             movingUntil = moveFrom + moveDuration;
+            addWalk(walks, { start: moveFrom, end: movingUntil, from: yardsAt(moveFrom), to: yardsAt(moveFrom) }); // On the spot, as in wowsims
             recordAction('Moving', 'Physical', 'ability_rogue_sprint', 0, true, false, false, false);
           }
 
@@ -22251,6 +22324,10 @@
           flame = charClass === 'shaman' && t <= totemActiveUntil && activeFireTotem === 'flametongue_totem' ? { perSpeed: activeFtTotemDmg, name: `Flametongue Totem (Rank ${activeFtTotemRank})` }
             : flametongueGiven ? { perSpeed: flametongueGiven, name: 'Flametongue Totem (External)' } : null;
           let curAP = (charClass === 'hunter' ? rangedAP + itemAP() : meleeAP()) + dynamicEarthAP;
+          if (placed && !isPureCaster && !within(autoReach, yardsAt(t))) {
+            if (t >= nextSwingTime) nextSwingTime = autoReachAt();
+            if (nextOhSwingTime >= 0 && t >= nextOhSwingTime) nextOhSwingTime = autoReachAt();
+          }
           if (charClass === 'hunter' && t >= nextSwingTime && t > moveFrom && t < movingUntil + 0.5) nextSwingTime = movingUntil + 0.5; // Moving stops the shot, and it draws again for half a second
           if (!isPureCaster && t >= nextSwingTime && t <= duration) {
             let hasteMult = hasteFactor * (1 + (itemStat('Haste') + itemStat('MeleeHaste')) / 100);
@@ -22558,8 +22635,8 @@
             let setAside = null; // The main target's DoT while its twin goes on another enemy
             for (let sIdx = 0; !actionCast && sIdx < stepsNow.length; sIdx++) {
               const step = stepsNow[sIdx];
-              const inSequence = Boolean(sequence), isWait = step.actionType === 'wait';
-              const sid = isWait ? 0 : Number(step.actionType === 'sequence' ? step.spells[inSequence ? sequence.at : 0] : step.spellId);
+              const inSequence = Boolean(sequence), isWait = step.actionType === 'wait', isMove = step.actionType === 'move';
+              const sid = isWait || isMove ? 0 : Number(step.actionType === 'sequence' ? step.spells[inSequence ? sequence.at : 0] : step.spellId);
               if (sid === queuedStrike || sid === 20569) continue; // Queued on the next melee swing
 
               if (setAside) { activeDots[setAside.sid] = setAside.dot; setAside = null; }
@@ -22567,8 +22644,8 @@
                 const next = others().slice(0, step.maxDots - 1).find(e => !(activeDots[sid + '@' + e.id] && activeDots[sid + '@' + e.id].until > t));
                 if (next) { setAside = { sid, dot: activeDots[sid], enemy: next }; delete activeDots[sid]; }
               }
-              let sInfo = isWait ? {} : getSpellInfoCached(sid);
-              if (!isWait && (!sInfo || !sInfo.isUnlocked)) continue; // Locked at current player level
+              let sInfo = isWait || isMove ? {} : getSpellInfoCached(sid);
+              if (!isWait && !isMove && (!sInfo || !sInfo.isUnlocked)) continue; // Locked at current player level
               if (charClass === 'druid' && (isBearTank ? sInfo.energy > 0 : sInfo.rage > 0)) continue; // Bears cannot use cat abilities, nor the other way round
 
               // Check cooldown
@@ -22617,6 +22694,8 @@
                       lhs = Math.max(0, (cdUntil[node.spellId] || 0) - t);
                     } else if (m === 'dot_left') {
                       lhs = Math.max(0, (activeDots[node.spellId] ? activeDots[node.spellId].until : t) - t);
+                    } else if (m === 'distance') {
+                      lhs = yardsAt(t);
                     } else if (m === 'energy') {
                       lhs = energy;
                     } else if (m === 'mana') {
@@ -22721,6 +22800,16 @@
                 break;
               }
 
+              if (isMove) {
+                const yards = Math.max(0, Number(step.yards) || 0);
+                if (t >= movingUntil && t >= castingUntil && Math.abs(yards - yardsAt(t)) > 0.01) walkTo(yards, t);
+                continue; // Walking takes no global cooldown, so what works on the move can follow
+              }
+              if (placed && !early) {
+                const reach = spellReach(sid, sInfo);
+                if (reach && !within(reach, yardsAt(t))) continue;
+              }
+
               if (fillerRanks[sid] && !clearcasting && !st.freeFocus) {
                 const left = duration - t, gained = manaSpent - (maxMana - curMana);
                 const income = t > 20 ? gained / t : (gearStats.MP5 || 0) / 5;
@@ -22783,6 +22872,7 @@
               if (energyCost > 0 && energy < energyCost) continue;
 
               // --- EXECUTE SPELL ---
+              const castAt = traceCasts.length;
               if (manaCost > 0) {
                 curMana -= manaCost;
                 manaSpent += manaCost;
@@ -23431,6 +23521,10 @@
               if (castHaste > 1.0 && gcdAdvance > 0 && !isChannel && sInfo.school && sInfo.school !== 'Physical') gcdAdvance = Math.max(1.0, gcdAdvance / castHaste);
               nextGcdTime = t + gcdAdvance;
               if (castTime > 0 || isChannel) castingUntil = t + (isChannel ? gcdAdvance : castTime / castHaste);
+              if (isTracingThisIter && traceCasts[castAt]) {
+                traceCasts[castAt].castTime = isChannel ? 0 : castTime / castHaste;
+                if (early) for (const c of traceCasts.slice(castAt)) c.start -= early.prepull;
+              }
               if (early) { // Everything it started is already that old when the fight begins
                 nextGcdTime = t + Math.max(0, gcdAdvance - early.prepull);
                 castingUntil = Math.max(t, castingUntil - early.prepull);
@@ -23453,6 +23547,7 @@
             if (!actionCast && !early) {
               nextGcdTime = movingUntil > t ? Math.min(t + 0.5, movingUntil) : t + 0.5; // Look again soon, and as soon as a cooldown ends
               for (const k in cdUntil) if (cdUntil[k] > t && cdUntil[k] < nextGcdTime) nextGcdTime = cdUntil[k];
+              if (placed && !within(autoReach, yardsAt(t))) nextGcdTime = Math.min(nextGcdTime, autoReachAt());
             }
           }
         }
@@ -23909,11 +24004,23 @@
           maxHP: maxHP,
           maxMana: maxMana,
           events: traceEvents,
+          movement: { from: traceFrom, stand: standAt, bow: charClass === 'hunter', casts: traceCasts, walks, pet: petWalks.length ? { name: pet.name.split(':')[0], walks: petWalks } : null },
           mana_timeline: traceManaSamples
         } : null,
         cli_equivalent: 'wowsim --class ' + charClass + ' --level ' + level + ' --rotation ' + rotationPreset + ' --iterations ' + iterations
       };
     }
+
+    // Yards, from the game data. A bow needs 8 yards between the two bodies, which are 5 - 4/3 yards deep (wowsims)
+    const MELEE_RANGE = 5, MIN_RANGED_RANGE = 5 + 8 - 4 / 3, PET_SPEED = 8;
+    // [closest, farthest]. Not listed: melee abilities 5, a hunter's shots as far as Auto Shot, other spells 30. null: works anywhere
+    const SPELL_REACH = {
+      fireball: [0, 35], pyroblast: [0, 35], fire_blast: [0, 20], earth_shock: [0, 20], flame_shock: [0, 20], frost_shock: [0, 20], mind_flay: [0, 20],
+      sniper_shot: [MIN_RANGED_RANGE, 45], volley: [0, 35], explosive_trap: [0, 10], judgement: [0, 10], 20271: [0, 10], holy_strike: [0, MELEE_RANGE],
+      consecration: [0, 8], arcane_explosion: [0, 10], blast_wave: [0, 10], cone_of_cold: [0, 10], hellfire: [0, 10], holy_nova: [0, 10],
+      whirlwind: [0, 8], thunder_clap: [0, 8], demoralizing_roar: [0, 10], rapid_fire: null, blade_flurry: null, slice_and_dice: null, enrage: null,
+      holy_shield: null, lightning_shield: null, healing_wave: null, seal_of_the_crusader: null, seal_of_command: null, seal_of_fury: null, 20375: null
+    };
 
     // What a decently geared character of each level does, so that a scenario score of about 70 means "on par".
     // The level 60 values come from this sim with Auto-Build gear; lower levels are an estimated curve.
@@ -24200,6 +24307,7 @@
         weapon_swap: wsEncCfg.weapon_swap || null,
         target_level_offset: wsEncCfg.target_level_offset || 0,
         target_armor_override: wsEncCfg.target_armor_override || 'auto',
+        distance: wsEncCfg.distance || 0,
         movement_interval: wsEncCfg.movement_interval || 0,
         movement_yards: wsEncCfg.movement_yards || 5,
         in_front_of_target: Boolean(wsEncCfg.in_front_of_target),
@@ -26648,10 +26756,10 @@
 
     function wsSwitchResultsSubTab(tabKey) {
       wsActiveResultsSubTab = tabKey || 'damage';
-      const customTabs = ['damage', 'threat', 'buffs', 'casts', 'resources', 'timeline', 'log'];
+      const customTabs = ['damage', 'threat', 'buffs', 'casts', 'resources', 'timeline', 'movement', 'log'];
       const kpiBar = document.querySelector('#view-results .ws-res-kpi-bar');
       if (kpiBar) {
-        kpiBar.style.display = (wsActiveResultsSubTab === 'timeline' || wsActiveResultsSubTab === 'log') ? 'none' : '';
+        kpiBar.style.display = ['timeline', 'movement', 'log'].includes(wsActiveResultsSubTab) ? 'none' : '';
       }
       const allTabs = [...customTabs, 'scenarios', 'attributes'];
       allTabs.forEach(k => {
@@ -26675,6 +26783,7 @@
         if (wsActiveResultsSubTab === 'damage') wsRenderDpsHistogram(wsLastResultsData);
         else if (wsActiveResultsSubTab === 'resources') wsRenderResourcesTab(wsLastResultsData);
         else if (wsActiveResultsSubTab === 'timeline') wsRenderTimelineTab(wsLastResultsData);
+        else if (wsActiveResultsSubTab === 'movement') wsRenderMovementTab(wsLastResultsData);
         else if (wsActiveResultsSubTab === 'log') wsRenderCombatLogTab();
       }
     }
@@ -26728,6 +26837,7 @@
       if (wsActiveResultsSubTab === 'damage') wsRenderDpsHistogram(data);
       if (wsActiveResultsSubTab === 'resources') wsRenderResourcesTab(data);
       if (wsActiveResultsSubTab === 'timeline') wsRenderTimelineTab(data);
+      if (wsActiveResultsSubTab === 'movement') wsRenderMovementTab(data);
       if (wsActiveResultsSubTab === 'log') wsRenderCombatLogTab();
     }
 
@@ -26866,7 +26976,7 @@
         const statStr = b.pctAllStats ? `+${b.pctAllStats}% All Stats` : Object.entries(getBuffStats(b, getCurrentPlayerLevel())).map(([k, v]) => `+${v} ${k}`).join(', ');
         rows.push({ name: b.name, icon: b.icon, uptime: 100, procs: 'Passive', effect: statStr || b.desc, desc: b.desc || statStr || 'Active raid/consumable buff.', color: b.category === 'campfire' ? '#fb923c' : '#38bdf8' });
       });
-      (data.actions || []).filter(a => (a.damage_per_sim || 0) === 0 || /crusader|totem|shield|windfury/i.test(a.name)).forEach(a => {
+      (data.actions || []).filter(a => a.name !== 'Moving' && (a.damage_per_sim || 0) === 0 || /crusader|totem|shield|windfury/i.test(a.name)).forEach(a => {
         const up = Math.min(100, Math.round(((a.casts_per_sim || a.hits_per_sim || 1) / Math.max(1, (data.fight_duration || 30) / 15)) * 100));
         rows.push({ name: a.name, icon: a.icon, uptime: Math.max(15, up), procs: (a.casts_per_sim || a.hits_per_sim || 0).toFixed(1), effect: a.school + ' Combat Effect', desc: `Triggered ${(a.casts_per_sim || a.hits_per_sim || 0).toFixed(1)} times per simulation.`, color: '#a3e635' });
       });
@@ -27750,6 +27860,167 @@
       };
     }
 
+    // The Movement tab, after wowsims': the traced fight from above, with playback and each unit's distance over time
+    const WS_MOVE = { run: null, data: null, time: 0, speed: 1, playing: false, icons: new Map() };
+    const WS_MOVE_LOOK = { target: '#ef4444', player: '#3b82f6', pet: '#38bdf8', muted: '#94a3b8', text: '#f8fafc', back: '#0b1120', cast: '#22c55e', font: '12px Inter, system-ui, sans-serif', em: 12 };
+
+    function wsMovementRun(data) {
+      const trace = data && data.single_iter_trace, m = trace && trace.movement;
+      if (!m || (!m.walks.length && !m.pet)) return null;
+      const tracks = [{ name: 'Player 1', from: m.walks[0]?.from ?? m.stand, walks: m.walks }];
+      if (m.pet) tracks.push({ name: m.pet.name, isPet: true, from: m.pet.walks[0].from, walks: m.pet.walks });
+      const reach = Math.max(MIN_RANGED_RANGE, ...tracks.flatMap(k => [k.from, ...k.walks.flatMap(w => [w.from, w.to])]));
+      return { start: Math.min(m.from, ...tracks.flatMap(k => k.walks.map(w => w.start)), ...m.casts.map(c => c.start)), end: trace.duration, tracks, reach, deadZone: m.bow, casts: m.casts };
+    }
+    const wsMoveAt = (track, time) => {
+      const w = track.walks.filter(x => x.start <= time).pop();
+      return !w ? track.from : time >= w.end ? w.to : w.from + (w.to - w.from) * (time - w.start) / (w.end - w.start);
+    };
+    const wsMoveZone = (yards, deadZone) => yards <= MELEE_RANGE ? 'In melee range' : deadZone && yards < MIN_RANGED_RANGE ? 'In the dead zone' : 'At range';
+    function wsWalkText(trace, time) {
+      const w = trace.movement?.walks.find(x => x.end > time - 0.02), secs = w && (w.end - w.start).toFixed(2);
+      return !w ? 'walks' : w.from === w.to ? `on the spot for ${secs} s` : `from ${w.from.toFixed(1)} to ${w.to.toFixed(1)} yards over ${secs} s`;
+    }
+
+    function wsMoveCanvas(id) {
+      const c = document.getElementById(id), r = c.getBoundingClientRect(), dpr = Math.min(3, window.devicePixelRatio || 1);
+      if (c.width !== Math.round(r.width * dpr) || c.height !== Math.round(r.height * dpr)) { c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr); }
+      const ctx = c.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, r.width, r.height);
+      ctx.font = WS_MOVE_LOOK.font;
+      return { ctx, w: r.width, h: r.height };
+    }
+
+    function wsMovePaintField() {
+      const { run, time } = WS_MOVE, L = WS_MOVE_LOOK, em = L.em, { ctx, w, h } = wsMoveCanvas('ws-mv-field');
+      const cx = w / 2, cy = h / 2, scale = Math.max(0, Math.min(w, h) / 2 - 3 * em) / run.reach;
+      const circle = (x, y, r, fill) => { ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.fillStyle = fill; ctx.fill(); };
+      if (run.deadZone) {
+        ctx.globalAlpha = 0.12; ctx.fillStyle = L.target; ctx.beginPath();
+        ctx.arc(cx, cy, MIN_RANGED_RANGE * scale, 0, 2 * Math.PI); ctx.arc(cx, cy, MELEE_RANGE * scale, 0, 2 * Math.PI, true); ctx.fill(); ctx.globalAlpha = 1;
+      }
+      const rings = [[MELEE_RANGE, 'melee 5 yd']].concat(run.deadZone ? [[MIN_RANGED_RANGE, `ranged ${MIN_RANGED_RANGE.toFixed(1)} yd`]] : []);
+      ctx.lineWidth = em / 10; ctx.strokeStyle = L.muted; ctx.setLineDash([em / 2, em / 3]);
+      for (const [yards] of rings) { ctx.beginPath(); ctx.arc(cx, cy, yards * scale, 0, 2 * Math.PI); ctx.stroke(); }
+      ctx.setLineDash([]); ctx.fillStyle = L.muted; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      for (const [yards, label] of rings) { const o = (yards * scale + em / 4) * Math.SQRT1_2; ctx.fillText(label, cx + o, cy + o); }
+      circle(cx, cy, 0.8 * em, L.target);
+      ctx.fillStyle = L.text; ctx.textAlign = 'center'; ctx.fillText('Target 1', cx, cy + 1.2 * em);
+      run.tracks.forEach((track, i) => { // You straight up, a pet a fifth of a half turn beside you
+        const yards = wsMoveAt(track, time), angle = -Math.PI / 2 + i * Math.PI / 5, x = cx + Math.cos(angle) * yards * scale, y = cy + Math.sin(angle) * yards * scale, dot = (track.isPet ? 0.45 : 0.6) * em;
+        ctx.globalAlpha = 0.35; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x, y); ctx.stroke(); ctx.globalAlpha = 1;
+        circle(x, y, dot, track.isPet ? L.pet : L.player);
+        ctx.fillStyle = L.text; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(`${track.name}: ${yards.toFixed(1)} yd`, x + dot + em / 3, y);
+        if (track.isPet) return;
+        let top = y + dot + em / 3; // Casts under way fill up below you
+        ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        for (const c of run.casts.filter(c => c.castTime > 0 && c.start <= time && time < c.start + c.castTime)) {
+          const label = `${c.name} ${(c.start + c.castTime - time).toFixed(2)} s`;
+          ctx.fillStyle = L.back; ctx.fillRect(x - 3 * em, top, 6 * em, 0.4 * em);
+          ctx.fillStyle = L.cast; ctx.fillRect(x - 3 * em, top, 6 * em * (time - c.start) / c.castTime, 0.4 * em);
+          ctx.lineWidth = em / 10; ctx.strokeStyle = L.muted; ctx.strokeRect(x - 3 * em, top, 6 * em, 0.4 * em);
+          ctx.lineWidth = em / 4; ctx.strokeStyle = L.back; ctx.strokeText(label, x, top + 0.57 * em);
+          ctx.fillStyle = L.text; ctx.fillText(label, x, top + 0.57 * em);
+          top += 1.9 * em;
+        }
+        ctx.lineWidth = em / 10; ctx.strokeStyle = L.muted;
+        const size = 1.6 * em, gone = run.casts.map(c => ({ c, ago: time - c.start - c.castTime })).filter(g => g.ago >= 0 && g.ago < 1.5).sort((a, b) => a.ago - b.ago).slice(0, 6);
+        gone.forEach(({ c, ago }, k) => { // Casts that just went off fade out on your left, the latest nearest
+          const img = WS_MOVE.icons.get(c.icon);
+          if (!img || !img.complete || !img.naturalWidth) return;
+          ctx.globalAlpha = 1 - ago / 1.5; ctx.drawImage(img, x - dot - em / 2 - (k + 1) * size - k * em / 4, y - size / 2, size, size); ctx.globalAlpha = 1;
+        });
+      });
+    }
+
+    function wsMovePaintStrip() {
+      const { run } = WS_MOVE, L = WS_MOVE_LOOK, em = L.em, { ctx, w, h } = wsMoveCanvas('ws-mv-strip');
+      const x = (t) => (t - run.start) / (run.end - run.start) * w, y = (yards) => em / 4 + (1 - yards / run.reach) * (h - em / 2);
+      const line = (points) => { ctx.beginPath(); points.forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.stroke(); };
+      if (run.deadZone) { ctx.globalAlpha = 0.12; ctx.fillStyle = L.target; ctx.fillRect(0, y(MIN_RANGED_RANGE), w, y(MELEE_RANGE) - y(MIN_RANGED_RANGE)); ctx.globalAlpha = 1; }
+      ctx.lineWidth = em / 10; ctx.strokeStyle = L.muted; ctx.setLineDash([em / 2, em / 3]);
+      for (const yards of run.deadZone ? [MELEE_RANGE, MIN_RANGED_RANGE] : [MELEE_RANGE]) line([[0, y(yards)], [w, y(yards)]]);
+      if (run.start < 0) line([[x(0), 0], [x(0), h]]); // The pull
+      ctx.setLineDash([]);
+      for (const track of [...run.tracks].reverse()) { // You on top
+        ctx.strokeStyle = track.isPet ? L.pet : L.player; ctx.globalAlpha = track.isPet ? 0.8 : 1; ctx.lineWidth = (track.isPet ? 1 : 1.5) * em / 10;
+        const points = [[x(run.start), y(track.from)]];
+        for (const k of track.walks) points.push([x(k.start), y(k.from)], [x(k.end), y(k.to)]);
+        points.push([w, y(track.walks.length ? track.walks[track.walks.length - 1].to : track.from)]);
+        line(points);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function wsMoveSeek(time) {
+      const { run } = WS_MOVE;
+      if (!run) return;
+      WS_MOVE.time = Math.min(run.end, Math.max(run.start, time));
+      const yards = wsMoveAt(run.tracks[0], WS_MOVE.time), zone = wsMoveZone(yards, run.deadZone), set = (id, v) => { document.getElementById(id).textContent = v; };
+      set('ws-mv-time', `${WS_MOVE.time.toFixed(2)} s`); set('ws-mv-yards', `Player 1: ${yards.toFixed(2)} yd`); set('ws-mv-zone', zone);
+      document.getElementById('ws-mv-zone').style.color = zone === 'In the dead zone' ? '#f87171' : '';
+      const slider = document.getElementById('ws-mv-slider');
+      slider.value = WS_MOVE.time; slider.setAttribute('aria-valuetext', `${WS_MOVE.time.toFixed(2)} s`);
+      document.getElementById('ws-mv-now').style.left = `${(WS_MOVE.time - run.start) / (run.end - run.start) * 100}%`;
+      wsMovePaintField();
+    }
+
+    function wsMovePlay(on = !WS_MOVE.playing) {
+      if (on && !WS_MOVE.playing) {
+        if (WS_MOVE.time >= WS_MOVE.run.end) wsMoveSeek(WS_MOVE.run.start);
+        let last = null;
+        const step = (now) => { // Runs while the tab is open. A closed tab holds the time where it was
+          if (!WS_MOVE.playing) return;
+          if (document.getElementById('ws-mv-field').getClientRects().length) {
+            if (last !== null) wsMoveSeek(WS_MOVE.time + (now - last) / 1000 * WS_MOVE.speed);
+            if (WS_MOVE.time >= WS_MOVE.run.end) return wsMovePlay(false);
+            last = now;
+          } else last = null;
+          requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      }
+      WS_MOVE.playing = on;
+      const b = document.getElementById('ws-mv-play');
+      b.setAttribute('aria-label', on ? 'Pause' : 'Play');
+      b.innerHTML = `<i class="fa-solid fa-${on ? 'pause' : 'play'}"></i>`;
+    }
+
+    function wsMoveSpeed(speed) {
+      WS_MOVE.speed = speed;
+      document.getElementById('ws-mv-speeds').innerHTML = [0.5, 1, 2, 4].map(v => `<button type="button" class="ws-tl-mode-btn ${v === speed ? 'active' : ''}" aria-pressed="${v === speed}" onclick="wsMoveSpeed(${v})">${v}×</button>`).join('');
+    }
+
+    function wsRenderMovementTab(data) {
+      if (WS_MOVE.data !== data) { // A new run starts over from before the pull
+        wsMovePlay(false);
+        WS_MOVE.data = data;
+        WS_MOVE.run = wsMovementRun(data);
+        WS_MOVE.time = WS_MOVE.run ? WS_MOVE.run.start : 0;
+        for (const { icon } of WS_MOVE.run?.casts || []) {
+          if (WS_MOVE.icons.has(icon)) continue;
+          const img = new Image();
+          img.onload = () => { if (WS_MOVE.run && document.getElementById('ws-mv-field').getClientRects().length) wsMovePaintField(); };
+          img.src = getIconUrl(icon);
+          WS_MOVE.icons.set(icon, img);
+        }
+      }
+      const { run } = WS_MOVE;
+      document.getElementById('ws-mv-none').style.display = run ? 'none' : '';
+      document.getElementById('ws-mv-view').style.display = run ? '' : 'none';
+      if (!run) return;
+      const slider = document.getElementById('ws-mv-slider'), strip = document.getElementById('ws-mv-strip');
+      slider.min = run.start; slider.max = run.end;
+      const scrub = (e) => { const r = strip.getBoundingClientRect(); wsMoveSeek(run.start + (e.clientX - r.left) / r.width * (run.end - run.start)); };
+      strip.onpointerdown = (e) => { strip.setPointerCapture(e.pointerId); scrub(e); };
+      strip.onpointermove = (e) => { if (strip.hasPointerCapture(e.pointerId)) scrub(e); };
+      window.onresize = window.onresize || (() => { if (WS_MOVE.run && document.getElementById('ws-mv-field').getClientRects().length) { wsMovePaintStrip(); wsMovePaintField(); } });
+      wsMoveSpeed(WS_MOVE.speed);
+      wsMovePaintStrip();
+      wsMoveSeek(WS_MOVE.time);
+    }
+
     function wsRenderCombatLogTab() {
       const host = document.getElementById('ws-combat-log-container');
       if (!host) return;
@@ -27780,7 +28051,7 @@
           ? '<span style="color:#f87171;font-weight:800;">MISSES</span>'
           : (ev.isCrit
             ? '<span style="color:#fbbf24;font-weight:800;">CRITS</span>'
-            : (ev.dmg > 0 ? 'hits' : 'casts'));
+            : (ev.dmg > 0 ? 'hits' : ev.name === 'Moving' ? wsWalkText(trace, ev.t) : 'casts'));
         const dmgPart = ev.dmg > 0 ? ` <span style="color:#f87171;">[Target 1]</span> for <strong style="color:${col};">${ev.dmg} ${ev.school}</strong>` : '';
         const manaPart = ev.maxMana > 0 ? ` <span style="color: #8b9bb3;font-size:0.74rem;">(Mana: ${ev.mana}/${ev.maxMana})</span>` : '';
         return `
@@ -27836,7 +28107,7 @@
       if (!trace || !trace.events || !trace.events.length) return;
       const lines = trace.events.map(ev => {
         const ts = wsFmtLogTime(ev.t);
-        const verb = ev.isMiss ? 'MISSES' : (ev.isCrit ? 'CRITS' : (ev.dmg > 0 ? 'hits' : 'casts'));
+        const verb = ev.isMiss ? 'MISSES' : (ev.isCrit ? 'CRITS' : (ev.dmg > 0 ? 'hits' : ev.name === 'Moving' ? wsWalkText(trace, ev.t) : 'casts'));
         const dmg = ev.dmg > 0 ? ` [Target 1] for ${ev.dmg} ${ev.school}` : '';
         const mana = ev.maxMana > 0 ? ` (Mana: ${ev.mana}/${ev.maxMana})` : '';
         return `${ts} [Player 1] ${ev.name} ${verb}${dmg}${mana}`;
@@ -27919,7 +28190,7 @@
         spellId: sid,
         maxDots: step.maxDots || 1,
         overlapMs: step.overlapMs || 0,
-        ...(step.wait ? { wait: step.wait } : {}), ...(step.spells ? { spells: step.spells.slice() } : {}), ...(step.prepull ? { prepull: step.prepull } : {}),
+        ...(step.wait ? { wait: step.wait } : {}), ...(step.actionType === 'move' ? { yards: step.yards } : {}), ...(step.spells ? { spells: step.spells.slice() } : {}), ...(step.prepull ? { prepull: step.prepull } : {}),
         condition: step.condition || 'on_cd',
         condTree
       };
@@ -28012,12 +28283,12 @@
           actionType: act.actionType,
           maxDots: act.maxDots || 1,
           overlapMs: act.overlapMs || 0,
-          ...(act.actionType === 'wait' ? { wait: Number(act.wait) || 0.5 } : {}), ...(act.actionType === 'sequence' ? { spells: (act.spells || []).map(Number) } : {}),
+          ...(act.actionType === 'wait' ? { wait: Number(act.wait) || 0.5 } : {}), ...(act.actionType === 'move' ? { yards: Number(act.yards) || 0 } : {}), ...(act.actionType === 'sequence' ? { spells: (act.spells || []).map(Number) } : {}),
           condTree: withNumbers(mergedCond)
         });
       };
 
-      (wsAplState.prepull || []).filter(a => a.enabled).forEach(a => flat.push({ spellId: Number(a.spellId), condition: 'on_cd', enabled: true, actionType: 'cast', prepull: Math.min(30, Number(a.prepull) || 1.5) }));
+      (wsAplState.prepull || []).filter(a => a.enabled).forEach(a => flat.push({ spellId: Number(a.spellId), condition: 'on_cd', enabled: true, actionType: a.actionType === 'move' ? 'move' : 'cast', ...(a.actionType === 'move' ? { yards: Number(a.yards) || 0 } : {}), prepull: Math.min(30, Number(a.prepull) || 1.5) }));
       wsAplState.priorityList.forEach(item => pushAction(item, null));
       wsAplInternalSync = true;
       currentRotation = flat;
@@ -28098,6 +28369,7 @@
           ['mana_pct', 'Mana %'],
           ['mana', 'Mana'],
           ['energy', 'Energy'],
+          ['distance', 'Distance From Target (yd)'],
           ['target_count', 'Target Count'],
           ['time_passed', 'Fight Time Passed (s)'],
           ['time_remaining', 'Fight Remaining (s)'],
@@ -28152,14 +28424,16 @@
             <option value="multidot">Multi Dot</option>
             <option value="sequence">Sequence</option>
             <option value="wait">Wait</option>
+            <option value="move">Move</option>
           </select>
           <span style="color:#60a5fa;font-weight:700;">📁</span>
           <select aria-label="Group" class="ws-apl-sel" style="font-weight:700;color:#93c5fd;" onchange="wsAplUpdateAction('${scope}',${idx},'groupId',this.value)">${grpOpts}</select>
         `;
-      } else if (act.actionType === 'wait' || act.actionType === 'sequence') {
-        const types = [['cast', 'Cast'], ['multidot', 'Multi Dot'], ['sequence', 'Sequence'], ['wait', 'Wait']].concat(scope === 'priority' ? [['group_ref', 'Group Reference']] : []);
-        actionControls = `<select aria-label="Action type" class="ws-apl-sel" onchange="wsAplUpdateAction('${scope}',${idx},'actionType',this.value)">${types.map(([v, l]) => `<option value="${v}" ${v === act.actionType ? 'selected' : ''}>${l}</option>`).join('')}</select>`
+      } else if (['wait', 'move', 'sequence'].includes(act.actionType)) {
+        const pull = scope === 'prepull', types = pull ? [['cast', 'Cast'], ['move', 'Move']] : [['cast', 'Cast'], ['multidot', 'Multi Dot'], ['sequence', 'Sequence'], ['wait', 'Wait'], ['move', 'Move']].concat(scope === 'priority' ? [['group_ref', 'Group Reference']] : []);
+        actionControls = (pull ? `<input aria-label="Seconds before the pull" type="number" min="0.1" max="30" step="0.1" class="ws-apl-num" value="${act.prepull || 1.5}" onchange="wsAplUpdateAction('prepull',${idx},'prepull',Number(this.value))"><span style="color:#94a3b8;font-size:0.75rem;">seconds before the pull</span>` : '') + `<select aria-label="Action type" class="ws-apl-sel" onchange="wsAplUpdateAction('${scope}',${idx},'actionType',this.value)">${types.map(([v, l]) => `<option value="${v}" ${v === act.actionType ? 'selected' : ''}>${l}</option>`).join('')}</select>`
           + (act.actionType === 'wait' ? `<input aria-label="Seconds to wait" type="number" min="0.1" max="30" step="0.1" class="ws-apl-num" value="${act.wait || 0.5}" onchange="wsAplUpdateAction('${scope}',${idx},'wait',Number(this.value))"><span style="color:#94a3b8;font-size:0.75rem;">seconds without casting</span>`
+            : act.actionType === 'move' ? `<span style="color:#94a3b8;font-size:0.75rem;">to</span><input aria-label="Yards from the target" type="number" min="0" max="45" step="1" class="ws-apl-num" value="${act.yards ?? 5}" onchange="wsAplUpdateAction('${scope}',${idx},'yards',Number(this.value))"><span style="color:#94a3b8;font-size:0.75rem;">yards from the target</span>`
             : (act.spells || []).map((id, k) => `<span style="color:#94a3b8;">${k + 1}.</span><select aria-label="Spell ${k + 1}" class="ws-apl-sel" onchange="wsAplSetSequence('${scope}',${idx},${k},Number(this.value))">${wsGetClassSpellOptionsHtml(id)}</select>`).join('')
               + `<button type="button" class="ws-apl-plus-btn" aria-label="Add a spell to the sequence" onclick="wsAplSetSequence('${scope}',${idx},${(act.spells || []).length},${Number((act.spells || [])[0]) || 0})">+</button><button type="button" class="ws-apl-icon-btn" aria-label="Remove the last spell of the sequence" onclick="wsAplSetSequence('${scope}',${idx},-1)">−</button>`);
       } else {
@@ -28179,11 +28453,12 @@
         ` : '';
         actionControls = `
           ${scope === 'prepull' ? `<input aria-label="Seconds before the pull" type="number" min="0.1" max="30" step="0.1" class="ws-apl-num" value="${act.prepull || 1.5}" onchange="wsAplUpdateAction('prepull',${idx},'prepull',Number(this.value))"><span style="color:#94a3b8;font-size:0.75rem;">seconds before the pull</span>` : ''}
-          <select aria-label="Action type" class="ws-apl-sel" ${scope === 'prepull' ? 'style="display:none;"' : ''} onchange="wsAplUpdateAction('${scope}',${idx},'actionType',this.value)">
+          <select aria-label="Action type" class="ws-apl-sel" onchange="wsAplUpdateAction('${scope}',${idx},'actionType',this.value)">
             <option value="cast" ${act.actionType === 'cast' ? 'selected' : ''}>Cast</option>
-            <option value="multidot" ${act.actionType === 'multidot' ? 'selected' : ''}>Multi Dot</option>
+            ${scope === 'prepull' ? '' : `<option value="multidot" ${act.actionType === 'multidot' ? 'selected' : ''}>Multi Dot</option>
             <option value="sequence">Sequence</option>
-            <option value="wait">Wait</option>
+            <option value="wait">Wait</option>`}
+            <option value="move">Move</option>
             ${scope === 'priority' ? `<option value="group_ref">Group Reference</option>` : ''}
           </select>
           <div class="ws-apl-spell-ico" style="background-image:url('${getIconUrl(ico)}');"></div>
@@ -28364,6 +28639,7 @@
         list[idx].spellId = firstSid;
       }
       if (val === 'wait' && !list[idx].wait) list[idx].wait = 0.5;
+      if (val === 'move') list[idx].yards ??= activeCharacterClass === 'hunter' ? 12 : 5;
       if (val === 'sequence' && !(list[idx].spells || []).length) list[idx].spells = [list[idx].spellId, list[idx].spellId];
       wsRenderAplEditor();
       wsFlattenAplToCurrentRotation();
@@ -28878,6 +29154,7 @@
         } : null,
         target_level_offset: Number(document.getElementById('ws-enc-target-lvl')?.value || 0),
         target_armor_override: document.getElementById('ws-enc-target-armor')?.value || 'auto',
+        distance: Number(document.getElementById('ws-enc-distance')?.value) || 0,
         movement_interval: Number(document.getElementById('ws-enc-move-int')?.value || 0),
         movement_yards: Number(document.getElementById('ws-enc-move-yds')?.value || 5),
         in_front_of_target: Boolean(document.getElementById('ws-other-in-front')?.checked),
@@ -28934,6 +29211,7 @@
           setV('ws-enc-target-armor', enc.targetArmor);
           setV('ws-enc-move-int', enc.moveInt);
           setV('ws-enc-move-yds', enc.moveYds);
+          setV('ws-enc-distance', enc.distance ?? '');
           wsEnemiesChanged();
         };
         host.appendChild(chip);
@@ -28953,7 +29231,8 @@
         tank: Object.fromEntries(WS_TANK_FIELDS.map(id => [id, document.getElementById(id)?.value ?? ''])),
         targetArmor: document.getElementById('ws-enc-target-armor')?.value || 'auto',
         moveInt: document.getElementById('ws-enc-move-int')?.value || '0',
-        moveYds: document.getElementById('ws-enc-move-yds')?.value || '5'
+        moveYds: document.getElementById('ws-enc-move-yds')?.value || '5',
+        distance: document.getElementById('ws-enc-distance')?.value || ''
       });
       localStorage.setItem('wowsim_saved_encounters_v1', JSON.stringify(list.slice(0, 10)));
       if (inp) inp.value = '';

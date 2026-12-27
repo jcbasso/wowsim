@@ -518,6 +518,30 @@ if (!isMainThread) {
       if (!(wall.dtps > usual.dtps * 0.3)) problems.push(`5000 block value brings damage from ${usual.dtps} to ${wall.dtps}`);
       none(problems, 'dungeon damage numbers');
     }],
+    ['walking: reach, the dead zone, Charge, pets that run in, and the cost of ten seconds away as in wowsims', async () => {
+      const { items, cases } = json('tests/upstream_level60.json'), e = loadEngine(items), best = json('tests/expected_gear.json'), notes = [];
+      const go = async (name, extra = {}, first = []) => {
+        const c = cases.find(x => x.name === name), steps = e.generateCandidateRotationsForLevel(c.characterClass, c.spec, 60)[best[name].rotation];
+        const r = await e.simulate({ ...base, characterClass: c.characterClass, characterRace: c.race, spec: c.spec, level: 60, talents: c.talents, gear: c.gear, enchants: c.enchants, no_poison: true, duration: 180, iterations: 300, fastMode: false, seed: 7, target_level_offset: 3, custom_rotation: [...first, ...steps], rotation_preset: 'x', ...extra });
+        return { dps: r.dps.avg, ...r.single_iter_trace.movement };
+      };
+      const cond = (metric, cmp, val) => ({ op: 'compare', metric, cmp, val }), move = (yards, ...clauses) => ({ actionType: 'move', enabled: true, yards, condTree: { op: 'all', clauses } });
+      // Out at 60 s, back at 70 s. wowsims' share of the DPS that is left, 3,000 fights each
+      for (const [name, stand, away, left] of [['Combat Rogue', 4, 20, 0.966], ['Enhancement Shaman', 4, 20, 0.963], ['Marksmanship Hunter', 12, 30, 0.993], ['Fire Mage', 20, 40, 0.993], ['Fury Warrior', 4, 20, 0.948]]) {
+        const still = await go(name, { distance: stand }), trip = await go(name, { distance: stand }, [move(away, cond('time_passed', '>=', 60), cond('time_passed', '<', 68), cond('distance', '<=', stand)), move(stand, cond('time_passed', '>=', 70), cond('distance', '>=', away))]);
+        must(Math.abs(trip.dps / still.dps - left) < 0.035, `${name} keeps ${(trip.dps / still.dps).toFixed(3)} of the DPS, ${left} in wowsims`);
+        const w = trip.walks; must(w.length === 2 && w[0].from === stand && w[0].to === away && w[1].to === stand && Math.abs(w[0].end - w[0].start - Math.abs(away - stand) / 7) < 0.25, `${name} walked ${JSON.stringify(w)}`);
+        notes.push(`${name} ${(trip.dps / still.dps).toFixed(2)}`);
+      }
+      const short = { iterations: 20 };
+      must((await go('Marksmanship Hunter', { ...short, distance: 8 })).dps === 0, 'a hunter shoots from inside the dead zone');
+      must((await go('Fire Mage', { ...short, distance: 45 })).dps === 0, 'a mage hits from 45 yards');
+      const charge = (await go('Fury Warrior', { ...short, distance: 25 })).walks[0], run = (await go('Combat Rogue', { ...short, distance: 25 })).walks[0];
+      must(charge.end < 1.05 && run.end > 2.7 && run.end < 3.1, `from 25 yards a warrior arrives after ${charge.end} s and a rogue after ${run.end} s`);
+      const pet = (await go('Beast Mastery Hunter', { ...short, distance: 28 })).pet; must(pet && pet.walks[0].from === 28 && pet.walks[0].to === 4 && Math.abs(pet.walks[0].end - 3) < 0.01, `the pet walked ${JSON.stringify(pet)}`);
+      const early = (await go('Combat Rogue', { ...short, distance: 25 }, [{ actionType: 'move', yards: 4, prepull: 3, enabled: true }])); must(early.from === -3 && early.walks[0].start === -3 && early.walks[0].end <= 0.01, `before the pull: ${JSON.stringify(early.walks)}`);
+      return notes.join(', ');
+    }],
     ['moving stops casts, channels and auto shots, and costs what it does in wowsims', async () => {
       // 14 yards every 10 seconds, 180 s, level 60 reference characters. wowsims' share of the DPS that is left, 2,000 fights each
       const { items, cases } = json('tests/upstream_level60.json'), e = loadEngine(items), notes = [];

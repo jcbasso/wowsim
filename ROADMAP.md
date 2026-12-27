@@ -112,6 +112,11 @@ Compared on 26 December 2026 with wowsims `9cb908d`. In order of how much they c
   channels and auto shots; instants and swings go on. Against wowsims with 14 yards every 10 seconds most specs lose the same within 3%.
   Marksmanship and Arcane lose about 5 to 7% more here, because their rotations do not save instants for the move. wowsims still lets a channel
   start on the move (its channels have cast time 0), so Affliction and Shadow lose nothing there; its own comment says only instants are possible.
+- [x] Movement tab and positions: the results have wowsims' Movement tab (you, your pet and the target from above, playback at four speeds, a
+  time slider and the distance over time). The simulator now knows where you stand: a distance setting, a Move action, a distance condition,
+  melee range, the hunters' dead zone, spell ranges, Charge, and pets that run in. Without a distance or a Move everyone stands in reach, as before.
+  Ten seconds away from the target cost within 3 points of what they cost in wowsims for five specs. Not here: hunters fighting in melee
+  (Raptor Strike), Blink and Feral Charge, and a Move that stops halfway when its condition ends.
 - [x] Rotation: casts before the pull, waits, sequences, and conditions on energy, mana, cooldowns, time, DoT and effect time left, target below
   20% and moving. A condition can name a variable; until now the variables did nothing. The spell effects a condition can ask for are the
   class's own (`AURA_CLASS`, `AURA_KEYS`).

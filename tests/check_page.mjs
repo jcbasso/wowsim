@@ -265,6 +265,22 @@ const features = [
     must(weak.rows > 3 && strong.rows > 50 && weak.dtps > 100, `the log or the damage taken is empty: ${JSON.stringify([weak, strong])}`);
     await tab(p, 'results'); must(await p.run(`document.querySelector('#tank-curve path').getBoundingClientRect().width > 100`), 'no health curve'); must(await p.run(`document.documentElement.scrollWidth <= document.documentElement.clientWidth`), 'the results are wider than the page');
   }],
+  ['the Movement tab plays the fight: distances, casts, pets, speeds and the time slider', async () => {
+    const p = await visit({}); await choose(p, 'cfg-active-class', 'hunter'); await settle(p); await choose(p, 'cfg-level', 60); await settle(p); await autoBuild(p); await choose(p, 'cfg-duration', 30); await settle(p); await sleep(1500);
+    const see = (id) => p.run(`document.getElementById('${id}').checkVisibility()`), open = async () => { await tab(p, 'results'); await p.click('#ws-rtab-movement'); await sleep(300); };
+    const readout = () => p.run(`['time', 'yards', 'zone'].map(k => document.getElementById('ws-mv-' + k).textContent)`), sim = async () => { await p.run('runSimulation()'); await settle(p); };
+    await p.run(`(currentRotation = [{ actionType: 'move', yards: 4, enabled: true, condTree: { op: 'compare', metric: 'time_passed', cmp: '>=', val: 10 } }, ...currentRotation], wsRenderAplFromExternal(), wsFlattenAplToCurrentRotation())`);
+    must(await p.run(`currentRotation.some(s => s.actionType === 'move' && s.yards === 4)`), 'the rotation editor drops a Move'); await tab(p, 'buffs'); await choose(p, 'ws-enc-distance', 25); await sim(); await open();
+    must(await see('ws-mv-field') && !await see('ws-mv-none'), 'no playback'); const start = await readout(); must(/ 25.00 yd/.test(start[1]) && start[2] === 'At range', `at the start: ${start}`);
+    const ink = (id) => p.run(`(() => { const c = document.getElementById('${id}'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) n += d[i] > 0; return n; })()`);
+    must(await ink('ws-mv-field') > 1500 && await ink('ws-mv-strip') > 500, 'nothing is drawn');
+    await p.run(`wsMoveSeek(12)`); const dead = await readout(); await p.run(`wsMoveSeek(29)`); const melee = await readout(); must(dead[2] !== 'At range' || Number(dead[1].match(/[\d.]+(?= yd)/)[0]) < 25, `at 12 s: ${dead}`); must(/ 4.00 yd/.test(melee[1]) && melee[2] === 'In melee range', `at 29 s: ${melee}`);
+    must(await p.run(`(() => { for (let t = 10; t < 15; t += 0.05) { wsMoveSeek(t); if (document.getElementById('ws-mv-zone').textContent === 'In the dead zone') return true; } return false; })()`), 'never in the dead zone on the way in');
+    await p.run(`wsMoveSeek(1)`); await p.run(`wsMoveSpeed(4)`); await p.click('#ws-mv-play'); await sleep(1000); await p.click('#ws-mv-play'); const at = parseFloat((await readout())[0]); must(at > 2.5 && at < 9, `one second at 4x went from 1 s to ${at} s`);
+    await sleep(300); must(parseFloat((await readout())[0]) === at, 'pause does not hold the time'); must(await p.run(`document.documentElement.scrollWidth <= document.documentElement.clientWidth`), 'the tab is wider than the page');
+    await p.click('#ws-rtab-log'); await sleep(200); must(/Moving\s+from 25.0 to 4.0 yards/.test(await text(p, '#ws-combat-log-container')), 'the log does not say where you walked');
+    await choose(p, 'cfg-active-class', 'mage'); await settle(p); await choose(p, 'ws-enc-distance', ''); await sim(); await open(); must(await see('ws-mv-none') && !await see('ws-mv-view'), 'a mage that stands still has a playback');
+  }],
   ['upgrade roadmap lists upgrades by level and by slot', async () => {
     const p = main; await choose(p, 'cfg-level', 30); await settle(p); await tab(p, 'gear'); await p.click('#btn-gear-subview-roadmap'); await sleep(300);
     const size = () => p.run(`document.getElementById('roadmap-list-body').innerText.length`);
