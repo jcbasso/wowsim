@@ -391,7 +391,7 @@ function Scoring:ParseItem(itemLink)
     local itemID = tonumber(itemLink:match("item:(%d+)"))
     if not itemID then return nil end
 
-    local name, _, quality, ilvl, reqLvl, itemType, itemSubType, _, equipLoc, icon, sellPrice, classID, subclassID = GetItemInfoCompat(itemLink)
+    local name, _, quality, ilvl, reqLvl, itemType, itemSubType, _, equipLoc, icon, sellPrice, classID, subclassID, bindType = GetItemInfoCompat(itemLink)
     if not name or not equipLoc or equipLoc == "" or equipLoc == "INVTYPE_NON_EQUIP_IGNORE" then
         return nil
     end
@@ -431,7 +431,8 @@ function Scoring:ParseItem(itemLink)
     end
 
     -- Tooltip scan for exact DPS, Speed, school SP, % stats, BoP/BoE, and required profession
-    local isBoP, isBoE, reqProf = false, false, nil
+    -- The kinds of binding that never allow a sale: picked up, quest, and the ones to an account
+    local isBoP, isBoE, reqProf = bindType == 1 or bindType == 4 or bindType == 7 or bindType == 8 or bindType == 9, bindType == 2, nil
     local isUnique, uniqueGroup, onlyClasses = false, nil, nil
     local percent = {}
     local speed = 0
@@ -1285,11 +1286,12 @@ function Scoring:GetTier(pct, share)
     return pct >= 15 and "good" or "normal"
 end
 
-function Scoring:EvaluateItem(itemLink, isOwnedInBagOrBank)
+-- isBound: this very copy is soulbound. The link cannot tell: it says "Binds when equipped" for a worn one too
+function Scoring:EvaluateItem(itemLink, isOwnedInBagOrBank, isBound)
     if not itemLink then return nil end
     if ownedBestDirty then self:RebuildOwnedBest() end
 
-    local cacheKey = itemLink .. (isOwnedInBagOrBank and "|1" or "|0")
+    local cacheKey = itemLink .. (isOwnedInBagOrBank and "|1" or "|0") .. (isBound and "b" or "")
     if evalCache[cacheKey] then return evalCache[cacheKey] end
 
     local parsed = self:ParseItem(itemLink)
@@ -1441,6 +1443,7 @@ function Scoring:EvaluateItem(itemLink, isOwnedInBagOrBank)
         local vendorPrice = parsed.sellPrice or 0
         local ahVal, deVal = self:GetTSMPrices(itemLink, parsed.id)
         local profs = self:GetPlayerProfessions()
+        local noSale = parsed.isBoP or isBound
         local canDE = (profs["enchanting"] ~= nil) and (parsed.quality >= 2)
         local ahMin = cfg.ahMinGoldCopper or 5000
         local ahMult = cfg.ahVendorMultiplier or 2.0
@@ -1450,15 +1453,15 @@ function Scoring:EvaluateItem(itemLink, isOwnedInBagOrBank)
             verdict = "KEEP_PLACE"
             verdictLabel = "Keep: Good " .. elsewhere.place
             verdictColor = { 0.4, 0.7, 1.0 }
-        elseif canDE and cfg.preferDEOverVendor and deVal > (vendorPrice * deMult) and (parsed.isBoP or deVal >= ahVal) then
+        elseif canDE and cfg.preferDEOverVendor and deVal > (vendorPrice * deMult) and (noSale or deVal >= ahVal) then
             verdict = "DE"
             verdictLabel = "Disenchant"
             verdictColor = { 0.78, 0.45, 1.0 }
-        elseif (not parsed.isBoP) and ahVal >= ahMin and ahVal >= (vendorPrice * ahMult) then
+        elseif (not noSale) and ahVal >= ahMin and ahVal >= (vendorPrice * ahMult) then
             verdict = "AH"
             verdictLabel = "Auction House"
             verdictColor = { 1.0, 0.82, 0.15 }
-        elseif canDE and parsed.isBoP and deVal > 0 and vendorPrice == 0 then
+        elseif canDE and noSale and deVal > 0 and vendorPrice == 0 then
             verdict = "DE"
             verdictLabel = "Disenchant"
             verdictColor = { 0.78, 0.45, 1.0 }

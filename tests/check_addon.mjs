@@ -236,6 +236,11 @@ export function tooltipProblems(show) {
     if (specs(legs) !== 1) problems.push(`${specs(legs)} specs shown without Alt`);
     const alt = tip('Hydra Leather Legs', true); needs('Hydra Leather Legs with Alt', alt, /Best you own/); if (specs(alt) !== 4) problems.push(`${specs(alt)} specs shown with Alt, not 4`);
     if (alt.indexOf('Enh DPS') > alt.indexOf('Resto')) problems.push('the main spec is not first');
+    // A copy that is already soulbound cannot go to the Auction House, whatever it is worth there
+    run(`ITEMS[99] = { name = 'Plain Cloak', tip = { 'Plain Cloak' }, ilvl = 1, reqLvl = 1, subType = 'Cloth', loc = 'INVTYPE_CLOAK', classID = 4, subclassID = 1, stats = { RESISTANCE0_NAME = 1 } }; TSM_API = { GetCustomPriceValue = function(kind) return kind == "DBMarket" and 990000 or 0 end }; S:InvalidateCaches()`);
+    needs('a cloak worth selling', plain(run('return tip(99)')), />> Auction House/);
+    needs('the same cloak, soulbound', plain(run(`local fill = FILL; FILL = function(t) fill(t, { lines = { { leftText = "Plain Cloak" }, { leftText = ITEM_SOULBOUND } } }) end; local out = tip(99); FILL = fill; return out`)), />> Vendor/);
+    run('TSM_API = nil; S:InvalidateCaches()');
     needs('a worse cloak', tip('Stargazer Cloak'), /▼ -[\d.]+ \(-\d+%\) \|\| vs Priestess Cloak/);
     needs('an upgrade', tip('Savage Gladiator Chain'), /At level 5[4-9]|At level 60|Requires|vs /);
     needs('a worn item', tip('Scarlet Leggings'), /Equipped, your best/);
@@ -270,7 +275,7 @@ export function iconProblems(show) {
     local function button(more) local b = part("button"); b.IsShown = function() return true end; b.GetFrameLevel = function() return 1 end; for k, v in pairs(more) do b[k] = v end; return b end
     local function frame(more) more.IsShown = function() return true end; return more end
     local LINKS = { [0] = { "item:${ids['Scarlet Leggings']}", "item:${ids['Stargazer Cloak']}" }, [6] = { "item:${ids['Priestess Cloak']}" } }
-    C_Container = { GetContainerItemLink = function(bag, slot) return LINKS[bag] and LINKS[bag][slot] end, GetContainerNumSlots = function(b) return LINKS[b] and #LINKS[b] or 0 end }
+    C_Container = { GetContainerItemLink = function(bag, slot) if PLAIN and bag == 0 and slot == 2 then return "item:99" end return LINKS[bag] and LINKS[bag][slot] end, GetContainerNumSlots = function(b) return LINKS[b] and #LINKS[b] or 0 end }
     BAG = {}
     bagButton = {}; for i = 1, 3 do bagButton[i] = button({ icon = part("texture"), GetBagID = function() return 0 end, GetID = function() return i end }) end
     ContainerFrame1 = frame({ UpdateItems = function() end, EnumerateValidItems = function() return ipairs(bagButton) end })
@@ -293,7 +298,10 @@ export function iconProblems(show) {
       return table.concat(out, " ") end`);
   const marks = (what, lua, re) => { const got = run(`return marks(${lua})`); if (show) console.log(`${what}: ${got || '-'}`); if (!re.test(got)) problems.push(`marks on ${what}: "${got}", expected ${re}`); };
   try {
-    run('ContainerFrame1:UpdateItems()'); marks('an upgrade in the bags', 'bagButton[1]', /on-icon arrow:\w{6} \+\d+%/); marks('an empty bag slot', 'bagButton[3]', /^$/);
+    run('ContainerFrame1:UpdateItems()'); marks('an upgrade in the bags', 'bagButton[1]', /on-icon arrow:\w{6} \+\d+%/); run(`ITEMS[99] = { name = 'Plain Cloak', tip = { 'Plain Cloak' }, ilvl = 1, reqLvl = 1, subType = 'Cloth', loc = 'INVTYPE_CLOAK', classID = 4, subclassID = 1, stats = { RESISTANCE0_NAME = 1 } }; TSM_API = { GetCustomPriceValue = function(kind) return kind == "DBMarket" and 990000 or 0 end }
+      PLAIN = true; S:InvalidateCaches(); ContainerFrame1:UpdateItems()`); marks('a cloak worth selling', 'bagButton[2]', /AH/);
+    run(`C_Container.GetContainerItemInfo = function() return { isBound = true } end; ContainerFrame1:UpdateItems()`); marks('the same cloak, soulbound', 'bagButton[2]', /^(?!.*AH).*[$]/);
+    run(`TSM_API, C_Container.GetContainerItemInfo, PLAIN = nil, nil, nil; S:InvalidateCaches(); ContainerFrame1:UpdateItems()`); marks('an empty bag slot', 'bagButton[3]', /^$/);
     run('BankPanel:GenerateItemSlotsForSelectedTab()'); marks('an upgrade in the bank', 'bankButton', /on-icon arrow:be5aff \+\d+%/);
     run('QuestInfo_Display()'); marks('a quest reward', 'questButton[1]', /on-icon.*(arrow|$)/); marks('a quest reward over an empty slot', 'questButton[2]', /on-icon arrow:\w{6} new/);
     run('GroupLootContainer_OpenNewFrame(7)');

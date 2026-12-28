@@ -93,11 +93,11 @@ end
 
 local TAGS = { AH = "|cffffd100AH|r", DE = "|cffc084fcDE|r", VENDOR = "|cff94a3b8$|r" }
 local waiting = false -- an item the game has not loaded yet
-local function ApplyEvaluationToButton(btn, itemLink, isBagOrBank)
+local function ApplyEvaluationToButton(btn, itemLink, isBagOrBank, isBound)
     if not btn then return end
     ClearOverlay(btn)
     if not itemLink or not WoWSimLab.Scoring then return end
-    local eval = WoWSimLab.Scoring:EvaluateItem(itemLink, isBagOrBank)
+    local eval = WoWSimLab.Scoring:EvaluateItem(itemLink, isBagOrBank, isBound)
     if not eval then
         if not GetItemInfoCompat(itemLink) then waiting = true end
         return
@@ -154,7 +154,8 @@ local function MarkItems(frame, show)
         local bag, slot
         if btn.GetBankTabID then bag, slot = btn:GetBankTabID(), btn:GetContainerSlotID()
         else bag, slot = btn:GetBagID(), btn:GetID() end
-        ApplyEvaluationToButton(btn, show and bag and slot and GetItemLinkCompat(bag, slot), true)
+        local info = bag and slot and C_Container and C_Container.GetContainerItemInfo and C_Container.GetContainerItemInfo(bag, slot)
+        ApplyEvaluationToButton(btn, show and bag and slot and GetItemLinkCompat(bag, slot), true, info and info.isBound)
     end
 end
 
@@ -316,6 +317,18 @@ local function ShowPanel(tooltip, first, last, up)
     end
 end
 
+-- Whether the tooltip shows a copy that is already bound
+local function ShowsBound(tooltip, data)
+    local name = tooltip.GetName and tooltip:GetName()
+    for i = 2, 8 do
+        local line = data and data.lines and data.lines[i]
+        local region = name and _G[name .. "TextLeft" .. i]
+        local text = line and line.leftText or (region and region.GetText and region:GetText())
+        if text and (text == ITEM_SOULBOUND or text == ITEM_ACCOUNTBOUND or text == ITEM_BNETACCOUNTBOUND) then return true end
+    end
+    return false
+end
+
 function Overlays:FillTooltip(tooltip, tooltipData)
     if not tooltip or not WoWSimLab.Scoring then return end
     if tooltip.GetName and tooltip:GetName() == "WoWSimLabScanTooltip" then return end
@@ -339,7 +352,7 @@ function Overlays:FillTooltip(tooltip, tooltipData)
     end
     if not link then return end
 
-    local eval = WoWSimLab.Scoring:EvaluateItem(link, true)
+    local eval = WoWSimLab.Scoring:EvaluateItem(link, true, ShowsBound(tooltip, tooltipData))
     if not eval then return end
 
     tooltip.wowSimItem = true
