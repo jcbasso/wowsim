@@ -373,6 +373,12 @@ export function setBarProblems() {
     must(say('plan(N, "chest")') === String(spirit[0].id) && say('plan(N, "legs")') === String(spirit[1].id), `the Spirit set does not take the most Spirit (chest ${say('plan(N, "chest")')}, legs from the bank ${say('plan(N, "legs")')})`);
     must(say('plan(1, "chest")') === String(strong[0].id), 'the first set changed');
     run(`E = S:EvaluateItem("item:${spirit[0].id}", true)`); must(say('E.badgeSets[#E.badgeSets].name') === 'Sim: Spirit' && say('E.verdict') === 'KEEP_SET', `gear of the Spirit set is not kept: ${say('E.verdict')}`);
+    // A closed bank is remembered: less Spirit in the bags is junk while the better piece lies in the bank, but no set tries to put that on
+    run(`ITEMS[98] = { name = "Weak Pants", tip = { "Weak Pants" }, ilvl = 1, reqLvl = 1, subType = "Cloth", loc = "INVTYPE_LEGS", classID = 4, subclassID = 1, stats = { ITEM_MOD_SPIRIT_SHORT = 1 } }; BAG[2] = "item:98"
+      KEEP = BANK; S:InvalidateCaches(); OPEN = S:EvaluateItem("item:98", true).verdict; S:SetBankOpen(false); BANK = {}; S:InvalidateCaches(); E = S:EvaluateItem("item:98", true)`);
+    must(say('OPEN') === 'VENDOR' && say('E.verdict') === 'VENDOR', `with better gear in the bank, a weak item is ${say('OPEN')} while it is open and ${say('E.verdict')} once it is closed`);
+    must(say('E.setResults[N].rivalPlace') === 'bank', 'the tooltip does not say that the better item is in the bank'); must(say('plan(N, "legs")') === '98', `a set wants gear from the closed bank: ${say('plan(N, "legs")')}`);
+    run('BANK = KEEP; BAG[2] = nil; S:SetBankOpen(true); S:InvalidateCaches()');
     run(`B:Create(); B:RegisterOptions()
       for _, o in ipairs(MADE) do if o.name == "WoWSimLabSetBar" then BAR = o end end
       function buttons(parent) local l = {}; for _, o in ipairs(MADE) do if o.kind == "Button" and o.parent == parent and o.shown and o.entry then l[#l + 1] = o end end; return l end

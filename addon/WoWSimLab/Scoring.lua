@@ -72,6 +72,7 @@ local ownedBestDirty = true
 local bankIsOpen = false
 
 function Scoring:SetBankOpen(isOpen)
+    if bankIsOpen and not isOpen then self:RememberBank(true) end
     bankIsOpen = isOpen and true or false
     self:InvalidateCaches()
 end
@@ -87,6 +88,7 @@ function Scoring:InvalidateCaches()
     planCache = {}
     self:ReadConditions()
     ownedBestDirty = true
+    if bankIsOpen then self:RememberBank() end
     if WoWSimLab.Overlays and WoWSimLab.Overlays.RequestRefresh then
         WoWSimLab.Overlays:RequestRefresh()
     end
@@ -1192,8 +1194,29 @@ function Scoring:BankBags()
     return #list > 0 and list or { -1, 5, 6, 7, 8, 9, 10 }
 end
 
--- Collect all owned gear across Equipped + Bags (+ Bank if open or cached)
-function Scoring:GetAllOwnedGear()
+-- The gear in the open bank, kept for each character: the game shows a bank only while it is open.
+-- closing: the game may have taken the contents away already, so an empty bank says nothing then
+function Scoring:RememberBank(closing)
+    local list, slots, any = {}, 0, false
+    for _, bag in ipairs(self:BankBags()) do
+        local num = GetNumSlotsCompat and GetNumSlotsCompat(bag) or 0
+        slots = slots + num
+        for slot = 1, num do
+            local link = GetItemLinkCompat and GetItemLinkCompat(bag, slot)
+            any = any or link ~= nil
+            if link and self:ParseItem(link) then list[#list + 1] = { link = link, bag = bag, slot = slot }
+            elseif link and not GetItemInfoCompat(link) then self.gearNotLoaded = true end
+        end
+    end
+    if slots == 0 or (closing and not any) then return end
+    WoWSimLabDB = WoWSimLabDB or {}
+    WoWSimLabDB.bankByChar = WoWSimLabDB.bankByChar or {}
+    WoWSimLabDB.bankByChar[GetCharKey()] = list
+end
+
+-- Collect all owned gear: equipped, bags, and the bank as it is or as it was when last open.
+-- reachable: only what can be put on right now
+function Scoring:GetAllOwnedGear(reachable)
     local owned = {}
     -- 1. Equipped
     for slotKey, invSlot in pairs(SLOT_TO_INVSLOT) do
@@ -1218,7 +1241,7 @@ function Scoring:GetAllOwnedGear()
             end
         end
     end
-    -- 3. Bank (-1 and 5..10) when open
+    -- 3. Bank
     if bankIsOpen then
         for _, bag in ipairs(self:BankBags()) do
             local num = GetNumSlotsCompat and GetNumSlotsCompat(bag) or 0
@@ -1231,6 +1254,12 @@ function Scoring:GetAllOwnedGear()
                     end
                 end
             end
+        end
+    elseif not reachable then
+        for _, item in ipairs(WoWSimLabDB and WoWSimLabDB.bankByChar and WoWSimLabDB.bankByChar[GetCharKey()] or {}) do
+            local p = self:ParseItem(item.link)
+            if p then table.insert(owned, { parsed = p, location = "bank", bag = item.bag, slot = item.slot })
+            else self.gearNotLoaded = true end -- compared again once the game has loaded it
         end
     end
     return owned

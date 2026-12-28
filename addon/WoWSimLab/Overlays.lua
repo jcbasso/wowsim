@@ -499,8 +499,13 @@ function Overlays:Init()
     })
     ev:SetScript("OnEvent", function(_, event)
         if event == "GET_ITEM_INFO_RECEIVED" then
-            if not waiting then return end -- the game loads items all the time
+            local gear = WoWSimLab.Scoring and WoWSimLab.Scoring.gearNotLoaded
+            if not waiting and not gear then return end -- the game loads items all the time
             waiting = false
+            if gear then
+                WoWSimLab.Scoring.gearNotLoaded = nil
+                WoWSimLab.Scoring:InvalidateCaches()
+            end
         elseif event == "BANKFRAME_OPENED" then
             if WoWSimLab.Scoring then WoWSimLab.Scoring:SetBankOpen(true) end
             if WoWSimLab.Sets and WoWSimLab.Sets.OnBankOpened then WoWSimLab.Sets:OnBankOpened() end

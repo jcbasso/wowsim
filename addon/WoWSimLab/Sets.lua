@@ -77,7 +77,7 @@ function Sets:ComputeBestOwnedPlan(setDef)
     if not WoWSimLab.Scoring then return {}, {} end
     local cfg = WoWSimLab.Scoring:GetDB()
     local lvl = UnitLevel("player") or 1
-    local owned = WoWSimLab.Scoring:GetAllOwnedGear()
+    local owned = WoWSimLab.Scoring:GetAllOwnedGear(true)
 
     local entries = {}
     local rawSkippedBoEs = {}
