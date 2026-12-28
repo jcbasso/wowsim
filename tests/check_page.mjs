@@ -476,6 +476,35 @@ const features = [
     none(Object.keys(c.gear).filter(k => c.gear[k] && got.gear[k] !== c.gear[k]).map(k => `${k}: ${got.gear[k]}, not ${c.gear[k]}`), 'different gear'); const own = await p.run(`({ points: talentPoints.flat().reduce((a, b) => a + b, 0), profs: [document.getElementById('cfg-prof1').value, document.getElementById('cfg-prof2').value] })`), points = c.talents.reduce((n, t) => n + t.rank, 0);
     must(own.points === points, `${own.points} talent points, not ${points}`); must(own.profs.join() === c.professions.map(x => x.id).join(), `professions ${own.profs.join()}`); noErrors(p); await p.close();
   }],
+  ['imported character: no bar above the gear, and each of its functions is where it is used, on a computer and a phone', async () => {
+    const c = JSON.parse(fs.readFileSync(new URL('./character.json', import.meta.url))), wrong = []; let extra = '';
+    for (const phone of [false, true]) {
+      const p = await visit(phone ? { width: 390, height: 844, mobile: true } : {}), on = phone ? 'phone' : 'computer', need = (ok, message) => ok || wrong.push(`${on}: ${message}`);
+      const file = { ...c, bags: [{ id: 15178, name: 'Potent Belt of the Owl' }], bank: [], talents: c.talents };
+      await p.run(async (text) => { openArmoryImportModal(); await handleSavedVarsFileDrop(new File([text], 'c.json')); }, JSON.stringify(file)); await settle(p);
+      await tab(p, 'gear'); const seen = (q) => p.run((q) => { const e = document.querySelector(q); if (!e) return false; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return e.checkVisibility() && r.left >= 0 && r.right <= innerWidth + 1; }, q);
+      const gap = await p.run(`document.querySelector('.ws-gear-canvas').getBoundingClientRect().top - document.querySelector('.ws-topnav').getBoundingClientRect().bottom`); need(gap < 40, `${Math.round(gap)} px between the tabs and the gear`);
+      // limits, with the gear filters
+      const allowed = () => p.run(`catalog.waist.filter(i => calculateItemScore(i, 60).score > 0).length`), all = await allowed();
+      need(await seen('#chk-owned-only'), 'no "Only items I own"'); await p.click('#chk-owned-only'); const own = await allowed(); need(own > 0 && own < 5 && own < all, `${own} of ${all} belts are owned`);
+      await p.run(`openPickerModal('waist')`); if (phone) await p.run('toggleModalMobileFilters()'); need(await seen('#modal-owned-only') && await p.run(`document.getElementById('modal-owned-only').checked`), 'the item list does not show that only owned items count');
+      await p.click('#modal-owned-only'); need(await allowed() === all, 'the item list did not turn it off'); await p.run('closePickerModal()');
+      for (const id of ['prof', 'rep', 'pvp']) { need(await seen(`#chk-preview-${id}`), `no switch for ${id}`); await p.click(`#chk-preview-${id}`); }
+      need(await p.run(`!characterConstraints.strictProf && !characterConstraints.strictRep && !characterConstraints.strictPvp`), 'the limits were not lifted');
+      // gain beside the result, and back to the imported gear
+      const base = await p.run('importedCharacter.baselineDps'); need(base > 0, 'the DPS of the imported gear was not kept'); await p.run('clearAllGear()'); await p.run('runOneStopSimulate()'); await settle(p);
+      if (phone) { await p.run('wsToggleMobileSidebar(true)'); await sleep(400); } need(await seen('#imp-char-dps-delta') && /^-.*vs your imported gear/.test(await text(p, '#imp-char-dps-delta')), 'no loss shown beside the result');
+      // builds and the dialog, from the sidebar
+      need(await seen('#char-saved-builds-select') && await p.run(`document.getElementById('char-saved-builds-select').options.length`) === 2, 'no builds to switch between'); await p.click('#btn-open-character'); await sleep(300);
+      const overview = await text(p, '#char-overview'); need(/ HPS/.test(overview) && overview.includes(c.name) && overview.includes('Tailoring 240'), `the overview says "${overview}"`);
+      for (const [t, q] of [['builds', '#new-char-build-name'], ['inventory', '#synced-inventory-grid'], ['limits', '#lim-pvp-rank'], ['import', '#ws-direct-armory-name'], ['character', '#btn-char-revert']]) { await p.click(`#armory-tab-btn-${t}`); need(await seen(q), `the tab ${t} does not open`); }
+      await p.click('#btn-char-revert'); await settle(p); need(await p.run('currentGear.head') === c.gear.head, 'the imported gear did not come back');
+      if (!phone) { await p.click('#btn-gear-actions'); need(await seen('#gear-action-revert'), 'no way back in the Actions menu'); }
+      await p.run('openArmoryImportModal()'); await p.click('#btn-char-leave'); need(!(await p.run('!!importedCharacter')) && !(await seen('#chk-owned-only')) && !(await seen('#char-card')), 'something of the character is left after removing it');
+      noErrors(p); await p.close(); extra += `${on}: ${own} of ${all} belts owned. `;
+    }
+    none(wrong, 'problems'); return extra.trim();
+  }],
   ['random stats: your own version is imported, can be changed, is simulated and is kept', async () => {
     const p = await visit({}); const name = "Captain's Breastplate", id = 7486; // empty stats in the catalogue: all of them come from the version
     await choose(p, 'cfg-active-class', 'shaman'); await choose(p, 'cfg-level', 53); await settle(p);

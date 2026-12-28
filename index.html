@@ -4336,28 +4336,30 @@
   .ico { margin-inline-end: 0.4em; }
   .btn > .ico, .chip > .ico, .wowhead-link > .ico, .btn-slot-wowhead > .ico, .toggle-pill > .ico, .ws-set-pill > .ico { margin-inline-end: 0; } /* these have their own gap */
 
-  /* Bar of the imported character */
-  .char-bar { background: #0e1626; border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding: 9px 18px; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 9px 14px; font-size: 0.76rem; }
-  .char-who, .char-tools, .char-row, .char-build { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
-  .char-who { gap: 4px 9px; }
-  .char-who > i { color: #60a5fa; font-size: 0.95rem; }
-  .char-who strong { color: #93c5fd; font-size: 0.86rem; }
-  #imp-char-meta { color: #cbd5e1; }
-  #imp-char-armory-link { color: #60a5fa; white-space: nowrap; text-decoration: none; }
-  .char-build { flex-wrap: nowrap; min-width: 0; }
-  .char-build select { flex: 1 1 auto; min-width: 0; max-width: 220px; background: #0b0e14; border: 1px solid #334155; color: #f8fafc; border-radius: 5px; padding: 4px 6px; font-size: 0.72rem; font-weight: 600; }
-  .char-btn { flex: none; white-space: nowrap; cursor: pointer; padding: 4px 9px; border-radius: 5px; font-size: 0.72rem; font-weight: 600; border: 1px solid #334155; background: #162033; color: #cbd5e1; }
-  .char-btn i { color: #8fa3bf; }
-  .char-btn:hover { border-color: #60a5fa; color: #fff; }
-  .char-btn[aria-pressed="true"] { background: rgba(59, 130, 246, 0.2); border-color: rgba(59, 130, 246, 0.55); color: #bfdbfe; }
-  .char-btn[aria-pressed="true"] i { color: #60a5fa; }
-  .char-btn.danger i { color: #f87171; }
-  @media (max-width: 768px) {
-    .char-bar { padding: 10px 12px; }
-    .char-tools, .char-build, .char-row { width: 100%; }
-    .char-build select { max-width: none; }
-    .char-row .char-btn { flex: 1 1 auto; }
-  }
+  /* The imported character */
+  .char-card { display: grid; gap: 6px; }
+  #gear-action-revert[hidden], .char-card[hidden], .char-limits[hidden], .modal-owned-only[hidden] { display: none; }
+  .char-open { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 34px; cursor: pointer; padding: 6px 10px; border-radius: 6px; border: 1px solid #334155; background: #162033; color: #93c5fd; font-size: 0.78rem; text-align: start; }
+  .char-open strong { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .char-open:hover, .char-btn:hover { border-color: #60a5fa; color: #fff; }
+  .char-card select { width: 100%; min-width: 0; background: #0b0e14; border: 1px solid #334155; color: #f8fafc; border-radius: 6px; padding: 6px 8px; font-size: 0.72rem; }
+  .char-delta { font-size: 0.68rem; font-weight: 700; color: #94a3b8; }
+  .char-delta.up { color: #4ade80; }
+  .char-delta.down { color: #f87171; }
+  .char-limits { display: grid; gap: 7px; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(148, 163, 184, 0.18); font-size: 0.74rem; color: #cbd5e1; }
+  .char-limits label, .modal-owned-only { display: flex; align-items: center; gap: 7px; cursor: pointer; }
+  .char-limits input, .modal-owned-only input { accent-color: var(--gold-bright); cursor: pointer; }
+  .char-limits-title { color: #94a3b8; font-size: 0.68rem; font-weight: 600; margin-top: 3px; }
+  .char-link { justify-self: start; padding: 2px 0; border: 0; background: none; color: #60a5fa; font-size: 0.72rem; cursor: pointer; }
+  .modal-owned-only { font-size: 0.74rem; color: var(--gold-bright); }
+  .char-overview { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 0 0 16px; font-size: 0.8rem; }
+  .char-overview dt { color: #94a3b8; }
+  .char-overview dd { margin: 0; color: #f8fafc; overflow-wrap: anywhere; }
+  .char-overview a { color: #60a5fa; margin-inline-start: 6px; }
+  .char-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .char-btn { cursor: pointer; padding: 8px 12px; border-radius: 6px; font-size: 0.76rem; font-weight: 600; border: 1px solid #334155; background: #162033; color: #cbd5e1; }
+  .char-btn.danger { color: #fca5a5; border-color: rgba(248, 113, 113, 0.4); }
+  .char-note { margin: 12px 0 0; color: #94a3b8; font-size: 0.72rem; }
 
   .ws-quick-icon-row {
     display: grid;
@@ -6214,6 +6216,14 @@
         </div>
       </div>
 
+      <!-- The imported character: its name opens the character dialog -->
+      <div id="char-card" class="char-card" hidden>
+        <button type="button" id="btn-open-character" class="char-open" onclick="wsToggleMobileSidebar(false); openArmoryImportModal('character')" title="Your character: bags and bank, builds, skills and ranks">
+          <i class="fa-solid fa-user" aria-hidden="true"></i><strong id="imp-char-name">Character</strong><i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+        </button>
+        <select id="char-saved-builds-select" onchange="loadCharacterBuildById(this.value)" aria-label="Switch build"></select>
+      </div>
+
       <!-- Compact Character Identity Controls (Level, Side, Class, Race) -->
       <div class="ws-id-grid">
         <div class="ws-id-field">
@@ -6316,6 +6326,7 @@
           <span id="res-diff-badge" style="display: none; font-size: 0.64rem; padding: 1px 5px;" class="dps-diff"></span>
         </div>
         <div id="ws-ref-delta-line" style="display:none; font-size:0.68rem; font-weight:700;"></div>
+        <div id="imp-char-dps-delta" class="char-delta" hidden></div>
         <div class="telemetry-sub-row" id="telemetry-primary-subrow" style="font-size:0.66rem;">
           <span>Min: <strong id="res-min" style="color:#cbd5e1;">--.-</strong></span>
           <span>Max: <strong id="res-max" style="color:#cbd5e1;">--.-</strong></span>
@@ -6456,37 +6467,6 @@
         </div>
       </nav>
 
-      <!-- IMPORTED ARMORY CHARACTER, INVENTORY & MULTI-BUILD BAR -->
-      <div id="imported-char-banner" class="char-bar" style="display: none;">
-        <div class="char-who">
-          <i class="fa-solid fa-user-shield" aria-hidden="true"></i>
-          <strong id="imp-char-name">Character</strong>
-          <span id="imp-char-meta"></span>
-          <a id="imp-char-armory-link" href="#" target="_blank" rel="noopener noreferrer" style="display: none;"><i class="fa-solid fa-arrow-up-right-from-square ico" aria-hidden="true"></i>Armory</a>
-          <button type="button" id="imp-char-inv-badge" class="char-btn" onclick="openArmoryImportModal('inventory')" style="display: none;" title="Show your synced bags and bank">0 Bags • 0 Bank</button>
-          <span id="imp-char-dps-delta" style="display: none; padding: 2px 8px; border-radius: 12px; font-weight: 700; font-size: 0.72rem; background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.45); color: #34d399;"></span>
-        </div>
-        <div class="char-tools">
-          <div class="char-build">
-            <select id="char-saved-builds-select" onchange="loadCharacterBuildById(this.value)" aria-label="Saved build">
-              <option value="">-- Current Setup --</option>
-            </select>
-            <button type="button" class="char-btn" onclick="promptSaveCurrentCharacterBuild()" title="Save your current setup as a build"><i class="fa-solid fa-floppy-disk ico" aria-hidden="true"></i>Save</button>
-            <button type="button" class="char-btn" onclick="openArmoryImportModal('builds')" title="Manage builds" aria-label="Manage builds"><i class="fa-solid fa-layer-group" aria-hidden="true"></i></button>
-          </div>
-          <div class="char-row">
-            <button type="button" id="btn-toggle-owned-only" class="char-btn" onclick="toggleCharacterConstraint('ownedOnly')" style="display: none;" title="Choose between every item in the game and only the ones you own">Owned Gear Only</button>
-            <button type="button" id="btn-toggle-strict-prof" class="char-btn" onclick="toggleCharacterConstraint('strictProf')" title="Locked: only gear your profession skills allow">Prof Skills</button>
-            <button type="button" id="btn-toggle-strict-rep" class="char-btn" onclick="toggleCharacterConstraint('strictRep')" title="Locked: only gear your reputations allow">Reputations</button>
-            <button type="button" id="btn-toggle-strict-pvp" class="char-btn" onclick="toggleCharacterConstraint('strictPvp')" title="Locked: only gear your PvP rank allows">PvP Rank</button>
-            <button type="button" class="char-btn" onclick="openArmoryImportModal('limits')" title="Set your skills, reputations and rank"><i class="fa-solid fa-sliders ico" aria-hidden="true"></i>Limits</button>
-            <button type="button" id="btn-quick-resync-file" class="char-btn" onclick="resyncFromLinkedSavedVarsFile()" style="display: none;"><i class="fa-solid fa-arrows-rotate ico" aria-hidden="true"></i>Re-Sync</button>
-            <button type="button" class="char-btn" onclick="revertToArmoryGear()" title="Go back to the gear you imported"><i class="fa-solid fa-rotate-left ico" aria-hidden="true"></i>Revert</button>
-            <button type="button" class="char-btn danger" onclick="clearImportedCharacter()" title="Leave this character" aria-label="Leave this character"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
-          </div>
-        </div>
-      </div>
-
       <div class="ws-content-body">
 
         <!-- TAB 1: WOWSIMS GEAR ("SET") WINDOW -->
@@ -6519,6 +6499,7 @@
                       <div class="dropdown-item" onclick="autoEquipLevelingBiS(); closeGearActionsMenu();"><i class="fa-solid fa-bolt ico" aria-hidden="true"></i>Equip BiS Gear Only</div>
                       <div class="dropdown-item" onclick="autoEnchantAllSlots(); closeGearActionsMenu();"><i class="fa-solid fa-wand-magic-sparkles ico" aria-hidden="true"></i>Equip BiS Enchants Only</div>
                       <div class="dropdown-divider"></div>
+                      <div class="dropdown-item" id="gear-action-revert" hidden onclick="revertToArmoryGear(); closeGearActionsMenu();"><i class="fa-solid fa-rotate-left ico" aria-hidden="true"></i>Back to My Imported Gear</div>
                       <div class="dropdown-item" onclick="clearAllEnchants(); closeGearActionsMenu();"><i class="fa-solid fa-trash-can ico" aria-hidden="true"></i>Clear Enchants</div>
                       <div class="dropdown-item text-danger" onclick="clearAllGear(); closeGearActionsMenu();"><i class="fa-solid fa-xmark ico" aria-hidden="true"></i>Unequip All Gear</div>
                       <div class="dropdown-divider"></div>
@@ -6629,6 +6610,14 @@
                   <label class="source-toggle"><input type="checkbox" id="src-filter-bop" checked onchange="onSourceFilterChanged()"><span class="toggle-pill bop"><i class="fa-solid fa-lock ico" aria-hidden="true"></i>BoP</span></label>
                   <label class="source-toggle"><input type="checkbox" id="src-filter-primary-armor" checked onchange="onSourceFilterChanged()"><span class="toggle-pill" style="border-color:rgba(56,189,248,0.5);color:#7dd3fc;"><i class="fa-solid fa-shield-halved ico" aria-hidden="true"></i>Primary Armor</span></label>
                   <label class="source-toggle"><input type="checkbox" id="src-filter-other-profs" onchange="onSourceFilterChanged()"><span class="toggle-pill" style="border-color:rgba(167,139,250,0.45);color:#c4b5fd;"><i class="fa-solid fa-globe ico" aria-hidden="true"></i>Other-Prof BoE</span></label>
+                </div>
+                <div id="char-gear-limits" class="char-limits" hidden>
+                  <label><input type="checkbox" id="chk-owned-only" onchange="toggleCharacterConstraint('ownedOnly')">Only items I own</label>
+                  <div class="char-limits-title">Include items I can't use yet</div>
+                  <label><input type="checkbox" id="chk-preview-prof" onchange="toggleCharacterConstraint('strictProf')">Profession skill too low</label>
+                  <label><input type="checkbox" id="chk-preview-rep" onchange="toggleCharacterConstraint('strictRep')">Reputation too low</label>
+                  <label><input type="checkbox" id="chk-preview-pvp" onchange="toggleCharacterConstraint('strictPvp')">PvP rank too low</label>
+                  <button type="button" class="char-link" onclick="openArmoryImportModal('limits')">Change my skills and ranks</button>
                 </div>
               </div>
 
@@ -7808,6 +7797,10 @@
             <label style="font-size: 0.74rem; color: var(--gold-bright); display: flex; align-items: center; gap: 6px; cursor: pointer; user-select: none;">
               <input type="checkbox" id="modal-hide-overlevel" checked onchange="renderModalItems()" style="cursor: pointer; accent-color: var(--gold-bright);">
               <span>Hide items above Lvl <strong class="cur-lvl-label">19</strong></span>
+            </label>
+            <label id="modal-owned-only-label" class="modal-owned-only" hidden>
+              <input type="checkbox" id="modal-owned-only" onchange="toggleCharacterConstraint('ownedOnly')">
+              <span>Only items I own</span>
             </label>
           </div>
 
@@ -25576,7 +25569,7 @@
       previousPrimaryVal = currentPrimaryVal;
       previousPrimaryRole = roleMode;
       previousDps = dps.avg;
-      if (typeof renderImportedCharacterBanner === 'function') renderImportedCharacterBanner(dps.avg);
+      if (typeof renderImportedCharacter === 'function') renderImportedCharacter(dps.avg, { value: currentPrimaryVal, unit: primaryUnit });
 
       // Update rotation preset score cache so active rotation badge is live
       if (activeRotationPresetKey) {
@@ -31376,7 +31369,7 @@
           const parsedBuilds = JSON.parse(rawBuilds);
           if (Array.isArray(parsedBuilds)) characterSavedBuilds = parsedBuilds.map(b => ({ ...b, name: String(b.name || '').replace(/\p{Extended_Pictographic}\uFE0F?\s*/gu, '') })); // older ones have emoji in their names
         }
-        renderImportedCharacterBanner();
+        renderImportedCharacter();
       } catch (e) {}
     }
 
@@ -31394,7 +31387,7 @@
       } catch (e) {}
     }
 
-    function openArmoryImportModal(defaultTab = 'import') {
+    function openArmoryImportModal(defaultTab = importedCharacter ? 'character' : 'import') {
       const modal = document.getElementById('armory-import-modal');
       if (!modal) return;
       modal.style.display = 'flex';
@@ -31411,7 +31404,7 @@
     }
 
     function switchArmoryModalTab(tab) {
-      const tabs = ['import', 'inventory', 'builds', 'limits'];
+      const tabs = ['character', 'import', 'inventory', 'builds', 'limits'];
       tabs.forEach(t => {
         const panel = document.getElementById('armory-tab-' + t);
         const btn = document.getElementById('armory-tab-btn-' + t);
@@ -32319,7 +32312,7 @@
       if (!talentsImported) autoOptimizeTalentsForLevel(true);
       if (typeof renderGearSlots === 'function') renderGearSlots();
       if (typeof renderTalentTrees === 'function') renderTalentTrees();
-      renderImportedCharacterBanner();
+      renderImportedCharacter();
 
       // Run baseline simulation on the imported gear to lock in baselineDps
       if (typeof runOneStopSimulate === 'function') {
@@ -32400,7 +32393,7 @@
 
       saveImportedCharacterToStorage();
       closeArmoryImportModal();
-      renderImportedCharacterBanner();
+      renderImportedCharacter();
       if (typeof renderGearSlots === 'function') renderGearSlots();
       if (typeof showToastNotice === 'function') showToastNotice('<i class="fa-solid fa-floppy-disk ico" aria-hidden="true"></i>Character limits saved! Auto-Build BiS &amp; Upgrade Roadmap now respect your skills, reps &amp; PvP rank.');
     }
@@ -32408,7 +32401,7 @@
     function toggleCharacterConstraint(key) {
       characterConstraints[key] = !characterConstraints[key];
       saveImportedCharacterToStorage();
-      renderImportedCharacterBanner();
+      renderImportedCharacter();
       if (typeof renderGearSlots === 'function') renderGearSlots();
       if (typeof renderModalItems === 'function') renderModalItems();
       if (typeof showToastNotice === 'function') {
@@ -32564,7 +32557,7 @@
       characterConstraints.ownedOnly = true;
       saveImportedCharacterToStorage();
       autoEquipLevelingBiS();
-      renderImportedCharacterBanner();
+      renderImportedCharacter();
       renderSyncedInventoryGrid();
       closeArmoryImportModal();
       if (typeof runOneStopSimulate === 'function') runOneStopSimulate();
@@ -32636,7 +32629,7 @@
       characterSavedBuilds.push(b);
       activeCharacterBuildId = b.id;
       saveImportedCharacterToStorage();
-      renderImportedCharacterBanner();
+      renderImportedCharacter();
       renderCharacterBuildsLocker();
       if (typeof showToastNotice === 'function') showToastNotice(`<i class="fa-solid fa-floppy-disk ico" aria-hidden="true"></i>Saved build "${b.name}"!`);
     }
@@ -32648,7 +32641,7 @@
       characterSavedBuilds.push(b);
       activeCharacterBuildId = b.id;
       saveImportedCharacterToStorage();
-      renderImportedCharacterBanner();
+      renderImportedCharacter();
       renderCharacterBuildsLocker();
       if (typeof showToastNotice === 'function') showToastNotice(`<i class="fa-solid fa-floppy-disk ico" aria-hidden="true"></i>Saved build "${b.name}"!`);
     }
@@ -32688,7 +32681,7 @@
       renderTalentTrees();
       renderRotationUI();
       renderGearSlots();
-      renderImportedCharacterBanner();
+      renderImportedCharacter();
       renderCharacterBuildsLocker();
       saveUserSettings();
       if (typeof runOneStopSimulate === 'function') await runOneStopSimulate();
@@ -32699,7 +32692,7 @@
       characterSavedBuilds = characterSavedBuilds.filter(b => b.id !== buildId);
       if (activeCharacterBuildId === buildId) activeCharacterBuildId = '';
       saveImportedCharacterToStorage();
-      renderImportedCharacterBanner();
+      renderImportedCharacter();
       renderCharacterBuildsLocker();
     }
 
@@ -32725,7 +32718,7 @@
 
       characterConstraints.ownedOnly = prevOwnedOnly;
       saveImportedCharacterToStorage();
-      renderImportedCharacterBanner();
+      renderImportedCharacter();
       renderCharacterBuildsLocker();
       if (typeof runOneStopSimulate === 'function') await runOneStopSimulate();
       if (typeof showToastNotice === 'function') {
@@ -32778,100 +32771,66 @@
       if (typeof renderBuffsView === 'function') renderBuffsView();
       if (typeof renderGearSlots === 'function') renderGearSlots();
       if (typeof runOneStopSimulate === 'function') runOneStopSimulate();
-      if (typeof showToastNotice === 'function') showToastNotice(`↺ Reverted to ${importedCharacter.name}'s starting Armory gear!`);
+      if (typeof showToastNotice === 'function') showToastNotice(`↺ Reverted to ${importedCharacter.name}'s imported gear.`);
     }
 
     function clearImportedCharacter() {
       importedCharacter = null;
       itemSuffixes = {};
       saveImportedCharacterToStorage();
-      renderImportedCharacterBanner();
+      renderImportedCharacter();
       if (typeof renderGearSlots === 'function') renderGearSlots();
-      if (typeof showToastNotice === 'function') showToastNotice('Exited Character Mode — back to unrestricted Sandbox Mode.');
+      if (typeof showToastNotice === 'function') showToastNotice('Character removed. Your gear and saved builds are still here.');
     }
 
-    function renderImportedCharacterBanner(currentDps) {
-      const banner = document.getElementById('imported-char-banner');
-      if (!banner) return;
-      if (!importedCharacter) {
-        banner.style.display = 'none';
-        return;
-      }
-      banner.style.display = 'flex';
-      const nameEl = document.getElementById('imp-char-name');
-      const metaEl = document.getElementById('imp-char-meta');
-      const invBadge = document.getElementById('imp-char-inv-badge');
-      const linkEl = document.getElementById('imp-char-armory-link');
-      const deltaEl = document.getElementById('imp-char-dps-delta');
-      const buildsSel = document.getElementById('char-saved-builds-select');
-      const ownedBtn = document.getElementById('btn-toggle-owned-only');
+    // Everything the page shows about the imported character. Each part sits where it is used: name and builds in the
+    // sidebar, the gain beside the result, limits with the gear filters, the rest in the character dialog.
+    function renderImportedCharacter(currentDps, main) {
+      const c = importedCharacter, el = (id) => document.getElementById(id);
+      for (const id of ['char-card', 'char-gear-limits', 'modal-owned-only-label', 'armory-tab-btn-character', 'armory-tab-btn-inventory', 'gear-action-revert']) if (el(id)) el(id).hidden = !c;
+      const delta = el('imp-char-dps-delta');
+      if (!c) { if (delta) delta.hidden = true; return; }
 
-      if (nameEl) nameEl.textContent = importedCharacter.name;
-      const profStr = (importedCharacter.professions || []).map(p => `${p.id.slice(0,4).toUpperCase()} ${p.skill}`).join(' / ') || 'No Profs';
-      if (metaEl) metaEl.textContent = `Lvl ${importedCharacter.level} • ${profStr} • Rank ${importedCharacter.pvpRank || 0}`;
+      el('imp-char-name').textContent = c.name;
+      const builds = el('char-saved-builds-select');
+      builds.hidden = !characterSavedBuilds.length;
+      builds.replaceChildren(new Option('Switch build\u2026', ''), ...characterSavedBuilds.map(b => new Option(`${b.name}${b.dps ? ` (${b.dps} DPS)` : ''}`, b.id, false, b.id === activeCharacterBuildId)));
 
-      const bagCnt = Array.isArray(importedCharacter.bags) ? importedCharacter.bags.length : 0;
-      const bankCnt = Array.isArray(importedCharacter.bank) ? importedCharacter.bank.length : 0;
-      const totalOwned = getAllOwnedItemIdsSet().size;
-      if (invBadge) {
-        if (bagCnt > 0 || bankCnt > 0) {
-          invBadge.style.display = 'inline-block';
-          invBadge.innerHTML = `<i class="fa-solid fa-suitcase ico" aria-hidden="true"></i>${bagCnt} Bags • <i class="fa-solid fa-building-columns ico" aria-hidden="true"></i>${bankCnt} Bank (${totalOwned} Owned)`;
-        } else {
-          invBadge.style.display = 'none';
-        }
-      }
-      if (ownedBtn) {
-        ownedBtn.style.display = (totalOwned > 0) ? 'inline-block' : 'none';
-      }
+      el('chk-owned-only').checked = el('modal-owned-only').checked = Boolean(characterConstraints.ownedOnly);
+      el('chk-preview-prof').checked = !characterConstraints.strictProf;
+      el('chk-preview-rep').checked = !characterConstraints.strictRep;
+      el('chk-preview-pvp').checked = !characterConstraints.strictPvp;
 
-      if (buildsSel) {
-        buildsSel.innerHTML = `<option value="">-- Switch Build (${characterSavedBuilds.length}) --</option>` +
-          characterSavedBuilds.map(b => `<option value="${b.id}" ${b.id === activeCharacterBuildId ? 'selected' : ''}>${b.name}${b.dps ? ` (${b.dps} DPS)` : ''}</option>`).join('');
-      }
-
-      if (linkEl) {
-        if (importedCharacter.armoryUrl) {
-          linkEl.href = importedCharacter.armoryUrl;
-          linkEl.style.display = 'inline';
-        } else {
-          linkEl.style.display = 'none';
-        }
-      }
-
-      const styleToggle = (id, active, textOn, textOff) => {
-        const b = document.getElementById(id);
-        if (!b) return;
-        b.innerHTML = active ? textOn : textOff;
-        b.setAttribute('aria-pressed', String(active));
-      };
-      styleToggle('btn-toggle-owned-only', Boolean(characterConstraints.ownedOnly), '<i class="fa-solid fa-suitcase ico" aria-hidden="true"></i>Owned Gear Only', '<i class="fa-solid fa-earth-americas ico" aria-hidden="true"></i>All DB Items');
-      styleToggle('btn-toggle-strict-prof', characterConstraints.strictProf, '<i class="fa-solid fa-lock ico" aria-hidden="true"></i>Prof Skills', '<i class="fa-solid fa-lock-open ico" aria-hidden="true"></i>Preview Profs');
-      styleToggle('btn-toggle-strict-rep', characterConstraints.strictRep, '<i class="fa-solid fa-lock ico" aria-hidden="true"></i>Reputations', '<i class="fa-solid fa-lock-open ico" aria-hidden="true"></i>Preview Reps');
-      styleToggle('btn-toggle-strict-pvp', characterConstraints.strictPvp, '<i class="fa-solid fa-lock ico" aria-hidden="true"></i>PvP Rank', '<i class="fa-solid fa-lock-open ico" aria-hidden="true"></i>Preview PvP');
-
-      if (deltaEl && typeof currentDps === 'number' && currentDps > 0) {
-        if (importedCharacter.baselineDps === null || importedCharacter.baselineDps === undefined) {
-          importedCharacter.baselineDps = currentDps;
+      if (delta && typeof currentDps === 'number' && currentDps > 0) {
+        if (c.baselineDps === null || c.baselineDps === undefined) {
+          c.baselineDps = currentDps;
+          c.baselineMain = main;
           saveImportedCharacterToStorage();
         }
-        const diff = currentDps - importedCharacter.baselineDps;
-        const pct = importedCharacter.baselineDps > 0 ? ((diff / importedCharacter.baselineDps) * 100) : 0;
-        if (Math.abs(diff) >= 0.2) {
-          const sign = diff >= 0 ? '+' : '';
-          deltaEl.style.display = 'inline-block';
-          deltaEl.textContent = `${sign}${diff.toFixed(1)} DPS (${sign}${pct.toFixed(1)}%) vs Armory`;
-          deltaEl.style.color = diff >= 0 ? '#34d399' : '#f87171';
-          deltaEl.style.borderColor = diff >= 0 ? 'rgba(16,185,129,0.45)' : 'rgba(239,68,68,0.45)';
-          deltaEl.style.background = diff >= 0 ? 'rgba(16,185,129,0.16)' : 'rgba(239,68,68,0.14)';
-        } else {
-          deltaEl.style.display = 'inline-block';
-          deltaEl.textContent = `Baseline: ${importedCharacter.baselineDps.toFixed(1)} DPS`;
-          deltaEl.style.color = '#cbd5e1';
-          deltaEl.style.borderColor = '#475569';
-          deltaEl.style.background = 'rgba(71,85,105,0.25)';
-        }
+        // Healing for a healer, threat for a tank; nothing to compare after changing to another role
+        const base = c.baselineMain || { value: c.baselineDps, unit: 'DPS' }, diff = main.value - base.value, sign = diff >= 0 ? '+' : '';
+        delta.hidden = main.unit !== base.unit;
+        delta.className = 'char-delta' + (Math.abs(diff) < 0.2 ? '' : diff > 0 ? ' up' : ' down');
+        delta.textContent = Math.abs(diff) < 0.2 ? 'Same as your imported gear' : `${sign}${diff.toFixed(1)} ${base.unit} (${sign}${(diff / base.value * 100).toFixed(1)}%) vs your imported gear`;
       }
+
+      const bags = (c.bags || []).length, bank = (c.bank || []).length;
+      const rows = [
+        ['Name', c.name], ['Level', c.level],
+        ['Professions', (c.professions || []).map(p => `${p.name || p.id.charAt(0).toUpperCase() + p.id.slice(1)} ${p.skill}`).join(', ') || 'None'],
+        ['PvP rank', c.pvpRank || 'None'],
+        ['Bags and bank', bags || bank ? `${bags} in bags, ${bank} in the bank` : 'Not imported. The in-game addon can export them.'],
+        ['Imported gear', c.baselineMain ? `${c.baselineMain.value.toFixed(1)} ${c.baselineMain.unit}` : c.baselineDps ? `${c.baselineDps.toFixed(1)} DPS` : 'Not simulated yet']
+      ];
+      el('char-overview').replaceChildren(...rows.flatMap(([name, value]) => {
+        const dt = document.createElement('dt'), dd = document.createElement('dd');
+        dt.textContent = name; dd.textContent = value;
+        if (name === 'Name' && /^https:/.test(c.armoryUrl || '')) {
+          const a = document.createElement('a'); a.href = c.armoryUrl; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'Open in the Armory';
+          dd.append(' ', a);
+        }
+        return [dt, dd];
+      }));
     }
 
   </script>
@@ -32882,10 +32841,10 @@
     <div style="background: #111622; border: 1px solid rgba(59, 130, 246, 0.5); border-radius: 10px; max-width: 620px; width: 100%; max-height: 92vh; overflow-y: auto; box-shadow: 0 20px 50px rgba(0,0,0,0.75); padding: 20px 22px; color: #f8fafc;">
       <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 12px; margin-bottom: 14px;">
         <div style="display: flex; align-items: center; gap: 10px;">
-          <i class="fa-solid fa-cloud-arrow-down" style="font-size: 1.25rem; color: #60a5fa;"></i>
+          <i class="fa-solid fa-user" style="font-size: 1.25rem; color: #60a5fa;"></i>
           <div>
-            <h3 style="margin: 0; font-size: 1.05rem; color: #f8fafc;">Import WoW Forever Character</h3>
-            <div style="font-size: 0.74rem; color: #94a3b8; margin-top: 2px;">Enter your character Name and Surname to sync live Armory gear, talents, professions &amp; stats</div>
+            <h3 style="margin: 0; font-size: 1.05rem; color: #f8fafc;">Your Character</h3>
+            <div style="font-size: 0.74rem; color: #94a3b8; margin-top: 2px;">Import it, switch builds, and set which skills and ranks it has</div>
           </div>
         </div>
         <button type="button" onclick="closeArmoryImportModal()" style="background: transparent; border: none; color: #94a3b8; font-size: 1.15rem; cursor: pointer;" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
@@ -32893,11 +32852,24 @@
 
       <!-- Modal Tabs -->
       <div style="display: flex; gap: 6px; margin-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 8px; flex-wrap: wrap;">
-        <button type="button" id="armory-tab-btn-import" onclick="switchArmoryModalTab('import')" style="cursor: pointer; padding: 6px 12px; border-radius: 5px; font-size: 0.76rem; font-weight: 700; border: 1px solid #3b82f6; background: rgba(59,130,246,0.22); color: #fff;"><i class="fa-solid fa-user-check" style="margin-right:5px;"></i>Armory Import</button>
-        <button type="button" id="armory-tab-btn-builds" onclick="switchArmoryModalTab('builds')" style="cursor: pointer; padding: 6px 12px; border-radius: 5px; font-size: 0.76rem; font-weight: 700; border: 1px solid #334155; background: #1e293b; color: #94a3b8;"><i class="fa-solid fa-layer-group" style="margin-right:5px;"></i>Multi-Build Locker</button>
-        <button type="button" id="armory-tab-btn-limits" onclick="switchArmoryModalTab('limits')" style="cursor: pointer; padding: 6px 12px; border-radius: 5px; font-size: 0.76rem; font-weight: 700; border: 1px solid #334155; background: #1e293b; color: #94a3b8;"><i class="fa-solid fa-sliders" style="margin-right:5px;"></i>Skills, Reps &amp; PvP Rank</button>
+        <button type="button" id="armory-tab-btn-character" onclick="switchArmoryModalTab('character')" style="cursor: pointer; padding: 6px 12px; border-radius: 5px; font-size: 0.76rem; font-weight: 700; border: 1px solid #334155; background: #1e293b; color: #94a3b8;" hidden><i class="fa-solid fa-user ico" aria-hidden="true"></i>Overview</button>
+        <button type="button" id="armory-tab-btn-import" onclick="switchArmoryModalTab('import')" style="cursor: pointer; padding: 6px 12px; border-radius: 5px; font-size: 0.76rem; font-weight: 700; border: 1px solid #3b82f6; background: rgba(59,130,246,0.22); color: #fff;"><i class="fa-solid fa-user-check" style="margin-right:5px;"></i>Import</button>
+        <button type="button" id="armory-tab-btn-builds" onclick="switchArmoryModalTab('builds')" style="cursor: pointer; padding: 6px 12px; border-radius: 5px; font-size: 0.76rem; font-weight: 700; border: 1px solid #334155; background: #1e293b; color: #94a3b8;"><i class="fa-solid fa-layer-group" style="margin-right:5px;"></i>Builds</button>
+        <button type="button" id="armory-tab-btn-limits" onclick="switchArmoryModalTab('limits')" style="cursor: pointer; padding: 6px 12px; border-radius: 5px; font-size: 0.76rem; font-weight: 700; border: 1px solid #334155; background: #1e293b; color: #94a3b8;"><i class="fa-solid fa-sliders" style="margin-right:5px;"></i>Skills &amp; Ranks</button>
         <button type="button" onclick="closeArmoryImportModal(); openShareModal()" style="cursor: pointer; padding: 6px 12px; border-radius: 5px; font-size: 0.76rem; font-weight: 700; border: 1px solid #334155; background: #1e293b; color: #cbd5e1;">Links &amp; other sites</button>
-        <button type="button" id="armory-tab-btn-inventory" onclick="switchArmoryModalTab('inventory')" style="display: none;">Bags &amp; Bank Inventory</button>
+        <button type="button" id="armory-tab-btn-inventory" onclick="switchArmoryModalTab('inventory')" style="cursor: pointer; padding: 6px 12px; border-radius: 5px; font-size: 0.76rem; font-weight: 700; border: 1px solid #334155; background: #1e293b; color: #94a3b8;" hidden><i class="fa-solid fa-suitcase ico" aria-hidden="true"></i>Bags &amp; Bank</button>
+      </div>
+
+      <!-- OVERVIEW OF THE IMPORTED CHARACTER -->
+      <div id="armory-tab-character" style="display: none;">
+        <dl id="char-overview" class="char-overview"></dl>
+        <div class="char-actions">
+          <button type="button" class="char-btn" onclick="switchArmoryModalTab('import')"><i class="fa-solid fa-arrows-rotate ico" aria-hidden="true"></i>Import Again</button>
+          <button type="button" id="btn-quick-resync-file" class="char-btn" onclick="resyncFromLinkedSavedVarsFile()" style="display: none;"><i class="fa-solid fa-arrows-rotate ico" aria-hidden="true"></i>Re-Sync</button>
+          <button type="button" id="btn-char-revert" class="char-btn" onclick="revertToArmoryGear(); closeArmoryImportModal()"><i class="fa-solid fa-rotate-left ico" aria-hidden="true"></i>Back to My Imported Gear</button>
+          <button type="button" id="btn-char-leave" class="char-btn danger" onclick="clearImportedCharacter(); closeArmoryImportModal()"><i class="fa-solid fa-right-from-bracket ico" aria-hidden="true"></i>Remove Character</button>
+        </div>
+        <p class="char-note">Removing the character keeps your current gear and saved builds. Its bags, bank, random-stat versions, skills and ranks are forgotten until you import it again.</p>
       </div>
 
       <!-- TAB 1: SIMPLE DIRECT WOW FOREVER ARMORY IMPORT -->
