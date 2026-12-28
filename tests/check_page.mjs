@@ -165,6 +165,27 @@ const features = [
     await tab(p, 'results'); await p.touch('#ws-res-damage-body tr td'); must((await now()).card, 'a tap on a row of the results shows nothing'); await p.touch('#tip-card-close'); await closed('the button');
     noErrors(p); await p.close();
   }],
+  ['consumables: the useful ones first, the beaten ones on request, and no Wowhead button on the icons', async () => {
+    const p = await visit({ width: 390, height: 844, mobile: true });
+    await choose(p, 'cfg-level', 60); await settle(p); await tab(p, 'buffs');
+    const look = () => p.run(() => { const n = (id) => document.getElementById(id).children.length, c = judgeConsumables(60), all = Object.values(buffsCatalog).filter(b => CONSUMABLE_CATEGORIES.includes(b.category) && (!b.classes || b.classes.includes(activeCharacterClass)));
+      return { food: n('buffs-list-food'), potion: n('buffs-list-potion'), scroll: n('buffs-list-scrolls'), foods: all.filter(b => b.category === 'food').length, wh: document.querySelectorAll('.ws-consume-tile a, .ws-buff-tile a, .buff-item-card a').length, shownUseless: all.filter(b => !c.hidden.has(b.id) && c.worth[b.id].score <= 0).map(b => b.name), button: document.getElementById('buffs-list-food-more')?.innerText }; });
+    const few = await look();
+    must(few.food > 0 && few.food < few.foods / 3, `${few.food} of ${few.foods} foods show at first`); must(!few.wh, `${few.wh} Wowhead links are on the icons`); none(few.shownUseless, 'useless ones show');
+    must(few.button?.includes(`${few.foods - few.food} more`), `the button says "${few.button}"`);
+    // Scrolls add up with everything else: the best one for each useful stat shows
+    const scrolls = await p.run(() => { const c = judgeConsumables(60); return Object.values(buffsCatalog).filter(b => b.category === 'scroll' && !c.hidden.has(b.id)).map(b => b.name); });
+    must(['Strength', 'Agility'].every(w => scrolls.filter(n => n.includes(w)).length === 1), `scrolls that show: ${scrolls}`);
+    await p.click('#buffs-list-food-more'); const all = await look(); must(all.food === all.foods && all.potion === few.potion, `after asking for more: ${all.food} of ${all.foods} foods`);
+    // What is chosen always shows, even when something better exists
+    await p.run(() => { window.weak = [...judgeConsumables(60).hidden].find(id => buffsCatalog[id].category === 'food' && (buffsCatalog[id].level || 1) <= 60); toggleBuff(window.weak); });
+    await p.click('#buffs-list-food-more'); const one = await look(); must(one.food === few.food + 1, `with a weaker food chosen ${one.food} show, not ${few.food + 1}`);
+    // Every hidden food you could eat has one that shows and is at least as good in every stat, or gives nothing
+    const wrong = await p.run(() => { const c = judgeConsumables(60); return [...c.hidden].filter(id => buffsCatalog[id].category === 'food' && c.worth[id].score > 0 && !Object.values(buffsCatalog).some(o => o.category === 'food' && !c.hidden.has(o.id) && (c.worth[o.id].score > 2 * c.worth[id].score || Object.keys(c.worth[id].parts).every(k => (c.worth[o.id].parts[k] || 0) >= c.worth[id].parts[k])))); });
+    none(wrong, 'foods hidden without a better one');
+    await p.touch('#buffs-list-food .ws-consume-tile', 700); must(await p.run(`document.getElementById('tip-card').open && !document.getElementById('tip-card-wowhead').hidden`), 'holding a food does not offer Wowhead');
+    noErrors(p); await p.close();
+  }],
   ['item tooltips count the worn pieces of a set', async () => {
     const text = await main.run(() => {
       const saved = { ...currentGear }, wowhead = '<span class="q"><a href="#">Test Set</a> (0/3)</span><div><span><!--si101:201--><a href="#">One</a></span><span><!--si102--><a href="#">Two</a></span><span><!--si103--><a href="#">Three</a></span></div><span>(2) Set : <a href="#">Two pieces</a></span><span>(3) Set : <a href="#">Three pieces</a></span>';

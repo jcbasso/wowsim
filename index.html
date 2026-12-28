@@ -1069,7 +1069,7 @@
     @media (hover: none) {
       .touch-hint { display: block; }
       .mouse-hint { display: none; }
-      .ws-slot-row, .picker-item-row, .talent-node, .ws-buff-tile { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+      .ws-slot-row, .picker-item-row, .talent-node, .ws-buff-tile, .ws-consume-tile, .buff-item-card { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
     }
 
     .wow-unified-tooltip table {
@@ -5146,22 +5146,9 @@
     text-align: center;
     line-height: 1.25;
   }
-  .ws-consume-tile-wh {
-    position: absolute;
-    inset-block-end: -3px;
-    inset-inline-end: -3px;
-    background: #0f172a;
-    border: 1px solid rgba(251, 191, 36, 0.65);
-    color: #fbbf24;
-    font-size: 0.56rem;
-    font-weight: 800;
-    padding: 0 3px;
-    border-radius: 3px;
-    text-decoration: none;
-    opacity: 0;
-    transition: opacity 0.12s;
-  }
-  .ws-consume-tile:hover .ws-consume-tile-wh { opacity: 1; }
+  .ws-more-btn { display: block; width: 100%; margin-top: 8px; padding: 8px; border-radius: 6px; border: 1px dashed #334155; background: none; color: #94a3b8; font-family: inherit; font-size: 0.76rem; font-weight: 600; cursor: pointer; }
+  .ws-more-btn:hover { border-color: #60a5fa; color: #fff; }
+  .ws-more-btn[hidden] { display: none; }
 
   /* WoWSims Raid/Campfire Buff Grid (Icon + Short Label) */
   .ws-buff-grid {
@@ -5169,6 +5156,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 7px;
   }
+
   .ws-buff-tile {
     display: flex;
     align-items: center;
@@ -19982,6 +19970,7 @@
 
     const wowheadTooltipCache = {};
     let activeTooltipItemId = null;
+    let activeTooltipUrl = null; // where the card's Wowhead button leads, when not to the item itself
     let lastTooltipPointer = null; // where the tooltip was last placed, to place it again when its text grows
 
     function buildItemTooltipHtml(item) {
@@ -20394,8 +20383,9 @@
     function fillTipCard() {
       const get = (id) => document.getElementById(id), talent = activeHoveredTalent, link = get('tip-card-wowhead');
       get('tip-card-body').innerHTML = get('unified-tooltip').innerHTML;
-      link.hidden = !(activeTooltipItemId > 0);
-      if (!link.hidden) link.href = `${WOWHEAD_BASE_URL}/item=${activeTooltipItemId}`;
+      const url = activeTooltipUrl || (activeTooltipItemId > 0 ? `${WOWHEAD_BASE_URL}/item=${activeTooltipItemId}` : '');
+      link.hidden = !url;
+      if (url) link.href = url;
       get('tip-card-remove').hidden = get('tip-card-add').hidden = !talent;
       if (talent) {
         const points = talentPoints[talent.treeIdx][talent.talentIdx];
@@ -20445,6 +20435,7 @@
       tooltipWait = null;
       activeHoveredTalent = null;
       activeTooltipItemId = null;
+      activeTooltipUrl = null;
       const tt = document.getElementById('unified-tooltip');
       if (tt) tt.style.display = 'none';
     }
@@ -27479,13 +27470,11 @@
       return Math.round(score * 10) / 10;
     }
 
-    function autoOptimizeBiSConsumables() {
-      const currentLvl = getCurrentTwinkLevel();
-      const cSpec = currentCharacterSpec || 'enhancement';
+    const CONSUMABLE_CATEGORIES = ['food', 'potion', 'scroll', 'oil'];
+    function consumableContext() {
       const cDef = WOW_CLASSES[activeCharacterClass] || WOW_CLASSES.shaman;
-      const specObj = (cDef.specs || []).find(s => s.id === cSpec);
+      const specObj = (cDef.specs || []).find(s => s.id === (currentCharacterSpec || 'enhancement'));
       let role = specObj ? specObj.role : 'melee';
-
       // Also inspect BiS Target dropdown so scenario-specific consumables are chosen
       const bisTargetEl = document.getElementById('cfg-bis-target');
       const bisTarget = bisTargetEl ? bisTargetEl.value : 'current_spec';
@@ -27494,10 +27483,66 @@
       } else if (bisTarget === 'pve_dungeon_healing' || bisTarget === 'pvp_arena_healer' || bisTarget === 'resto_heal') {
         role = 'healer';
       }
+      return { role, usesMana: ['shaman', 'paladin', 'druid', 'mage', 'priest', 'warlock', 'hunter'].includes(activeCharacterClass) };
+    }
+    function usableConsumable(b, level, role) {
+      if ((b.level || 1) > level || (b.classes && !b.classes.includes(activeCharacterClass))) return false;
+      if (b.category === 'oil' && activeCharacterClass === 'shaman') return false; // Shaman weapons carry an imbue
+      return !(/Sharpening Stone/.test(b.name) && (role === 'caster' || role === 'healer')); // Melee crit and weapon damage only
+    }
+    // Outside tanking, health and armor are no reason to use a consumable, and neither is mana without a mana bar
+    function usefulConsumableStats(stats, role, usesMana) {
+      return Object.fromEntries(Object.entries(stats || {}).filter(([k, v]) => v < 0
+        || !((role !== 'tank' && ['Sta', 'HP', 'HP5', 'Armor'].includes(k)) || (!usesMana && ['MP5', 'Mana', 'Int', 'Spi'].includes(k)))));
+    }
+    // What each consumable is worth now, and which ones can be left out of the list: the ones of no use, and the ones
+    // that another of the same slot beats or equals in every stat that counts, or by more than twice in all.
+    function judgeConsumables(level) {
+      const { role, usesMana } = consumableContext(), worth = {}, hidden = new Set(), kept = {}, best = {};
+      const all = Object.values(buffsCatalog || {}).filter(b => CONSUMABLE_CATEGORIES.includes(b.category));
+      for (const b of all) {
+        const parts = {};
+        if (usableConsumable(b, level, role)) for (const [k, v] of Object.entries(usefulConsumableStats(getBuffStats(b, level), role, usesMana))) {
+          const c = calculateFoodItemScore({ stats: { [k]: v }, level: b.level, damageOnly: b.damageOnly }, level, currentStatWeights);
+          const kind = /SP$/.test(k) ? 'SP' : k === 'HP' ? 'Sta' : k === 'Mana' ? 'Int' : k; // the same thing in other units
+          if (c) parts[kind] = (parts[kind] || 0) + c;
+        }
+        worth[b.id] = { parts, score: Object.values(parts).reduce((a, c) => a + c, 0) };
+      }
+      all.sort((a, b) => worth[b.id].score - worth[a.id].score || (b.level || 1) - (a.level || 1));
+      for (const b of all) {
+        const mine = worth[b.id], group = b.group || (b.category === 'food' ? 'food' : b.id);
+        const beats = (other) => Object.keys({ ...other, ...mine.parts }).every(k => (other[k] || 0) >= (mine.parts[k] || 0));
+        if (mine.score <= 0 || (kept[group] || []).some(beats) || mine.score < (best[group] || 0) / 2) hidden.add(b.id);
+        else if (!b.notUpstream) { (kept[group] ||= []).push(mine.parts); best[group] ??= mine.score; }
+      }
+      return { worth, hidden };
+    }
+
+    const wsBuffsExpanded = new Set(); // the lists that show everything
+    function showMoreButton(list, hiddenCount) {
+      let button = document.getElementById(list.id + '-more');
+      if (!button) {
+        button = document.createElement('button');
+        button.type = 'button';
+        button.id = list.id + '-more';
+        button.className = 'ws-more-btn';
+        button.onclick = () => { if (!wsBuffsExpanded.delete(list.id)) wsBuffsExpanded.add(list.id); renderBuffsView(); };
+        list.after(button);
+      }
+      const open = wsBuffsExpanded.has(list.id);
+      button.hidden = !hiddenCount;
+      button.setAttribute('aria-expanded', String(open));
+      button.innerHTML = open ? '<i class="fa-solid fa-chevron-up ico" aria-hidden="true"></i>Show less'
+        : `<i class="fa-solid fa-chevron-down ico" aria-hidden="true"></i>Show ${hiddenCount} more (weaker or not usable)`;
+    }
+
+    function autoOptimizeBiSConsumables() {
+      const currentLvl = getCurrentTwinkLevel();
+      const { role, usesMana } = consumableContext();
 
       const fightDur = (typeof getCurrentFightDuration === 'function') ? getCurrentFightDuration() : 30;
       const isLongFight = fightDur >= 60;
-      const usesMana = ['shaman', 'paladin', 'druid', 'mage', 'priest', 'warlock', 'hunter'].includes(activeCharacterClass);
 
       // Clear existing personal consumables (food, potion/elixir/alcohol, scroll, oil) before re-optimizing
       if (buffsCatalog) {
@@ -27514,12 +27559,8 @@
       const bestByGroup = {};
       Object.values(buffsCatalog || {}).forEach(b => {
         if (!['food', 'potion', 'scroll', 'oil'].includes(b.category) || b.notUpstream) return;
-        if ((b.level || 1) > currentLvl || (b.classes && !b.classes.includes(activeCharacterClass))) return;
-        if (b.category === 'oil' && activeCharacterClass === 'shaman') return;
-        if (/Sharpening Stone/.test(b.name) && (role === 'caster' || role === 'healer')) return; // Melee crit and weapon damage only
-        // Outside tanking, health and armor are no reason to use a consumable, and neither is mana without a mana bar
-        const useful = Object.fromEntries(Object.entries(b.stats || {}).filter(([k, v]) => v < 0
-          || !((role !== 'tank' && ['Sta', 'HP', 'HP5', 'Armor'].includes(k)) || (!usesMana && ['MP5', 'Mana', 'Int', 'Spi'].includes(k)))));
+        if (!usableConsumable(b, currentLvl, role)) return;
+        const useful = usefulConsumableStats(b.stats, role, usesMana);
         const score = calculateFoodItemScore({ ...b, stats: useful }, currentLvl, currentStatWeights);
         const group = b.group || (b.category === 'food' ? 'food' : b.id);
         if (score > 0 && (!bestByGroup[group] || score > bestByGroup[group].score)) bestByGroup[group] = { id: b.id, score };
@@ -27797,14 +27838,11 @@
         itemsByCategory[cat].push(buff);
       });
 
-      // Sort food category by ranked BiS score descending
-      if (itemsByCategory['food']) {
-        itemsByCategory['food'].sort((a, b) => {
-          const scA = foodRankMap[a.id] ? foodRankMap[a.id].score : 0;
-          const scB = foodRankMap[b.id] ? foodRankMap[b.id].score : 0;
-          return scB - scA;
-        });
-      }
+      // The best first. What has something better, or is of no use, shows only on request
+      const { worth, hidden } = judgeConsumables(currentLvl);
+      Object.keys(activeBuffs).forEach(id => { if (activeBuffs[id]) hidden.delete(id); });
+      const hiddenInList = new Map();
+      CONSUMABLE_CATEGORIES.forEach(cat => (itemsByCategory[cat] || []).sort((a, b) => hidden.has(a.id) - hidden.has(b.id) || worth[b.id].score - worth[a.id].score));
 
       Object.keys(itemsByCategory).forEach(catKey => {
         const targetContainer = categories[catKey] || categories['potion'];
@@ -27812,6 +27850,10 @@
 
         itemsByCategory[catKey].forEach(buff => {
           if (buff.classes && !buff.classes.includes(activeCharacterClass)) return;
+          if (hidden.has(buff.id)) {
+            hiddenInList.set(targetContainer, (hiddenInList.get(targetContainer) || 0) + 1);
+            if (!wsBuffsExpanded.has(targetContainer.id)) return;
+          }
           const isActive = !!activeBuffs[buff.id];
           const statStrs = buff.pctAllStats
             ? `+${buff.pctAllStats}% All Stats`
@@ -27844,7 +27886,6 @@
                   <div class="ws-buff-tile-name">${shortName}</div>
                   <div class="ws-buff-tile-stat">${statStrs || (reqLvl > 1 ? 'Req L' + reqLvl : '')}</div>
                 </div>
-                <a href="${whUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="Open on Wowhead" style="font-size:0.58rem;color:#fbbf24;text-decoration:none;opacity:0.75;flex-shrink:0;"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
               `;
               targetContainer.appendChild(tile);
               return;
@@ -27870,7 +27911,6 @@
               if (isOver) {
                 badges += `<span class="ws-consume-tile-lvl">L${reqLvl}</span>`;
               }
-              badges += `<a class="ws-consume-tile-wh" href="${whUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">WH</a>`;
               tile.innerHTML = badges;
               targetContainer.appendChild(tile);
               return;
@@ -27913,7 +27953,6 @@
                 <span style="font-weight: 700; font-size: 0.78rem; color: ${isActive ? 'var(--gold-bright)' : '#f1f5f9'};">${buff.name}${rankBadge}</span>
                 <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; max-width: 100%;">
                   <span style="font-size: 0.7rem; font-weight: 700; color: #4ade80; word-break: break-word;">${statStrs}</span>
-                  <a href="${whUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="Open ${buff.name} on Wowhead Forever" style="font-size: 0.66rem; padding: 1px 5px; border-radius: 3px; background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.4); color: #fbbf24; text-decoration: none; font-weight: 700; flex-shrink: 0;"><i class="fa-solid fa-arrow-up-right-from-square ico" aria-hidden="true"></i>WH</a>
                 </div>
               </div>
               <div style="font-size: 0.68rem; color: #94a3b8; margin-top: 2px;">
@@ -27922,9 +27961,14 @@
             </div>
           `;
 
+          card.onmousedown = (e) => { if (e.button === 1) { e.preventDefault(); window.open(whUrl, '_blank'); } };
+          card.onmouseenter = (e) => showSettingsItemTooltip(e, buff, { whUrl, statStrs, isOver });
+          card.onmousemove = (e) => moveUnifiedTooltip(e);
+          card.onmouseleave = () => hideUnifiedTooltip();
           targetContainer.appendChild(card);
         });
       });
+      new Set([categories.food, categories.potion, categories.scroll]).forEach(list => { if (list) showMoreButton(list, hiddenInList.get(list) || 0); });
     }
 
     // =========================================================================
@@ -30327,6 +30371,7 @@
     function showSettingsItemTooltip(e, item, opts = {}) {
       if (!item) return;
       const itemId = Number(item.itemId || 0);
+      activeTooltipUrl = opts.whUrl || null;
       showTooltipOnce(e, itemId, (html) => buildFullWowheadTooltipHtml({ id: itemId, name: item.name, quality: 'uncommon', sourceDetail: item.category ? item.category.toUpperCase() : 'Consumable' }, html), () => buildSettingsGearStyleTooltipHtml(item, opts));
     }
 
@@ -30400,7 +30445,6 @@
           const tile = document.createElement('div');
           tile.className = `ws-consume-tile${active ? ' active' : ''}`;
           tile.style.backgroundImage = `url('${iconUrl}')`;
-          tile.innerHTML = `<a class="ws-consume-tile-wh" href="${whUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">WH</a>`;
           tile.onclick = () => {
             stateObj[item.id] = !stateObj[item.id];
             wsRenderToggleGrid(hostId, defs, stateObj, mode);
@@ -30423,7 +30467,6 @@
               <div class="ws-buff-tile-name">${item.name}${count > 1 ? ` ×${count}` : ''}</div>
               <div class="ws-buff-tile-stat">${item.shortStat || ''}</div>
             </div>
-            <a href="${whUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="Open on Wowhead" style="font-size:0.58rem;color:#fbbf24;text-decoration:none;opacity:0.75;flex-shrink:0;"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
           `;
           if (item.max) tile.title = `Click again for more, up to ${item.max}`;
           tile.onclick = () => {
