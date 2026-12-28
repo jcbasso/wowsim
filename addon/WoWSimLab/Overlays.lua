@@ -1,5 +1,5 @@
 -- WoWSimLab: Overlays.lua
--- OneForAll-style upgrade arrows + small set icons + DE/AH/Vendor triage badges
+-- Upgrade arrows + small set icons + DE/AH/Vendor triage badges
 -- Covers: Blizzard Bags & Bank, Tooltips, Quest Rewards, and Group Loot Rolls.
 WoWSimLab = WoWSimLab or {}
 
@@ -9,20 +9,8 @@ WoWSimLab.Overlays = Overlays
 local GetItemLinkCompat = (C_Container and C_Container.GetContainerItemLink) or GetContainerItemLink
 local GetNumSlotsCompat = (C_Container and C_Container.GetContainerNumSlots) or GetContainerNumSlots
 
--- Use OneForAll's exact arrow textures when OneForAll is loaded, with safe fallback
-local function GetArrowTexture(arrowType)
-    local hasOFA = (OneForAll_API ~= nil) or (IsAddOnLoaded and IsAddOnLoaded("OneForAll"))
-    if hasOFA then
-        if arrowType == "green" then
-            return "Interface\\AddOns\\OneForAll\\Assets\\icon_arrow_up.tga"
-        elseif arrowType == "blue" then
-            return "Interface\\AddOns\\OneForAll\\Assets\\icon_arrow_up_blue.tga"
-        elseif arrowType == "yellow" then
-            return "Interface\\AddOns\\OneForAll\\Assets\\icon_arrow_up_yellow.tga"
-        end
-    end
-    return "Interface\\Buttons\\UI-MicroStream-Green"
-end
+local ARROW_UP, ARROW_DOWN = "Interface\\AddOns\\WoWSimLab\\ArrowUp", "Interface\\AddOns\\WoWSimLab\\ArrowDown" -- white: coloured below
+local GREEN, BLUE, RED, GREY = { 46, 204, 113 }, { 56, 189, 248 }, { 239, 68, 68 }, { 148, 163, 184 }
 
 local function FormatCopper(copper)
     if not copper or copper <= 0 then return "0c" end
@@ -43,9 +31,9 @@ local function GetOrCreateOverlay(btn)
     ov:SetAllPoints(btn)
     ov:SetFrameLevel((btn:GetFrameLevel() or 1) + 6)
 
-    -- Top-Right: OneForAll-style upgrade arrow
+    -- Top-Right: upgrade arrow
     local arrow = ov:CreateTexture(nil, "OVERLAY", nil, 7)
-    arrow:SetSize(15, 15)
+    arrow:SetSize(16, 16)
     arrow:SetPoint("TOPRIGHT", ov, "TOPRIGHT", -1, -1)
     arrow:Hide()
     ov.arrow = arrow
@@ -111,18 +99,11 @@ local function ApplyEvaluationToButton(btn, itemLink, isBagOrBank)
     local ov = GetOrCreateOverlay(btn)
     ClearOverlay(btn)
 
-    -- 1. Upgrade Arrow (OFA green/blue arrow)
+    -- 1. Upgrade arrow: green for your main spec, blue for another spec or a later level
     if eval.arrowType then
-        ov.arrow:SetTexture(GetArrowTexture(eval.arrowType))
-        if not (OneForAll_API ~= nil or (IsAddOnLoaded and IsAddOnLoaded("OneForAll"))) then
-            if eval.arrowType == "green" then
-                ov.arrow:SetVertexColor(0.2, 1.0, 0.45, 1)
-            else
-                ov.arrow:SetVertexColor(0.35, 0.75, 1.0, 1)
-            end
-        else
-            ov.arrow:SetVertexColor(1, 1, 1, 1)
-        end
+        local c = eval.arrowType == "green" and GREEN or BLUE
+        ov.arrow:SetTexture(ARROW_UP)
+        ov.arrow:SetVertexColor(c[1] / 255, c[2] / 255, c[3] / 255, 1)
         ov.arrow:Show()
     end
 
@@ -281,11 +262,96 @@ function Overlays:RefreshMerchant()
 end
 
 -- =========================================================================
--- 4. ITEM TOOLTIP 4-SET BREAKDOWN & TRIAGE VERDICT
+-- 4. ITEM TOOLTIP: your main spec, or all of them while Alt is held
 -- =========================================================================
-local function OnTooltipSetItem(tooltip, tooltipData)
+local function Paint(c, text) return string.format("|cff%02x%02x%02x%s|r", c[1], c[2], c[3], text) end
+local function Arrow(up, c) return string.format("|T%s:13:13:0:0:32:32:0:32:0:32:%d:%d:%d|t ", up and ARROW_UP or ARROW_DOWN, c[1], c[2], c[3]) end
+
+-- A small bar: how close the item comes to the best one in the game
+local function Bar(share)
+    local width, out = 36, ""
+    local full = math.floor(width * share + 0.5)
+    local function piece(w, r, g, b)
+        if w > 0 then out = out .. string.format("|TInterface\\Buttons\\WHITE8X8:7:%d:0:0:8:8:0:8:0:8:%d:%d:%d|t", w, r, g, b) end
+    end
+    piece(full, 255, 209, 0)
+    piece(width - full, 51, 60, 77)
+    return out .. " "
+end
+
+local function Gain(delta, before, c)
+    local pct = before > 0 and delta < before * 10 and string.format(" (%+.0f%%)", delta / before * 100) or ""
+    return Arrow(delta > 0, c) .. Paint(c, string.format("%+.1f%s", delta, pct))
+end
+
+-- The lines of one spec: { left, right }, and whether it is an upgrade
+function Overlays:DescribeSet(sr, itemLevel)
+    local icon = sr.set.icon and ("|T" .. sr.set.icon .. ":14:14:0:0:64:64:4:60:4:60|t ") or ""
+    local name = icon .. "|cff93c5fd" .. ((sr.set.name or ("Set " .. sr.idx)):gsub("^Sim: ", "")) .. "|r"
+    if not sr.ok or sr.score <= 0 then
+        return { { name, Paint(GREY, sr.ok and "No use" or sr.reason or "Can't use") } }, false
+    end
+    local lines = { { (sr.share and Bar(sr.share) or "") .. name, string.format("|cffffffff%.1f|r", sr.score) } }
+    local function versus(item, place)
+        return Paint(GREY, item and ("vs " .. item .. ((place == "bag" and " (bags)") or (place == "bank" and " (bank)") or "")) or "vs empty slot")
+    end
+    local note, up
+    if sr.isUpgrade then
+        local later = itemLevel > (UnitLevel("player") or 1)
+        up = true
+        lines[2] = { Gain(sr.delta, sr.baseline, later and BLUE or GREEN), versus(sr.rivalName, sr.rivalPlace) }
+        if later then note = Paint(BLUE, "At level " .. itemLevel) end
+    elseif sr.isBestOwned then
+        if sr.isWorn then
+            note = Paint(GREEN, "Equipped, your best")
+        elseif sr.isWornUpgrade then
+            up = true
+            lines[2] = { Gain(sr.wornGain, sr.wornScore, GREEN), versus(sr.wornName) }
+            note = Paint(GREEN, "Best you own")
+        else
+            note = Paint(BLUE, "Best you own")
+        end
+    elseif sr.delta < 0 then
+        lines[2] = { Gain(sr.delta, sr.baseline, RED), versus(sr.rivalName, sr.rivalPlace) }
+    else
+        lines[2] = { Paint(GREY, "Same"), versus(sr.rivalName, sr.rivalPlace) }
+    end
+    local share = sr.share and Paint(GREY, string.format("%.0f%% of best at level %d", sr.share * 100, sr.level))
+    if share or note then lines[#lines + 1] = { share or note, share and note or " " } end
+    return lines, up
+end
+
+-- A coloured panel behind the lines of the main spec
+local function HidePanel(tooltip)
+    if tooltip.wowSimPanel then for _, t in ipairs(tooltip.wowSimPanel) do t:Hide() end end
+    tooltip.wowSimItem = nil
+end
+local function ShowPanel(tooltip, first, last, up)
+    local name = tooltip.GetName and tooltip:GetName()
+    local top, bottom = name and _G[name .. "TextLeft" .. first], name and _G[name .. "TextLeft" .. last]
+    if not (top and bottom and tooltip.CreateTexture) then return end
+    if not tooltip.wowSimPanel then
+        tooltip.wowSimPanel = { tooltip:CreateTexture(nil, "BORDER", nil, 1), tooltip:CreateTexture(nil, "BORDER", nil, 2) }
+        for _, script in ipairs({ "OnTooltipCleared", "OnHide" }) do
+            if tooltip.HasScript and tooltip:HasScript(script) then tooltip:HookScript(script, HidePanel) end
+        end
+    end
+    local c = up and GREEN or { 71, 85, 105 }
+    for i, t in ipairs(tooltip.wowSimPanel) do
+        local edge = i == 1 and 1 or 0 -- the first is the frame, one pixel larger than the fill
+        t:ClearAllPoints()
+        t:SetPoint("TOPLEFT", top, "TOPLEFT", -4 - edge, 3 + edge)
+        t:SetPoint("BOTTOM", bottom, "BOTTOM", 0, -3 - edge)
+        t:SetPoint("RIGHT", tooltip, "RIGHT", -6 + edge, 0)
+        if i == 1 then t:SetColorTexture(c[1] / 255, c[2] / 255, c[3] / 255, 0.7) else t:SetColorTexture(up and 0.03 or 0.05, up and 0.13 or 0.07, up and 0.09 or 0.11, 1) end
+        t:Show()
+    end
+end
+
+function Overlays:FillTooltip(tooltip, tooltipData)
     if not tooltip or not WoWSimLab.Scoring then return end
     if tooltip.GetName and tooltip:GetName() == "WoWSimLabScanTooltip" then return end
+    HidePanel(tooltip)
     local cfg = WoWSimLab.Scoring:GetDB()
     if not cfg.showTooltip then return end
 
@@ -308,28 +374,38 @@ local function OnTooltipSetItem(tooltip, tooltipData)
     local eval = WoWSimLab.Scoring:EvaluateItem(link, true)
     if not eval then return end
 
-    local _, syncHash = WoWSimLab.Scoring:GetFourSets()
+    tooltip.wowSimItem = true
+    local all = IsAltKeyDown and IsAltKeyDown() or false
+    local active = WoWSimLab.Scoring:GetActiveSetIndex()
     tooltip:AddLine(" ")
-    tooltip:AddDoubleLine(
-        "|cff00e5ffWoWSimLab|r |cffffd100[4-Set BiS]|r",
-        "|cff64748bSync:" .. tostring(syncHash) .. "|r"
-    )
+    tooltip:AddDoubleLine("|cff00e5ffWoWSimLab|r", #eval.setResults > 1 and not all and Paint(GREY, "Hold Alt: all specs") or " ")
 
-    for _, sr in ipairs(eval.setResults) do
-        local iconTag = sr.set.icon and ("|T" .. sr.set.icon .. ":13:13:0:0:64:64:4:60:4:60|t ") or ""
-        local leftTxt = iconTag .. (sr.set.name or ("Set " .. sr.idx))
-        local rightTxt
-        if not sr.ok then
-            rightTxt = "|cff64748b" .. (sr.reason or "Ineligible") .. "|r"
-        elseif sr.isUpgrade then
-            local sign = sr.delta >= 0 and "+" or ""
-            rightTxt = string.format("|cff2ecc71%s%.1f%% (%.1f)|r", sign, sr.deltaPct, sr.score)
-        elseif sr.isBestOwned then
-            rightTxt = string.format("|cff38bdf8Best Owned (%.1f)|r", sr.score)
-        else
-            rightTxt = string.format("|cff94a3b8%.1f%% (%.1f)|r", sr.deltaPct, sr.score)
+    -- The main spec first, the others below it
+    local order, first, last, panelUp, others = { eval.setResults[active] }, nil, nil, false, {}
+    for idx, sr in ipairs(eval.setResults) do
+        if idx ~= active then
+            if all then order[#order + 1] = sr
+            elseif sr.isUpgrade or sr.isBestOwned then others[#others + 1] = sr end
         end
-        tooltip:AddDoubleLine(leftTxt, rightTxt)
+    end
+    for n, sr in ipairs(order) do
+        local lines, up = self:DescribeSet(sr, eval.parsed.reqLvl or 0)
+        for i, l in ipairs(lines) do
+            tooltip:AddDoubleLine(l[1], l[2])
+            if n == 1 and tooltip.NumLines then
+                last = tooltip:NumLines()
+                if i == 1 then first, panelUp = last, up end
+            end
+        end
+    end
+    if first and last then ShowPanel(tooltip, first, last, panelUp) end
+    -- Without Alt: only which other specs want it
+    if #others > 0 then
+        local names = {}
+        for _, sr in ipairs(others) do
+            names[#names + 1] = (sr.isUpgrade and Arrow(true, BLUE) or "") .. ((sr.set.name or ""):gsub("^Sim: ", ""))
+        end
+        tooltip:AddLine("Also good for: " .. table.concat(names, ", "), 0.58, 0.77, 0.99)
     end
 
     for _, line in ipairs(WoWSimLab.Scoring:GetSituationalLines(eval.parsed.id)) do
@@ -378,12 +454,12 @@ function Overlays:Init()
 
     if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and Enum and Enum.TooltipDataType and Enum.TooltipDataType.Item then
         TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, function(tooltip, data)
-            OnTooltipSetItem(tooltip, data)
+            Overlays:FillTooltip(tooltip, data)
         end)
     else
         for _, tt in ipairs({ GameTooltip, ItemRefTooltip, ShoppingTooltip1, ShoppingTooltip2 }) do
             if tt and tt.HasScript and tt:HasScript("OnTooltipSetItem") and tt.HookScript then
-                pcall(tt.HookScript, tt, "OnTooltipSetItem", OnTooltipSetItem)
+                pcall(tt.HookScript, tt, "OnTooltipSetItem", function(t) Overlays:FillTooltip(t) end)
             end
         end
     end
@@ -405,6 +481,19 @@ function Overlays:Init()
             hooksecurefunc("MerchantFrame_UpdateMerchantInfo", function() Overlays:RequestRefresh() end)
         end
     end
+
+    -- Pressing or releasing Alt over an item writes its tooltip again
+    local keys = CreateFrame("Frame")
+    WoWSimLab.Character.RegisterEvents(keys, { "MODIFIER_STATE_CHANGED" })
+    keys:SetScript("OnEvent", function(_, _, key)
+        if key ~= "LALT" and key ~= "RALT" then return end
+        for _, tt in ipairs({ GameTooltip, ItemRefTooltip }) do
+            if tt and tt.wowSimItem and tt:IsShown() then
+                if tt.RefreshData then tt:RefreshData()
+                elseif tt.GetOwner and tt:GetOwner() and tt:GetOwner().UpdateTooltip then tt:GetOwner():UpdateTooltip() end
+            end
+        end
+    end)
 
     local ev = CreateFrame("Frame")
     WoWSimLab.Character.RegisterEvents(ev, {

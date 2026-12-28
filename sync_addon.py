@@ -27,9 +27,9 @@ SIMDATA_LUA_PATH = os.path.join(ADDON_SRC_DIR, "SimData.lua")
 LIVE_ADDON_DIR = r"F:\Games\World of Warcraft\_forever_\Interface\AddOns\WoWSimLab"
 
 
-def page_data() -> dict:
-    """Weights, item effects, set bonuses and limits, as the page itself works them out (needs Node)."""
-    out = subprocess.run(["node", os.path.join(REPO_DIR, "tools", "addon_data.mjs")], capture_output=True, encoding="utf-8")
+def page_data(tool="addon_data.mjs") -> dict:
+    """Weights, item effects, set bonuses, limits and best scores, as the page itself works them out (needs Node)."""
+    out = subprocess.run(["node", os.path.join(REPO_DIR, "tools", tool)], capture_output=True, encoding="utf-8")
     if out.returncode:
         raise RuntimeError("Could not read the page's gear data: " + out.stderr)
 
@@ -85,6 +85,7 @@ def build_simdata():
         cfg = json.load(f)
 
     data = page_data()
+    data["best"] = page_data("addon_best.mjs")
 
     canonical_payload = {
         "version": cfg["version"],

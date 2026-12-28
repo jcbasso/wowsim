@@ -1050,7 +1050,7 @@ function Scoring:GetSetGain(parsed, setIdx, setDef, level, isOwned)
     end
     for _, slot in ipairs(SLOT_ORDER) do
         local c = plan.set[slot]
-        if c and entry and c.key == EntryKey(entry) then return 0, c.score, true end
+        if c and entry and c.key == EntryKey(entry) then return 0, c.score, true, c.entry end
     end
     local isNew = not entry
     entry = entry or { parsed = parsed, location = "new" }
@@ -1064,7 +1064,7 @@ function Scoring:GetSetGain(parsed, setIdx, setDef, level, isOwned)
         -- Far behind the worn pair: no need to work it out exactly
         local pair = plan.set.mainhand.score + plan.set.offhand.score
         local score = plan.planner.candidate(entry, "mainhand", "twohand").score
-        if score < pair * 0.7 then return score - pair, pair, false end
+        if score < pair * 0.7 then return score - pair, pair, false, plan.set.mainhand.entry end
     end
     -- Does this piece complete a set bonus?
     local completes = false
@@ -1084,11 +1084,11 @@ function Scoring:GetSetGain(parsed, setIdx, setDef, level, isOwned)
             if set[slot] and set[slot].key == EntryKey(entry) then
                 local before = plan.set[slot] and plan.set[slot].score or 0
                 if parsed.is2H and plan.set.offhand then before = before + plan.set.offhand.score end
-                return total - plan.total, before, false
+                return total - plan.total, before, false, plan.set[slot] and plan.set[slot].entry
             end
         end
     end
-    local bestGain, replaced
+    local bestGain, replaced, rival -- rival: the owned item it is compared with
     for _, slot in ipairs(parsed.slots) do
         local setup = (slot == "mainhand" or slot == "offhand") and (parsed.is2H and "twohand" or (plan.set.offhand and not self:CanDualWield(level) and "shield")) or nil
         local c = plan.planner.candidate(entry, slot, setup)
@@ -1096,7 +1096,7 @@ function Scoring:GetSetGain(parsed, setIdx, setDef, level, isOwned)
         local old = try[slot]
         local allowed = slot ~= "offhand" or parsed.isShield or parsed.equipLoc == "INVTYPE_HOLDABLE" or self:CanDualWield(level)
         if slot == "offhand" and setDef.weaponSetup == "shield" and not parsed.isShield and offhandWeapon and offhandWeapon.isShield then allowed = false end
-        local before = old and old.score or 0
+        local before, against = old and old.score or 0, old and old.entry
         if slot == "mainhand" and parsed.is2H and try.offhand then before = before + try.offhand.score; try.offhand = nil end
         if slot == "offhand" and try.mainhand and try.mainhand.entry.parsed.is2H then allowed = false end
         if allowed then
@@ -1105,15 +1105,62 @@ function Scoring:GetSetGain(parsed, setIdx, setDef, level, isOwned)
                 if other ~= slot and try[other] and Clash(try[other], c) then try[other] = nil end
             end
             local v = plan.planner.climb(try, plan.pools, false, slot) - plan.total
-            if not bestGain or v > bestGain then bestGain, replaced = v, before end
+            if not bestGain or v > bestGain then bestGain, replaced, rival = v, before, against end
         end
     end
     if not bestGain then -- the set uses a two-hander: compare one-handers and off hands with their own kind
         local other = plan.pools[parsed.slots[1]] and plan.pools[parsed.slots[1]][1]
         local before = other and other.score or 0
-        return -math.max(before, 0.1), before, false
+        return -math.max(before, 0.1), before, false, other and other.entry
     end
-    return bestGain, replaced, false
+    return bestGain, replaced, false, rival
+end
+
+-- An item against what is worn in its slot now: gain, score of the worn, its name. Nothing when they cannot be compared
+-- (a one-hander while a two-hander is worn) or when the item itself is worn.
+function Scoring:CompareWithWorn(parsed, setDef, level)
+    local function worn(slot)
+        local link = GetInventoryItemLink("player", SLOT_TO_INVSLOT[slot])
+        local p = link and self:ParseItem(link)
+        if not p then return 0, nil end
+        return (self:ScoreParsedForSet(p, setDef, level, slot)), p
+    end
+    local gain, before, name
+    for _, slot in ipairs(parsed.slots) do
+        local was, p = worn(slot)
+        if p and p.id == parsed.id then return nil end
+        local wornName, usable = p and p.name, true
+        if slot == "mainhand" and parsed.is2H then
+            local other, off = worn("offhand")
+            was = was + other
+            if off then wornName = wornName and (wornName .. " + " .. off.name) or off.name end
+        elseif slot == "mainhand" or slot == "offhand" then
+            local _, main = worn("mainhand")
+            usable = not (main and main.is2H) and (slot == "mainhand" or parsed.isShield or parsed.equipLoc == "INVTYPE_HOLDABLE" or self:CanDualWield(level))
+        end
+        if usable then
+            local v = self:ScoreParsedForSet(parsed, setDef, level, slot) - was
+            if not gain or v > gain then gain, before, name = v, was, wornName end
+        end
+    end
+    return gain, before, name
+end
+
+-- How close a score comes to the best item in the game for this level (0 to 1), or nil when that is not known
+local bestCache = {}
+function Scoring:ShareOfBest(parsed, setDef, level, score)
+    local slot = parsed.slots[1]
+    slot = slot == "mainhand" and parsed.is2H and "twohand" or slot:match("^ring") and "finger" or slot:match("^trinket") and "trinket" or slot
+    local bySpec = not setDef.weightOverrides and WoWSimLab_Data and WoWSimLab_Data.best and WoWSimLab_Data.best[PlayerClass()]
+    local text = bySpec and bySpec[setDef.specKey] and bySpec[setDef.specKey][slot]
+    if not text then return nil end
+    if not bestCache[text] then
+        local list = {}
+        for v in text:gmatch("[^,]+") do list[#list + 1] = tonumber(v) end
+        bestCache[text] = list
+    end
+    local best = bestCache[text][math.max(1, math.min(60, level))] or 0
+    return best > 0 and math.min(1, score / best) or nil
 end
 
 -- Collect all owned gear across Equipped + Bags (+ Bank if open or cached)
@@ -1228,6 +1275,7 @@ function Scoring:EvaluateItem(itemLink, isOwnedInBagOrBank)
     local upgradeSetsLater = {}
     local keepSetsOwned = {}
     local bestDeltaPct = -999
+    local activeResult
 
     for setIdx, setDef in ipairs(sets) do
         local evalLvl = isWithinLookahead and parsed.reqLvl or lvl
@@ -1240,9 +1288,9 @@ function Scoring:EvaluateItem(itemLink, isOwnedInBagOrBank)
         local bestList = ownedBestBySet[setIdx] and ownedBestBySet[setIdx][primarySlot] or {}
         local cmpIdx = (primarySlot == "ring1" or primarySlot == "trinket1") and 2 or 1
         -- What the item does to the whole set, compared with the best set from owned gear (Equipped + Bags + Cached Bank)
-        local delta, baseline, inPlan = 0, 0, false
+        local delta, baseline, inPlan, rival = 0, 0, false, nil
         if ok and score > 0 then
-            delta, baseline, inPlan = self:GetSetGain(parsed, setIdx, setDef, evalLvl, isOwnedInBagOrBank)
+            delta, baseline, inPlan, rival = self:GetSetGain(parsed, setIdx, setDef, evalLvl, isOwnedInBagOrBank)
         end
 
         -- Check if THIS exact item IS one of the top-N owned items for this set (match by link OR itemID)
@@ -1255,7 +1303,12 @@ function Scoring:EvaluateItem(itemLink, isOwnedInBagOrBank)
         end
         if inPlan then isBestOwnedForSet = true end
         -- Also treat currently equipped item as Best Owned if it ties with the best set
-        local isWornNow = wornLink and (wornLink == itemLink or (wornParsed and wornParsed.id == parsed.id))
+        local isWornNow = wornLink and (wornLink == itemLink or (wornParsed and wornParsed.id == parsed.id)) or false
+        for i = 2, #parsed.slots do -- the second ring, trinket or hand
+            local link = GetInventoryItemLink("player", SLOT_TO_INVSLOT[parsed.slots[i]])
+            local other = link and self:ParseItem(link)
+            if other and other.id == parsed.id then isWornNow = true end
+        end
         if isWornNow and ok and score > 0 and delta >= -0.05 then
             isBestOwnedForSet = true
         end
@@ -1285,7 +1338,21 @@ function Scoring:EvaluateItem(itemLink, isOwnedInBagOrBank)
             reason = reason,
             isUpgrade = isUpgrade,
             isBestOwned = isBestOwnedForSet,
+            isWorn = isWornNow,
+            level = evalLvl,
+            rivalName = rival and rival.parsed.name,
+            rivalPlace = rival and rival.location,
         })
+        local r = setResults[#setResults]
+        if ok and score > 0 then
+            r.share = self:ShareOfBest(parsed, setDef, evalLvl, score)
+            -- The best you own, but something else is worn: the gain is over what is worn
+            if isBestOwnedForSet and not isUpgrade and not isWornNow then
+                r.wornGain, r.wornScore, r.wornName = self:CompareWithWorn(parsed, setDef, evalLvl)
+            end
+        end
+        if r.wornGain and r.wornGain > 0.05 and not isOverlevel then r.isWornUpgrade = true end
+        if setIdx == activeIdx then activeResult = r end
     end
 
     -- Deterministic Triage Verdict
@@ -1323,7 +1390,7 @@ function Scoring:EvaluateItem(itemLink, isOwnedInBagOrBank)
         verdict = "KEEP_SET"
         verdictLabel = "In Best Owned Set"
         verdictColor = { 0.25, 0.9, 0.75 }
-        arrowType = nil
+        arrowType = activeResult and activeResult.isWornUpgrade and isOwnedInBagOrBank and "green" or nil -- waiting in the bags
     else
         local elsewhere = (not isOverlevel or isWithinLookahead) and self:WantedElsewhere(parsed, sets, isWithinLookahead and parsed.reqLvl or lvl, isOwnedInBagOrBank)
         if elsewhere then table.insert(badgeSets, elsewhere.set) end

@@ -5,6 +5,7 @@ import os from 'node:os';
 import vm from 'node:vm';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { loadEngine } from './engine.mjs';
+import { SPECS, bestScores } from '../tools/addon_best.mjs';
 
 const ADDON = new URL('../addon/WoWSimLab/', import.meta.url);
 const file = (name) => fs.readFileSync(new URL(name, ADDON), 'utf8');
@@ -199,6 +200,54 @@ function placeProblems() {
   return problems;
 }
 
+// The best score per slot in SimData.lua is what the page gives, at a few levels of every spec
+function bestProblems() {
+  const engine = loadEngine(), run = loadAddon(), problems = [];
+  SPECS.forEach((s, n) => { for (const level of [[13, 53], [27, 60], [38, 47]][n % 3]) for (const [slot, want] of Object.entries(bestScores(engine, s, level))) {
+    const got = Number(run(`local b = WoWSimLab_Data.best; local n, i = 0, 0; for v in ((b and b["${s.cls}"]["${s.spec}"]["${slot}"]) or ""):gmatch("[^,]+") do i = i + 1; if i == ${level} then n = tonumber(v) end end; return n`));
+    if (Math.abs(got - want) > 0.06) problems.push(`best ${slot} for ${s.cls} ${s.spec} at ${level}: ${want} on the page, ${got} in the addon (run: python sync_addon.py --no-deploy)`);
+  } });
+  return problems.slice(0, 5);
+}
+
+// The tooltip: the main spec with an arrow, the gain and the item it is compared with; every spec while Alt is held
+export function tooltipProblems(show) {
+  const problems = [], catalog = loadEngine().catalog, find = (name) => Object.values(catalog).flat().find(i => i.name === name), run = loadAddon();
+  const names = ['Scarlet Leggings', 'Hydra Leather Legs', 'Silksand Boots', 'Priestess Cloak', 'Stargazer Cloak', 'Savage Gladiator Chain', 'Legplates of The Five Thunders', 'The Rockpounder'], ids = Object.fromEntries(names.map(n => [n, find(n)?.id]));
+  for (const n of names) if (!ids[n]) return [`${n} is not in the catalogue`];
+  const items = Object.fromEntries(names.map(n => [ids[n], gameItem(find(n), false)]));
+  run(`ME = { class = "SHAMAN", className = "Shaman", race = "Tauren", level = 53, talents = {} }; ITEMS = ${toLua(items)}; WoWSimLabDB = {}
+    BAG = { "item:${ids['Hydra Leather Legs']}", "item:${ids['Stargazer Cloak']}" }; WORN = { [7] = "item:${ids['Scarlet Leggings']}", [15] = "item:${ids['Priestess Cloak']}", [16] = "item:${ids['The Rockpounder']}" }
+    Enum = { TooltipDataType = { Item = 1 } }; TooltipDataProcessor = { AddTooltipPostCall = function(_, f) FILL = f end }; ALT = false; function IsAltKeyDown() return ALT end
+    FRAMES = {}; local make = CreateFrame; function CreateFrame(...) local f = make(...); f = setmetatable({ SetScript = function(_, k, g) FRAMES[#FRAMES + 1] = g end }, { __index = f }); return f end`);
+  run(file('Overlays.lua'), 'Overlays.lua');
+  run(`WoWSimLab.Overlays:Init(); S = WoWSimLab.Scoring; S:InvalidateCaches()
+    for i, d in ipairs(S:GetFourSets()) do if d.specKey == "enhancement" then S:SetActiveSetIndex(i) end end
+    function tip(id, alt) ALT = alt; local lines, t = {}, { REFRESHED = 0 }; TIP = t
+      t.AddLine = function(_, a) lines[#lines + 1] = a end; t.AddDoubleLine = function(_, a, b) lines[#lines + 1] = a .. " || " .. b end
+      t.NumLines = function() return #lines end; t.Show = function() end; t.IsShown = function() return true end; t.RefreshData = function() t.REFRESHED = t.REFRESHED + 1 end; t.GetItem = function() return "x", "item:" .. id end
+      FILL(t, {}); return table.concat(lines, "\\n") end`);
+  const plain = (s) => s.replace(/\|T[^|]*ArrowUp[^|]*\|t/g, '▲').replace(/\|T[^|]*ArrowDown[^|]*\|t/g, '▼').replace(/\|T[^|]*\|t/g, '').replace(/\|c[0-9a-f]{8}|\|r/g, '');
+  const tip = (name, alt = false) => plain(run(`return tip(${ids[name]}, ${alt})`)), needs = (what, text, ...all) => { if (show) console.log(`--- ${what}\n${text}`); for (const r of all) if (!r.test(text)) problems.push(`tooltip of ${what}: no ${r} in "${text.replace(/\n/g, ' / ')}"`); };
+  const specs = (t) => ['Enh DPS', 'Tank', 'Elem', 'Resto'].filter(n => new RegExp(`^ *${n} \\|\\|`, 'm').test(t)).length;
+  try {
+    const legs = tip('Hydra Leather Legs'); needs('Hydra Leather Legs', legs, /Enh DPS \|\| 40\.9/, /48% of best at level 53/, /Hold Alt/);
+    if (specs(legs) !== 1) problems.push(`${specs(legs)} specs shown without Alt`);
+    const alt = tip('Hydra Leather Legs', true); needs('Hydra Leather Legs with Alt', alt, /Best you own/); if (specs(alt) !== 4) problems.push(`${specs(alt)} specs shown with Alt, not 4`);
+    if (alt.indexOf('Enh DPS') > alt.indexOf('Resto')) problems.push('the main spec is not first');
+    needs('a worse cloak', tip('Stargazer Cloak'), /▼ -[\d.]+ \(-\d+%\) \|\| vs Priestess Cloak/);
+    needs('an upgrade', tip('Savage Gladiator Chain'), /At level 5[4-9]|At level 60|Requires|vs /);
+    needs('a worn item', tip('Scarlet Leggings'), /Equipped, your best/);
+    needs('an upgrade that waits in the bags', (run(`WORN[7] = nil; S:InvalidateCaches()`), tip('Hydra Leather Legs')), /▲ \+40\.9 .*vs empty slot/, /Best you own/);
+    if (run(`return S:EvaluateItem("item:${ids['Hydra Leather Legs']}", true).arrowType`) !== 'green') problems.push('no arrow on the icon of the best item you own while something worse is worn');
+    needs('boots of the wrong armor', tip('Silksand Boots'), /Enh DPS \|\| .*Cloth/);
+    // Alt writes an open tooltip again
+    run(`GameTooltip = TIP; for _, f in ipairs(FRAMES) do pcall(f, nil, "MODIFIER_STATE_CHANGED", "LALT", 1) end`); if (Number(run('return TIP.REFRESHED')) !== 1) problems.push('pressing Alt does not write the tooltip again');
+    for (const f of ['ArrowUp.tga', 'ArrowDown.tga']) { const b = fs.readFileSync(new URL(f, ADDON)); if (b[2] !== 2 || b[16] !== 32 || b.readUInt16LE(12) !== 32) problems.push(`${f} is not a picture the game can read`); }
+  } catch (e) { problems.push('tooltip: ' + e.message); }
+  return problems;
+}
+
 // The character export and the hit talents, with only the functions WoW Forever's modern client has, and with only the Classic ones
 function characterProblems() {
   const problems = [], trees = JSON.parse(fs.readFileSync(new URL('../talents_data.json', import.meta.url), 'utf8')).shaman;
@@ -252,7 +301,7 @@ else {
   const began = Date.now(), parts = Math.max(2, Math.min(4, os.availableParallelism())), bags = Number(process.argv[2]) || 1;
   const stale = dataIsCurrent();
   const all = await Promise.all(Array.from({ length: parts }, (_, part) => new Promise((done, fail) => new Worker(new URL(import.meta.url), { workerData: { part, parts, bags } }).on('message', done).on('error', fail))));
-  const problems = [...characterProblems(), ...placeProblems(), ...all.flatMap(r => r.problems)], sum = (key) => all.reduce((n, r) => n + r[key], 0);
+  const problems = [...characterProblems(), ...placeProblems(), ...tooltipProblems(process.argv.includes('--show')), ...bestProblems(), ...all.flatMap(r => r.problems)], sum = (key) => all.reduce((n, r) => n + r[key], 0);
   if (stale) problems.unshift(`SimData.lua is out of date (run: python sync_addon.py --no-deploy): ${stale}`);
   for (const p of problems.slice(0, 40)) console.log('        ' + p.slice(0, 420));
   console.log(`  ${problems.length ? 'FAIL' : 'ok  '}  the addon picks the same gear as the page and exports the whole character  (${sum('sets')} sets, ${sum('scores')} item scores, ${sum('arrows')} arrows, ${problems.length} differences)  ${((Date.now() - began) / 1000).toFixed(1)}s`);
