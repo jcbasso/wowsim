@@ -77,6 +77,10 @@ export function loadEngine(extraItems = []) {
     const fields = { 'cfg-weapon-style': { value: weapons }, 'cfg-tank-priority': { value: priority } }, find = document.getElementById;
     if (weapons || priority) document.getElementById = (id) => fields[id] || null;
     try { return calculateItemScore(item, level, { slotContext: slot, ignoreSourceFilters: true }).score; } finally { document.getElementById = find; } },
+  // What an item adds to worn gear, as the item list shows it: hit above the cap adds nothing
+  scoreWorn: (item, slot, { characterClass, spec, race, level = 60, talents = '', gear }, items) => { activeCharacterClass = characterClass; currentCharacterSpec = spec; activeCharacterRace = race; activeWeightProfile = characterClass + '_' + spec;
+    const was = [currentGear, talentPoints]; catalog = items; currentGear = { ...gear }; talentPoints = [0, 1, 2].map(n => [...(talents.split('-')[n] || '')].map(Number));
+    try { return getWornGearScorer(slot, level)(item, calculateItemScore(item, level, { slotContext: slot, ignoreSourceFilters: true })); } finally { [currentGear, talentPoints] = was; } },
   // The set Auto-Build equips. talents: '123-45-6', buffs: { id: 1 }, weapons: auto, twohand, onehand_shield or dual_wield
   buildSet: ({ characterClass, spec, race, level = 60, talents = '', buffs = {}, weapons = 'auto', priority = 'balanced' }, items, buffRows) => {
     activeCharacterClass = characterClass; currentCharacterSpec = spec; activeCharacterRace = race; activeWeightProfile = characterClass + '_' + spec; userCustomizedStatWeights = false;

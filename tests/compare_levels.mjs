@@ -8,6 +8,8 @@
 // Marksmanship below 40); the expected ratios keep that apart from a change here.
 // So each case also has `same`: this page's own rotation, played by both simulators. There the ratio should be close to 1.00 at
 // every level, and it moves only when a rule changes, not when a rotation does. No Marksmanship reference has a pet.
+// `Worn` is how well the item list ranks gear for that character: hit above the cap adds nothing. Enhancement and Retribution are
+// held against wowsims playing this page's rotation (`same.swaps`), as its own runs out of mana and overrates Intellect.
 // One target of the character's level, no buffs, 50, 60 and 75 second fights, 4,500 in all: a swap is known to about 0.15%.
 import fs from 'node:fs';
 import { Worker, isMainThread, parentPort } from 'node:worker_threads';
@@ -47,29 +49,32 @@ if (!isMainThread) {
     return pairs.reduce((s, p) => s + (p[0] - a) * (p[1] - b), 0) / Math.sqrt(pairs.reduce((s, p) => s + (p[0] - a) ** 2, 0) * pairs.reduce((s, p) => s + (p[1] - b) ** 2, 0));
   };
   const round = (x) => Math.round(100 * x) / 100, levels = [...new Set(cases.map(c => c.level))];
-  console.log('Spec'.padEnd(24), ...levels.map(l => `DPS at ${l}`.padStart(9)), ...levels.map(l => `Same ${l}`.padStart(8)), 'Swaps'.padStart(8), 'Mean gap'.padStart(9), 'Fixed weights'.padStart(14));
+  console.log('Spec'.padEnd(24), ...levels.map(l => `DPS at ${l}`.padStart(9)), ...levels.map(l => `Same ${l}`.padStart(8)), 'Swaps'.padStart(8), 'Mean gap'.padStart(9), 'Fixed weights'.padStart(14), ...levels.map(l => `Worn ${l}`.padStart(8)));
   for (const spec of [...new Set(cases.map(c => c.name))]) {
-    const simulated = [], scored = [], row = { ratios: {}, same: {} }, old = expected[spec]; let noise = 0;
+    const simulated = [], scored = [], row = { ratios: {}, same: {}, worn: {} }, old = expected[spec]; let noise = 0;
     cases.forEach((c, i) => {
       if (c.name !== spec) return;
       const r = results[i], who = { ...c };
-      row.ratios[c.level] = round(r.ratio); row.same[c.level] = round(r.same); noise = Math.max(noise, r.noise);
+      row.ratios[c.level] = round(r.ratio); row.same[c.level] = round(r.same); const asWorn = []; noise = Math.max(noise, r.noise);
       c.swaps.forEach(([slot, id, want], k) => {
         simulated.push([r.swaps[k], want]);
         const worn = byId[c.gear[slot]], slow = (item) => item && Number((/\((\d+) Min Cooldown/.exec(item.summary || '') || [])[1]) >= 5;
         if (slow(worn) || slow(byId[id])) return; // one use fills a short fight, the fixed scores rightly spread it over the cooldown
         const score = (item) => item ? page.scoreItem(item, slot, who) : 0;
         scored.push([(score(byId[id]) - score(worn)) / c.level, want * c.dps / c.level]); // DPS, not percent: a point of score is worth about the same at every level
+        const worth = (item) => item ? page.scoreWorn(item, slot, who, page.catalog) : 0; if (id !== 9449 && c.gear[slot] !== 9449) asWorn.push([worth(byId[id]) - worth(worn), c.same.swaps ? c.same.swaps[k] : want]); // The Pummeler's use fills half of a short fight as well
       });
+      row.worn[c.level] = round(correlation(asWorn));
     });
     row.swaps = round(correlation(simulated)); row.gap = round(simulated.reduce((s, [a, b]) => s + Math.abs(a - b), 0) / simulated.length); row.weights = round(correlation(scored)); now[spec] = row;
-    console.log(spec.padEnd(24), ...levels.map(l => row.ratios[l].toFixed(2).padStart(9)), ...levels.map(l => row.same[l].toFixed(2).padStart(8)), row.swaps.toFixed(2).padStart(8), `${row.gap.toFixed(2)}%`.padStart(9), row.weights.toFixed(2).padStart(14));
+    console.log(spec.padEnd(24), ...levels.map(l => row.ratios[l].toFixed(2).padStart(9)), ...levels.map(l => row.same[l].toFixed(2).padStart(8)), row.swaps.toFixed(2).padStart(8), `${row.gap.toFixed(2)}%`.padStart(9), row.weights.toFixed(2).padStart(14), ...levels.map(l => row.worn[l].toFixed(2).padStart(8)));
     if (!old) { problems.push(`${spec}: no expected result, run with --update`); continue; }
     for (const l of levels) if (Math.abs(row.ratios[l] - old.ratios[l]) > 0.04) problems.push(`${spec} level ${l}: DPS is ${row.ratios[l]} of wowsims, was ${old.ratios[l]}`);
     for (const l of levels) {
       if (Math.abs(row.same[l] - 1) > 0.1) problems.push(`${spec} level ${l}: with the same rotation DPS is ${row.same[l]} of wowsims, more than 10% off`);
       else if (old.same && Math.abs(row.same[l] - old.same[l]) > 0.03) problems.push(`${spec} level ${l}: with the same rotation DPS is ${row.same[l]} of wowsims, was ${old.same[l]}`);
     }
+    for (const l of levels) if (old.worn && row.worn[l] < old.worn[l] - 0.03) problems.push(`${spec} level ${l}: the item list ranks gear worse for a worn set (${row.worn[l]}, was ${old.worn[l]})`);
     if (row.swaps < old.swaps - 0.05) problems.push(`${spec}: item swaps agree less with wowsims (${row.swaps}, was ${old.swaps})`);
     if (row.gap > old.gap + 0.35) problems.push(`${spec}: item swaps are ${row.gap}% off wowsims on average, was ${old.gap}%`);
     if (row.weights < old.weights - 0.03) problems.push(`${spec}: the fixed stat weights rank gear worse (${row.weights}, was ${old.weights})`);

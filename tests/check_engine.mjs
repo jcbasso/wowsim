@@ -331,6 +331,28 @@ if (!isMainThread && !isShared()) {
       }
       none(problems, 'effects');
     }],
+    ['levelling weights follow the level, weapon talents look at each hand, and Ragehammer also speeds up swings', async () => {
+      const problems = [], byId = Object.fromEntries(Object.values(engine.catalog).flat().map(i => [i.id, i]));
+      // Measured with the site's own rotations: Intellect is worth twice as much at 52 as at 32, not the same at every level
+      const plain = (stats) => ({ id: -1, slot: 'trinket', invType: 12, itemClass: 4, summary: '', reqLvl: 1, parsedStats: stats });
+      const worth = (cls, spec, level, stat) => { const c = { characterClass: cls, spec, race: cls === 'paladin' ? 'human' : 'orc', level }; return engine.scoreItem(plain({ [stat]: 100 }), 'trinket1', c) / engine.scoreItem(plain({ AP: 100 }), 'trinket1', c); };
+      for (const [cls, spec] of [['shaman', 'enhancement'], ['paladin', 'retribution']]) { const low = worth(cls, spec, 24, 'Int'), high = worth(cls, spec, 52, 'Int'); if (!(high > 1.7 * low)) problems.push(`${spec}: Intellect scores ${low.toFixed(2)} at 24 and ${high.toFixed(2)} at 52`); }
+      // Effects that had no score for some specs
+      const effect = (id, slot, c) => { const it = { ...byId[id], raceMask: null, factionRestriction: null, obtainSources: null, sourceLabel: '', armorType: '' }; return (engine.scoreItem(it, slot, c) - engine.scoreItem({ ...it, id: -1, effects: null }, slot, c)) / (engine.scoreItem(plain({ AP: 100 }), 'trinket1', c) / 100); };
+      for (const [id, cls, spec, level, low, high] of [[9449, 'druid', 'feral', 34, 20, 50], [9449, 'warrior', 'arms', 34, 40, 85], [10626, 'druid', 'feral', 52, 30, 55], [11803, 'druid', 'feral', 52, 25, 50], [10626, 'paladin', 'retribution', 52, 110, 170]]) {
+        const got = effect(id, 'mainhand', { characterClass: cls, spec, race: cls === 'druid' ? 'tauren' : 'human', level }); if (!(got > low && got < high)) problems.push(`${byId[id].name} for ${spec}: the effect scores ${got.toFixed(0)} attack power`); }
+      // Hack and Slash: an axe in the off hand still grants extra attacks beside a mace
+      const list = json('tests/upstream_levels.json'), of = (name, level) => list.find(c => c.name === name && c.level === level);
+      const run = (c, gear, extra = {}) => engine.simulate({ ...base, characterClass: c.characterClass, characterRace: c.race, spec: c.spec, level: c.level, talents: c.talents, gear: { ...c.gear, ...gear }, duration: 60, iterations: 400, target_level_offset: 0, no_poison: true, custom_rotation: c.same.steps.map(([spellId, condition]) => ({ spellId, condition, enabled: true })), rotation_preset: 'same', ...extra });
+      const extraHits = (r) => r.actions.find(a => a.name === 'Extra Attack')?.hits_per_sim || 0, rogue = of('Combat Rogue', 42), sword = extraHits(await run(rogue, {})), mace = extraHits(await run(rogue, { mainhand: 272093 }));
+      if (!(mace > 0.6 && mace < 0.75 * sword)) problems.push(`rogue with an off-hand axe: ${sword} extra attacks beside a sword, ${mace} beside a mace`);
+      // Enrage: 102 attack power and 6% faster swings
+      const arms = of('Arms Warrior', 52), swings = async (id) => (await run(arms, { mainhand: id, offhand: 0 }, { iterations: 1500, duration: 120 })).actions.find(a => a.name.startsWith('Melee'))?.casts_per_sim;
+      const hammer = byId[10626], lab = loadEngine([{ ...hammer, slot: 'mainhand', id: 5010626, summary: '', effects: null }]);
+      const bare = (await lab.simulate({ ...base, characterClass: 'warrior', characterRace: arms.race, spec: 'arms', level: 52, talents: arms.talents, gear: { ...arms.gear, mainhand: 5010626, offhand: 0 }, duration: 120, iterations: 1500, target_level_offset: 0, no_poison: true, custom_rotation: arms.same.steps.map(([spellId, condition]) => ({ spellId, condition, enabled: true })), rotation_preset: 'same' })).actions.find(a => a.name.startsWith('Melee'))?.casts_per_sim;
+      const got = await swings(10626); if (!(got / bare > 1.01)) problems.push(`Ragehammer: ${got} swings, ${bare} without its effect`);
+      none(problems, 'level weights and weapon effects');
+    }],
     ['bears use their own weights, and a low heal rank keeps part of its healing power', async () => {
       const problems = [], bear = { characterClass: 'druid', spec: 'feral_tank', race: 'nightelf', level: 60 };
       const worth = (stat) => engine.scoreItem({ ...catalog.neck[1], id: 9930001, armor: 0, dps: 0, parsedStats: { [stat]: 100 } }, 'neck', bear);

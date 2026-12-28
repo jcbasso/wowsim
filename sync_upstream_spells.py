@@ -998,6 +998,11 @@ def item_effects(root, db, spells):
             buff = spells.get(e.get('buffId'))
             raw = (e.get('scalingOptions') or {}).get('0', {}).get('stats', {})
             st = stats(raw)
+            # The entry leaves out the speed its spell gives as well (Ragehammer's Enrage)
+            for key, *auras in (('MeleeHaste', 'MOD_MELEE_HASTE_3', 'MOD_RANGED_HASTE'), ('CastHaste', 'MOD_CASTING_SPEED_NOT_STACK')) if st and buff else ():
+                speed = find(buff, *auras)
+                if speed and 0 < speed['bp'] <= 100 and 'Haste' not in st and key not in st:
+                    st[key] = r4(speed['bp'])
             if 'onUse' in e and e.get('effectDurationMs', 0) > 0:
                 if not raw and buff:
                     crit = find(buff, 'MOD_CRIT_PCT', 'MOD_SPELL_CRIT_CHANCE')

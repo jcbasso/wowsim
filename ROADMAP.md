@@ -184,3 +184,12 @@ healer, the mix of heals, the in-game addon's advice.
 - [x] Bane of Agony ramps by thirds (EV-0085), Shadow Weaving rolls when a DoT lands and not on its ticks, and a full channel is followed by a gap of 0.1 to 0.25 seconds, as in wowsims (an assumption about the player).
 - [x] References corrected: Enhancement at 22 uses Flametongue (Windfury is learned at 30), Marksmanship is compared without a pet.
 - Explained, left as they are: Fire and Frost at 60 (1.11, 1.10) save mana with cheaper ranks, which gains as much in wowsims. Affliction loses 3% when moving and wowsims nothing, because it lets Wrack start on the move, which looks like its mistake. Elemental loses 8% against 4%, because wowsims' rotation has idle time to spare.
+
+### 16. Gear scores while levelling
+
+- [x] Enhancement and Retribution below 60 had hand-written stat weights (Intellect 1.85 at every level for Enhancement). They now have weights measured with the site's own rotations at 11 levels. Sets built by Auto-Build do about 1.7% more here and 1.1% more in wowsims on average, with single cases both ways.
+- [x] `compare_levels.mjs` also checks each set of worn gear on its own (`Worn`), as the item list shows it: hit above the cap adds nothing. Enhancement and Retribution are compared with wowsims playing the same rotation.
+- [x] Item effects that had no value for some specs: Manual Crowd Pummeler, Ragehammer and nine other weapons for cats, Infernal Lasso for warriors, Serpentbane Crown.
+- [x] Ragehammer's Enrage also gives 6% attack speed. `sync_upstream_spells.py` dropped speed when a buff had other stats too.
+- [x] Hack and Slash and Weaponmaster look at the weapon in each hand, so an off-hand axe or sword grants extra attacks beside a mace.
+- Explained, left as they are: Rogue at 42 (0.29) rests on two weapons whose speed and talent bonus a score cannot see, so simulate weapons. Destruction at 52 (0.76) wears a trinket with a 5 minute cooldown, worth more in a short fight. Stagspeaker Sash for Shadow trades crit and spell power for Spirit, and the rotations spend mana differently.
