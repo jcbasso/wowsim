@@ -109,7 +109,7 @@ const features = [
       must(out[i].survival > out[i].threat, `${who}: stamina with survival first ${out[i].survival}, threat first ${out[i].threat}`);
     }
   }],
-  ['item tooltips stay inside the window when the longer Wowhead text arrives', async () => {
+  ['item tooltips show once, with the full text, and stay inside the window', async () => {
     const p = main;
     const out = await p.run(async () => {
       const realFetch = window.fetch, tt = document.getElementById('unified-tooltip'), bad = [];
@@ -118,11 +118,19 @@ const features = [
       try {
         for (const [kind, show] of [['gear', e => showItemTooltip(e, item)], ['settings', e => showSettingsItemTooltip(e, { itemId: item.id, name: item.name })]]) for (const y of [0.3, 0.5, 0.95]) {
           delete wowheadTooltipCache[item.id];
-          const at = { clientX: 400, clientY: innerHeight * y }; show(at); moveUnifiedTooltip(at); const short = tt.offsetHeight; await new Promise(r => setTimeout(r, 200));
+          const at = { clientX: 400, clientY: innerHeight * y }, seen = new Set(); show(at); moveUnifiedTooltip(at);
+          for (let i = 0; i < 20; i++) { if (tt.style.display === 'block') seen.add(tt.innerText); await new Promise(r => setTimeout(r, 10)); }
           const r = tt.getBoundingClientRect();
-          if (r.height <= short) bad.push(`${kind}: the longer text did not show`);
+          if (seen.size !== 1 || ![...seen][0].includes('A line of a long tooltip')) bad.push(`${kind}: ${seen.size} different texts one after the other`);
           else if (r.top < 0 || r.bottom > innerHeight) bad.push(`${kind} tooltip, pointer at ${y * 100}% of the height: from ${Math.round(r.top)} to ${Math.round(r.bottom)} px in a window of ${innerHeight}`);
           hideUnifiedTooltip();
+          // Leaving before the text arrives shows nothing afterwards
+          delete wowheadTooltipCache[item.id]; show(at); hideUnifiedTooltip(); await new Promise(r => setTimeout(r, 90)); if (tt.style.display === 'block') bad.push(`${kind}: shows up after the pointer has left`);
+        }
+        // Without an answer our own text shows, and stays
+        for (const f of [async () => { throw new Error('offline'); }, () => new Promise(r => setTimeout(() => r({ ok: true, json: async () => ({ tooltip: 'too late' }) }), TOOLTIP_WAIT_MS + 200))]) {
+          delete wowheadTooltipCache[item.id]; delete wowheadTooltipLoads[item.id]; window.fetch = f; showItemTooltip({ clientX: 400, clientY: 300 }, item); await new Promise(r => setTimeout(r, TOOLTIP_WAIT_MS + 400));
+          if (tt.style.display !== 'block' || !tt.innerText.includes(item.name)) bad.push('nothing shows when Wowhead does not answer'); hideUnifiedTooltip(); delete wowheadTooltipLoads[item.id];
         }
       } finally { window.fetch = realFetch; delete wowheadTooltipCache[item.id]; if (saved) wowheadTooltipCache[item.id] = saved; }
       return bad;

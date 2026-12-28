@@ -20113,33 +20113,39 @@
       return html;
     }
 
+    const wowheadTooltipLoads = {};
+    function loadWowheadTooltip(id) {
+      return wowheadTooltipLoads[id] ??= fetch(`${WOWHEAD_NETHER_URL}/tooltip/item/${id}`).then(r => r.ok ? r.json() : null)
+        .then(data => { if (data && data.tooltip) wowheadTooltipCache[id] = data.tooltip; })
+        .catch(() => {}).finally(() => { if (!wowheadTooltipCache[id]) setTimeout(() => delete wowheadTooltipLoads[id], 30000); else delete wowheadTooltipLoads[id]; });
+    }
+
+    // Shows an item once, with everything: waits for Wowhead's text instead of showing our own first and replacing it.
+    // Ours is for items that Wowhead does not know, and for when it does not answer in time; then it stays.
+    const TOOLTIP_WAIT_MS = 1500;
+    let tooltipWait = null; // resolves when the tooltip being waited for is ready
+    function showTooltipOnce(e, itemId, full, own) {
+      const tt = document.getElementById('unified-tooltip');
+      const show = () => {
+        tt.innerHTML = wowheadTooltipCache[itemId] ? full(wowheadTooltipCache[itemId]) : own();
+        tt.style.display = 'block';
+        moveUnifiedTooltip(lastTooltipPointer);
+      };
+      activeTooltipItemId = itemId > 0 ? itemId : null;
+      lastTooltipPointer = { clientX: e.clientX, clientY: e.clientY };
+      tooltipWait = null;
+      if (!(itemId > 0) || wowheadTooltipCache[itemId]) return show();
+      tt.style.display = 'none';
+      const wait = tooltipWait = Promise.race([loadWowheadTooltip(itemId), new Promise(r => setTimeout(r, TOOLTIP_WAIT_MS))]).then(() => {
+        if (tooltipWait !== wait) return; // the pointer went elsewhere meanwhile
+        tooltipWait = null;
+        show();
+      });
+    }
+
     function showItemTooltip(e, item) {
       if (!item || item.id === 0) return;
-      activeTooltipItemId = item.id;
-      const tt = document.getElementById('unified-tooltip');
-
-      if (wowheadTooltipCache[item.id]) {
-        tt.innerHTML = buildFullWowheadTooltipHtml(item, wowheadTooltipCache[item.id]);
-      } else {
-        tt.innerHTML = buildItemTooltipHtml(item) + randomStatsTooltipHtml(item) + situationalHtml(item);
-        if (item.id > 0) {
-          fetch(`${WOWHEAD_NETHER_URL}/tooltip/item/${item.id}`)
-            .then(res => res.json())
-            .then(data => {
-              if (data && data.tooltip) {
-                wowheadTooltipCache[item.id] = data.tooltip;
-                if (activeTooltipItemId === item.id) {
-                  tt.innerHTML = buildFullWowheadTooltipHtml(item, data.tooltip);
-                  moveUnifiedTooltip(lastTooltipPointer);
-                }
-              }
-            })
-            .catch(() => {});
-        }
-      }
-
-      tt.style.display = 'block';
-      moveUnifiedTooltip(e);
+      showTooltipOnce(e, item.id, (html) => buildFullWowheadTooltipHtml(item, html), () => buildItemTooltipHtml(item) + randomStatsTooltipHtml(item) + situationalHtml(item));
     }
 
     function showImbueTooltip(e, imbueKey) {
@@ -20376,11 +20382,10 @@
         if (!show) continue;
         hideUnifiedTooltip();
         show.call(el, { type: 'hold', target, currentTarget: el, clientX: x, clientY: y, preventDefault() {}, stopPropagation() {} });
-        if (tt.style.display !== 'block') continue;
-        fillTipCard();
-        document.getElementById('tip-card-body').scrollTop = 0;
-        card.showModal();
-        document.getElementById('tip-card-body').scrollTop = 0;
+        const open = () => { fillTipCard(); card.showModal(); document.getElementById('tip-card-body').scrollTop = 0; };
+        if (tt.style.display === 'block') open();
+        else if (tooltipWait) tooltipWait.then(() => { if (tt.style.display === 'block' && !card.open) open(); });
+        else continue;
         card.onclose = () => { if (el.onmouseleave) el.onmouseleave({ type: 'hold', target, currentTarget: el, stopPropagation() {} }); hideUnifiedTooltip(); };
         return true;
       }
@@ -20400,7 +20405,7 @@
     }
     (function listenForTouch() {
       const isTouch = () => document.documentElement.classList.contains('touch-input');
-      const stopHold = () => { clearTimeout(touchHold && touchHold.timer); touchHold = null; };
+      const stopHold = () => { if (touchHold) { clearTimeout(touchHold.timer); clearTimeout(touchHold.early); } touchHold = null; };
       const inCard = (e) => e.target.closest && e.target.closest('#tip-card');
       const hasAction = (el) => {
         if (el.closest('.ws-log-spell-link')) return false; // opens another site: the card shows the same first
@@ -20410,12 +20415,15 @@
       const listen = (type, f) => window.addEventListener(type, f, { capture: true, passive: false });
       listen('pointerdown', (e) => {
         stopHold(); swallowClick = false;
+        if (e.pointerType === 'touch') hideUnifiedTooltip(); // also gives up what is still loading
         if (e.pointerType === 'mouse') { if (isTouch()) { hideUnifiedTooltip(); document.documentElement.classList.remove('touch-input'); } return; }
         if (e.pointerType !== 'touch') return;
         document.documentElement.classList.add('touch-input');
         if (inCard(e) || !e.isPrimary || !e.target.closest) return;
         const { target, clientX: x, clientY: y } = e;
-        touchHold = { x, y, timer: setTimeout(() => { touchHold = null; if (openTipCard(target, x, y)) swallowClick = true; }, 420) };
+        // Fetch the text while the finger is still down, so that the card can open with it
+        const early = setTimeout(() => { for (let el = target; el && el !== document.body; el = el.parentElement) if (el.onmouseenter) { el.onmouseenter({ type: 'hold', target, currentTarget: el, clientX: x, clientY: y, preventDefault() {}, stopPropagation() {} }); return; } }, 100);
+        touchHold = { x, y, early, timer: setTimeout(() => { touchHold = null; if (openTipCard(target, x, y)) swallowClick = true; }, 420) };
       });
       listen('pointermove', (e) => { if (touchHold && Math.hypot(e.clientX - touchHold.x, e.clientY - touchHold.y) > 10) stopHold(); });
       for (const type of ['pointerup', 'pointercancel', 'scroll']) listen(type, stopHold);
@@ -20434,6 +20442,7 @@
 
     function hideUnifiedTooltip() {
       if (document.getElementById('tip-card').open) return; // closing the card does this
+      tooltipWait = null;
       activeHoveredTalent = null;
       activeTooltipItemId = null;
       const tt = document.getElementById('unified-tooltip');
@@ -30316,31 +30325,9 @@
     }
 
     function showSettingsItemTooltip(e, item, opts = {}) {
-      const tt = document.getElementById('unified-tooltip');
-      if (!tt || !item) return;
+      if (!item) return;
       const itemId = Number(item.itemId || 0);
-      activeTooltipItemId = itemId > 0 ? itemId : null;
-      if (itemId > 0 && typeof wowheadTooltipCache !== 'undefined' && wowheadTooltipCache[itemId] && typeof buildFullWowheadTooltipHtml === 'function') {
-        tt.innerHTML = buildFullWowheadTooltipHtml({ id: itemId, name: item.name, quality: 'uncommon', sourceDetail: item.category ? item.category.toUpperCase() : 'Consumable' }, wowheadTooltipCache[itemId]);
-      } else {
-        tt.innerHTML = buildSettingsGearStyleTooltipHtml(item, opts);
-        if (itemId > 0 && typeof WOWHEAD_NETHER_URL !== 'undefined') {
-          activeTooltipItemId = itemId;
-          fetch(`${WOWHEAD_NETHER_URL}/tooltip/item/${itemId}`)
-            .then(r => r.ok ? r.json() : null)
-            .then(data => {
-              if (data && data.tooltip) {
-                wowheadTooltipCache[itemId] = data.tooltip;
-                if (activeTooltipItemId === itemId && tt.style.display !== 'none') {
-                  tt.innerHTML = buildFullWowheadTooltipHtml({ id: itemId, name: item.name, quality: 'uncommon', sourceDetail: item.category ? item.category.toUpperCase() : 'Consumable' }, data.tooltip);
-                  moveUnifiedTooltip(lastTooltipPointer);
-                }
-              }
-            }).catch(() => {});
-        }
-      }
-      tt.style.display = 'block';
-      moveUnifiedTooltip(e);
+      showTooltipOnce(e, itemId, (html) => buildFullWowheadTooltipHtml({ id: itemId, name: item.name, quality: 'uncommon', sourceDetail: item.category ? item.category.toUpperCase() : 'Consumable' }, html), () => buildSettingsGearStyleTooltipHtml(item, opts));
     }
 
     const WS_PARTY_BUFFS_DEF = [
