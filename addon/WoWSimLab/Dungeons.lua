@@ -194,7 +194,7 @@ function Dungeons:RenderInto(scrollChild, width)
                 tex:SetTexture(it.icon or "Interface\\Icons\\INV_Misc_QuestionMark")
                 tex:SetTexCoord(0.07, 0.93, 0.07, 0.93)
 
-                -- Stamp exact OFA upgrade arrow + 12x12 set icons!
+                -- The same arrow, percentage and spec icons as in the bags
                 if WoWSimLab.Overlays and WoWSimLab.Overlays.ApplyToButton then
                     WoWSimLab.Overlays:ApplyToButton(btn, it.link, false)
                 end

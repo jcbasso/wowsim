@@ -1252,6 +1252,14 @@ function Scoring:GetTSMPrices(itemLink, itemID)
 end
 
 -- Full deterministic evaluation of an item across all 4 sets + Equip/Keep/DE/AH/Vendor verdict
+-- How big an upgrade is: "bis" = nothing in the game is better at this level, then by the gain in percent
+-- (nil = nothing to compare with)
+function Scoring:GetTier(pct, share)
+    if share and share >= 0.995 then return "bis" end
+    if not pct or pct >= 40 then return "huge" end
+    return pct >= 15 and "good" or "normal"
+end
+
 function Scoring:EvaluateItem(itemLink, isOwnedInBagOrBank)
     if not itemLink then return nil end
     if ownedBestDirty then self:RebuildOwnedBest() end
@@ -1352,6 +1360,9 @@ function Scoring:EvaluateItem(itemLink, isOwnedInBagOrBank)
             end
         end
         if r.wornGain and r.wornGain > 0.05 and not isOverlevel then r.isWornUpgrade = true end
+        if r.isUpgrade then r.pct = baseline > 0 and deltaPct or nil
+        elseif r.isWornUpgrade then r.pct = r.wornScore > 0 and r.wornGain / r.wornScore * 100 or nil end
+        if r.isUpgrade or r.isWornUpgrade then r.tier = self:GetTier(r.pct, r.share) end
         if setIdx == activeIdx then activeResult = r end
     end
 
@@ -1426,7 +1437,20 @@ function Scoring:EvaluateItem(itemLink, isOwnedInBagOrBank)
         end
     end
 
+    -- What the icon shows: the gain of the main spec, or else of the spec that gains most
+    local arrow
+    if arrowType then
+        local from = activeResult and activeResult.tier and activeResult
+        if not from then
+            for _, r in ipairs(setResults) do
+                if r.isUpgrade and (not from or (r.pct or 1e6) > (from.pct or 1e6)) then from = r end
+            end
+        end
+        if from then arrow = { tier = from.tier, pct = from.pct, set = from.set, level = isOverlevel and parsed.reqLvl or nil } end
+    end
+
     local result = {
+        arrow = arrow,
         parsed = parsed,
         setResults = setResults,
         verdict = verdict,

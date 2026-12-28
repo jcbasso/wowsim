@@ -7,10 +7,12 @@ local Overlays = {}
 WoWSimLab.Overlays = Overlays
 
 local GetItemLinkCompat = (C_Container and C_Container.GetContainerItemLink) or GetContainerItemLink
-local GetNumSlotsCompat = (C_Container and C_Container.GetContainerNumSlots) or GetContainerNumSlots
+local GetItemInfoCompat = (C_Item and C_Item.GetItemInfo) or GetItemInfo
 
 local ARROW_UP, ARROW_DOWN = "Interface\\AddOns\\WoWSimLab\\ArrowUp", "Interface\\AddOns\\WoWSimLab\\ArrowDown" -- white: coloured below
-local GREEN, BLUE, RED, GREY = { 46, 204, 113 }, { 56, 189, 248 }, { 239, 68, 68 }, { 148, 163, 184 }
+local GREEN, RED, GREY = { 46, 204, 113 }, { 239, 68, 68 }, { 148, 163, 184 }
+-- The size of an upgrade in the colours of item quality (Scoring:GetTier)
+local TIER_COLOR = { bis = { 255, 140, 26 }, huge = { 190, 90, 255 }, good = { 56, 150, 255 }, normal = GREEN }
 
 local function FormatCopper(copper)
     if not copper or copper <= 0 then return "0c" end
@@ -22,28 +24,41 @@ local function FormatCopper(copper)
     return string.format("%dc", c)
 end
 
--- Create or reuse overlay frame on any item button (Bag, Bank, Quest, Loot)
+-- Our marks on an item button (bag, bank, quest, loot, merchant). Kept in a table of our own: Blizzard's buttons stay untouched.
+local overlays = setmetatable({}, { __mode = "k" })
 local function GetOrCreateOverlay(btn)
-    if not btn then return nil end
-    if btn.wowSimOverlay then return btn.wowSimOverlay end
-
+    if overlays[btn] then return overlays[btn] end
+    local icon = btn.Icon or btn.icon -- quest rewards are wide: only their left end is the icon
     local ov = CreateFrame("Frame", nil, btn)
-    ov:SetAllPoints(btn)
+    ov:SetAllPoints(type(icon) == "table" and icon or btn)
     ov:SetFrameLevel((btn:GetFrameLevel() or 1) + 6)
+    local width = tonumber(type(icon) == "table" and icon.GetWidth and icon:GetWidth() or btn:GetWidth()) or 0
+    local size = width > 0 and math.max(0.75, math.min(1, width / 37)) or 1
 
-    -- Top-Right: upgrade arrow
+    -- Top right: the arrow, over a dark copy of itself so it stands out on any icon
+    local shade = ov:CreateTexture(nil, "OVERLAY", nil, 6)
+    shade:SetSize(18 * size, 18 * size)
+    shade:SetPoint("TOPRIGHT", ov, "TOPRIGHT", 1, 1)
+    shade:SetTexture(ARROW_UP)
+    shade:SetVertexColor(0, 0, 0, 0.9)
     local arrow = ov:CreateTexture(nil, "OVERLAY", nil, 7)
-    arrow:SetSize(16, 16)
-    arrow:SetPoint("TOPRIGHT", ov, "TOPRIGHT", -1, -1)
-    arrow:Hide()
-    ov.arrow = arrow
+    arrow:SetSize(14 * size, 14 * size)
+    arrow:SetPoint("CENTER", shade, "CENTER", 0, 0)
+    arrow:SetTexture(ARROW_UP)
+    ov.shade, ov.arrow = shade, arrow
 
-    -- Bottom-Left: Up to 2 small set icons (12x12) showing which sets this item is good for
+    -- Bottom right: how much better it is
+    local gain = ov:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    gain:SetFont(STANDARD_TEXT_FONT, 11 * size, "OUTLINE")
+    gain:SetPoint("BOTTOMRIGHT", ov, "BOTTOMRIGHT", 1, 1)
+    ov.gain = gain
+
+    -- Top left: up to 2 icons of the specs that want it
     ov.setIcons = {}
     for i = 1, 2 do
         local holder = CreateFrame("Frame", nil, ov)
-        holder:SetSize(13, 13)
-        holder:SetPoint("BOTTOMLEFT", ov, "BOTTOMLEFT", 1 + (i - 1) * 13, 1)
+        holder:SetSize(11 * size, 11 * size)
+        holder:SetPoint("TOPLEFT", ov, "TOPLEFT", (i - 1) * 11 * size, 0)
         local bg = holder:CreateTexture(nil, "BACKGROUND")
         bg:SetAllPoints(holder)
         bg:SetColorTexture(0, 0, 0, 0.85)
@@ -52,85 +67,70 @@ local function GetOrCreateOverlay(btn)
         tex:SetPoint("BOTTOMRIGHT", holder, "BOTTOMRIGHT", -1, 1)
         tex:SetTexCoord(0.08, 0.92, 0.08, 0.92)
         holder.tex = tex
-        holder:Hide()
         ov.setIcons[i] = holder
     end
 
-    -- Top-Right / Bottom-Right: Triage tag (AH / DE / V) for non-upgrade bag/bank items
+    -- Top right instead of the arrow: what to do with an item no spec wants (AH / DE / $)
     local tagBg = ov:CreateTexture(nil, "OVERLAY", nil, 5)
     tagBg:SetSize(20, 11)
     tagBg:SetPoint("TOPRIGHT", ov, "TOPRIGHT", -1, -1)
     tagBg:SetColorTexture(0.06, 0.08, 0.12, 0.85)
-    tagBg:Hide()
     ov.tagBg = tagBg
-
     local tagText = ov:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     tagText:SetPoint("CENTER", tagBg, "CENTER", 0, 0)
     tagText:SetFont(STANDARD_TEXT_FONT, 9, "OUTLINE")
-    tagText:Hide()
     ov.tagText = tagText
 
-    btn.wowSimOverlay = ov
+    overlays[btn] = ov
     return ov
 end
 
 local function ClearOverlay(btn)
-    local ov = btn and btn.wowSimOverlay
+    local ov = btn and overlays[btn]
     if not ov then return end
-    ov.arrow:Hide()
-    ov.tagBg:Hide()
-    ov.tagText:Hide()
-    for _, h in ipairs(ov.setIcons) do h:Hide() end
+    for _, part in ipairs({ ov.shade, ov.arrow, ov.gain, ov.tagBg, ov.tagText, ov.setIcons[1], ov.setIcons[2] }) do part:Hide() end
 end
 
+local TAGS = { AH = "|cffffd100AH|r", DE = "|cffc084fcDE|r", VENDOR = "|cff94a3b8$|r" }
+local waiting = false -- an item the game has not loaded yet
 local function ApplyEvaluationToButton(btn, itemLink, isBagOrBank)
     if not btn then return end
-    if not itemLink or not WoWSimLab.Scoring then
-        ClearOverlay(btn)
-        return
-    end
-
+    ClearOverlay(btn)
+    if not itemLink or not WoWSimLab.Scoring then return end
     local eval = WoWSimLab.Scoring:EvaluateItem(itemLink, isBagOrBank)
     if not eval then
-        ClearOverlay(btn)
+        if not GetItemInfoCompat(itemLink) then waiting = true end
         return
     end
-
     local ov = GetOrCreateOverlay(btn)
     ClearOverlay(btn)
 
-    -- 1. Upgrade arrow: green for your main spec, blue for another spec or a later level
-    if eval.arrowType then
-        local c = eval.arrowType == "green" and GREEN or BLUE
-        ov.arrow:SetTexture(ARROW_UP)
+    local a = eval.arrow
+    if a then
+        local c = TIER_COLOR[a.tier]
         ov.arrow:SetVertexColor(c[1] / 255, c[2] / 255, c[3] / 255, 1)
+        ov.shade:Show()
         ov.arrow:Show()
+        -- An item for a later level says which one; nothing to compare with says "new"
+        ov.gain:SetText(a.level and ("L" .. a.level) or not a.pct and "new" or string.format("+%.0f%%", math.max(1, math.min(999, a.pct))))
+        ov.gain:SetTextColor(c[1] / 255, c[2] / 255, c[3] / 255, 1)
+        ov.gain:Show()
     end
-
-    -- 2. Small Set Icon(s) for whichever of the 4 sets want this item
-    if eval.badgeSets and #eval.badgeSets > 0 then
-        for i = 1, math.min(2, #eval.badgeSets) do
-            local sDef = eval.badgeSets[i]
-            if sDef and sDef.icon then
-                ov.setIcons[i].tex:SetTexture(sDef.icon)
-                ov.setIcons[i]:Show()
-            end
+    -- The spec the arrow is for comes first
+    local n = 0
+    local function spec(set)
+        if n < 2 and set and set.icon then
+            n = n + 1
+            ov.setIcons[n].tex:SetTexture(set.icon)
+            ov.setIcons[n]:Show()
         end
-    elseif isBagOrBank then
-        -- 3. Triage Pill (AH / DE / V) when not needed by any of the 4 sets
-        if eval.verdict == "AH" then
-            ov.tagText:SetText("|cffffd100AH|r")
-            ov.tagBg:Show()
-            ov.tagText:Show()
-        elseif eval.verdict == "DE" then
-            ov.tagText:SetText("|cffc084fcDE|r")
-            ov.tagBg:Show()
-            ov.tagText:Show()
-        elseif eval.verdict == "VENDOR" then
-            ov.tagText:SetText("|cff94a3b8$|r")
-            ov.tagBg:Show()
-            ov.tagText:Show()
-        end
+    end
+    if a then spec(a.set) end
+    for _, set in ipairs(eval.badgeSets or {}) do if not (a and a.set == set) then spec(set) end end
+    if n == 0 and isBagOrBank and TAGS[eval.verdict] then
+        ov.tagText:SetText(TAGS[eval.verdict])
+        ov.tagBg:Show()
+        ov.tagText:Show()
     end
 end
 
@@ -139,80 +139,48 @@ function Overlays:ApplyToButton(btn, itemLink, isBagOrBank)
 end
 
 -- =========================================================================
--- 1. BLIZZARD BAGS & BANK OVERLAYS (Zero Baganator required)
+-- 1. BAGS & BANK. Forever draws both from pools: the buttons have no global names, the frame lists them.
 -- =========================================================================
-function Overlays:RefreshBagsAndBank()
-    if not WoWSimLab.Scoring then return end
-    local cfg = WoWSimLab.Scoring:GetDB()
+local function BagFrames()
+    local list = { ContainerFrameCombinedBags }
+    for i = 1, (NUM_CONTAINER_FRAMES or NUM_TOTAL_BAG_FRAMES or 13) do list[#list + 1] = _G["ContainerFrame" .. i] end
+    return list
+end
 
-    -- Classic individual bag frames (ContainerFrame1..13)
-    for fIdx = 1, (NUM_CONTAINER_FRAMES or 13) do
-        local frame = _G["ContainerFrame" .. fIdx]
-        if frame and frame:IsShown() then
-            local bagID = frame:GetID()
-            local numSlots = frame.size or (GetNumSlotsCompat and GetNumSlotsCompat(bagID)) or 0
-            for slotIdx = 1, numSlots do
-                local btn = _G["ContainerFrame" .. fIdx .. "Item" .. slotIdx]
-                if btn then
-                    if cfg.showBagIcons then
-                        local realSlot = btn:GetID()
-                        local link = GetItemLinkCompat and GetItemLinkCompat(bagID, realSlot)
-                        ApplyEvaluationToButton(btn, link, true)
-                    else
-                        ClearOverlay(btn)
-                    end
-                end
-            end
-        end
-    end
-
-    -- Combined Bags frame (if enabled in 1.15 / WoW Forever)
-    if ContainerFrameCombinedBags and ContainerFrameCombinedBags:IsShown() and ContainerFrameCombinedBags.EnumerateValidItems then
-        for _, btn in ContainerFrameCombinedBags:EnumerateValidItems() do
-            if cfg.showBagIcons and btn.GetBagID and btn.GetID then
-                local link = GetItemLinkCompat and GetItemLinkCompat(btn:GetBagID(), btn:GetID())
-                ApplyEvaluationToButton(btn, link, true)
-            else
-                ClearOverlay(btn)
-            end
-        end
-    end
-
-    -- Main Bank Frame (BankFrameItem1..28)
-    if BankFrame and BankFrame:IsShown() then
-        for slotIdx = 1, (NUM_BANKGENERIC_SLOTS or 28) do
-            local btn = _G["BankFrameItem" .. slotIdx]
-            if btn then
-                if cfg.showBagIcons then
-                    local link = GetItemLinkCompat and GetItemLinkCompat(-1, slotIdx)
-                    ApplyEvaluationToButton(btn, link, true)
-                else
-                    ClearOverlay(btn)
-                end
-            end
-        end
+local function MarkItems(frame, show)
+    if not (frame and frame:IsShown() and frame.EnumerateValidItems) then return end
+    for a, b in frame:EnumerateValidItems() do
+        local btn = type(a) == "table" and a or b -- bags give index and button, the bank only the button
+        local bag, slot
+        if btn.GetBankTabID then bag, slot = btn:GetBankTabID(), btn:GetContainerSlotID()
+        else bag, slot = btn:GetBagID(), btn:GetID() end
+        ApplyEvaluationToButton(btn, show and bag and slot and GetItemLinkCompat(bag, slot), true)
     end
 end
 
+function Overlays:RefreshBagsAndBank()
+    if not WoWSimLab.Scoring then return end
+    local show = WoWSimLab.Scoring:GetDB().showBagIcons
+    for _, frame in pairs(BagFrames()) do MarkItems(frame, show) end
+    MarkItems(BankPanel, show)
+end
+
 -- =========================================================================
--- 2. QUEST REWARD OVERLAYS
+-- 2. QUEST REWARDS: at the quest giver, in the quest log and beside the map
 -- =========================================================================
 function Overlays:RefreshQuestRewards()
     if not WoWSimLab.Scoring then return end
-    local cfg = WoWSimLab.Scoring:GetDB()
-    local numChoices = (GetNumQuestChoices and GetNumQuestChoices()) or 0
-    local numRewards = (GetNumQuestRewards and GetNumQuestRewards()) or 0
-    local total = numChoices + numRewards
-
-    for i = 1, math.max(total, 10) do
-        local btn = _G["QuestInfoRewardsFrameQuestInfoItem" .. i]
-        if btn and btn:IsShown() then
-            if cfg.showQuestIcons and btn.type and btn.GetID then
-                local link = GetQuestItemLink and GetQuestItemLink(btn.type, btn:GetID())
-                ApplyEvaluationToButton(btn, link, false)
-            else
-                ClearOverlay(btn)
+    local show = WoWSimLab.Scoring:GetDB().showQuestIcons
+    local fromLog = QuestInfoFrame and QuestInfoFrame.questLog
+    for _, frame in pairs({ QuestInfoRewardsFrame, MapQuestInfoRewardsFrame }) do
+        for _, btn in ipairs(frame:IsShown() and frame.RewardButtons or {}) do
+            local link
+            if show and btn:IsShown() and btn.type and btn.objectType == "item" then
+                local get = fromLog and GetQuestLogItemLink or GetQuestItemLink
+                link = get and get(btn.type, btn:GetID())
+                if not link then waiting = true end
             end
+            ApplyEvaluationToButton(btn, link, false)
         end
     end
 end
@@ -284,7 +252,7 @@ local function Gain(delta, before, c)
     return Arrow(delta > 0, c) .. Paint(c, string.format("%+.1f%s", delta, pct))
 end
 
--- The lines of one spec: { left, right }, and whether it is an upgrade
+-- The lines of one spec: { left, right }, and the colour of the upgrade if it is one
 function Overlays:DescribeSet(sr, itemLevel)
     local icon = sr.set.icon and ("|T" .. sr.set.icon .. ":14:14:0:0:64:64:4:60:4:60|t ") or ""
     local name = icon .. "|cff93c5fd" .. ((sr.set.name or ("Set " .. sr.idx)):gsub("^Sim: ", "")) .. "|r"
@@ -298,18 +266,18 @@ function Overlays:DescribeSet(sr, itemLevel)
     local note, up
     if sr.isUpgrade then
         local later = itemLevel > (UnitLevel("player") or 1)
-        up = true
-        lines[2] = { Gain(sr.delta, sr.baseline, later and BLUE or GREEN), versus(sr.rivalName, sr.rivalPlace) }
-        if later then note = Paint(BLUE, "At level " .. itemLevel) end
+        up = TIER_COLOR[sr.tier]
+        lines[2] = { Gain(sr.delta, sr.baseline, up), versus(sr.rivalName, sr.rivalPlace) }
+        if later then note = Paint(GREY, "At level " .. itemLevel) end
     elseif sr.isBestOwned then
         if sr.isWorn then
             note = Paint(GREEN, "Equipped, your best")
         elseif sr.isWornUpgrade then
-            up = true
-            lines[2] = { Gain(sr.wornGain, sr.wornScore, GREEN), versus(sr.wornName) }
+            up = TIER_COLOR[sr.tier]
+            lines[2] = { Gain(sr.wornGain, sr.wornScore, up), versus(sr.wornName) }
             note = Paint(GREEN, "Best you own")
         else
-            note = Paint(BLUE, "Best you own")
+            note = Paint(GREY, "Best you own")
         end
     elseif sr.delta < 0 then
         lines[2] = { Gain(sr.delta, sr.baseline, RED), versus(sr.rivalName, sr.rivalPlace) }
@@ -336,14 +304,14 @@ local function ShowPanel(tooltip, first, last, up)
             if tooltip.HasScript and tooltip:HasScript(script) then tooltip:HookScript(script, HidePanel) end
         end
     end
-    local c = up and GREEN or { 71, 85, 105 }
+    local c = up or { 71, 85, 105 }
     for i, t in ipairs(tooltip.wowSimPanel) do
         local edge = i == 1 and 1 or 0 -- the first is the frame, one pixel larger than the fill
         t:ClearAllPoints()
         t:SetPoint("TOPLEFT", top, "TOPLEFT", -4 - edge, 3 + edge)
         t:SetPoint("BOTTOM", bottom, "BOTTOM", 0, -3 - edge)
         t:SetPoint("RIGHT", tooltip, "RIGHT", -6 + edge, 0)
-        if i == 1 then t:SetColorTexture(c[1] / 255, c[2] / 255, c[3] / 255, 0.7) else t:SetColorTexture(up and 0.03 or 0.05, up and 0.13 or 0.07, up and 0.09 or 0.11, 1) end
+        if i == 1 then t:SetColorTexture(c[1] / 255, c[2] / 255, c[3] / 255, 0.7) else t:SetColorTexture(0.03 + c[1] / 2600, 0.04 + c[2] / 2600, 0.07 + c[3] / 2600, 1) end
         t:Show()
     end
 end
@@ -403,7 +371,7 @@ function Overlays:FillTooltip(tooltip, tooltipData)
     if #others > 0 then
         local names = {}
         for _, sr in ipairs(others) do
-            names[#names + 1] = (sr.isUpgrade and Arrow(true, BLUE) or "") .. ((sr.set.name or ""):gsub("^Sim: ", ""))
+            names[#names + 1] = (sr.isUpgrade and Arrow(true, TIER_COLOR[sr.tier]) or "") .. ((sr.set.name or ""):gsub("^Sim: ", ""))
         end
         tooltip:AddLine("Also good for: " .. table.concat(names, ", "), 0.58, 0.77, 0.99)
     end
@@ -465,17 +433,18 @@ function Overlays:Init()
     end
 
     if hooksecurefunc then
-        if ContainerFrame_Update then
-            hooksecurefunc("ContainerFrame_Update", function() Overlays:RequestRefresh() end)
+        local function redraw() Overlays:RequestRefresh() end
+        for _, frame in pairs(BagFrames()) do
+            if frame.UpdateItems then hooksecurefunc(frame, "UpdateItems", redraw) end
         end
-        if BankFrameItemButton_Update then
-            hooksecurefunc("BankFrameItemButton_Update", function() Overlays:RequestRefresh() end)
+        for _, name in ipairs({ "GenerateItemSlotsForSelectedTab", "RefreshAllItemsForSelectedTab" }) do
+            if BankPanel and BankPanel[name] then hooksecurefunc(BankPanel, name, redraw) end
         end
         if QuestInfo_Display then
             hooksecurefunc("QuestInfo_Display", function() Overlays:RequestRefresh() end)
         end
-        if GroupLootFrame_OpenNewFrame then
-            hooksecurefunc("GroupLootFrame_OpenNewFrame", function() Overlays:RequestRefresh() end)
+        if GroupLootContainer_OpenNewFrame then
+            hooksecurefunc("GroupLootContainer_OpenNewFrame", function() Overlays:RequestRefresh() end)
         end
         if MerchantFrame_UpdateMerchantInfo then
             hooksecurefunc("MerchantFrame_UpdateMerchantInfo", function() Overlays:RequestRefresh() end)
@@ -498,12 +467,15 @@ function Overlays:Init()
     local ev = CreateFrame("Frame")
     WoWSimLab.Character.RegisterEvents(ev, {
         "BAG_UPDATE_DELAYED", "PLAYER_EQUIPMENT_CHANGED", "PLAYER_LEVEL_UP", "BANKFRAME_OPENED", "BANKFRAME_CLOSED", "PLAYERBANKSLOTS_CHANGED",
-        "QUEST_DETAIL", "QUEST_COMPLETE", "START_LOOT_ROLL",
+        "QUEST_DETAIL", "QUEST_COMPLETE", "QUEST_ITEM_UPDATE", "GET_ITEM_INFO_RECEIVED", "START_LOOT_ROLL",
         "PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA", "ZONE_CHANGED", "ZONE_CHANGED_INDOORS", -- some bonuses only count in some places
         "CHARACTER_POINTS_CHANGED", "TRAIT_CONFIG_UPDATED", "ACTIVE_COMBAT_CONFIG_CHANGED" -- talents: Classic, then Forever
     })
     ev:SetScript("OnEvent", function(_, event)
-        if event == "BANKFRAME_OPENED" then
+        if event == "GET_ITEM_INFO_RECEIVED" then
+            if not waiting then return end -- the game loads items all the time
+            waiting = false
+        elseif event == "BANKFRAME_OPENED" then
             if WoWSimLab.Scoring then WoWSimLab.Scoring:SetBankOpen(true) end
             if WoWSimLab.Sets and WoWSimLab.Sets.OnBankOpened then WoWSimLab.Sets:OnBankOpened() end
         elseif event == "BANKFRAME_CLOSED" then

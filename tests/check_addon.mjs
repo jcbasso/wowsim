@@ -248,6 +248,68 @@ export function tooltipProblems(show) {
   return problems;
 }
 
+// The marks on item icons, on frames built like Forever's own (1.60.1): bag and bank buttons come from pools and have no
+// global names, a quest reward is a wide button with its icon at the left, loot rolls open through GroupLootContainer
+export function iconProblems(show) {
+  const problems = [], catalog = loadEngine().catalog, find = (name) => Object.values(catalog).flat().find(i => i.name === name), run = loadAddon();
+  const names = ['Scarlet Leggings', 'Hydra Leather Legs', 'Priestess Cloak', 'Stargazer Cloak', 'Savage Gladiator Chain', 'The Rockpounder'], ids = Object.fromEntries(names.map(n => [n, find(n)?.id]));
+  for (const n of names) if (!ids[n]) return [`${n} is not in the catalogue`];
+  run(`ME = { class = "SHAMAN", className = "Shaman", race = "Tauren", level = 53, talents = {} }; ITEMS = ${toLua(Object.fromEntries(names.map(n => [ids[n], gameItem(find(n), false)])))}; WoWSimLabDB = {}
+    WORN = { [7] = "item:${ids['Hydra Leather Legs']}", [15] = "item:${ids['Stargazer Cloak']}", [16] = "item:${ids['The Rockpounder']}" }
+    CREATED, HOOKS, EVENTS = {}, {}, {}
+    local function part(kind) return setmetatable({ kind = kind, shown = true, Show = function(p) p.shown = true end, Hide = function(p) p.shown = false end, SetTexture = function(p, x) p.texture = x end,
+      SetVertexColor = function(p, r, g, b) p.color = { r, g, b } end, SetText = function(p, x) p.text = x end, SetTextColor = function(p, r, g, b) p.color = { r, g, b } end, GetWidth = function() return 39 end }, { __index = function(_, k) if k:find("^Set") or k:find("^Clear") then return function() end end end }) end
+    local make = CreateFrame
+    function CreateFrame(kind, name, parent) local f, real = part("frame"), make(); f.parent, f.parts = parent, {}
+      f.CreateTexture = function() local p = part("texture"); f.parts[#f.parts + 1] = p; return p end; f.CreateFontString = function() local p = part("text"); f.parts[#f.parts + 1] = p; return p end
+      f.SetAllPoints = function(_, to) f.on = to end; f.SetScript = function(_, _, fn) f.script = fn end; f.RegisterEvent = function(_, e) EVENTS[e] = EVENTS[e] or {}; table.insert(EVENTS[e], f) end
+      f.SetHyperlink, f.NumLines = real.SetHyperlink, real.NumLines; CREATED[#CREATED + 1] = f; return f end
+    function hooksecurefunc(a, b, c) local t, k, fn = a, b, c; if type(a) == "string" then t, k, fn = _G, a, b end; local old = t[k]; assert(old, "hook on nothing: " .. tostring(k)); t[k] = function(...) old(...); fn(...) end end
+    C_Timer = { After = function(_, fn) fn() end }
+    local function button(more) local b = part("button"); b.IsShown = function() return true end; b.GetFrameLevel = function() return 1 end; for k, v in pairs(more) do b[k] = v end; return b end
+    local function frame(more) more.IsShown = function() return true end; return more end
+    local LINKS = { [0] = { "item:${ids['Scarlet Leggings']}", "item:${ids['Stargazer Cloak']}" }, [6] = { "item:${ids['Priestess Cloak']}" } }
+    C_Container = { GetContainerItemLink = function(bag, slot) return LINKS[bag] and LINKS[bag][slot] end, GetContainerNumSlots = function(b) return LINKS[b] and #LINKS[b] or 0 end }
+    BAG = {}
+    bagButton = {}; for i = 1, 3 do bagButton[i] = button({ icon = part("texture"), GetBagID = function() return 0 end, GetID = function() return i end }) end
+    ContainerFrame1 = frame({ UpdateItems = function() end, EnumerateValidItems = function() return ipairs(bagButton) end })
+    bankButton = button({ icon = part("texture"), GetBankTabID = function() return 6 end, GetContainerSlotID = function() return 1 end })
+    BankPanel = frame({ GenerateItemSlotsForSelectedTab = function() end, EnumerateValidItems = function() return pairs({ [bankButton] = true }) end })
+    questButton = {}; for i = 1, 2 do questButton[i] = button({ Icon = part("texture"), type = "choice", objectType = "item", GetID = function() return i end }) end
+    QuestInfoFrame = { questLog = false }; QuestInfoRewardsFrame = frame({ RewardButtons = questButton }); MapQuestInfoRewardsFrame = { IsShown = function() return false end }
+    function QuestInfo_Display() end
+    REWARDS = { "item:${ids['Scarlet Leggings']}", "item:${ids['Savage Gladiator Chain']}" }
+    function GetQuestItemLink(_, i) return not QuestInfoFrame.questLog and REWARDS[i] or nil end; function GetQuestLogItemLink(_, i) return QuestInfoFrame.questLog and REWARDS[i] or nil end
+    rollIcon = button({ Icon = part("texture") }); GroupLootFrame1 = frame({ IconFrame = rollIcon }); function GroupLootContainer_OpenNewFrame(id) GroupLootFrame1.rollID = id end; function GetLootRollItemLink() return "item:${ids['Scarlet Leggings']}" end`);
+  run(file('Overlays.lua'), 'Overlays.lua');
+  run(`S = WoWSimLab.Scoring; WoWSimLab.Overlays:Init(); S:InvalidateCaches()
+    for i, d in ipairs(S:GetFourSets()) do if d.specKey == "enhancement" then S:SetActiveSetIndex(i) end end
+    function hex(c) return c and string.format("%02x%02x%02x", math.floor(c[1] * 255 + .5), math.floor(c[2] * 255 + .5), math.floor(c[3] * 255 + .5)) or "" end
+    function marks(btn) local out = {}
+      for _, f in ipairs(CREATED) do if f.parent == btn then
+        if btn.Icon or btn.icon then out[#out + 1] = f.on == (btn.Icon or btn.icon) and "on-icon" or "beside-icon" end
+        for _, p in ipairs(f.parts) do if p.shown and p.texture and p.texture:find("ArrowUp") and p.color and hex(p.color) ~= "000000" then out[#out + 1] = "arrow:" .. hex(p.color) elseif p.shown and p.kind == "text" and p.text then out[#out + 1] = p.text end end end end
+      return table.concat(out, " ") end`);
+  const marks = (what, lua, re) => { const got = run(`return marks(${lua})`); if (show) console.log(`${what}: ${got || '-'}`); if (!re.test(got)) problems.push(`marks on ${what}: "${got}", expected ${re}`); };
+  try {
+    run('ContainerFrame1:UpdateItems()'); marks('an upgrade in the bags', 'bagButton[1]', /on-icon arrow:\w{6} \+\d+%/); marks('an empty bag slot', 'bagButton[3]', /^$/);
+    run('BankPanel:GenerateItemSlotsForSelectedTab()'); marks('an upgrade in the bank', 'bankButton', /on-icon arrow:be5aff \+\d+%/);
+    run('QuestInfo_Display()'); marks('a quest reward', 'questButton[1]', /on-icon.*(arrow|$)/); marks('a quest reward over an empty slot', 'questButton[2]', /on-icon arrow:\w{6} new/);
+    run('GroupLootContainer_OpenNewFrame(7)');
+    // The same reward while the better legs are not owned: the gain over what is worn
+    run(`C_Container.GetContainerItemLink = function() end; S:InvalidateCaches(); QuestInfo_Display()`);
+    marks('a quest reward better than worn', 'questButton[1]', /on-icon arrow:3896ff \+2\d%/); marks('a loot roll', 'rollIcon', /on-icon/);
+    run('GroupLootContainer_OpenNewFrame(8)'); marks('a loot roll better than worn', 'rollIcon', /on-icon arrow:3896ff \+2\d%/);
+    run(`QuestInfoFrame.questLog = true; QuestInfo_Display()`); marks('a reward in the quest log', 'questButton[1]', /on-icon arrow:3896ff \+2\d%/);
+    // A reward the game has not loaded yet is marked once it arrives
+    run(`local all = REWARDS; REWARDS = {}; QuestInfo_Display()`); marks('a reward without data', 'questButton[1]', /^(on-icon)?$/);
+    run(`REWARDS = { "item:${ids['Scarlet Leggings']}" }; for _, f in ipairs(EVENTS.GET_ITEM_INFO_RECEIVED or {}) do f.script(f, "GET_ITEM_INFO_RECEIVED") end`); marks('a reward that arrives late', 'questButton[1]', /arrow:3896ff/);
+    const tiers = [[5, 0.4, 'normal'], [15, 0.4, 'good'], [40, 0.4, 'huge'], ['nil', 0.4, 'huge'], [3, 1, 'bis']];
+    for (const [pct, share, want] of tiers) { const got = run(`return S:GetTier(${pct}, ${share})`); if (got !== want) problems.push(`a gain of ${pct}% at ${share} of best is ${got}, not ${want}`); }
+  } catch (e) { problems.push('icons: ' + e.message); }
+  return problems;
+}
+
 // The character export and the hit talents, with only the functions WoW Forever's modern client has, and with only the Classic ones
 function characterProblems() {
   const problems = [], trees = JSON.parse(fs.readFileSync(new URL('../talents_data.json', import.meta.url), 'utf8')).shaman;
@@ -301,7 +363,7 @@ else {
   const began = Date.now(), parts = Math.max(2, Math.min(4, os.availableParallelism())), bags = Number(process.argv[2]) || 1;
   const stale = dataIsCurrent();
   const all = await Promise.all(Array.from({ length: parts }, (_, part) => new Promise((done, fail) => new Worker(new URL(import.meta.url), { workerData: { part, parts, bags } }).on('message', done).on('error', fail))));
-  const problems = [...characterProblems(), ...placeProblems(), ...tooltipProblems(process.argv.includes('--show')), ...bestProblems(), ...all.flatMap(r => r.problems)], sum = (key) => all.reduce((n, r) => n + r[key], 0);
+  const problems = [...characterProblems(), ...placeProblems(), ...tooltipProblems(process.argv.includes('--show')), ...iconProblems(process.argv.includes('--show')), ...bestProblems(), ...all.flatMap(r => r.problems)], sum = (key) => all.reduce((n, r) => n + r[key], 0);
   if (stale) problems.unshift(`SimData.lua is out of date (run: python sync_addon.py --no-deploy): ${stale}`);
   for (const p of problems.slice(0, 40)) console.log('        ' + p.slice(0, 420));
   console.log(`  ${problems.length ? 'FAIL' : 'ok  '}  the addon picks the same gear as the page and exports the whole character  (${sum('sets')} sets, ${sum('scores')} item scores, ${sum('arrows')} arrows, ${problems.length} differences)  ${((Date.now() - began) / 1000).toFixed(1)}s`);
