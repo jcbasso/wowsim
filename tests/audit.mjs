@@ -1,6 +1,6 @@
 // Looks at whatever the page shows right now and lists style and usability problems. Runs inside the page.
 export function audit({ mobile = false } = {}) {
-  const out = { overflow: [], clipped: [], contrast: [], tiny: [], glyphs: [], images: [], unnamed: [], unlabelled: [], targets: [] };
+  const out = { overflow: [], clipped: [], contrast: [], tiny: [], glyphs: [], emoji: [], images: [], unnamed: [], unlabelled: [], targets: [] };
   const label = (e) => `${e.tagName.toLowerCase()}${e.id ? '#' + e.id : e.classList.length ? '.' + [...e.classList].slice(0, 2).join('.') : ''} "${(e.innerText || e.title || e.value || '').trim().replace(/\s+/g, ' ').slice(0, 40)}"`;
   const colour = (c) => { const m = c.match(/[\d.]+/g)?.map(Number); return m ? [m[0], m[1], m[2], m[3] ?? 1] : [0, 0, 0, 0]; };
   const over = (a, b) => [0, 1, 2].map(i => a[i] * a[3] + b[i] * (1 - a[3])).concat(1);
@@ -30,6 +30,8 @@ export function audit({ mobile = false } = {}) {
     const own = [...e.childNodes].filter(n => n.nodeType === 3 && n.data.trim());
     if (own.length) {
       const text = own.map(n => n.data).join(' ');
+      // Pictures are drawn with the icon font: no emoji, and no icon whose HTML ended up as text
+      if (/(?![©®™↔↕▪▫])\p{Extended_Pictographic}|<i class|fa-solid/u.test(text)) out.emoji.push(`"${text.trim().slice(0, 40)}" in ${label(e)}`);
       if (style.overflowY === 'hidden' && e.scrollHeight > e.clientHeight * 1.3 && !(style.webkitLineClamp !== 'none' && e.closest('[title]'))) out.clipped.push(`${label(e)} is only ${e.clientHeight}px high`);
       for (const ch of text.match(/\p{Extended_Pictographic}/gu) || []) if (known[ch] ??= draw(ch) === missing) out.glyphs.push(`${ch} (U+${ch.codePointAt(0).toString(16)}) shows as an empty box in ${label(e)}`);
       if (parseFloat(style.fontSize) < 9) out.tiny.push(`${style.fontSize} ${label(e)}`);

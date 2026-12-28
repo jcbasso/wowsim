@@ -543,7 +543,12 @@ const report = (kind) => () => { const found = {}; for (const d of seen) for (co
 const sizes = [[1440, 900], [768, 1024], [390, 844, true]].map(([w, h, mobile]) => [`looked at every tab and dialog at ${w} px`, () => inspect(w, h, mobile)]);
 const look = [
   ['nothing is wider than the window', report('overflow')], ['no text or button is cut off', report('clipped')], ['text is readable against its background', report('contrast')],
-  ['no text under 9px', report('tiny')], ['no emoji shows as an empty box', report('glyphs')], ['no broken pictures', report('images')],
+  ['no text under 9px', report('tiny')], ['no emoji shows as an empty box', report('glyphs')], ['icons come from the icon font, not from emoji', () => {
+    report('emoji')();
+    const wrong = []; // also what only shows now and then: messages, choices in a menu, results
+    for (const f of ['index.html', 'scenarios_data.json']) fs.readFileSync(path.join(ROOT, f), 'utf8').split('\n').forEach((l, i) => { const e = l.match(/(?![©®™↔↕▪▫])\p{Extended_Pictographic}|[★✕➔☰]/gu); if (e) wrong.push(`${f}:${i + 1} ${e.join(' ')}`); });
+    none(wrong, 'emoji');
+  }], ['no broken pictures', report('images')],
   ['item and class colours match wowsims', async () => {
     const page = await main.run(() => Object.fromEntries(Object.entries(WOW_CLASSES).map(([k, c]) => [k, c.color.toLowerCase()]))), wrong = [];
     for (const [k, c] of Object.entries(reference.classColours)) if (page[k] !== c && page[k] !== reference.classColourExceptions[k]) wrong.push(`${k}: ${page[k]}, wowsims ${c}`);

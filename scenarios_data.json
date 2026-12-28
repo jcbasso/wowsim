@@ -1,7 +1,7 @@
 [
   {
     "id": "pve_dungeon_tank",
-    "name": "🛡️ Dungeon Boss Tanking (Main Tank)",
+    "name": "Dungeon Boss Tanking (Main Tank)",
     "category": "pve_tank",
     "badge": "Mitigation & Boss Threat",
     "icon": "ability_defend",
@@ -20,7 +20,7 @@
   },
   {
     "id": "pve_aoe_tank_pack",
-    "name": "🛡️ AoE Pack Tanking (4 Elite Mobs)",
+    "name": "AoE Pack Tanking (4 Elite Mobs)",
     "category": "pve_tank",
     "badge": "Multi-Mob Aggro & Block",
     "icon": "spell_nature_stoneclawtotem",
@@ -39,7 +39,7 @@
   },
   {
     "id": "pve_single_target",
-    "name": "🎯 PvE Single Target",
+    "name": "PvE Single Target",
     "category": "pve_dps",
     "badge": "Standard Mob",
     "icon": "ability_trueshot",
@@ -58,7 +58,7 @@
   },
   {
     "id": "aoe_dungeon_trash",
-    "name": "💥 AoE Cleave (Dungeon Pull)",
+    "name": "AoE Cleave (Dungeon Pull)",
     "category": "pve_dps",
     "badge": "4 Mobs Cleave",
     "icon": "spell_fire_sealoffire",
@@ -77,7 +77,7 @@
   },
   {
     "id": "pve_dungeon_boss",
-    "name": "🏰 Dungeon Boss (+3 Lvls)",
+    "name": "Dungeon Boss (+3 Lvls)",
     "category": "pve_dps",
     "badge": "Boss Glancing",
     "icon": "achievement_dungeon_classicdungeonchampion",
@@ -96,7 +96,7 @@
   },
   {
     "id": "pve_raid_boss",
-    "name": "👑 Twink Raid Encounter",
+    "name": "Twink Raid Encounter",
     "category": "pve_dps",
     "badge": "90s Raid Endurance",
     "icon": "inv_helmet_06",
@@ -115,7 +115,7 @@
   },
   {
     "id": "pvp_caster_duel",
-    "name": "🔮 Duel vs Caster / Mage",
+    "name": "Duel vs Caster / Mage",
     "category": "pvp_dps",
     "badge": "Spell Pushback & Interrupt",
     "icon": "spell_frost_frostbolt02",
@@ -134,7 +134,7 @@
   },
   {
     "id": "pvp_melee_brawler",
-    "name": "🪓 Melee Duel vs Warrior / Rogue",
+    "name": "Melee Duel vs Warrior / Rogue",
     "category": "pvp_dps",
     "badge": "Armor & Physical Trade",
     "icon": "ability_warrior_riposte",
@@ -153,7 +153,7 @@
   },
   {
     "id": "pvp_flag_runner",
-    "name": "🚩 WSG Flag Runner & Escape",
+    "name": "WSG Flag Runner & Escape",
     "category": "pvp_dps",
     "badge": "Ghost Wolf & Survivability",
     "icon": "spell_nature_spiritwolf",
@@ -172,7 +172,7 @@
   },
   {
     "id": "pvp_burst_skirmish",
-    "name": "⚔️ PvP 10s Burst Skirmish",
+    "name": "PvP 10s Burst Skirmish",
     "category": "pvp_dps",
     "badge": "Fast Kill Window",
     "icon": "ability_criticalstrike",
@@ -191,7 +191,7 @@
   },
   {
     "id": "pve_dungeon_healing",
-    "name": "💚 PvE Dungeon Healing",
+    "name": "PvE Dungeon Healing",
     "category": "pve_healing",
     "badge": "Party Triage & Sustain",
     "icon": "spell_nature_magicimmunity",
@@ -210,7 +210,7 @@
   },
   {
     "id": "pvp_arena_healing",
-    "name": "🛡️ PvP Emergency Healing",
+    "name": "PvP Emergency Healing",
     "category": "pvp_healing",
     "badge": "Focus Fire & Pushback",
     "icon": "spell_nature_healingwavegreater",
