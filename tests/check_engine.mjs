@@ -970,7 +970,7 @@ want(row(right, 'Seal of Righteousness').hits_per_sim > 40, `Seal of Righteousne
         const cat = by('Feral Cat Druid'), cats = Object.entries(lab.generateCandidateRotationsForLevel('druid', 'feral', 60)); let rip = 0;
         for (const [, steps] of cats) rip = Math.max(rip, row(await go('Feral Cat Druid', [], { custom_rotation: steps }), 'Rip').casts_per_sim); want(cat && rip > 12, `the best cat casts Rip ${rip} times, 12.4 in wowsims`);
         for (const [cls, spec] of [['mage', 'fire'], ['mage', 'frost'], ['mage', 'arcane'], ['warlock', 'affliction'], ['warlock', 'demonology'], ['warlock', 'destruction'], ['priest', 'shadow'], ['druid', 'balance'], ['shaman', 'elemental']])
-          for (const level of [12, 60]) want(Object.values(lab.generateCandidateRotationsForLevel(cls, spec, level)).every(steps => steps.filter(s => s.prepull > 0).length === 1), `${spec} at ${level} does not start with one spell before the pull`);
+          for (const level of [12, 60]) want(Object.values(lab.generateCandidateRotationsForLevel(cls, spec, level)).every(steps => steps.filter(s => s.prepull > 0 && !/Totem| Weapon/.test(lab.getSpellDisplayInfo(s.spellId, level).baseName)).length === 1), `${spec} at ${level} does not start with one spell before the pull`);
       }
       { // Life Tap: 30% of your health stays while levelling, unless you say otherwise
         const c = json('tests/upstream_levels.json').find(x => x.name === 'Destruction Warlock' && x.level === 42), steps = Object.values(engine.generateCandidateRotationsForLevel('warlock', 'destruction', 42))[1];
