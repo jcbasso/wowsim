@@ -570,6 +570,28 @@ if (!isMainThread && !isShared()) {
         if (!trees[c].flatMap(t => t.talents).find(t => t.fancyName === name).rankDescriptions.at(-1).includes(text)) problems.push(`the text of ${name} does not say ${text}, which is what is simulated`);
       none(problems, 'tank damage');
     }],
+    ['a Shaman\'s imbue and totems come from the rotation', async () => {
+      const problems = [], c = json('tests/upstream_levels.json').find(x => x.name === 'Enhancement Shaman' && x.level === 32), ids = { 8232: 'WindfuryWeapon', 8024: 'FlametongueWeapon', 8033: 'FrostbrandWeapon', 8017: 'RockbiterWeapon' };
+      const pool = engine.generateCandidateRotationsForLevel('shaman', 'enhancement', 32), own = Object.values(pool)[0], bare = own.filter(s => !ids[s.spellId]);
+      const run = async (custom_rotation, extra = {}) => (await engine.simulate({ ...base, imbue: undefined, characterClass: 'shaman', characterRace: c.race, spec: c.spec, level: 32, talents: c.talents, gear: c.gear, duration: 60, iterations: 60, seed: 7, custom_rotation, ...extra })).dps.avg;
+      const step = (spellId, prepull = 10) => ({ spellId, condition: 'on_cd', enabled: true, actionType: 'cast', prepull }), none32 = await run(bare);
+      if (none32 !== await run(bare, { imbue: 'None' })) problems.push('without an imbue in the rotation the weapon still has one');
+      for (const id in ids) {
+        const got = await run([step(Number(id)), ...bare]), want = await run(bare, { imbue: ids[id] });
+        if (got !== want || got <= none32) problems.push(`${ids[id]} in the rotation gives ${got}, as an option ${want}, without ${none32}`);
+      }
+      if (await run([step(8232, 5), step(8024, 9), ...bare]) !== await run([step(8232), ...bare])) problems.push('of two imbues the later one should count');
+      for (const [spec, level, want] of [['enhancement', 60, 8232], ['enhancement', 25, 8024], ['enhancement', 5, 8017], ['tank', 60, 8017], ['elemental', 60, 8024], ['resto', 60, 8024]])
+        for (const [name, steps] of Object.entries(engine.generateCandidateRotationsForLevel('shaman', spec, level))) {
+          const got = steps.filter(s => ids[s.spellId]).map(s => s.spellId).join();
+          if (got !== String(want)) problems.push(`${spec} ${level} ${name}: imbue ${got || 'missing'}, not ${want}`);
+          for (const s of steps.filter(s => s.condition === 'totem_le_1s' && engine.getSpellDisplayInfo(s.spellId, level).isUnlocked)) if (!steps.some(x => x.spellId === s.spellId && x.prepull > 0)) problems.push(`${spec} ${level} ${name}: totem ${s.spellId} is not down before the pull`);
+        }
+      // wowsims gains 1.1 to 1.6% from these totems before the pull at levels 22 to 52
+      const gain = 100 * (await run(own, { iterations: 600 }) / await run(own.filter(s => !s.prepull || ids[s.spellId]), { iterations: 600 }) - 1);
+      if (!(gain > 0.3 && gain < 5)) problems.push(`totems before the pull change DPS by ${gain.toFixed(1)}%`);
+      none(problems, 'imbue and totems');
+    }],
     ['a Shaman tank holds threat and survives as in wowsims, and has weights for every level', async () => {
       // wowsims/forever (commit 9cb908d), 4,000 fights: Rockbiter Weapon, Spirit Weapons, Earth Shock, Lightning Shield, Searing Totem;
       // 903 damage taken a second with Stoneskin Totem

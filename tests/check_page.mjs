@@ -293,6 +293,7 @@ const features = [
     const click = (sel) => p.run((q) => { const e = [...document.querySelectorAll(q)].find(x => x.checkVisibility()); if (!e) throw new Error('nothing to click: ' + q); e.click(); }, sel);
     const pick = (sel, value) => p.run((q, v) => { const e = [...document.querySelectorAll(q)].filter(x => x.checkVisibility()).pop(); if (!e) throw new Error('not found: ' + q); e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); }, sel, value);
     const flat = () => p.run(`currentRotation.map(s => ({ type: s.actionType, prepull: s.prepull, wait: s.wait, spells: s.spells, cond: s.condTree }))`);
+    await click(`[onclick="wsAplResetToDefault()"]`); await settle(p); const fresh = JSON.stringify(await flat());
     await click('[data-apl-tab="prepull"]'); await click('[onclick="wsAplAddPrepull()"]'); await pick('[aria-label="Seconds before the pull"]', 3);
     await click('[data-apl-tab="priority"]');
     await click(`[onclick="wsAplAddPriorityAction('cast')"]`); await pick('#ws-apl-priority-list [aria-label="Action type"]', 'wait'); await pick('[aria-label="Seconds to wait"]', 2);
@@ -302,8 +303,27 @@ const features = [
     must(steps.some(s => s.prepull === 3), 'the cast before the pull is missing'); must(wait && wait.wait === 2, 'the wait is missing'); must(wait.cond.val === 15, `the variable counted as ${wait.cond.val}, not 15`);
     must(steps.some(s => s.type === 'sequence' && s.spells.length === 2), 'the sequence is missing');
     await settle(p); must(await p.run(`document.querySelector('.ws-apl-subtabs').scrollWidth <= document.documentElement.clientWidth`), 'the tabs are wider than the page');
-    await click(`[onclick="wsAplResetToDefault()"]`); await settle(p); must(!(await flat()).some(s => s.prepull || s.type === 'wait'), 'reset left them in');
+    await click(`[onclick="wsAplResetToDefault()"]`); await settle(p); must(JSON.stringify(await flat()) === fresh, 'reset left them in');
     await click('[data-apl-tab="groups"]');
+  }],
+  ['shaman: the imbue and the totems are part of the rotation, and older setups keep their imbue', async () => {
+    const p = await visit();
+    await choose(p, 'cfg-active-class', 'shaman'); await choose(p, 'cfg-level', 53); await settle(p); await p.click('#spec-btn-enhancement'); await settle(p);
+    await tab(p, 'buffs'); must(!/weapon imbue/i.test(await text(p, '#view-buffs')), 'Settings still has an imbue');
+    await tab(p, 'rotation'); must(!/active weapon imbue|active totems/i.test(await text(p, '#view-rotation')), 'the rotation tab still has a separate imbue or totem panel');
+    await p.run(() => wsSwitchAplSubTab('prepull')); await sleep(200);
+    const imbues = () => p.run(`currentRotation.filter(s => IMBUE_SPELLS[s.spellId]).map(s => IMBUE_SPELLS[s.spellId]).join()`);
+    const spells = () => p.run(`[...document.querySelectorAll('#ws-apl-prepull-list [aria-label="Spell"]')].map(e => e.selectedOptions[0].text)`), shown = await spells();
+    must(/Windfury Weapon|Flametongue Weapon|Rockbiter Weapon/.test(shown[0]) && shown.slice(1).some(t => /Totem/.test(t)), 'before the pull it shows ' + shown.join(', '));
+    const dpsWith = async (id) => { await p.run((id) => { const e = document.querySelector('#ws-apl-prepull-list [aria-label="Spell"]'); e.value = id; e.dispatchEvent(new Event('change', { bubbles: true })); }, id); await settle(p); return precise(p); };
+    const wind = await dpsWith(8232), frost = await dpsWith(8033);
+    must(await imbues() === 'FrostbrandWeapon' && Math.abs(wind / frost - 1) > 0.02, `choosing another imbue changed nothing: ${wind} and ${frost}`);
+    must(!(await p.run(`[...document.querySelectorAll('#ws-apl-groups-container option')].map(o => o.text).join()`)).includes('Frostbrand Weapon'), 'an imbue is offered during the fight');
+    await p.run(() => autoOptimizeRotationForCurrentGear(true)); await settle(p); must(/^\w+$/.test(await imbues()) && await imbues() !== 'FrostbrandWeapon', 'after optimizing the imbues are: ' + await imbues());
+    await p.run(() => { const c = JSON.parse(localStorage.getItem(STORAGE_KEY)); c.imbue = 'RockbiterWeapon'; c.customRotation = c.customRotation.filter(s => !IMBUE_SPELLS[s.spellId]); localStorage.setItem(STORAGE_KEY, JSON.stringify(c)); currentRotation = []; loadUserSettings(); });
+    must(await imbues() === 'RockbiterWeapon', 'an older setup lost its imbue');
+    await p.click('#spec-btn-tank'); await settle(p); must(await imbues() === 'RockbiterWeapon', 'the tank has ' + await imbues());
+    noErrors(p); await p.close(); return `${shown.length} casts before the pull`;
   }],
   ['zones and creatures: every zone can be chosen, a dungeon fills in its creatures, and gear scores follow', async () => {
     const p = main; await tab(p, 'buffs');

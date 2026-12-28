@@ -1160,32 +1160,6 @@
       margin: 6px 0;
     }
 
-    /* IMBUES CARDS */
-    .imbue-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 6px;
-      padding: 12px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .imbue-card:hover { border-color: #4b5263; background: var(--bg-card-hover); }
-    .imbue-card.active { border-color: var(--gold-bright); background: rgba(255, 209, 0, 0.08); }
-
-    .imbue-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 5px;
-      border: 2px solid #555;
-      background-size: cover;
-      background-position: center;
-      flex-shrink: 0;
-    }
-
     .badge-rec {
       background: rgba(46, 204, 113, 0.2);
       border: 1px solid #2ecc71;
@@ -6737,66 +6711,6 @@
 
       <!-- CHARACTER TAB 3: ROTATION, IMBUES & HEALING -->
       <div id="view-rotation" class="build-subpanel" style="display: none;">
-        <!-- WEAPON IMBUES PANEL (SHAMAN ONLY - COMPACT ACCORDION TO MATCH ALL CLASSES) -->
-        <details class="rot-details panel" id="weapon-imbues-panel" style="margin-bottom: 12px; padding: 8px 12px; background: #121620; border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 8px;">
-          <summary style="cursor: pointer; font-size: 0.8rem; font-weight: 700; color: #ffd100; display: flex; align-items: center; gap: 6px;">
-            <span><i class="fa-solid fa-fire" aria-hidden="true"></i></span> Active Weapon Imbue: <strong id="current-imbue-summary-lbl" style="color: #fff;">Flametongue Weapon</strong> <span style="font-size: 0.7rem; color: #94a3b8; margin-left: auto;">(Click to change) ▾</span>
-          </summary>
-
-          <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 10px;">
-            <div class="imbue-card" id="card-imbue-WindfuryWeapon" onclick="setImbue('WindfuryWeapon')" style="display: none;">
-              <div class="imbue-icon" style="background-image: url('https://wow.zamimg.com/images/wow/icons/medium/spell_nature_cyclone.jpg');"></div>
-              <div style="flex: 1;">
-                <div style="font-weight: 700; display: flex; align-items: center; gap: 8px;">
-                  <span id="imbue-title-WindfuryWeapon" style="color: var(--gold-bright);">Windfury Weapon (Rank 1)</span>
-                  <span class="badge-rec" style="background: rgba(245, 158, 11, 0.22); border-color: #f59e0b; color: #fbbf24;">LVL 30+ 2H BURST KING</span>
-                </div>
-                <div id="imbue-desc-WindfuryWeapon" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 3px;">
-                  20% chance on hit to grant 2 extra attacks with bonus Attack Power!
-                </div>
-              </div>
-            </div>
-
-            <div class="imbue-card active" id="card-imbue-FlametongueWeapon" onclick="setImbue('FlametongueWeapon')" onmouseenter="showImbueTooltip(event, 'FlametongueWeapon')" onmousemove="moveUnifiedTooltip(event)" onmouseleave="hideUnifiedTooltip()">
-              <div class="imbue-icon" style="background-image: url('https://wow.zamimg.com/images/wow/icons/medium/spell_fire_flametounge.jpg');"></div>
-              <div style="flex: 1;">
-                <div style="font-weight: 700; display: flex; align-items: center; gap: 8px;">
-                  <span id="imbue-title-FlametongueWeapon" style="color: var(--gold-bright);">Flametongue Weapon (Rank 2)</span>
-                  <span class="badge-rec">CONSISTENT FIRE ON-HIT</span>
-                </div>
-                <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 3px;">
-                  Adds flat magical Fire damage on every melee hit. Ignores enemy physical armor!
-                </div>
-              </div>
-            </div>
-
-            <div class="imbue-card" id="card-imbue-RockbiterWeapon" onclick="setImbue('RockbiterWeapon')" onmouseenter="showImbueTooltip(event, 'RockbiterWeapon')" onmousemove="moveUnifiedTooltip(event)" onmouseleave="hideUnifiedTooltip()">
-              <div class="imbue-icon" style="background-image: url('https://wow.zamimg.com/images/wow/icons/medium/spell_nature_rockbiter.jpg');"></div>
-              <div style="flex: 1;">
-                <div style="font-weight: 700; display: flex; align-items: center; gap: 8px;">
-                  <span id="imbue-title-RockbiterWeapon" style="color: var(--text-main);">Rockbiter Weapon (Rank 3)</span>
-                  <span class="badge-rec" style="background: rgba(56, 189, 248, 0.2); border-color: #38bdf8; color: #38bdf8;">WARDEN TANK BIS (+THREAT & AP)</span>
-                </div>
-                <div id="imbue-desc-RockbiterWeapon" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 3px;">
-                  Increases Attack Power and generates massive bonus threat per swing for Shaman Tanking.
-                </div>
-              </div>
-            </div>
-
-            <div class="imbue-card" id="card-imbue-FrostbrandWeapon" onclick="setImbue('FrostbrandWeapon')" onmouseenter="showImbueTooltip(event, 'FrostbrandWeapon')" onmousemove="moveUnifiedTooltip(event)" onmouseleave="hideUnifiedTooltip()">
-              <div class="imbue-icon" style="background-image: url('https://wow.zamimg.com/images/wow/icons/medium/spell_frost_frostbrand.jpg');"></div>
-              <div style="flex: 1;">
-                <div style="font-weight: 700;">
-                  <span id="imbue-title-FrostbrandWeapon" style="color: var(--text-main);">Frostbrand Weapon (Rank 1)</span>
-                </div>
-                <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 3px;">
-                  Chance on hit to deal Frost damage and slow target movement by 50% for 8 sec.
-                </div>
-              </div>
-            </div>
-          </div>
-        </details>
-
         <!-- WOWSIMS FOREVER APL ROTATION WORKSPACE -->
         <div class="panel" id="apl-rotation-panel" style="padding: 14px 16px;">
           <div class="ws-apl-topbar">
@@ -6816,21 +6730,10 @@
           <div class="ws-apl-layout">
             <!-- LEFT MAIN APL EDITOR -->
             <div style="min-width:0;">
-              <!-- UNIFIED SHAMAN 4-ELEMENT TOTEM BAR (100% synced with APL) -->
-              <div id="totems-panel" style="display: none; margin-bottom: 12px; padding: 10px 12px; background: rgba(15, 21, 33, 0.85); border: 1px solid rgba(59, 130, 246, 0.35); border-radius: 6px;">
-                <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-bottom: 8px;">
-                  <div style="font-size: 0.74rem; font-weight: 700; color: #60a5fa; display: flex; align-items: center; gap: 6px;">
-                    <span><i class="fa-solid fa-hurricane" aria-hidden="true"></i></span> Active Totems in Rotation: <strong id="current-totems-summary-lbl" style="color: #f8fafc;">None</strong>
-                  </div>
-                  <span style="font-size: 0.68rem; color: #94a3b8;">1 totem per element • Syncs with Totem Maintenance group</span>
-                </div>
-                <div id="totems-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 8px;"></div>
-              </div>
-
               <datalist id="ws-apl-variable-names"></datalist>
               <div id="ws-apl-pane-prepull" style="display:none;">
                 <div style="font-size:0.76rem;color:#94a3b8;margin-bottom:8px;">
-                  Cast before the fight starts. A spell with a cast time set to exactly that many seconds lands as the fight begins, and cooldowns are already running.
+                  Cast before the fight starts. A spell with a cast time set to exactly that many seconds lands as the fight begins, and cooldowns are already running.<span id="ws-apl-prepull-shaman" style="display:none;"> Your weapon imbue goes here too: it lasts the whole fight and costs none of its mana.</span>
                 </div>
                 <div id="ws-apl-prepull-list"></div>
                 <div class="ws-apl-footer">
@@ -7145,15 +7048,6 @@
                       <option value="skinning">Skinning</option>
                     </select>
                   </div>
-                </div>
-                <div class="ws-form-field" id="ws-settings-imbue-field">
-                  <label for="ws-settings-imbue-select">Weapon Imbue (Shaman)</label>
-                  <select id="ws-settings-imbue-select" onchange="setImbue(this.value)">
-                    <option value="WindfuryWeapon">Windfury Weapon</option>
-                    <option value="FlametongueWeapon" selected>Flametongue Weapon</option>
-                    <option value="RockbiterWeapon">Rockbiter Weapon</option>
-                    <option value="FrostbrandWeapon">Frostbrand Weapon</option>
-                  </select>
                 </div>
               </div>
 
@@ -8166,7 +8060,6 @@
       }
     }
     let talentPoints = [[], [], []];
-    let currentImbue = "FlametongueWeapon";
     let previousDps = null;
     let previousPrimaryVal = null;
     let previousPrimaryRole = null;
@@ -11343,7 +11236,40 @@
       return out;
     }
 
+    const TOTEM_ELEMENT_SPELL_MAP = {
+      air: { windfury_totem: 8512, grace_of_air_totem: 8835, grounding_totem: 8177, windwall_totem: 15107, tranquil_air_totem: 25908, nature_resist_totem: 10595 },
+      earth: { strength_of_earth_totem: 8075, stoneskin_totem: 8071, tremor_totem: 8143, earthbind_totem: 2484, stoneclaw_totem: 5730 },
+      water: { mana_spring_totem: 5675, healing_stream_totem: 5394, poison_cleansing_totem: 8166, fire_resist_totem: 8184, disease_cleansing_totem: 8170 },
+      fire: { flametongue_totem: 8227, magma_totem: 8190, searing_totem: 3599, fire_nova_totem: 1535, frost_resist_totem: 8181 }
+    };
+    // Weapon imbues are cast before the pull and outlast any fight, so the one in the rotation is on the weapon from the start
+    const IMBUE_SPELLS = { 8232: 'WindfuryWeapon', 8024: 'FlametongueWeapon', 8033: 'FrostbrandWeapon', 8017: 'RockbiterWeapon' };
+    const imbueStep = (spellId) => ({ spellId, condition: 'on_cd', enabled: true, actionType: 'cast', prepull: 10 });
+    const defaultImbue = (spec = currentCharacterSpec, lvl = getCurrentPlayerLevel()) =>
+      spec === 'tank' || lvl < 10 ? 8017 : spec === 'enhancement' && lvl >= 30 ? 8232 : 8024;
+    // The last one cast counts
+    const imbueOf = (steps, lvl = 60) => (steps || []).filter(s => s && s.enabled !== false && IMBUE_SPELLS[s.spellId] && getImbueRank(IMBUE_SPELLS[s.spellId], lvl))
+      .sort((a, b) => (b.prepull || 0) - (a.prepull || 0)).pop()?.spellId || null;
+    // What a shaman casts before the fight: the imbue, then every totem the rotation keeps up, one global cooldown apart
+    function withShamanOpening(steps, spec, lvl, imbue = imbueOf(steps, lvl) || defaultImbue(spec, lvl)) {
+      const elements = ['air', 'water', 'earth', 'fire'].map(e => Object.values(TOTEM_ELEMENT_SPELL_MAP[e]));
+      const rest = steps.filter(s => !IMBUE_SPELLS[s.spellId] && !(s.prepull > 0 && elements.some(ids => ids.includes(Number(s.spellId)))));
+      const totems = elements.map(ids => rest.find(s => ids.includes(Number(s.spellId)) && s.enabled !== false && s.condition === 'totem_le_1s' && getSpellDisplayInfo(s.spellId, lvl).isUnlocked)).filter(Boolean);
+      const last = Math.max(0, ...rest.map(s => s.prepull || 0));
+      return [imbueStep(imbue), ...totems.map((s, i) => ({ spellId: s.spellId, condition: 'on_cd', enabled: true, actionType: 'cast', prepull: last + totems.length - i })), ...rest];
+    }
+    // Setups saved before imbues were part of the rotation kept theirs beside it
+    function withSavedImbue(steps, saved) {
+      const id = activeCharacterClass === 'shaman' && Object.keys(IMBUE_SPELLS).find(k => IMBUE_SPELLS[k] === saved.imbue);
+      return id && !steps.some(s => IMBUE_SPELLS[s.spellId]) ? [imbueStep(Number(id)), ...steps] : steps;
+    }
+
     function getSpellDisplayInfo(spellId, currentLvl = getCurrentPlayerLevel()) {
+      const imbue = IMBUE_SPELLS[spellId];
+      if (imbue) {
+        const row = getImbueRank(imbue, currentLvl), spell = ALL_CLASS_SPELLS.shaman[spellId], name = imbue.replace('Weapon', ' Weapon');
+        return { name: name + (row ? ` (Rank ${row.rank})` : ` [Requires Lvl ${IMBUE_RANK_TABLE[imbue][0].minLvl}]`), baseName: name, rank: row ? row.rank : 1, isUnlocked: Boolean(row), reqLvl: IMBUE_RANK_TABLE[imbue][0].minLvl, icon: spell.icon, school: spell.school, spellKey: null, data: null };
+      }
       const key = SPELL_ID_TO_KEY[spellId];
       if (key && SPELL_RANK_TABLE[key]) {
         const rInfo = getHighestSpellRank(key, currentLvl);
@@ -11386,29 +11312,6 @@
           }
         }
       }
-      // Also update Shaman Weapon Imbue cards for current level
-      const wfCard = document.getElementById('card-imbue-WindfuryWeapon');
-      if (wfCard) {
-        wfCard.style.display = (lvl >= 30) ? 'flex' : 'none';
-        const wfData = getImbueRank('WindfuryWeapon', Math.max(30, lvl));
-        const wfRank = wfData.rank;
-        const wfAP = Math.round(wfData.ap);
-        const wfTitle = document.getElementById('imbue-title-WindfuryWeapon');
-        const wfDesc = document.getElementById('imbue-desc-WindfuryWeapon');
-        if (wfTitle) wfTitle.innerText = "Windfury Weapon (Rank " + wfRank + ")";
-        if (wfDesc) wfDesc.innerText = "20% chance on hit to grant 2 extra attacks with +" + wfAP + " bonus Attack Power!";
-      }
-      const ftRank = lvl >= 56 ? 6 : (lvl >= 46 ? 5 : (lvl >= 36 ? 4 : (lvl >= 26 ? 3 : (lvl >= 18 ? 2 : 1))));
-      const ftTitle = document.getElementById('imbue-title-FlametongueWeapon');
-      if (ftTitle) ftTitle.innerText = "Flametongue Weapon (Rank " + ftRank + ")";
-
-      const rbRank = lvl >= 54 ? 7 : (lvl >= 44 ? 6 : (lvl >= 34 ? 5 : (lvl >= 24 ? 4 : (lvl >= 16 ? 3 : (lvl >= 8 ? 2 : 1)))));
-      const rbTitle = document.getElementById('imbue-title-RockbiterWeapon');
-      if (rbTitle) rbTitle.innerText = "Rockbiter Weapon (Rank " + rbRank + ")";
-
-      const fbRank = lvl >= 58 ? 5 : (lvl >= 48 ? 4 : (lvl >= 38 ? 3 : (lvl >= 28 ? 2 : 1)));
-      const fbTitle = document.getElementById('imbue-title-FrostbrandWeapon');
-      if (fbTitle) fbTitle.innerText = "Frostbrand Weapon (Rank " + fbRank + ")";
     }
 
     // Generates a rich pool of distinct candidate APL rotations tailored to the character's unlocked spells at `lvl`
@@ -11421,6 +11324,7 @@
         return ranks.length && ranks[ranks.length - 1].cast ? { spellId: id, condition: "on_cd", enabled: true, actionType: "cast", prepull: ranks[ranks.length - 1].cast } : null;
       }).find(Boolean);
       if (pull) for (const name in pool) pool[name] = [pull, ...pool[name]];
+      if (classKey === 'shaman') for (const name in pool) pool[name] = withShamanOpening(pool[name], specKey, lvl);
       return pool;
     }
 
@@ -11923,6 +11827,10 @@
     // --- MULTI-CLASS SPELL & ROTATION REGISTRY ---
     const ALL_CLASS_SPELLS = {
       shaman: {
+        8232: { name: "Windfury Weapon", icon: "spell_nature_cyclone", school: "Nature", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "Put on before the pull" }] },
+        8024: { name: "Flametongue Weapon", icon: "spell_fire_flametounge", school: "Fire", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "Put on before the pull" }] },
+        8033: { name: "Frostbrand Weapon", icon: "spell_frost_frostbrand", school: "Frost", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "Put on before the pull" }] },
+        8017: { name: "Rockbiter Weapon", icon: "spell_nature_rockbiter", school: "Nature", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "Put on before the pull" }] },
         17364: { name: "Stormstrike", icon: "ability_shaman_stormstrike", school: "Physical", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "Cast on cooldown (+20% Nature Dmg Debuff)" }] },
         421: { name: "Chain Lightning", icon: "spell_nature_chainlightning", school: "Nature", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "Cast on cooldown (High Nature Burst)" }] },
         8045: { name: "Earth Shock", icon: "spell_nature_earthshock", school: "Nature", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "Cast on cooldown" }] },
@@ -12471,19 +12379,6 @@
       const cls = activeCharacterClass || 'shaman';
       const roleMode = (typeof getActiveCharacterRoleMode === 'function') ? getActiveCharacterRoleMode() : 'dps';
 
-      // 1. Weapon Imbues panel (ONLY Shaman has Weapon Imbues)
-      const imbuesPanel = document.getElementById('weapon-imbues-panel');
-      if (imbuesPanel) {
-        imbuesPanel.style.display = (cls === 'shaman') ? 'block' : 'none';
-      }
-
-      // Shaman Totems panel (4-element loadout)
-      const totemsPanel = document.getElementById('totems-panel');
-      if (totemsPanel) {
-        totemsPanel.style.display = (cls === 'shaman') ? 'block' : 'none';
-        if (cls === 'shaman' && typeof syncTotemsFromRotation === 'function') syncTotemsFromRotation();
-      }
-
       // 2. Healing Analysis panel (ONLY for active healer spec on healer classes)
       const healPanel = document.getElementById('healing-analysis-panel');
       if (healPanel) {
@@ -12549,7 +12444,7 @@
     function summarizeRotationSteps(steps, lvl, max = 4) {
       const names = [];
       (steps || []).forEach(s => {
-        if (s.enabled === false || s.actionType === 'move') return;
+        if (s.enabled === false || s.actionType === 'move' || (s.prepull > 0 && steps.some(x => !x.prepull && x.spellId === s.spellId))) return; // Named once
         const inf = getSpellDisplayInfo(s.spellId, lvl);
         if (inf && inf.isUnlocked) names.push(inf.baseName);
       });
@@ -12723,9 +12618,6 @@
         wsRenderAplFromExternal();
       }
       renderRotationFlowSummary();
-      if (activeCharacterClass === 'shaman' && typeof syncTotemsFromRotation === 'function') {
-        syncTotemsFromRotation();
-      }
       return;
     }
 
@@ -12744,9 +12636,6 @@
           </div>
         `;
         renderRotationFlowSummary();
-      if (activeCharacterClass === 'shaman' && typeof syncTotemsFromRotation === 'function') {
-        syncTotemsFromRotation();
-      }
         return;
       }
 
@@ -12880,9 +12769,6 @@
       });
 
       renderRotationFlowSummary();
-      if (activeCharacterClass === 'shaman' && typeof syncTotemsFromRotation === 'function') {
-        syncTotemsFromRotation();
-      }
     }
 
     function renderRotationFlowSummary() {
@@ -13023,6 +12909,7 @@
       if (!rotationPresets[presetKey]) return;
       activeRotationPresetKey = presetKey;
       currentRotation = JSON.parse(JSON.stringify(rotationPresets[presetKey]));
+      if (activeCharacterClass === 'shaman' && !imbueOf(currentRotation)) currentRotation = withShamanOpening(currentRotation, currentCharacterSpec, getCurrentPlayerLevel());
 
       document.querySelectorAll('[id^="chip-rot-"]').forEach(c => c.classList.remove('active'));
       const chipCustom = document.getElementById('chip-rot-custom');
@@ -13069,7 +12956,10 @@
 
       const currentLvl = getCurrentPlayerLevel();
       const roleMode = getActiveCharacterRoleMode();
-      let currentImbueVal = (activeCharacterClass === 'shaman') ? currentImbue : 'None';
+      // A shaman's opening follows from the rest: the imbue and the totems it keeps up. So the search below leaves it out
+      let bestImbue = defaultImbue(currentCharacterSpec, currentLvl);
+      const isShaman = activeCharacterClass === 'shaman', totemIds = Object.values(TOTEM_ELEMENT_SPELL_MAP).flatMap(Object.values);
+      const withOpening = (steps, imbue = bestImbue) => isShaman ? withShamanOpening(steps, currentCharacterSpec, currentLvl, imbue) : steps;
 
       // 1. Gather level-tailored candidate rotations + class presets
       const levelPool = generateCandidateRotationsForLevel(activeCharacterClass, currentCharacterSpec, currentLvl);
@@ -13089,7 +12979,7 @@
       for (const k of Object.keys(candidateRotations)) {
         candidateRotations[k] = (candidateRotations[k] || []).filter(s => {
           const info = getSpellDisplayInfo(s.spellId, currentLvl);
-          return info && info.isUnlocked;
+          return info && info.isUnlocked && !(isShaman && (IMBUE_SPELLS[s.spellId] || (s.prepull > 0 && totemIds.includes(Number(s.spellId)))));
         });
       }
 
@@ -13104,7 +12994,7 @@
       let swapsCount = 0;
 
       // Helper to evaluate a rotation in the Monte Carlo engine with CRN
-      const evalSteps = async (stepsToTest, imbueOverride) => {
+      const evalSteps = async (stepsToTest, imbue) => {
         if (isStale()) throw new Error('STALE_LEVEL_CHANGE');
         totalSimsRun += 1;
         if (totalSimsRun % 4 === 0) {
@@ -13115,14 +13005,13 @@
           characterClass: activeCharacterClass,
           spec: currentCharacterSpec,
           level: currentLvl,
-          imbue: imbueOverride || currentImbueVal,
           talents: (typeof getSerializedTalents === 'function') ? getSerializedTalents() : '--',
           duration: getCurrentFightDuration(),
           iterations: 45,
           seed: 42,
           fastMode: true,
           rotation_preset: 'custom',
-          custom_rotation: stepsToTest,
+          custom_rotation: withOpening(stepsToTest, imbue),
           gear: currentGear || {},
           enchants: currentEnchants || {},
           enemies: wsRequestEnemies(),
@@ -13197,23 +13086,21 @@
       // Phase 4: Shaman Imbue + 4-Element Totem Co-Optimization
       if (activeCharacterClass === 'shaman') {
         if (roleMode !== 'healer') {
-          const imbueCandidates = ['RockbiterWeapon'];
-          if (currentLvl >= 10 && roleMode !== 'tank') imbueCandidates.push('FlametongueWeapon');
-          if (currentLvl >= 30 && roleMode !== 'tank') imbueCandidates.push('WindfuryWeapon');
-          let bestImb = currentImbueVal;
+          const imbueCandidates = [8017];
+          if (currentLvl >= 10 && roleMode !== 'tank') imbueCandidates.push(8024);
+          if (currentLvl >= 30 && roleMode !== 'tank') imbueCandidates.push(8232);
+          let bestImb = bestImbue;
+          // The usual imbue stays unless another is clearly better: over 30 seconds chance alone could decide
           for (const imb of imbueCandidates) {
             const res = await evalSteps(bestSteps, imb);
-            if (res.objScore > bestScore + 0.05) {
+            if (res.objScore > bestScore * 1.01) {
               bestScore = res.objScore;
               bestDps = res.dps;
               bestTps = res.tps;
               bestImb = imb;
             }
           }
-          if (bestImb !== currentImbue) {
-            setImbue(bestImb);
-            currentImbueVal = bestImb;
-          }
+          bestImbue = bestImb;
         }
 
         // Phase 4B: Test each Totem Element (Air, Earth, Water, Fire) directly inside bestSteps
@@ -13266,7 +13153,7 @@
             }
 
             for (const candSteps of testConfigs) {
-              const res = await evalSteps(candSteps, currentImbueVal);
+              const res = await evalSteps(candSteps);
               if (res.objScore > bestScore + 0.05) {
                 bestScore = res.objScore;
                 bestDps = res.dps;
@@ -13282,7 +13169,7 @@
       if (wsEnemies.length && roleMode !== 'healer') {
         const most = 1 + wsEnemies.reduce((n, e) => n + e.count, 0);
         const keepIfBetter = async (steps) => {
-          const res = await evalSteps(steps, currentImbueVal);
+          const res = await evalSteps(steps);
           if (res.objScore <= bestScore + 0.05) return;
           bestScore = res.objScore;
           bestDps = res.dps;
@@ -13306,6 +13193,7 @@
         throw e;
       }
       if (isStale()) return;
+      bestSteps = withOpening(bestSteps);
 
       // Register dynamic winner and update UI
       const dynKey = 'dynamic_lvl_' + currentLvl;
@@ -13609,8 +13497,6 @@
           enchants: currentEnchants,
           suffixes: itemSuffixes,
           talents: talentPoints,
-          imbue: currentImbue,
-          totems: currentTotems,
           rotationPreset: activeRotationPresetKey,
           customRotation: currentRotation,
           statWeights: currentStatWeights,
@@ -13722,15 +13608,6 @@
             }
           });
         }
-        if (cfg.imbue) {
-          currentImbue = cfg.imbue;
-          document.querySelectorAll('.imbue-card').forEach(c => c.classList.remove('active'));
-          const activeCard = document.getElementById(`card-imbue-${cfg.imbue}`);
-          if (activeCard) activeCard.classList.add('active');
-        }
-        if (typeof syncTotemsFromRotation === 'function') {
-          syncTotemsFromRotation();
-        }
         if (cfg.rotationPreset) {
           activeRotationPresetKey = cfg.rotationPreset;
           const rotSelect = document.getElementById('cfg-rotation');
@@ -13744,7 +13621,7 @@
           }
         }
         if (cfg.customRotation && Array.isArray(cfg.customRotation)) {
-          currentRotation = cfg.customRotation;
+          currentRotation = withSavedImbue(cfg.customRotation, cfg);
         }
         if (cfg.statWeights && typeof cfg.statWeights === 'object') {
           currentStatWeights = Object.assign({}, currentStatWeights, cfg.statWeights);
@@ -13941,7 +13818,6 @@
         renderRotationUI();
         if (latestSimData) renderHealingStudio(latestSimData);
       } else if (activeSub === 'buffs') {
-        wsSyncSettingsControls();
         renderBuffsView();
         wsRenderSavedSettings();
       } else if (activeSub === 'results') {
@@ -13967,15 +13843,6 @@
         if (activeGearSubView === 'roadmap') switchGearSubView('paperdoll');
         if (modeSingle) modeSingle.classList.add('active');
         if (modeUp) modeUp.classList.remove('active');
-      }
-    }
-
-    function wsSyncSettingsControls() {
-      const imbueSel = document.getElementById('ws-settings-imbue-select');
-      const imbueField = document.getElementById('ws-settings-imbue-field');
-      if (imbueField) imbueField.style.display = (activeCharacterClass === 'shaman') ? 'flex' : 'none';
-      if (imbueSel && typeof currentImbue !== 'undefined' && currentImbue) {
-        imbueSel.value = currentImbue;
       }
     }
 
@@ -14051,14 +13918,12 @@
     async function computeDynamicStatWeights(roleMode) {
       if (userCustomizedStatWeights) return currentStatWeights; // Never overwrite weights the user set by hand
       const currentLvl = getCurrentPlayerLevel();
-      const currentImbueVal = (activeCharacterClass === 'shaman') ? currentImbue : 'None';
       const talStr = (typeof getSerializedTalents === 'function') ? getSerializedTalents() : '--';
 
       const baseRes = await simulateCombatInBrowser({
         characterClass: activeCharacterClass,
         spec: currentCharacterSpec,
         level: currentLvl,
-        imbue: currentImbueVal,
         talents: talStr,
         duration: getCurrentFightDuration(),
         iterations: 40,
@@ -14108,7 +13973,6 @@
             characterClass: activeCharacterClass,
             spec: currentCharacterSpec,
             level: currentLvl,
-            imbue: currentImbueVal,
             talents: talStr,
             duration: getCurrentFightDuration(),
             iterations: 40,
@@ -14149,7 +14013,6 @@
     async function runDirectWeaponShootout(roleMode) {
       if (!catalog) return;
       const currentLvl = getCurrentPlayerLevel();
-      const currentImbueVal = (activeCharacterClass === 'shaman') ? currentImbue : 'None';
       const talStr = (typeof getSerializedTalents === 'function') ? getSerializedTalents() : '--';
 
       const weaponStyleEl = document.getElementById('cfg-weapon-style');
@@ -14185,7 +14048,6 @@
             characterClass: activeCharacterClass,
             spec: currentCharacterSpec,
             level: currentLvl,
-            imbue: currentImbueVal,
             talents: talStr,
             duration: getCurrentFightDuration(),
             iterations: 50,
@@ -14231,7 +14093,6 @@
                 characterClass: activeCharacterClass,
                 spec: currentCharacterSpec,
                 level: currentLvl,
-                imbue: currentImbueVal,
                 talents: talStr,
                 duration: getCurrentFightDuration(),
                 iterations: 50,
@@ -14343,9 +14204,6 @@
         const styleSelect = document.getElementById('cfg-weapon-style');
         if (styleSelect && activeCharacterClass === 'shaman') {
           styleSelect.value = (cSpec === 'tank' || cSpec === 'resto') ? 'onehand_shield' : 'auto';
-        }
-        if (activeCharacterClass === 'shaman') {
-          setImbue(cSpec === 'tank' ? 'RockbiterWeapon' : 'FlametongueWeapon');
         }
         await runSimDrivenCoOptimizer();
       } else {
@@ -15070,12 +14928,6 @@
         autoOptimizeTalentsForLevel();
       }
 
-      // Set appropriate class weapon imbue
-      if (activeCharacterClass === 'shaman') {
-        if (specKey === 'tank') setImbue('RockbiterWeapon');
-        else if (specKey === 'resto' || specKey === 'elemental') setImbue('FlametongueWeapon');
-      }
-
       // Default to Auto-Optimized rotation for the active level & spec
       const curLvl = getCurrentPlayerLevel();
       const dynKey = 'dynamic_lvl_' + curLvl;
@@ -15264,7 +15116,6 @@
 
       // Dynamically upgrade spell ranks, talents, gear, and APL rotation for the new level
       syncSpellRanksForLevel(lvl);
-      if (typeof syncTotemsFromRotation === 'function') syncTotemsFromRotation();
       if (!isInitializing) {
         if (typeof autoOptimizeTalentsForLevel === 'function') autoOptimizeTalentsForLevel(true);
         if (typeof autoEquipLevelingBiS === 'function') autoEquipLevelingBiS(false, true);
@@ -20137,46 +19988,6 @@
       showTooltipOnce(e, item.id, (html) => buildFullWowheadTooltipHtml(item, html), () => buildItemTooltipHtml(item) + randomStatsTooltipHtml(item) + situationalHtml(item));
     }
 
-    function showImbueTooltip(e, imbueKey) {
-      const tt = document.getElementById('unified-tooltip');
-      const imbueData = {
-        FlametongueWeapon: {
-          name: "Flametongue Weapon (Rank 2)",
-          cast: "Instant",
-          type: "Melee Weapon",
-          desc: "Imbue the Shaman's weapon with fire. Each hit causes 18 to 55 additional Fire damage, based on the speed of the weapon. Slower weapons cause more fire damage per swing. Lasts 5 minutes.",
-          rec: "Best in Slot for Level 19 Twink. Pure magical fire damage completely bypasses enemy armor mitigation!"
-        },
-        RockbiterWeapon: {
-          name: "Rockbiter Weapon (Rank 3)",
-          cast: "Instant",
-          type: "Melee Weapon",
-          desc: "Imbue the Shaman's weapon with the earth, increasing melee attack power by 111. Lasts 5 minutes.",
-          rec: "Pure physical damage bonus. Mitigated by Level 19 enemy armor (25% - 40% reduction)."
-        },
-        FrostbrandWeapon: {
-          name: "Frostbrand Weapon (Rank 1)",
-          cast: "Instant",
-          type: "Melee Weapon",
-          desc: "Imbue the Shaman's weapon with frost. Each hit has a chance of causing 47 Frost damage and slowing the target's movement speed by 50% for 8 sec. Lasts 5 minutes.",
-          rec: "PvP slow utility with low damage proc chance."
-        }
-      };
-
-      const imb = imbueData[imbueKey];
-      if (!imb) return;
-
-      let html = `<div class="tt-title tt-gold">${imb.name}</div>`;
-      html += `<div class="tt-row-split tt-muted" style="font-size: 0.74rem; margin-bottom: 4px;"><span>${imb.cast}</span><span>${imb.type}</span></div>`;
-      html += `<div class="tt-divider"></div>`;
-      html += `<div style="color: #ffffff; font-size: 0.76rem; margin-bottom: 6px;">${imb.desc}</div>`;
-      html += `<div class="tt-gold" style="font-size: 0.72rem; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 4px;">${imb.rec}</div>`;
-
-      tt.innerHTML = html;
-      tt.style.display = 'block';
-      moveUnifiedTooltip(e);
-    }
-
     const spellMetaDatabase = {
       'Healing Wave (Rank 4)': {
         cost: '155 Mana',
@@ -20442,434 +20253,16 @@
 
     // --- WEAPON IMBUES & SETTINGS ---
     
-    // --- SHAMAN TOTEM LOADOUT STATE & ENGINE ---
-    let currentTotems = {
-      air: 'windfury_totem',
-      earth: 'strength_of_earth_totem',
-      water: 'mana_spring_totem',
-      fire: 'magma_totem'
-    };
-
-    function describeTotemRank(key, lvl, describe) {
-      const r = getHighestSpellRank(key, lvl);
-      if (!r.isUnlocked) return { rank: 0, available: false, desc: 'Requires Level ' + r.reqLvl };
-      return { rank: r.rank, available: true, ...describe(r) };
-    }
-
-    const TOTEM_DEFINITIONS = {
-      air: {
-        name: "Air Totem",
-        icon: "spell_nature_cyclone",
-        color: "#67e8f9",
-        options: [
-          {
-            key: "windfury_totem",
-            name: "Windfury Totem",
-            icon: "spell_nature_windfury",
-            minLvl: 32,
-            getRanks: (lvl) => describeTotemRank('windfury_totem', lvl, r => ({ apBonus: r.apBonus, desc: `20% extra attack chance with +${r.apBonus} AP (Stacks with WF Imbue!)` }))
-          },
-          {
-            key: "grace_of_air_totem",
-            name: "Grace of Air Totem",
-            icon: "spell_nature_invisibilitytotem",
-            minLvl: 42,
-            getRanks: (lvl) => describeTotemRank('grace_of_air_totem', lvl, r => ({ agiBonus: r.agiBonus, desc: `+${r.agiBonus} Agility to party (Melee Crit & Armor)` }))
-          },
-          {
-            key: "grounding_totem",
-            name: "Grounding Totem",
-            icon: "spell_nature_groundingtotem",
-            minLvl: 30,
-            getRanks: (lvl) => (lvl < 30 ? { rank: 0, available: false, desc: "Requires Level 30" } : { rank: 1, available: true, desc: "Redirects next harmful spell to the totem (15s CD)" })
-          },
-          {
-            key: "windwall_totem",
-            name: "Windwall Totem",
-            icon: "spell_nature_earthbind",
-            minLvl: 36,
-            getRanks: (lvl) => {
-              if (lvl < 36) return { rank: 0, available: false, desc: "Requires Level 36" };
-              const r = lvl >= 56 ? 3 : (lvl >= 46 ? 2 : 1);
-              return { rank: r, available: true, desc: `Reduces ranged damage taken by party (Rank ${r})` };
-            }
-          },
-          {
-            key: "tranquil_air_totem",
-            name: "Tranquil Air Totem",
-            icon: "spell_nature_brilliance",
-            minLvl: 50,
-            getRanks: (lvl) => (lvl < 50 ? { rank: 0, available: false, desc: "Requires Level 50" } : { rank: 1, available: true, desc: "Reduces party threat generated by 20%" })
-          },
-          {
-            key: "nature_resist_totem",
-            name: "Nature Resistance Totem",
-            icon: "spell_nature_natureresistancetotem",
-            minLvl: 30,
-            getRanks: (lvl) => {
-              if (lvl < 30) return { rank: 0, available: false, desc: "Requires Level 30" };
-              const r = lvl >= 60 ? 3 : (lvl >= 40 ? 2 : 1);
-              const nr = lvl >= 60 ? 60 : (lvl >= 40 ? 45 : 30);
-              return { rank: r, available: true, desc: `+${nr} Nature Resistance to party` };
-            }
-          },
-          {
-            key: "none",
-            name: "None",
-            icon: "spell_chargepositive",
-            minLvl: 1,
-            getRanks: () => ({ rank: 0, available: true, desc: "No Air Totem placed" })
-          }
-        ]
-      },
-      earth: {
-        name: "Earth Totem",
-        icon: "spell_nature_earthbindtotem",
-        color: "#fbbf24",
-        options: [
-          {
-            key: "strength_of_earth_totem",
-            name: "Strength of Earth Totem",
-            icon: "spell_nature_earthbindtotem",
-            minLvl: 10,
-            getRanks: (lvl) => describeTotemRank('strength_of_earth_totem', lvl, r => ({ strBonus: r.strBonus, desc: `+${r.strBonus} Strength to party (+${r.strBonus * 2} AP!)` }))
-          },
-          {
-            key: "stoneskin_totem",
-            name: "Stoneskin Totem",
-            icon: "spell_nature_stoneskintotem",
-            minLvl: 4,
-            getRanks: (lvl) => {
-              if (lvl < 4) return { rank: 0, available: false, desc: "Requires Level 4" };
-              const r = lvl >= 58 ? 6 : (lvl >= 48 ? 5 : (lvl >= 38 ? 4 : (lvl >= 28 ? 3 : (lvl >= 14 ? 2 : 1))));
-              const arm = lvl >= 58 ? 315 : (lvl >= 48 ? 240 : (lvl >= 38 ? 170 : (lvl >= 28 ? 115 : (lvl >= 14 ? 60 : 30))));
-              return { rank: r, available: true, desc: `+${arm} Armor to party` };
-            }
-          },
-          {
-            key: "tremor_totem",
-            name: "Tremor Totem",
-            icon: "spell_nature_tremortotem",
-            minLvl: 18,
-            getRanks: (lvl) => {
-              if (lvl < 18) return { rank: 0, available: false, desc: "Requires Level 18" };
-              return { rank: 1, available: true, desc: "Periodically pulses to remove Fear, Charm, and Sleep" };
-            }
-          },
-          {
-            key: "earthbind_totem",
-            name: "Earthbind Totem",
-            icon: "spell_nature_strengthofearthtotem02",
-            minLvl: 6,
-            getRanks: (lvl) => (lvl < 6 ? { rank: 0, available: false, desc: "Requires Level 6" } : { rank: 1, available: true, desc: "Slows nearby enemies' movement speed by 50%" })
-          },
-          {
-            key: "stoneclaw_totem",
-            name: "Stoneclaw Totem",
-            icon: "spell_nature_stoneclawtotem",
-            minLvl: 8,
-            getRanks: (lvl) => (lvl < 8 ? { rank: 0, available: false, desc: "Requires Level 8" } : { rank: 1, available: true, desc: "Taunts nearby enemies onto the totem" })
-          },
-          {
-            key: "none",
-            name: "None",
-            icon: "spell_chargepositive",
-            minLvl: 1,
-            getRanks: () => ({ rank: 0, available: true, desc: "No Earth Totem placed" })
-          }
-        ]
-      },
-      water: {
-        name: "Water Totem",
-        icon: "spell_nature_manaregentotem",
-        color: "#60a5fa",
-        options: [
-          {
-            key: "mana_spring_totem",
-            name: "Mana Spring Totem",
-            icon: "spell_nature_manaregentotem",
-            minLvl: 26,
-            getRanks: (lvl) => {
-              if (lvl < 26) return { rank: 0, available: false, desc: "Requires Level 26" };
-              if (lvl >= 58) return { rank: 5, available: true, mp2Gain: 25, desc: "Restores 25 Mana every 2 sec (+62.5 MP5 to party)" };
-              if (lvl >= 56) return { rank: 4, available: true, mp2Gain: 20, desc: "Restores 20 Mana every 2 sec (+50 MP5 to party)" };
-              if (lvl >= 46) return { rank: 3, available: true, mp2Gain: 15, desc: "Restores 15 Mana every 2 sec (+37.5 MP5 to party)" };
-              if (lvl >= 36) return { rank: 2, available: true, mp2Gain: 10, desc: "Restores 10 Mana every 2 sec (+25 MP5 to party)" };
-              return { rank: 1, available: true, mp2Gain: 4, desc: "Restores 4 Mana every 2 sec (+10 MP5 to party)" };
-            }
-          },
-          {
-            key: "healing_stream_totem",
-            name: "Healing Stream Totem",
-            icon: "inv_spear_04",
-            minLvl: 20,
-            getRanks: (lvl) => {
-              if (lvl < 20) return { rank: 0, available: false, desc: "Requires Level 20" };
-              const r = lvl >= 60 ? 5 : (lvl >= 50 ? 4 : (lvl >= 40 ? 3 : (lvl >= 30 ? 2 : 1)));
-              const hp = lvl >= 60 ? 14 : (lvl >= 50 ? 12 : (lvl >= 40 ? 10 : (lvl >= 30 ? 8 : 6)));
-              return { rank: r, available: true, desc: `Restores ${hp} Health every 2 sec to party` };
-            }
-          },
-          {
-            key: "poison_cleansing_totem",
-            name: "Poison Cleansing Totem",
-            icon: "spell_nature_poisoncleansingtotem",
-            minLvl: 22,
-            getRanks: (lvl) => (lvl < 22 ? { rank: 0, available: false, desc: "Requires Level 22" } : { rank: 1, available: true, desc: "Periodically dispels Poison effects from party" })
-          },
-          {
-            key: "fire_resist_totem",
-            name: "Fire Resistance Totem",
-            icon: "spell_fireresistancetotem_01",
-            minLvl: 28,
-            getRanks: (lvl) => {
-              if (lvl < 28) return { rank: 0, available: false, desc: "Requires Level 28" };
-              const r = lvl >= 58 ? 3 : (lvl >= 42 ? 2 : 1);
-              const res = lvl >= 58 ? 60 : (lvl >= 42 ? 45 : 30);
-              return { rank: r, available: true, desc: `+${res} Fire Resistance to party` };
-            }
-          },
-          {
-            key: "disease_cleansing_totem",
-            name: "Disease Cleansing Totem",
-            icon: "spell_nature_diseasecleansingtotem",
-            minLvl: 38,
-            getRanks: (lvl) => (lvl < 38 ? { rank: 0, available: false, desc: "Requires Level 38" } : { rank: 1, available: true, desc: "Periodically dispels Disease effects from party" })
-          },
-          {
-            key: "none",
-            name: "None",
-            icon: "spell_chargepositive",
-            minLvl: 1,
-            getRanks: () => ({ rank: 0, available: true, desc: "No Water Totem placed" })
-          }
-        ]
-      },
-      fire: {
-        name: "Fire Totem",
-        icon: "spell_fire_selfdestruct",
-        color: "#f87171",
-        options: [
-          {
-            key: "magma_totem",
-            name: "Magma Totem",
-            icon: "spell_fire_selfdestruct",
-            minLvl: 26,
-            getRanks: (lvl) => {
-              if (lvl < 26) return { rank: 0, available: false, desc: "Requires Level 26" };
-              const r = lvl >= 56 ? 4 : (lvl >= 46 ? 3 : (lvl >= 36 ? 2 : 1));
-              const d = lvl >= 56 ? 74 : (lvl >= 46 ? 54 : (lvl >= 36 ? 37 : 22));
-              return { rank: r, available: true, desc: `Pulses ${d} AoE Fire damage every 2 sec (Rank ${r})` };
-            }
-          },
-          {
-            key: "searing_totem",
-            name: "Searing Totem",
-            icon: "spell_fire_searingtotem",
-            minLvl: 10,
-            getRanks: (lvl) => {
-              if (lvl < 10) return { rank: 0, available: false, desc: "Requires Level 10" };
-              const r = lvl >= 60 ? 6 : (lvl >= 50 ? 5 : (lvl >= 40 ? 4 : (lvl >= 30 ? 3 : (lvl >= 20 ? 2 : 1))));
-              const d = lvl >= 60 ? 45 : (lvl >= 50 ? 40 : (lvl >= 40 ? 33 : (lvl >= 30 ? 23 : (lvl >= 20 ? 16 : 10))));
-              return { rank: r, available: true, desc: `Shoots Fire bolts for ~${d} damage (Rank ${r})` };
-            }
-          },
-          {
-            key: "fire_nova_totem",
-            name: "Fire Nova Totem",
-            icon: "spell_fire_sealoffire",
-            minLvl: 12,
-            getRanks: (lvl) => {
-              if (lvl < 12) return { rank: 0, available: false, desc: "Requires Level 12" };
-              const r = lvl >= 52 ? 5 : (lvl >= 42 ? 4 : (lvl >= 32 ? 3 : (lvl >= 22 ? 2 : 1)));
-              return { rank: r, available: true, desc: `Explodes for high burst AoE Fire damage after 4s (Rank ${r})` };
-            }
-          },
-          {
-            key: "flametongue_totem",
-            name: "Flametongue Totem",
-            icon: "spell_nature_guardianward",
-            minLvl: 28,
-            getRanks: (lvl) => {
-              if (lvl < 28) return { rank: 0, available: false, desc: "Requires Level 28" };
-              const r = lvl >= 58 ? 4 : (lvl >= 48 ? 3 : (lvl >= 38 ? 2 : 1));
-              const d = lvl >= 58 ? 40 : (lvl >= 48 ? 30 : (lvl >= 38 ? 21 : 12));
-              return { rank: r, available: true, desc: `Adds ~${d} Fire dmg per melee hit (2m, stacks w/ Weapon Imbue!)` };
-            }
-          },
-          {
-            key: "frost_resist_totem",
-            name: "Frost Resistance Totem",
-            icon: "spell_frost_frostresistancetotem",
-            minLvl: 24,
-            getRanks: (lvl) => {
-              if (lvl < 24) return { rank: 0, available: false, desc: "Requires Level 24" };
-              const r = lvl >= 54 ? 3 : (lvl >= 38 ? 2 : 1);
-              const res = lvl >= 54 ? 60 : (lvl >= 38 ? 45 : 30);
-              return { rank: r, available: true, desc: `+${res} Frost Resistance to party` };
-            }
-          },
-          {
-            key: "none",
-            name: "None",
-            icon: "spell_chargepositive",
-            minLvl: 1,
-            getRanks: () => ({ rank: 0, available: true, desc: "No Fire Totem placed" })
-          }
-        ]
-      }
-    };
-
-    const TOTEM_ELEMENT_SPELL_MAP = {
-      air: { windfury_totem: 8512, grace_of_air_totem: 8835, grounding_totem: 8177, windwall_totem: 15107, tranquil_air_totem: 25908, nature_resist_totem: 10595 },
-      earth: { strength_of_earth_totem: 8075, stoneskin_totem: 8071, tremor_totem: 8143, earthbind_totem: 2484, stoneclaw_totem: 5730 },
-      water: { mana_spring_totem: 5675, healing_stream_totem: 5394, poison_cleansing_totem: 8166, fire_resist_totem: 8184, disease_cleansing_totem: 8170 },
-      fire: { flametongue_totem: 8227, magma_totem: 8190, searing_totem: 3599, fire_nova_totem: 1535, frost_resist_totem: 8181 }
-    };
-
-    let _isSyncingTotemsFromRotation = false;
-
-    function syncTotemsFromRotation() {
-      if (_isSyncingTotemsFromRotation || activeCharacterClass !== 'shaman') return;
-      _isSyncingTotemsFromRotation = true;
-      try {
-        if (!currentTotems) currentTotems = {};
-        const enabledSteps = (currentRotation || []).filter(s => s.enabled);
-        for (const [elem, keyToSpell] of Object.entries(TOTEM_ELEMENT_SPELL_MAP)) {
-          let foundKey = 'none';
-          for (const step of enabledSteps) {
-            const sid = Number(step.spellId);
-            const matched = Object.entries(keyToSpell).find(([k, id]) => id === sid);
-            if (matched) {
-              foundKey = matched[0];
-              break;
-            }
-          }
-          currentTotems[elem] = foundKey;
-        }
-        renderTotemsPanel();
-      } finally {
-        _isSyncingTotemsFromRotation = false;
-      }
-    }
-
-    function setTotem(element, totemKey) {
-      if (!currentTotems) currentTotems = {};
-      currentTotems[element] = totemKey;
-
-      // Sync the selected totem directly into currentRotation!
-      const elemMap = TOTEM_ELEMENT_SPELL_MAP[element] || {};
-      const allElemIds = Object.values(elemMap);
-      const targetSid = elemMap[totemKey] || null;
-
-      if (Array.isArray(currentRotation)) {
-        const existingIdx = currentRotation.findIndex(s => allElemIds.includes(Number(s.spellId)));
-        currentRotation = currentRotation.filter(s => !allElemIds.includes(Number(s.spellId)));
-        if (targetSid) {
-          const newStep = {
-            spellId: targetSid,
-            condition: targetSid === 1535 ? 'on_cd' : 'totem_le_1s',
-            enabled: true
-          };
-          const insertPos = existingIdx >= 0 ? Math.min(existingIdx, currentRotation.length) : currentRotation.length;
-          currentRotation.splice(insertPos, 0, newStep);
-        }
-      }
-
-      _isSyncingTotemsFromRotation = true;
-      try {
-        renderTotemsPanel();
-        if (typeof renderRotationUI === 'function') renderRotationUI();
-      } finally {
-        _isSyncingTotemsFromRotation = false;
-      }
-      saveUserSettings();
-      if (!isInitializing && typeof autoSimulateIfConfigured === 'function') {
-        autoSimulateIfConfigured();
-      }
-    }
-
-    function renderTotemsPanel() {
-      const container = document.getElementById('totems-grid');
-      const summaryLbl = document.getElementById('current-totems-summary-lbl');
-      if (!container) return;
-
-      const lvl = getCurrentPlayerLevel();
-      const summaryParts = [];
-
-      let html = '';
-      for (const [elemKey, elemDef] of Object.entries(TOTEM_DEFINITIONS)) {
-        let activeKey = currentTotems[elemKey] || 'none';
-        
-        // Auto-fallback to 'none' if active totem is not available at current level
-        let selectedOpt = elemDef.options.find(o => o.key === activeKey);
-        if (!selectedOpt || selectedOpt.minLvl > lvl) {
-          const fallback = elemDef.options.find(o => o.key === 'none');
-          if (fallback) {
-            activeKey = fallback.key;
-            currentTotems[elemKey] = activeKey;
-            selectedOpt = fallback;
-          }
-        }
-
-        const rankInfo = selectedOpt.getRanks(lvl);
-        if (activeKey !== 'none' && rankInfo.available) {
-          summaryParts.push(`${selectedOpt.name.replace(' Totem', '')}${rankInfo.rank > 0 ? ' R' + rankInfo.rank : ''}`);
-        }
-
-        html += `
-          <div style="background: #0b0e14; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 6px; padding: 10px; display: flex; flex-direction: column; gap: 8px;">
-            <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(255, 255, 255, 0.05); padding-bottom: 6px;">
-              <span style="font-weight: 700; font-size: 0.78rem; color: ${elemDef.color}; text-transform: uppercase; letter-spacing: 0.5px;">${elemDef.name}</span>
-              ${activeKey === 'windfury_totem' ? '<span style="font-size:0.62rem;background:rgba(245,158,11,0.2);color:#fbbf24;border:1px solid #f59e0b;padding:1px 5px;border-radius:3px;font-weight:700;">PROCS WITH WF IMBUE!</span>' : ''}
-            </div>
-
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <div style="width: 32px; height: 32px; border-radius: 4px; border: 1px solid ${elemDef.color}; background-image: url('${getIconUrl(selectedOpt.icon)}'); background-size: cover; background-position: center; flex-shrink: 0;"></div>
-              <div style="flex: 1; min-width: 0;">
-                <select aria-label="${elemDef.name}" style="width: 100%; background: #151922; border: 1px solid #374151; color: #f8fafc; font-size: 0.76rem; border-radius: 4px; padding: 4px 6px; outline: none;" onchange="setTotem('${elemKey}', this.value)">
-                  ${elemDef.options.map(opt => {
-                    const oRank = opt.getRanks(lvl);
-                    const disabled = !oRank.available && opt.key !== 'none';
-                    const label = opt.key === 'none' ? 'None (Off)' : `${opt.name}${oRank.rank > 0 ? ' (Rank ' + oRank.rank + ')' : ''}${disabled ? ' [Req Lvl ' + opt.minLvl + ']' : ''}`;
-                    return `<option value="${opt.key}" ${opt.key === activeKey ? 'selected' : ''} ${disabled ? 'disabled style="color:#6b7280;"' : ''}>${label}</option>`;
-                  }).join('')}
-                </select>
-              </div>
-            </div>
-
-            <div style="font-size: 0.7rem; color: #94a3b8; line-height: 1.35; min-height: 28px;">
-              ${rankInfo.desc}
-            </div>
-          </div>
-        `;
-      }
-
-      container.innerHTML = html;
-      if (summaryLbl) {
-        summaryLbl.textContent = summaryParts.length > 0 ? summaryParts.join(' • ') : 'No Totems Active';
-      }
-    }
-
-
-    function setImbue(imbue) {
-      currentImbue = imbue;
-      document.querySelectorAll('.imbue-card').forEach(c => c.classList.remove('active'));
-      const activeCard = document.getElementById(`card-imbue-${imbue}`);
-      if (activeCard) activeCard.classList.add('active');
-      onSettingChanged();
-    }
 
     function onSettingChanged() {
       const mode = currentGear['offhand'] === 0 ? '2h_staff' : '1h_shield';
-      const imb = currentImbue === 'FlametongueWeapon' ? 'flametongue' : (currentImbue === 'RockbiterWeapon' ? 'rockbiter' : 'frostbrand');
       const rot = activeRotationPresetKey;
       const tal = getSerializedTalents();
       const iters = document.getElementById('cfg-iterations').value;
 
       const cliCmd = document.getElementById('cli-cmd');
       if (cliCmd) {
-        cliCmd.innerText = `python server.py --level ${document.getElementById('cfg-level')?.value || 1} --mode ${mode} --imbue ${imb} --rot ${rot}`;
+        cliCmd.innerText = `python server.py --level ${document.getElementById('cfg-level')?.value || 1} --mode ${mode} --rot ${rot}`;
       }
       
       updateTalentHeader();
@@ -21089,10 +20482,11 @@
       // With `within` it fights until the average is that sure (its 95% margin, in %), or `most` times. `iterations` is then how often it did
       const within95 = Number(reqBody.within) > 0 ? Number(reqBody.within) / 100 : 0, most = 30000;
       let iterations = within95 ? most : Math.max(10, Math.min(2000, parseInt(reqBody.iterations) || 200));
-      const imbue = reqBody.imbue || (level >= 10 ? 'FlametongueWeapon' : 'RockbiterWeapon');
       const talentsStr = reqBody.talents || '--';
       const rotationPreset = reqBody.rotation_preset || 'burst';
       const customRotation = reqBody.custom_rotation || null;
+      // The rotation says which imbue is on the weapon. A request may also name one itself
+      const imbue = reqBody.imbue || (Array.isArray(customRotation) ? IMBUE_SPELLS[imbueOf(customRotation, level)] || 'None' : level >= 10 ? 'FlametongueWeapon' : 'RockbiterWeapon');
       const gear = reqBody.gear || {};
       const enchants = reqBody.enchants || {};
       const buffs = reqBody.buffs || {};
@@ -21884,7 +21278,7 @@
 
       // Automatically bypass any abilities requiring higher player level
       aplSteps = aplSteps.filter(s => {
-        if (!s) return false;
+        if (!s || IMBUE_SPELLS[s.spellId]) return false;
         if (s.actionType === 'wait' || s.actionType === 'move') return true;
         if (s.actionType === 'sequence') return (s.spells || []).length > 0 && s.spells.every(id => getSpellDisplayInfo(id, level)?.isUnlocked);
         if (typeof getSpellDisplayInfo === 'function') {
@@ -23426,7 +22820,7 @@
             }
 
             if (sequence && t > sequence.since + 5) sequence = null; // Could not go on for 5 seconds
-            const early = pulling && gcdReady ? beforePull.shift() : null, timers = early && { cd: { ...cdUntil }, buff: { ...buffUntil } };
+            const early = pulling && gcdReady ? beforePull.shift() : null, timers = early && { cd: { ...cdUntil }, buff: { ...buffUntil }, totems: [airTotemUntil, earthTotemUntil, waterTotemUntil, totemActiveUntil] };
             const stepsNow = early ? [early] : sequence ? [sequence.step] : aplSteps;
             let setAside = null; // The main target's DoT while its twin goes on another enemy
             for (let sIdx = 0; !actionCast && sIdx < stepsNow.length; sIdx++) {
@@ -24407,6 +23801,14 @@
                 castingUntil = Math.max(t, castingUntil - early.prepull);
                 for (const k in cdUntil) if (cdUntil[k] !== timers.cd[k]) cdUntil[k] -= early.prepull;
                 for (const k in buffUntil) if (buffUntil[k] !== timers.buff[k]) buffUntil[k] -= early.prepull;
+                const [air, earth, water, fire] = timers.totems;
+                if (airTotemUntil !== air) airTotemUntil -= early.prepull;
+                if (earthTotemUntil !== earth) earthTotemUntil -= early.prepull;
+                if (waterTotemUntil !== water) waterTotemUntil -= early.prepull;
+                if (totemActiveUntil !== fire) {
+                  totemActiveUntil -= early.prepull;
+                  if (nextTotemBoltTime > 0) for (nextTotemBoltTime -= early.prepull; nextTotemBoltTime <= t;) nextTotemBoltTime += totemPulseInterval; // It fires on, but there is no enemy yet
+                }
               }
               if (step.actionType === 'sequence') {
                 const at = (inSequence ? sequence.at : 0) + 1;
@@ -25183,8 +24585,6 @@
         characterRace: activeCharacterRace,
         spec: currentCharacterSpec,
         level: getCurrentPlayerLevel(),
-        imbue: currentImbue,
-        totems: (typeof currentTotems !== 'undefined' ? currentTotems : {}),
         talents: getSerializedTalents(),
         rotation_preset: activeRotationPresetKey,
         custom_rotation: currentRotation,
@@ -25410,10 +24810,9 @@
       wsRenderEnemies(); wsRenderExtendedSettingsGrids(); renderWeaponSwap(); renderClassOptions(); renderBuffsView();
       for (const id of ['swap-mainhand', 'swap-offhand']) put(id, (setup.fields || {})[id]);
       if (setup.config.rotationPreset) activeRotationPresetKey = setup.config.rotationPreset;
-      if (Array.isArray(setup.config.customRotation) && setup.config.customRotation.length) currentRotation = setup.config.customRotation;
+      if (Array.isArray(setup.config.customRotation) && setup.config.customRotation.length) currentRotation = withSavedImbue(setup.config.customRotation, setup.config);
       if (setup.apl && Array.isArray(setup.apl.priorityList) && Array.isArray(setup.apl.groups)) { wsAplState = setup.apl; wsRenderAplEditor(); }
-      if (setup.config.totems) Object.assign(currentTotems, setup.config.totems);
-      renderRotationUI(); updateSimCfgSummaryLabel(); wsSyncSettingsControls();
+      renderRotationUI(); updateSimCfgSummaryLabel();
       showToastNotice('This is the setup from the link. Yours is kept: Share, then "Back to my own setup".');
     }
     function backToOwnSetup() {
@@ -25913,7 +25312,7 @@
       const reqBody = buildSimRequest();
 
       // Monte Carlo simulation runs fresh iterations on every click
-      const simKey = `wowsim_last_result_${reqBody.level}_${reqBody.characterRace}_${reqBody.imbue}_${reqBody.talents}_${reqBody.rotation_preset}_${reqBody.duration}_${reqBody.within || reqBody.iterations}`;
+      const simKey = `wowsim_last_result_${reqBody.level}_${reqBody.characterRace}_${reqBody.talents}_${reqBody.rotation_preset}_${reqBody.duration}_${reqBody.within || reqBody.iterations}`;
 
       if (btn) btn.disabled = true;
       if (btnText) btnText.innerHTML = '<span class="loading-spinner"></span> Simulating...';
@@ -26980,7 +26379,6 @@
           talents: (typeof getSerializedTalents === 'function') ? getSerializedTalents() : "-05203-",
           custom_rotation: (typeof currentRotation !== 'undefined') ? currentRotation : [],
           rotation_preset: (typeof activeRotationPresetKey !== 'undefined') ? activeRotationPresetKey : 'burst',
-          imbue: (typeof currentImbue !== 'undefined') ? currentImbue : 'FlametongueWeapon',
           scenarios: activeScenarios
         };
 
@@ -27028,7 +26426,6 @@
         talents: (typeof getSerializedTalents === 'function') ? getSerializedTalents() : "-05203-",
         custom_rotation: (typeof currentRotation !== 'undefined') ? currentRotation : [],
         rotation_preset: (typeof activeRotationPresetKey !== 'undefined') ? activeRotationPresetKey : 'burst',
-        imbue: (typeof currentImbue !== 'undefined') ? currentImbue : 'FlametongueWeapon',
         scenarios: [target]
       };
 
@@ -27133,21 +26530,16 @@
 
       // Configure Weapon Style & Imbue & Talents for the target Scenario
       const wepStyleEl = document.getElementById('cfg-weapon-style');
-      const imbueEl = document.getElementById('cfg-imbue');
       const talSelect = document.getElementById('tal-strategy-select');
 
       if (!isShaman) {
         if (wepStyleEl) wepStyleEl.value = currentCharacterSpec === 'protection' ? 'onehand_shield' : 'auto';
       } else if (scen.category === 'pve_tank' || targetProfileKey === 'shaman_tank') {
         if (wepStyleEl) wepStyleEl.value = 'onehand_shield';
-        if (imbueEl) imbueEl.value = 'RockbiterWeapon';
         if (talSelect) talSelect.value = 'shaman_tank';
         if (typeof applyRotationPreset === 'function') applyRotationPreset('tank_threat');
       } else if (scenarioId === 'pvp_flag_runner' || scenarioId === 'pvp_duel_melee' || scen.category === 'pve_healing' || scen.category === 'pvp_healing') {
         if (wepStyleEl) wepStyleEl.value = 'onehand_shield';
-        if (imbueEl && (scen.category === 'pve_healing' || scen.category === 'pvp_healing')) {
-          imbueEl.value = 'FlametongueWeapon';
-        }
         if (talSelect) {
           talSelect.value = (scen.category === 'pve_healing' || scen.category === 'pvp_healing') ? 'resto' : 'flag_carrier';
         }
@@ -27156,9 +26548,6 @@
         }
       } else {
         if (wepStyleEl) wepStyleEl.value = 'auto';
-        if (imbueEl && imbueEl.value === 'RockbiterWeapon') {
-          imbueEl.value = 'FlametongueWeapon';
-        }
         if (talSelect) {
           talSelect.value = (scen.category === 'pvp_dps') ? 'pvp_hybrid' : 'melee_dps';
         }
@@ -28172,7 +27561,6 @@
         name,
         duration: document.getElementById('cfg-duration')?.value || '30',
         iterations: document.getElementById('cfg-iterations')?.value || '200',
-        imbue: (typeof currentImbue !== 'undefined') ? currentImbue : 'FlametongueWeapon',
         buffs: JSON.parse(JSON.stringify(activeBuffs || {})),
         class_options: JSON.parse(JSON.stringify({ options: classOptions, times: cooldownTimes }))
       });
@@ -28188,7 +27576,6 @@
       if (dEl && entry.duration) dEl.value = entry.duration;
       const iEl = document.getElementById('cfg-iterations');
       if (iEl && entry.iterations) iEl.value = entry.iterations;
-      if (entry.imbue && typeof setImbue === 'function') setImbue(entry.imbue);
       activeBuffs = JSON.parse(JSON.stringify(entry.buffs || {}));
       if (entry.class_options) {
         ({ options: classOptions = {}, times: cooldownTimes = {} } = JSON.parse(JSON.stringify(entry.class_options)));
@@ -28196,7 +27583,6 @@
         saveClassOptions();
       }
       updateSimCfgSummaryLabel();
-      wsSyncSettingsControls();
       renderBuffsView();
       onSettingChanged();
       if (typeof showToast === 'function') showToast(`<i class="fa-solid fa-gear ico" aria-hidden="true"></i>Loaded Settings: <strong>${entry.name}</strong>`);
@@ -29759,9 +29145,6 @@
       wsAplInternalSync = true;
       currentRotation = flat;
       renderRotationFlowSummary();
-      if (activeCharacterClass === 'shaman' && typeof syncTotemsFromRotation === 'function') {
-        syncTotemsFromRotation();
-      }
       if (typeof onSettingChanged === 'function') onSettingChanged();
       wsAplInternalSync = false;
     }
@@ -29786,9 +29169,9 @@
       wsRenderAplEditor();
     }
 
-    function wsGetClassSpellOptionsHtml(selectedSid) {
+    function wsGetClassSpellOptionsHtml(selectedSid, beforePull = false) {
       const curLvl = getCurrentPlayerLevel();
-      const sids = Object.keys(availableSpells || {}).map(Number);
+      const sids = Object.keys(availableSpells || {}).map(Number).filter(id => beforePull || !IMBUE_SPELLS[id]);
       if (selectedSid && !sids.includes(Number(selectedSid))) sids.unshift(Number(selectedSid));
       return sids.map(sid => {
         const sInfo = getSpellDisplayInfo(sid, curLvl);
@@ -29931,7 +29314,7 @@
           </select>
           <div class="ws-apl-spell-ico" style="background-image:url('${getIconUrl(ico)}');"></div>
           <select aria-label="Spell" class="ws-apl-sel" style="font-weight:700;color:${isLocked ? '#fbbf24' : '#f8fafc'};" onchange="wsAplUpdateAction('${scope}',${idx},'spellId',Number(this.value))">
-            ${wsGetClassSpellOptionsHtml(act.spellId)}
+            ${wsGetClassSpellOptionsHtml(act.spellId, scope === 'prepull')}
           </select>
           ${multiDotExtra}
         `;
@@ -30002,6 +29385,8 @@
 
       const preHost = document.getElementById('ws-apl-prepull-list'), names = document.getElementById('ws-apl-variable-names');
       if (names) names.innerHTML = wsAplState.variables.map(v => `<option value="${v.name}">${v.value}</option>`).join('');
+      const shamanNote = document.getElementById('ws-apl-prepull-shaman');
+      if (shamanNote) shamanNote.style.display = activeCharacterClass === 'shaman' ? 'inline' : 'none';
       if (preHost) {
         const list = wsAplState.prepull || [];
         preHost.innerHTML = list.map((act, i) => wsRenderAplCardHtml(act, 'prepull', i, list.length)).join('') || '<div style="color:#94a3b8;padding:16px;text-align:center;">Nothing yet. The fight starts with the first action of the rotation.</div>';
@@ -30276,6 +29661,7 @@
             return;
           }
           wsAplState = JSON.parse(JSON.stringify(entry.apl));
+          if (activeCharacterClass === 'shaman' && !entry.hasImbue && !(wsAplState.prepull || []).some(a => IMBUE_SPELLS[a.spellId])) wsAplState.prepull = [wsStepToAplAction(imbueStep(defaultImbue())), ...(wsAplState.prepull || [])];
           wsRenderAplEditor();
           wsFlattenAplToCurrentRotation();
           if (typeof showToast === 'function') showToast(`<i class="fa-solid fa-bolt ico" aria-hidden="true"></i>Loaded Rotation: <strong>${entry.name}</strong>`);
@@ -30288,7 +29674,7 @@
       const inp = document.getElementById('ws-save-rot-name');
       const name = (inp && inp.value.trim()) || `Lvl ${getCurrentPlayerLevel()} ${activeCharacterClass} APL`;
       const list = wsGetSavedRotations().filter(r => r.name !== name);
-      list.unshift({ name, apl: JSON.parse(JSON.stringify(wsAplState)) });
+      list.unshift({ name, hasImbue: true, apl: JSON.parse(JSON.stringify(wsAplState)) });
       localStorage.setItem('wowsim_saved_rotations_v1', JSON.stringify(list.slice(0, 12)));
       if (inp) inp.value = '';
       wsRenderSavedRotations();
@@ -33199,7 +32585,6 @@
         name: `Synced Baseline (${importedCharacter.name})`,
         spec: currentCharacterSpec || 'enhancement',
         weaponStyle: document.getElementById('cfg-weapon-style')?.value || 'auto',
-        imbue: (typeof currentImbue !== 'undefined') ? currentImbue : 'None',
         gear: JSON.parse(JSON.stringify(currentGear)),
         enchants: JSON.parse(JSON.stringify(currentEnchants)),
         suffixes: { ...itemSuffixes },
@@ -33228,7 +32613,6 @@
         name: (buildName || '').trim() || defaultName,
         spec: currentCharacterSpec || 'enhancement',
         weaponStyle: document.getElementById('cfg-weapon-style')?.value || 'auto',
-        imbue: (typeof currentImbue !== 'undefined') ? currentImbue : 'None',
         gear: JSON.parse(JSON.stringify(currentGear)),
         enchants: JSON.parse(JSON.stringify(currentEnchants)),
         suffixes: { ...itemSuffixes },
@@ -33282,7 +32666,6 @@
         }
         const wEl = document.getElementById('cfg-weapon-style');
         if (wEl && b.weaponStyle) wEl.value = b.weaponStyle;
-        if (b.imbue && typeof setImbue === 'function') setImbue(b.imbue);
         if (b.gear) currentGear = JSON.parse(JSON.stringify(b.gear));
         if (b.enchants) currentEnchants = JSON.parse(JSON.stringify(b.enchants));
         useSavedSuffixes(b);
@@ -33290,7 +32673,7 @@
           talentPoints = JSON.parse(JSON.stringify(b.talents));
         }
         if (b.customRotation && Array.isArray(b.customRotation) && b.customRotation.length > 0) {
-          currentRotation = JSON.parse(JSON.stringify(b.customRotation));
+          currentRotation = withSavedImbue(JSON.parse(JSON.stringify(b.customRotation)), b);
         }
         if (b.buffs && typeof activeBuffs !== 'undefined') {
           activeBuffs = JSON.parse(JSON.stringify(b.buffs));
@@ -33301,7 +32684,6 @@
         isInitializing = false;
       }
 
-      if (typeof syncTotemsFromRotation === 'function') syncTotemsFromRotation();
       updateTalentHeader();
       renderTalentTrees();
       renderRotationUI();
