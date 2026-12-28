@@ -171,8 +171,10 @@ function Scoring:SetActiveSetIndex(idx)
     if set and set.utility then return end -- your main spec stays what it was
     WoWSimLabDB = WoWSimLabDB or {}
     WoWSimLabDB.activeSetByChar = WoWSimLabDB.activeSetByChar or {}
+    if WoWSimLabDB.activeSetByChar[GetCharKey()] == idx then return end
     WoWSimLabDB.activeSetByChar[GetCharKey()] = idx
     self:InvalidateCaches()
+    if WoWSimLab.Overlays then WoWSimLab.Overlays:SpecChanged() end
 end
 
 -- =========================================================================
@@ -1472,7 +1474,7 @@ function Scoring:EvaluateItem(itemLink, isOwnedInBagOrBank, isBound)
         end
     end
 
-    -- What the icon shows: the gain of the main spec, or else of the spec that gains most
+    -- What the icon shows: the gain of the main spec, or else an arrow without a number for the spec that gains most
     local arrow
     if arrowType then
         local from = activeResult and activeResult.tier and activeResult
@@ -1481,7 +1483,7 @@ function Scoring:EvaluateItem(itemLink, isOwnedInBagOrBank, isBound)
                 if r.isUpgrade and not r.set.utility and (not from or (r.pct or 1e6) > (from.pct or 1e6)) then from = r end
             end
         end
-        if from then arrow = { tier = from.tier, pct = from.pct, set = from.set, level = isOverlevel and parsed.reqLvl or nil } end
+        if from then arrow = { tier = from.tier, pct = from.pct, set = from.set, main = from == activeResult, level = isOverlevel and parsed.reqLvl or nil } end
     end
 
     local result = {

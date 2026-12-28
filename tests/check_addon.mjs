@@ -247,6 +247,11 @@ export function tooltipProblems(show) {
     needs('an upgrade that waits in the bags', (run(`WORN[7] = nil; S:InvalidateCaches()`), tip('Hydra Leather Legs')), /▲ \+40\.9 .*vs empty slot/, /Best you own/);
     if (run(`return S:EvaluateItem("item:${ids['Hydra Leather Legs']}", true).arrowType`) !== 'green') problems.push('no arrow on the icon of the best item you own while something worse is worn');
     needs('boots of the wrong armor', tip('Silksand Boots'), /Enh DPS \|\| .*Cloth/);
+    // The bar has the colour of the verdict beside it: worn and best green, worse red, an upgrade the colour of its arrow
+    run(`WORN[7] = "item:${ids['Scarlet Leggings']}"; S:InvalidateCaches()`);
+    const bar = (name) => (run(`return tip(${ids[name]}, false)`).match(/WHITE8X8:7:\d+:0:0:8:8:0:8:0:8:(\d+:\d+:\d+)/) || [])[1];
+    for (const [name, want] of [['Scarlet Leggings', '46:204:113'], ['Stargazer Cloak', '239:68:68']]) if (bar(name) !== want) problems.push(`the bar of ${name} is ${bar(name)}, not ${want}`);
+    run('WORN[7] = nil; S:InvalidateCaches()'); if (bar('Hydra Leather Legs') !== '190:90:255') problems.push(`the bar of a huge upgrade is ${bar('Hydra Leather Legs')}`);
     // Alt writes an open tooltip again
     run(`GameTooltip = TIP; for _, f in ipairs(FRAMES) do pcall(f, nil, "MODIFIER_STATE_CHANGED", "LALT", 1) end`); if (Number(run('return TIP.REFRESHED')) !== 1) problems.push('pressing Alt does not write the tooltip again');
     for (const f of ['ArrowUp.tga', 'ArrowDown.tga']) { const b = fs.readFileSync(new URL(f, ADDON)); if (b[2] !== 2 || b[16] !== 32 || b.readUInt16LE(12) !== 32) problems.push(`${f} is not a picture the game can read`); }
@@ -313,6 +318,9 @@ export function iconProblems(show) {
     // A reward the game has not loaded yet is marked once it arrives
     run(`local all = REWARDS; REWARDS = {}; QuestInfo_Display()`); marks('a reward without data', 'questButton[1]', /^(on-icon)?$/);
     run(`REWARDS = { "item:${ids['Scarlet Leggings']}" }; for _, f in ipairs(EVENTS.GET_ITEM_INFO_RECEIVED or {}) do f.script(f, "GET_ITEM_INFO_RECEIVED") end`); marks('a reward that arrives late', 'questButton[1]', /arrow:3896ff/);
+    // Another main spec redraws the marks at once; what only another spec wants has an arrow but no percentage
+    run(`for i, d in ipairs(S:GetFourSets()) do if d.name == "Sim: Resto" then S:SetActiveSetIndex(i) end end`); marks('the same reward for Resto', 'questButton[1]', /^on-icon arrow:\w{6} ?$/);
+    run('S:SetActiveSetIndex(1)'); marks('the same reward for Enhancement again', 'questButton[1]', /arrow:3896ff \+2\d%/);
     const tiers = [[5, 0.4, 'normal'], [15, 0.4, 'good'], [40, 0.4, 'huge'], ['nil', 0.4, 'huge'], [3, 1, 'bis']];
     for (const [pct, share, want] of tiers) { const got = run(`return S:GetTier(${pct}, ${share})`); if (got !== want) problems.push(`a gain of ${pct}% at ${share} of best is ${got}, not ${want}`); }
   } catch (e) { problems.push('icons: ' + e.message); }
@@ -374,6 +382,9 @@ export function setBarProblems() {
     run('OWN.scripts.OnClick(OWN, "RightButton")'); must(say('USED[#USED]') === '2', 'right-click changed a set of the player'); run('OWN.scripts.OnClick(OWN, "LeftButton")'); must(say('USED[#USED]') === '3', 'an own set is not put on');
     run('FIGHT = true; COUNT = #USED; SPIRIT.scripts.OnClick(SPIRIT, "LeftButton")'); must(say('#USED == COUNT') === 'true' && say('MAIN.queued.shown') === 'true', 'a click in a fight does not wait');
     run('FIGHT = false; for _, f in ipairs(EVENTS.PLAYER_REGEN_ENABLED) do f.scripts.OnEvent(f, "PLAYER_REGEN_ENABLED") end'); must(say('USED[#USED]') === '2' && say('MAIN.queued.shown') === 'false', 'the waiting set does not go on after the fight');
+    // The set clicked last is the one items are compared for: at once in a fight, and also from the game's own window
+    run('FIGHT = true; WoWSimLab.Sets:EquipSet(2, false)'); must(say('S:GetActiveSetIndex()') === '2', 'a click in a fight does not change what items are compared for'); run('FIGHT = false; WoWSimLab.Sets.queued = nil');
+    run('for _, f in ipairs(EVENTS.EQUIPMENT_SWAP_FINISHED) do f.scripts.OnEvent(f, "EQUIPMENT_SWAP_FINISHED", true, 1) end'); must(say('S:GetActiveSetIndex()') === '1', 'a set put on from the game\'s window does not count');
     run('SAVED[1][3], SAVED[2][3] = false, true; B:Refresh()'); must(say('MAIN.icon.texture == SETS[N].icon') === 'true', 'the button does not show the worn set'); run('MAIN.scripts.OnClick(MAIN, "LeftButton")'); must(say('USED[#USED]') === '1', 'a click on the button does not go back to the main spec');
     run('MENU.scripts.OnUpdate(MENU, 0.2)'); must(say('MENU.shown') === 'true', 'the dropdown closes at once'); run('MENU.scripts.OnUpdate(MENU, 0.2)'); must(say('MENU.shown') === 'false', 'the dropdown stays open');
     run('MAIN.scripts.OnDragStart(MAIN); MAIN.scripts.OnDragStop(MAIN)'); must(say('BAR.moved') === 'true' && say('B:GetDB().place.x') === '40', 'its new place is not kept');

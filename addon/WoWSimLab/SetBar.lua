@@ -81,7 +81,8 @@ local function ShowTip(btn)
     GameTooltip:AddLine(e.name, 1, 1, 1)
     if e.note then GameTooltip:AddLine(e.note, 1, 0.82, 0, true) end
     if e.kind == "sim" then
-        GameTooltip:AddLine("Left-click: put it on", 0.1, 1, 0.1)
+        if e.index == WoWSimLab.Scoring:GetActiveSetIndex() then GameTooltip:AddLine("Items are compared for this set", 0.4, 0.75, 1) end
+        GameTooltip:AddLine(e.utility and "Left-click: put it on" or "Left-click: put it on and compare items for it", 0.1, 1, 0.1)
         GameTooltip:AddLine("Right-click: pick your best gear again and save it", 0.1, 1, 0.1)
     elseif e.kind == "wow" then
         GameTooltip:AddLine("Your own set. Left-click: put it on", 0.1, 1, 0.1)
@@ -266,7 +267,11 @@ function Bar:Create()
 
     local ev = CreateFrame("Frame")
     WoWSimLab.Character.RegisterEvents(ev, { "EQUIPMENT_SETS_CHANGED", "EQUIPMENT_SWAP_FINISHED", "PLAYER_EQUIPMENT_CHANGED", "PLAYER_REGEN_ENABLED", "PLAYER_REGEN_DISABLED" })
-    ev:SetScript("OnEvent", function(_, event)
+    ev:SetScript("OnEvent", function(_, event, done, setID)
+        if event == "EQUIPMENT_SWAP_FINISHED" and done and setID and not WoWSimLab.Sets.queued then -- put on from the game's own window
+            local name = C_EquipmentSet.GetEquipmentSetInfo(setID)
+            for i, set in ipairs(WoWSimLab.Scoring:GetFourSets()) do if set.name == name then WoWSimLab.Scoring:SetActiveSetIndex(i) end end
+        end
         if event == "PLAYER_REGEN_ENABLED" and WoWSimLab.Sets then WoWSimLab.Sets:RunQueued() end
         Bar:Refresh(event == "PLAYER_REGEN_DISABLED")
     end)

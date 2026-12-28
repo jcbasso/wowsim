@@ -112,7 +112,7 @@ local function ApplyEvaluationToButton(btn, itemLink, isBagOrBank, isBound)
         ov.shade:Show()
         ov.arrow:Show()
         -- An item for a later level says which one; nothing to compare with says "new"
-        ov.gain:SetText(a.level and ("L" .. a.level) or not a.pct and "new" or string.format("+%.0f%%", math.max(1, math.min(999, a.pct))))
+        ov.gain:SetText(a.level and ("L" .. a.level) or not a.main and "" or not a.pct and "new" or string.format("+%.0f%%", math.max(1, math.min(999, a.pct))))
         ov.gain:SetTextColor(c[1] / 255, c[2] / 255, c[3] / 255, 1)
         ov.gain:Show()
     end
@@ -236,14 +236,14 @@ end
 local function Paint(c, text) return string.format("|cff%02x%02x%02x%s|r", c[1], c[2], c[3], text) end
 local function Arrow(up, c) return string.format("|T%s:13:13:0:0:32:32:0:32:0:32:%d:%d:%d|t ", up and ARROW_UP or ARROW_DOWN, c[1], c[2], c[3]) end
 
--- A small bar: how close the item comes to the best one in the game
-local function Bar(share)
+-- A small bar: how close the item comes to the best one in the game, in the colour of the verdict beside it
+local function Bar(share, c)
     local width, out = 36, ""
     local full = math.floor(width * share + 0.5)
     local function piece(w, r, g, b)
         if w > 0 then out = out .. string.format("|TInterface\\Buttons\\WHITE8X8:7:%d:0:0:8:8:0:8:0:8:%d:%d:%d|t", w, r, g, b) end
     end
-    piece(full, 255, 209, 0)
+    piece(full, c[1], c[2], c[3])
     piece(width - full, 51, 60, 77)
     return out .. " "
 end
@@ -260,7 +260,8 @@ function Overlays:DescribeSet(sr, itemLevel)
     if not sr.ok or sr.score <= 0 then
         return { { name, Paint(GREY, sr.ok and "No use" or sr.reason or "Can't use") } }, false
     end
-    local lines = { { (sr.share and Bar(sr.share) or "") .. name, string.format("|cffffffff%.1f|r", sr.score) } }
+    local color = (sr.isUpgrade or (sr.isWornUpgrade and not sr.isWorn)) and TIER_COLOR[sr.tier] or sr.isBestOwned and GREEN or sr.delta < 0 and RED or GREY
+    local lines = { { (sr.share and Bar(sr.share, color) or "") .. name, string.format("|cffffffff%.1f|r", sr.score) } }
     local function versus(item, place)
         return Paint(GREY, item and ("vs " .. item .. ((place == "bag" and " (bags)") or (place == "bank" and " (bank)") or "")) or "vs empty slot")
     end
@@ -428,6 +429,23 @@ function Overlays:RequestRefresh()
     end
 end
 
+-- Writes the open item tooltips again
+local function RewriteTooltips()
+    for _, tt in ipairs({ GameTooltip, ItemRefTooltip }) do
+        if tt and tt.wowSimItem and tt:IsShown() then
+            if tt.RefreshData then tt:RefreshData()
+            elseif tt.GetOwner and tt:GetOwner() and tt:GetOwner().UpdateTooltip then tt:GetOwner():UpdateTooltip() end
+        end
+    end
+end
+
+-- Another main spec: every mark and open tooltip is about that one now
+function Overlays:SpecChanged()
+    if not self._initialized then return end
+    self:RequestRefresh()
+    RewriteTooltips()
+end
+
 -- Initialize all hooks safely
 function Overlays:Init()
     if self._initialized then return end
@@ -469,12 +487,7 @@ function Overlays:Init()
     WoWSimLab.Character.RegisterEvents(keys, { "MODIFIER_STATE_CHANGED" })
     keys:SetScript("OnEvent", function(_, _, key)
         if key ~= "LALT" and key ~= "RALT" then return end
-        for _, tt in ipairs({ GameTooltip, ItemRefTooltip }) do
-            if tt and tt.wowSimItem and tt:IsShown() then
-                if tt.RefreshData then tt:RefreshData()
-                elseif tt.GetOwner and tt:GetOwner() and tt:GetOwner().UpdateTooltip then tt:GetOwner():UpdateTooltip() end
-            end
-        end
+        RewriteTooltips()
     end)
 
     local ev = CreateFrame("Frame")

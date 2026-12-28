@@ -242,10 +242,10 @@ function Sets:EquipSet(setIdx, forceRecompute)
         return
     end
 
+    WoWSimLab.Scoring:SetActiveSetIndex(setIdx) -- items are compared for the set clicked last, also while it waits for the end of a fight
     if InCombatLockdown() then
         return self:Queue({ index = setIdx, again = forceRecompute, name = setDef.name, icon = setDef.icon })
     end
-    WoWSimLab.Scoring:SetActiveSetIndex(setIdx)
 
     if not forceRecompute and HasEquipmentManager() then
         local eqID = FindEquipmentSetByName(setDef.name)
