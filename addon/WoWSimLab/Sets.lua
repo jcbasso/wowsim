@@ -1,6 +1,6 @@
 -- WoWSimLab: Sets.lua
 -- Bank + Bag 4-Set Auto-Builder, WoW Default Equipment Manager (C_EquipmentSet) Sync,
--- Macro Generator, Bank Frame 1-Click Button, and OneForAll 3rd-Party Plugin Panel.
+-- Macro Generator, Bank Frame 1-Click Button (the set button itself: SetBar.lua), and OneForAll 3rd-Party Plugin Panel.
 WoWSimLab = WoWSimLab or {}
 
 local Sets = {}
@@ -58,7 +58,7 @@ local function FormatContainerLocation(location, bag, slot)
     if bag == 0 then return "Backpack, Slot " .. tostring(slot) end
     if bag and bag >= 1 and bag <= 4 then return "Bag " .. tostring(bag) .. ", Slot " .. tostring(slot) end
     if bag == -1 then return "Main Bank, Slot " .. tostring(slot) end
-    if bag and bag >= 5 then return "Bank Bag " .. tostring(bag - 4) .. ", Slot " .. tostring(slot) end
+    if bag and bag >= 5 then return "Bank Bag " .. tostring(bag - (Enum and Enum.BagIndex and Enum.BagIndex.CharacterBankTab_1 and 5 or 4)) .. ", Slot " .. tostring(slot) end
     return tostring(location or "Bag")
 end
 
@@ -140,7 +140,7 @@ local function LocateItemByLink(targetLink, includeBank)
         end
     end
     if includeBank then
-        for _, bag in ipairs({ -1, 5, 6, 7, 8, 9, 10 }) do
+        for _, bag in ipairs(WoWSimLab.Scoring:BankBags()) do
             local num = GetNumSlotsCompat and GetNumSlotsCompat(bag) or 0
             for slot = 1, num do
                 if GetItemLinkCompat and GetItemLinkCompat(bag, slot) == targetLink then
@@ -206,12 +206,35 @@ function Sets:EquipPlanAsync(plan, onDone)
     step()
 end
 
--- Equip a single set by index (1..4) — uses C_EquipmentSet if saved, or computes & equips directly
-function Sets:EquipSet(setIdx, forceRecompute)
-    if InCombatLockdown() then
-        print("|cffff4444[WoWSimLab]|r Cannot swap sets in combat!")
-        return
+-- A set clicked in a fight is put on when the fight ends; clicking it again takes that back
+function Sets:Queue(job)
+    if self.queued and self.queued.name == job.name and self.queued.again == job.again then
+        self.queued = nil
+        print("|cff00e5ff[WoWSimLab]|r " .. job.name .. " stays off after the fight.")
+    else
+        self.queued = job
+        print("|cff00e5ff[WoWSimLab]|r |cffffd100" .. job.name .. "|r goes on after the fight.")
     end
+end
+
+function Sets:RunQueued()
+    local job = self.queued
+    self.queued = nil
+    if not job then return end
+    if job.index then self:EquipSet(job.index, job.again) else self:UseWoWSet(job.id, job.name) end
+end
+
+-- One of the player's own sets from the Equipment Manager
+function Sets:UseWoWSet(id, name)
+    if InCombatLockdown() then
+        local _, icon = C_EquipmentSet.GetEquipmentSetInfo(id)
+        return self:Queue({ id = id, name = name, icon = icon })
+    end
+    C_EquipmentSet.UseEquipmentSet(id)
+end
+
+-- Equip a single set by index — uses C_EquipmentSet if saved, or computes & equips directly
+function Sets:EquipSet(setIdx, forceRecompute)
     local sets = WoWSimLab.Scoring:GetFourSets()
     local setDef = sets[setIdx]
     if not setDef then
@@ -219,6 +242,9 @@ function Sets:EquipSet(setIdx, forceRecompute)
         return
     end
 
+    if InCombatLockdown() then
+        return self:Queue({ index = setIdx, again = forceRecompute, name = setDef.name, icon = setDef.icon })
+    end
     WoWSimLab.Scoring:SetActiveSetIndex(setIdx)
 
     if not forceRecompute and HasEquipmentManager() then
@@ -245,7 +271,7 @@ function Sets:EquipSet(setIdx, forceRecompute)
             end
             print("|cff00e5ff[WoWSimLab]|r Equipped & saved |cffffd100" .. setDef.name .. "|r")
             PrintSkippedBoEs(setDef.name, skipped)
-            Sets:RefreshQuickBar()
+            if WoWSimLab.SetBar then WoWSimLab.SetBar:Refresh() end
         end
     end)
 end
@@ -254,7 +280,7 @@ end
 local isSyncingAll = false
 function Sets:SyncAllFourWoWSets()
     if isSyncingAll then
-        print("|cffffd100[WoWSimLab]|r Already syncing 4 sets...")
+        print("|cffffd100[WoWSimLab]|r Already saving your sets...")
         return
     end
     if InCombatLockdown() then
@@ -334,7 +360,7 @@ function Sets:CreateOrUpdateSetMacros()
             if ok then created = created + 1 end
         end
     end
-    print("|cff00e5ff[WoWSimLab]|r Updated 4 character macros (|cffffd100SimSet1..SimSet4|r). Drag them from /macro onto your bars!")
+    print("|cff00e5ff[WoWSimLab]|r Updated your set macros (|cffffd100SimSet1, SimSet2, ...|r). Drag them from /macro onto your bars!")
 end
 
 -- Bank Frame 1-Click "Sync 4 WoW Sets" Button
@@ -344,14 +370,14 @@ function Sets:OnBankOpened()
         bankBtn = CreateFrame("Button", "WoWSimLabBankSyncBtn", BankFrame, "UIPanelButtonTemplate")
         bankBtn:SetSize(136, 22)
         bankBtn:SetPoint("TOPRIGHT", BankFrame, "TOPRIGHT", -34, -12)
-        bankBtn:SetText("Sync 4 WoW Sets")
+        bankBtn:SetText("Save My Sets")
         bankBtn:SetScript("OnClick", function()
             Sets:SyncAllFourWoWSets()
         end)
         bankBtn:SetScript("OnEnter", function(self)
             GameTooltip:SetOwner(self, "ANCHOR_TOP")
-            GameTooltip:AddLine("|cff00e5ffWoWSimLab — Sync 4 Sets|r")
-            GameTooltip:AddLine("Scans Equipped + Bags + Bank, equips each of your 4 sets, and saves them into WoW's default Equipment Manager.", 1, 1, 1, true)
+            GameTooltip:AddLine("|cff00e5ffWoWSimLab: Save My Sets|r")
+            GameTooltip:AddLine("Scans Equipped + Bags + Bank, equips each of your sets, and saves them into WoW's default Equipment Manager.", 1, 1, 1, true)
             GameTooltip:Show()
         end)
         bankBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -393,143 +419,6 @@ function Sets:ImportProfileFromString(str)
 end
 
 -- =========================================================================
--- FLOATING DRAGGABLE 4-SET QUICK-SWAP BAR (/simbar)
--- =========================================================================
-local quickBar = nil
-local quickBarButtons = {}
-
-function Sets:RefreshQuickBar()
-    if not quickBar then return end
-    local activeIdx = WoWSimLab.Scoring and WoWSimLab.Scoring:GetActiveSetIndex() or 1
-    for i, btn in ipairs(quickBarButtons) do
-        if btn.activeGlow then
-            if i == activeIdx then btn.activeGlow:Show() else btn.activeGlow:Hide() end
-        end
-    end
-end
-
-function Sets:BuildSetButtonsRow(parent, startX, startY, btnW, btnH)
-    local sets = WoWSimLab.Scoring:GetFourSets()
-    local buttons = {}
-    local activeIdx = WoWSimLab.Scoring:GetActiveSetIndex()
-    for i, sDef in ipairs(sets) do
-        local btn = CreateFrame("Button", nil, parent, "BackdropTemplate")
-        btn:SetSize(btnW or 86, btnH or 28)
-        btn:SetPoint("TOPLEFT", parent, "TOPLEFT", (startX or 4) + (i - 1) * ((btnW or 86) + 5), startY or -4)
-        btn:SetBackdrop({
-            bgFile = "Interface\\ChatFrame\\ChatFrameBackground",
-            edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
-            tile = false, edgeSize = 10,
-            insets = { left = 2, right = 2, top = 2, bottom = 2 }
-        })
-        btn:SetBackdropColor(0.08, 0.11, 0.17, 0.94)
-        btn:SetBackdropBorderColor(0.3, 0.42, 0.58, 0.9)
-
-        local glow = btn:CreateTexture(nil, "OVERLAY")
-        glow:SetAllPoints(btn)
-        glow:SetColorTexture(1.0, 0.82, 0.15, 0.18)
-        if i == activeIdx then glow:Show() else glow:Hide() end
-        btn.activeGlow = glow
-
-        local ico = btn:CreateTexture(nil, "ARTWORK")
-        ico:SetSize(18, 18)
-        ico:SetPoint("LEFT", btn, "LEFT", 5, 0)
-        ico:SetTexture(sDef.icon or "Interface\\Icons\\INV_Misc_Gear_01")
-        ico:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-
-        local lbl = btn:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-        lbl:SetPoint("LEFT", ico, "RIGHT", 4, 0)
-        lbl:SetPoint("RIGHT", btn, "RIGHT", -4, 0)
-        lbl:SetJustifyH("LEFT")
-        lbl:SetText(sDef.short or ("Set " .. i))
-
-        btn:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-        btn:SetScript("OnClick", function(_, mouseBtn)
-            local forceRecompute = (mouseBtn == "RightButton")
-            Sets:EquipSet(i, forceRecompute)
-            for j, b in ipairs(buttons) do
-                if b.activeGlow then
-                    if j == i then b.activeGlow:Show() else b.activeGlow:Hide() end
-                end
-            end
-        end)
-        btn:SetScript("OnEnter", function(self)
-            self:SetBackdropBorderColor(1.0, 0.82, 0.15, 1)
-            GameTooltip:SetOwner(self, "ANCHOR_TOP")
-            GameTooltip:AddLine("|cff00e5ff" .. (sDef.name or ("Set " .. i)) .. "|r")
-            GameTooltip:AddLine("Left-click: Equip Set (/simset " .. i .. ")", 1, 1, 1)
-            GameTooltip:AddLine("Right-click: Recompute best gear & re-save WoW Set", 0.7, 0.85, 1)
-            GameTooltip:Show()
-        end)
-        btn:SetScript("OnLeave", function(self)
-            self:SetBackdropBorderColor(0.3, 0.42, 0.58, 0.9)
-            GameTooltip:Hide()
-        end)
-
-        table.insert(buttons, btn)
-    end
-    return buttons
-end
-
-function Sets:CreateQuickBar()
-    if quickBar then return quickBar end
-    local sets = WoWSimLab.Scoring:GetFourSets()
-    local count = math.max(1, #sets)
-    local barW = count * 74 + 54
-
-    quickBar = CreateFrame("Frame", "WoWSimLabQuickBar", UIParent, "BackdropTemplate")
-    quickBar:SetSize(barW, 38)
-    quickBar:SetPoint("TOP", UIParent, "TOP", 0, -90)
-    quickBar:SetMovable(true)
-    quickBar:EnableMouse(true)
-    quickBar:RegisterForDrag("LeftButton")
-    quickBar:SetScript("OnDragStart", quickBar.StartMoving)
-    quickBar:SetScript("OnDragStop", quickBar.StopMovingOrSizing)
-    quickBar:SetBackdrop({
-        bgFile = "Interface\\DialogFrame\\UI-DialogBox-Background-Dark",
-        edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
-        tile = true, tileSize = 12, edgeSize = 12,
-        insets = { left = 3, right = 3, top = 3, bottom = 3 }
-    })
-
-    quickBarButtons = self:BuildSetButtonsRow(quickBar, 6, -5, 69, 28)
-
-    local syncBtn = CreateFrame("Button", nil, quickBar, "UIPanelButtonTemplate")
-    syncBtn:SetSize(42, 24)
-    syncBtn:SetPoint("RIGHT", quickBar, "RIGHT", -5, 0)
-    syncBtn:SetText("Sync")
-    syncBtn:SetScript("OnClick", function() Sets:SyncAllFourWoWSets() end)
-    syncBtn:SetScript("OnEnter", function(self)
-        GameTooltip:SetOwner(self, "ANCHOR_TOP")
-        GameTooltip:AddLine("|cff00e5ffSync All 4 WoW Sets|r")
-        GameTooltip:AddLine("Rebuilds & saves all 4 sets into WoW Equipment Manager (best with Bank open).", 1, 1, 1, true)
-        GameTooltip:Show()
-    end)
-    syncBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
-
-    local cfg = WoWSimLab.Scoring:GetDB()
-    if cfg.showQuickBar == false then
-        quickBar:Hide()
-    else
-        quickBar:Show()
-    end
-    return quickBar
-end
-
-function Sets:ToggleQuickBar()
-    if not quickBar then self:CreateQuickBar() end
-    local cfg = WoWSimLab.Scoring:GetDB()
-    if quickBar:IsShown() then
-        quickBar:Hide()
-        cfg.showQuickBar = false
-    else
-        quickBar:Show()
-        cfg.showQuickBar = true
-        self:RefreshQuickBar()
-    end
-end
-
--- =========================================================================
 -- ONEFORALL 3RD-PARTY PLUGIN INTEGRATION (OptionalDep)
 -- =========================================================================
 function Sets:RegisterOneForAllPlugin()
@@ -541,7 +430,7 @@ function Sets:RegisterOneForAllPlugin()
     local sets, syncHash = WoWSimLab.Scoring:GetFourSets()
     local setChoices = {}
     for i, s in ipairs(sets) do
-        table.insert(setChoices, { i, s.name or ("Set " .. i) })
+        if not s.utility then table.insert(setChoices, { i, s.name or ("Set " .. i) }) end
     end
 
     api.RegisterPanel({
@@ -555,18 +444,19 @@ function Sets:RegisterOneForAllPlugin()
             {
                 type = "custom", height = 40,
                 create = function(frame)
-                    Sets:BuildSetButtonsRow(frame, 4, -6, 98, 28)
+                    WoWSimLab.SetBar:BuildRow(frame, 4, -6)
                 end
             },
             {
-                type = "toggle", label = "Show Floating 4-Set Quick Bar (/simbar)",
-                desc = "Draggable 4-button bar on screen to swap sets in 1 click (Right-click a set to recompute & save).",
-                get = function() return WoWSimLab.Scoring:GetDB().showQuickBar ~= false end,
-                set = function(v)
-                    WoWSimLab.Scoring:GetDB().showQuickBar = v
-                    if not quickBar then Sets:CreateQuickBar() end
-                    if v then quickBar:Show(); Sets:RefreshQuickBar() else quickBar:Hide() end
-                end,
+                type = "toggle", label = "Show the Set Button (/simbar)",
+                desc = "A small button with your sets in a dropdown. Drag it to move it; /simbar options for its size, style and more.",
+                get = function() return WoWSimLab.SetBar:GetDB().shown end,
+                set = function(v) WoWSimLab.SetBar:GetDB().shown = v; WoWSimLab.SetBar:Refresh() end,
+            },
+            {
+                type = "button", label = "Set Button Options", text = "Open Options",
+                desc = "Size, style, direction, opacity, lock and which sets it shows.",
+                onClick = function() WoWSimLab.SetBar:OpenOptions() end,
             },
             {
                 type = "dropdown", label = "Active Primary Set",
@@ -576,13 +466,13 @@ function Sets:RegisterOneForAllPlugin()
                 set = function(v) WoWSimLab.Scoring:SetActiveSetIndex(v) end,
             },
             {
-                type = "button", label = "Sync All 4 WoW Sets", text = "Sync 4 Sets Now",
-                desc = "Best run with Bank open: equips & saves all 4 sets into WoW's default Equipment Manager.",
+                type = "button", label = "Save All Sets", text = "Save Now",
+                desc = "Best run with Bank open: equips & saves all sets into WoW's default Equipment Manager.",
                 onClick = function() Sets:SyncAllFourWoWSets() end,
             },
             {
-                type = "button", label = "Generate Set Macros", text = "Create SimSet1-4",
-                desc = "Creates/updates character macros SimSet1..SimSet4 for your action bars.",
+                type = "button", label = "Generate Set Macros", text = "Create Macros",
+                desc = "Creates/updates character macros SimSet1, SimSet2 and so on for your action bars.",
                 onClick = function() Sets:CreateOrUpdateSetMacros() end,
             },
             { type = "heading", text = "Scoring & Triage Rules (Synced with Website)" },
@@ -615,13 +505,13 @@ function Sets:RegisterOneForAllPlugin()
             },
             {
                 type = "toggle", label = "Skip Unbound BoEs on Auto-Equip",
-                desc = "Never automatically bind BoE items when syncing 4 sets.",
+                desc = "Never automatically bind BoE items when saving your sets.",
                 get = function() return WoWSimLab.Scoring:GetDB().skipUnboundBoEOnEquip end,
                 set = function(v) WoWSimLab.Scoring:GetDB().skipUnboundBoEOnEquip = v end,
             },
             {
-                type = "toggle", label = "Auto-Sync 4 Sets When Opening Bank",
-                desc = "Automatically rebuild & save all 4 WoW Equipment Manager sets whenever you open your Bank.",
+                type = "toggle", label = "Save Sets When Opening Bank",
+                desc = "Automatically rebuild & save all WoW Equipment Manager sets whenever you open your Bank.",
                 get = function() return WoWSimLab.Scoring:GetDB().autoSyncAtBank end,
                 set = function(v) WoWSimLab.Scoring:GetDB().autoSyncAtBank = v end,
             },
@@ -687,7 +577,7 @@ function Sets:RegisterOneForAllPlugin()
                         onClick = function() Sets:EquipSet(i) end,
                     })
                 end
-                table.insert(m, { text = "Sync All 4 WoW Sets", onClick = function() Sets:SyncAllFourWoWSets() end })
+                table.insert(m, { text = "Save All Sets", onClick = function() Sets:SyncAllFourWoWSets() end })
                 return m
             end
         })
@@ -712,7 +602,7 @@ SlashCmdList["SIMSET"] = function(msg)
     if n then
         Sets:EquipSet(n)
     else
-        print("|cff00e5ff[WoWSimLab]|r Usage: |cffffd100/simset 1..4|r | |cffffd100/simsets sync|r | |cffffd100/simsets macros|r")
+        print("|cff00e5ff[WoWSimLab]|r Usage: |cffffd100/simset 1..5|r | |cffffd100/simsets sync|r | |cffffd100/simsets macros|r")
     end
 end
 
@@ -730,7 +620,7 @@ SlashCmdList["SIMSETS"] = function(msg)
     elseif OneForAll_API and OneForAll_API.OpenPanel then
         OneForAll_API.OpenPanel("wowsimlab_4set_triage")
     else
-        print("|cff00e5ff[WoWSimLab]|r Commands: |cffffd100/simsets sync|r (build & save 4 WoW sets), |cffffd100/simsets macros|r, |cffffd100/simsets zone Stratholme|r, |cffffd100/simsets enemy undead|r, |cffffd100/simsets tank threat|r (or survival, balanced), |cffffd100/simset 1..4|r")
+        print("|cff00e5ff[WoWSimLab]|r Commands: |cffffd100/simsets sync|r (build & save your sets), |cffffd100/simbar options|r, |cffffd100/simsets macros|r, |cffffd100/simsets zone Stratholme|r, |cffffd100/simsets enemy undead|r, |cffffd100/simsets tank threat|r (or survival, balanced), |cffffd100/simset 1..5|r")
     end
 end
 
@@ -740,8 +630,8 @@ SlashCmdList["SIMIMPORT"] = function(msg)
 end
 
 SLASH_SIMBAR1 = "/simbar"
-SlashCmdList["SIMBAR"] = function()
-    Sets:ToggleQuickBar()
+SlashCmdList["SIMBAR"] = function(msg)
+    WoWSimLab.SetBar:Command(msg)
 end
 
 -- Boot hook on PLAYER_LOGIN
@@ -751,6 +641,7 @@ bootFrame:SetScript("OnEvent", function()
     if WoWSimLab.Overlays and WoWSimLab.Overlays.Init then
         WoWSimLab.Overlays:Init()
     end
-    Sets:CreateQuickBar()
+    WoWSimLab.SetBar:Create()
+    WoWSimLab.SetBar:RegisterOptions()
     Sets:RegisterOneForAllPlugin()
 end)

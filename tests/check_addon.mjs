@@ -41,8 +41,9 @@ function loadAddon() {
       return it.name, link, 3, it.ilvl, it.reqLvl, "", it.subType, 1, it.loc, 0, 1, it.classID, it.subclassID end
     function GetItemStats(link) return ITEMS[tonumber(link:match("item:(%d+)"))].stats end
     function GetInventoryItemLink(_, slot) return WORN[slot] end
-    function GetContainerNumSlots(bag) return bag == 0 and #BAG or 0 end
-    function GetContainerItemLink(_, slot) return BAG[slot] end`);
+    BANK = {}; function ClearCursor() end
+    function GetContainerNumSlots(bag) return bag == 0 and #BAG or BANK[bag] and #BANK[bag] or 0 end
+    function GetContainerItemLink(bag, slot) if BANK[bag] then return BANK[bag][slot] end return BAG[slot] end`);
   for (const name of ['SimData.lua', 'SimProfile.lua', 'Character.lua', 'Export.lua', 'Scoring.lua', 'Sets.lua']) run(file(name), name);
   return run;
 }
@@ -310,6 +311,72 @@ export function iconProblems(show) {
   return problems;
 }
 
+// The Spirit set and the set button: dropdown, both clicks, moving, options, and clicks during a fight
+export function setBarProblems() {
+  const problems = [], catalog = loadEngine().catalog, run = loadAddon(), must = (ok, what) => { if (!ok) problems.push('set button: ' + what); };
+  // For two slots: the cloth with the most Spirit and the mail Enhancement would take
+  const pick = (slot, fine) => catalog[slot].filter(i => (i.itemReqLvl ?? i.reqLvl ?? 0) <= 53 && !i.rand && fine(i));
+  const spirit = ['chest', 'legs'].map(s => pick(s, i => i.armorType === 'Cloth' && !i.setId).sort((a, b) => (b.parsedStats?.Spi || 0) - (a.parsedStats?.Spi || 0))[0]);
+  const strong = ['chest', 'legs'].map(s => pick(s, i => i.armorType === 'Mail' && !i.parsedStats?.Spi && !i.setId).sort((a, b) => (b.parsedStats?.Str || 0) - (a.parsedStats?.Str || 0))[0]);
+  const all = [...spirit, ...strong];
+  run(`ME = { class = "SHAMAN", className = "Shaman", race = "Tauren", level = 53, talents = {} }; ITEMS = ${toLua(Object.fromEntries(all.map(i => [i.id, gameItem(i, false)])))}; WoWSimLabDB = {}
+    WORN = { [5] = "item:${strong[0].id}", [7] = "item:${strong[1].id}" }; BAG = { "item:${spirit[0].id}" }
+    Enum = { BagIndex = {} }; for i = 1, 9 do Enum.BagIndex["CharacterBankTab_" .. i] = 5 + i end
+    BANK = { [13] = { "item:${spirit[1].id}" } } -- the eighth bag of the bank
+    FIGHT, USED, PRINTED = false, {}, {}; function InCombatLockdown() return FIGHT end; function print(x) PRINTED[#PRINTED + 1] = x end
+    SAVED = { { "Sim: Enh DPS", 1, true }, { "Sim: Spirit", 2, false }, { "PvP Fun", 3, false } }
+    C_EquipmentSet = { GetEquipmentSetIDs = function() return { 1, 2, 3 } end, GetEquipmentSetInfo = function(id) return SAVED[id][1], SAVED[id][2], id, SAVED[id][3] end, SaveEquipmentSet = function() end, UseEquipmentSet = function(id) USED[#USED + 1] = id end }
+    EVENTS, MADE = {}, {}
+    local function thing() local o = { shown = true, scripts = {} }
+      o.Show = function() o.shown = true end; o.Hide = function() o.shown = false end; o.IsShown = function() return o.shown end; o.IsMouseOver = function() return o.over or false end
+      o.SetScript = function(_, k, f) o.scripts[k] = f end; o.RegisterEvent = function(_, e) EVENTS[e] = EVENTS[e] or {}; table.insert(EVENTS[e], o) end
+      o.SetTexture = function(_, x) o.texture = x end; o.SetSize = function(_, w, h) o.w, o.h = w, h end; o.SetPoint = function(_, ...) o.point = { ... } end; o.GetPoint = function() return "LEFT", nil, "LEFT", 40, 12 end
+      o.GetCenter = function() return 500, o.y or 100 end; o.GetHeight = function() return 1000 end; o.SetAlpha = function(_, a) o.alpha = a end; o.StartMoving = function() o.moved = true end
+      o.GetNormalTexture = function() o.n = o.n or thing(); return o.n end; o.GetPushedTexture, o.GetHighlightTexture = o.GetNormalTexture, o.GetNormalTexture
+      o.CreateTexture = function() return thing() end; o.CreateFontString = o.CreateTexture
+      return setmetatable(o, { __index = function(_, k) if k:find("^Set") or k:find("^Clear") or k:find("^Register") or k:find("^Enable") or k:find("^Stop") then return function() end end end }) end
+    UIParent, GameTooltip = thing(), setmetatable({}, { __index = function() return function() end end })
+    function CreateFrame(kind, name, parent) local o = thing(); o.kind, o.name, o.parent = kind, name, parent; MADE[#MADE + 1] = o; return o end
+    OPTIONS = {}; local cat = { GetID = function() return 7 end }
+    Settings = { RegisterVerticalLayoutCategory = function() return cat end, RegisterAddOnCategory = function() end, OpenToCategory = function(id) OPENED = id end, CreateCheckbox = function() end, CreateSlider = function() end,
+      CreateSliderOptions = function() return {} end, CreateControlTextContainer = function() local d = {}; return { Add = function(_, a, b) d[#d + 1] = { a, b } end, GetData = function() return d end } end,
+      CreateDropdown = function(_, _, options) CHOICES = #options() end,
+      RegisterAddOnSetting = function(_, variable, key, tbl, kind, name, default) assert(type(default) == kind and type(tbl[key]) == kind, "wrong kind of value: " .. key); assert(not OPTIONS[variable], "twice: " .. variable)
+        local s = { set = function(v) tbl[key] = v; OPTIONS[variable].changed() end, SetValueChangedCallback = function(_, f) OPTIONS[variable].changed = f end }; OPTIONS[variable] = s; return s end }`);
+  const say = (lua) => run(`return tostring(${lua})`);
+  try {
+    run(file('SetBar.lua'), 'SetBar.lua');
+    run(`S, B = WoWSimLab.Scoring, WoWSimLab.SetBar; S:SetBankOpen(true); S:InvalidateCaches(); SETS = S:GetFourSets(); N = #SETS
+      function plan(i, slot) local p = WoWSimLab.Sets:ComputeBestOwnedPlan(SETS[i]); return p[slot] and p[slot].parsed.id end`);
+    must(say('SETS[N].name') === 'Sim: Spirit', 'no Spirit set');
+    must(say('plan(N, "chest")') === String(spirit[0].id) && say('plan(N, "legs")') === String(spirit[1].id), `the Spirit set does not take the most Spirit (chest ${say('plan(N, "chest")')}, legs from the bank ${say('plan(N, "legs")')})`);
+    must(say('plan(1, "chest")') === String(strong[0].id), 'the first set changed');
+    run(`E = S:EvaluateItem("item:${spirit[0].id}", true)`); must(say('E.badgeSets[#E.badgeSets].name') === 'Sim: Spirit' && say('E.verdict') === 'KEEP_SET', `gear of the Spirit set is not kept: ${say('E.verdict')}`);
+    run(`B:Create(); B:RegisterOptions()
+      for _, o in ipairs(MADE) do if o.name == "WoWSimLabSetBar" then BAR = o end end
+      function buttons(parent) local l = {}; for _, o in ipairs(MADE) do if o.kind == "Button" and o.parent == parent and o.shown and o.entry then l[#l + 1] = o end end; return l end
+      MAIN = buttons(BAR)[1]; for _, o in ipairs(MADE) do if o.scripts.OnUpdate then MENU = o end end`);
+    must(say('#buttons(BAR)') === '1' && say('MAIN.w') === '32', 'it is not one small button'); must(say('MENU.shown') === 'false', 'the dropdown is open from the start');
+    run('MAIN.scripts.OnEnter(MAIN)'); must(say('MENU.shown') === 'true', 'the mouse does not open the dropdown'); must(say('MENU.point[1]') === 'BOTTOMLEFT', 'low on the screen it does not open upwards');
+    run('NAMES = {}; for i, b in ipairs(buttons(MENU)) do NAMES[i] = b.entry.name end'); const names = say('table.concat(NAMES, ",")');
+    must(names === 'Enh DPS,Tank,Elem,Resto,Spirit,PvP Fun,Save all sets,Options', 'the dropdown lists ' + names);
+    run('for _, b in ipairs(buttons(MENU)) do if b.entry.name == "Spirit" then SPIRIT = b elseif b.entry.name == "PvP Fun" then OWN = b end end; SPIRIT.scripts.OnClick(SPIRIT, "LeftButton")');
+    must(say('USED[#USED]') === '2', 'left-click does not put the saved set on'); must(say('S:GetActiveSetIndex()') === '1', 'the Spirit set became the main spec');
+    run('AGAIN = nil; local old = WoWSimLab.Sets.ComputeBestOwnedPlan; WoWSimLab.Sets.ComputeBestOwnedPlan = function(self, d) AGAIN = d.name; return {}, {} end; SPIRIT.scripts.OnClick(SPIRIT, "RightButton"); WoWSimLab.Sets.ComputeBestOwnedPlan = old'); must(say('AGAIN') === 'Sim: Spirit', 'right-click does not pick the gear again');
+    run('OWN.scripts.OnClick(OWN, "RightButton")'); must(say('USED[#USED]') === '2', 'right-click changed a set of the player'); run('OWN.scripts.OnClick(OWN, "LeftButton")'); must(say('USED[#USED]') === '3', 'an own set is not put on');
+    run('FIGHT = true; COUNT = #USED; SPIRIT.scripts.OnClick(SPIRIT, "LeftButton")'); must(say('#USED == COUNT') === 'true' && say('MAIN.queued.shown') === 'true', 'a click in a fight does not wait');
+    run('FIGHT = false; for _, f in ipairs(EVENTS.PLAYER_REGEN_ENABLED) do f.scripts.OnEvent(f, "PLAYER_REGEN_ENABLED") end'); must(say('USED[#USED]') === '2' && say('MAIN.queued.shown') === 'false', 'the waiting set does not go on after the fight');
+    run('SAVED[1][3], SAVED[2][3] = false, true; B:Refresh()'); must(say('MAIN.icon.texture == SETS[N].icon') === 'true', 'the button does not show the worn set'); run('MAIN.scripts.OnClick(MAIN, "LeftButton")'); must(say('USED[#USED]') === '1', 'a click on the button does not go back to the main spec');
+    run('MENU.scripts.OnUpdate(MENU, 0.2)'); must(say('MENU.shown') === 'true', 'the dropdown closes at once'); run('MENU.scripts.OnUpdate(MENU, 0.2)'); must(say('MENU.shown') === 'false', 'the dropdown stays open');
+    run('MAIN.scripts.OnDragStart(MAIN); MAIN.scripts.OnDragStop(MAIN)'); must(say('BAR.moved') === 'true' && say('B:GetDB().place.x') === '40', 'its new place is not kept');
+    run('B:Command("lock"); BAR.moved = false; MAIN.scripts.OnDragStart(MAIN)'); must(say('BAR.moved') === 'false', 'locked, it still moves');
+    run('OPTIONS.WoWSimLab_SetBar_size.set(24)'); must(say('MAIN.w') === '24', 'the size option does nothing'); run('OPTIONS.WoWSimLab_SetBar_Sim__Spirit.set(false); OPTIONS.WoWSimLab_SetBar_style.set("row")');
+    must(say('#buttons(BAR)') === '7', `${say('#buttons(BAR)')} buttons in a row without Spirit, not 7`); run('OPTIONS.WoWSimLab_SetBar_style.set("menu"); OPTIONS.WoWSimLab_SetBar_shown.set(false)'); must(say('BAR.shown') === 'false', 'it cannot be hidden');
+    run('B:Command("options")'); must(say('OPENED') === '7', '/simbar options does not open the options');
+  } catch (e) { problems.push('set button: ' + e.message); }
+  return problems;
+}
+
 // The character export and the hit talents, with only the functions WoW Forever's modern client has, and with only the Classic ones
 function characterProblems() {
   const problems = [], trees = JSON.parse(fs.readFileSync(new URL('../talents_data.json', import.meta.url), 'utf8')).shaman;
@@ -363,7 +430,7 @@ else {
   const began = Date.now(), parts = Math.max(2, Math.min(4, os.availableParallelism())), bags = Number(process.argv[2]) || 1;
   const stale = dataIsCurrent();
   const all = await Promise.all(Array.from({ length: parts }, (_, part) => new Promise((done, fail) => new Worker(new URL(import.meta.url), { workerData: { part, parts, bags } }).on('message', done).on('error', fail))));
-  const problems = [...characterProblems(), ...placeProblems(), ...tooltipProblems(process.argv.includes('--show')), ...iconProblems(process.argv.includes('--show')), ...bestProblems(), ...all.flatMap(r => r.problems)], sum = (key) => all.reduce((n, r) => n + r[key], 0);
+  const problems = [...characterProblems(), ...placeProblems(), ...tooltipProblems(process.argv.includes('--show')), ...iconProblems(process.argv.includes('--show')), ...setBarProblems(), ...bestProblems(), ...all.flatMap(r => r.problems)], sum = (key) => all.reduce((n, r) => n + r[key], 0);
   if (stale) problems.unshift(`SimData.lua is out of date (run: python sync_addon.py --no-deploy): ${stale}`);
   for (const p of problems.slice(0, 40)) console.log('        ' + p.slice(0, 420));
   console.log(`  ${problems.length ? 'FAIL' : 'ok  '}  the addon picks the same gear as the page and exports the whole character  (${sum('sets')} sets, ${sum('scores')} item scores, ${sum('arrows')} arrows, ${problems.length} differences)  ${((Date.now() - began) / 1000).toFixed(1)}s`);

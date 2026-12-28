@@ -117,7 +117,24 @@ function Scoring:GetDB()
     return cfg
 end
 
+-- One more set for everybody: all the Spirit you own, for health and mana between fights. It never changes
+-- what counts as an upgrade for your specs.
+local SPIRIT = { id = "spirit", name = "Sim: Spirit", short = "Spirit", specKey = "spirit", weaponSetup = "auto", utility = true,
+    icon = "Interface\\Icons\\Spell_Holy_DivineSpirit", weightOverrides = { Spi = 1 },
+    note = "All your Spirit, for health and mana between fights" }
+local withSpirit = setmetatable({}, { __mode = "k" })
 function Scoring:GetFourSets()
+    local sets, hash = self:GetSpecSets()
+    if not withSpirit[sets] or #withSpirit[sets] ~= #sets + 1 then
+        local list = {}
+        for i, set in ipairs(sets) do list[i] = set end
+        list[#list + 1] = SPIRIT
+        withSpirit[sets] = list
+    end
+    return withSpirit[sets], hash
+end
+
+function Scoring:GetSpecSets()
     local _, classFile = UnitClass("player")
     classFile = (classFile or "SHAMAN"):upper()
 
@@ -145,11 +162,13 @@ function Scoring:GetActiveSetIndex()
     WoWSimLabDB.activeSetByChar = WoWSimLabDB.activeSetByChar or {}
     local idx = WoWSimLabDB.activeSetByChar[GetCharKey()] or 1
     local sets = self:GetFourSets()
-    if idx < 1 or idx > #sets then idx = 1 end
+    if idx < 1 or idx > #sets or sets[idx].utility then idx = 1 end
     return idx
 end
 
 function Scoring:SetActiveSetIndex(idx)
+    local set = self:GetFourSets()[idx]
+    if set and set.utility then return end -- your main spec stays what it was
     WoWSimLabDB = WoWSimLabDB or {}
     WoWSimLabDB.activeSetByChar = WoWSimLabDB.activeSetByChar or {}
     WoWSimLabDB.activeSetByChar[GetCharKey()] = idx
@@ -602,7 +621,7 @@ function Scoring:CheckEligibility(parsed, levelOverride, setDef)
             if itemRank > maxRank then
                 return false, "Cannot wear " .. parsed.itemSubType
             end
-            if cfg.primaryArmorOnly and not isCasterOrHealer then
+            if cfg.primaryArmorOnly and not isCasterOrHealer and not (setDef and setDef.utility) then
                 -- Allow 1 armor tier down for Mail/Plate melee/tanks, while Caster & Healer sets allow Cloth freely
                 local minRank = (maxRank >= 3) and (maxRank - 1) or maxRank
                 if itemRank < minRank then
@@ -722,7 +741,7 @@ local function ScoreInSlot(parsed, setDef, level, slotKey, w)
         for k, v in pairs(effect) do all[k] = (all[k] or 0) + v end
     end
     -- Totems, Librams and Idols without a measured effect: a small score, so that a better one still wins
-    if parsed.equipLoc == "INVTYPE_RELIC" and not hasEffect then
+    if parsed.equipLoc == "INVTYPE_RELIC" and not hasEffect and not setDef.utility then
         s = s + 2 + (parsed.ilvl > 0 and parsed.ilvl or 10) * 0.08
         local kinds = {}
         for _, k in ipairs(WoWSimLab_Data and WoWSimLab_Data.relics and WoWSimLab_Data.relics[parsed.id] or {}) do kinds[k] = true end
@@ -1163,6 +1182,13 @@ function Scoring:ShareOfBest(parsed, setDef, level, score)
     return best > 0 and math.min(1, score / best) or nil
 end
 
+-- The bags of the character's bank: Forever numbers them 6 to 14, older clients -1 and 5 to 10
+function Scoring:BankBags()
+    local list = {}
+    for i = 1, 9 do list[#list + 1] = Enum and Enum.BagIndex and Enum.BagIndex["CharacterBankTab_" .. i] or nil end
+    return #list > 0 and list or { -1, 5, 6, 7, 8, 9, 10 }
+end
+
 -- Collect all owned gear across Equipped + Bags (+ Bank if open or cached)
 function Scoring:GetAllOwnedGear()
     local owned = {}
@@ -1191,8 +1217,7 @@ function Scoring:GetAllOwnedGear()
     end
     -- 3. Bank (-1 and 5..10) when open
     if bankIsOpen then
-        local bankBags = { -1, 5, 6, 7, 8, 9, 10 }
-        for _, bag in ipairs(bankBags) do
+        for _, bag in ipairs(self:BankBags()) do
             local num = GetNumSlotsCompat and GetNumSlotsCompat(bag) or 0
             for slot = 1, num do
                 local link = GetItemLinkCompat and GetItemLinkCompat(bag, slot)
@@ -1283,7 +1308,7 @@ function Scoring:EvaluateItem(itemLink, isOwnedInBagOrBank)
     local upgradeSetsLater = {}
     local keepSetsOwned = {}
     local bestDeltaPct = -999
-    local activeResult
+    local activeResult, moreSpirit
 
     for setIdx, setDef in ipairs(sets) do
         local evalLvl = isWithinLookahead and parsed.reqLvl or lvl
@@ -1325,7 +1350,9 @@ function Scoring:EvaluateItem(itemLink, isOwnedInBagOrBank)
         local isUpgrade = ok and score > 0 and (delta > 0.05) and (deltaPct >= (WoWSimLab_Data.upgradeThresholdPct or 0.5))
 
         if ok and score > 0 then
-            if isUpgrade and not isOverlevel then
+            if setDef.utility and isUpgrade then
+                if not isOverlevel then moreSpirit = setDef end -- worth keeping, but no upgrade arrow
+            elseif isUpgrade and not isOverlevel then
                 table.insert(upgradeSetsNow, { idx = setIdx, set = setDef, delta = delta, deltaPct = deltaPct, score = score })
                 if deltaPct > bestDeltaPct then bestDeltaPct = deltaPct end
             elseif isUpgrade and isWithinLookahead then
@@ -1399,9 +1426,14 @@ function Scoring:EvaluateItem(itemLink, isOwnedInBagOrBank)
     elseif #keepSetsOwned > 0 then
         for _, u in ipairs(keepSetsOwned) do table.insert(badgeSets, u.set) end
         verdict = "KEEP_SET"
-        verdictLabel = "In Best Owned Set"
+        verdictLabel = #keepSetsOwned == 1 and keepSetsOwned[1].set.utility and "In Your Spirit Set" or "In Best Owned Set"
         verdictColor = { 0.25, 0.9, 0.75 }
         arrowType = activeResult and activeResult.isWornUpgrade and isOwnedInBagOrBank and "green" or nil -- waiting in the bags
+    elseif moreSpirit then
+        table.insert(badgeSets, moreSpirit)
+        verdict = "KEEP_SET"
+        verdictLabel = "More Spirit for Your Spirit Set"
+        verdictColor = { 0.25, 0.9, 0.75 }
     else
         local elsewhere = (not isOverlevel or isWithinLookahead) and self:WantedElsewhere(parsed, sets, isWithinLookahead and parsed.reqLvl or lvl, isOwnedInBagOrBank)
         if elsewhere then table.insert(badgeSets, elsewhere.set) end
@@ -1443,7 +1475,7 @@ function Scoring:EvaluateItem(itemLink, isOwnedInBagOrBank)
         local from = activeResult and activeResult.tier and activeResult
         if not from then
             for _, r in ipairs(setResults) do
-                if r.isUpgrade and (not from or (r.pct or 1e6) > (from.pct or 1e6)) then from = r end
+                if r.isUpgrade and not r.set.utility and (not from or (r.pct or 1e6) > (from.pct or 1e6)) then from = r end
             end
         end
         if from then arrow = { tier = from.tier, pct = from.pct, set = from.set, level = isOverlevel and parsed.reqLvl or nil } end
