@@ -280,7 +280,7 @@ export function iconProblems(show) {
     local function button(more) local b = part("button"); b.IsShown = function() return true end; b.GetFrameLevel = function() return 1 end; for k, v in pairs(more) do b[k] = v end; return b end
     local function frame(more) more.IsShown = function() return true end; return more end
     local LINKS = { [0] = { "item:${ids['Scarlet Leggings']}", "item:${ids['Stargazer Cloak']}" }, [6] = { "item:${ids['Priestess Cloak']}" } }
-    C_Container = { GetContainerItemLink = function(bag, slot) if PLAIN and bag == 0 and slot == 2 then return "item:99" end return LINKS[bag] and LINKS[bag][slot] end, GetContainerNumSlots = function(b) return LINKS[b] and #LINKS[b] or 0 end }
+    C_Container = { GetContainerItemLink = function(bag, slot) if MOVED and bag == 0 then return slot == 3 and LINKS[0][1] or nil end if PLAIN and bag == 0 and slot == 2 then return "item:99" end return LINKS[bag] and LINKS[bag][slot] end, GetContainerNumSlots = function(b) return LINKS[b] and #LINKS[b] or 0 end }
     BAG = {}
     bagButton = {}; for i = 1, 3 do bagButton[i] = button({ icon = part("texture"), GetBagID = function() return 0 end, GetID = function() return i end }) end
     ContainerFrame1 = frame({ UpdateItems = function() end, EnumerateValidItems = function() return ipairs(bagButton) end })
@@ -307,6 +307,11 @@ export function iconProblems(show) {
       PLAIN = true; S:InvalidateCaches(); ContainerFrame1:UpdateItems()`); marks('a cloak worth selling', 'bagButton[2]', /AH/);
     run(`C_Container.GetContainerItemInfo = function() return { isBound = true } end; ContainerFrame1:UpdateItems()`); marks('the same cloak, soulbound', 'bagButton[2]', /^(?!.*AH).*[$]/);
     run(`TSM_API, C_Container.GetContainerItemInfo, PLAIN = nil, nil, nil; S:InvalidateCaches(); ContainerFrame1:UpdateItems()`); marks('an empty bag slot', 'bagButton[3]', /^$/);
+    // Moved or sorted: the marks go with the item and nothing stays on the slot it left, whichever of the game's updates comes
+    for (const [how, lua] of [['moved', 'ContainerFrame1:UpdateItems()'], ['sorted', 'for _, f in ipairs(EVENTS.BAG_UPDATE_DELAYED) do f.script(f, "BAG_UPDATE_DELAYED") end']]) {
+      run(`MOVED = true; ${lua}`); marks(`the slot an item was ${how} from`, 'bagButton[1]', /^on-icon$/); marks(`the slot it was ${how} to`, 'bagButton[3]', /arrow:\w{6} \+\d+%/);
+      run('MOVED = nil; ContainerFrame1:UpdateItems()'); marks(`a slot emptied again after items were ${how}`, 'bagButton[3]', /^on-icon$/);
+    }
     run('BankPanel:GenerateItemSlotsForSelectedTab()'); marks('an upgrade in the bank', 'bankButton', /on-icon arrow:be5aff \+\d+%/);
     run('QuestInfo_Display()'); marks('a quest reward', 'questButton[1]', /on-icon.*(arrow|$)/); marks('a quest reward over an empty slot', 'questButton[2]', /on-icon arrow:\w{6} new/);
     run('GroupLootContainer_OpenNewFrame(7)');
