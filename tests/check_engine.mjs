@@ -380,6 +380,23 @@ if (!isMainThread && !isShared()) {
       }
       none(problems, 'Rotmender');
     }],
+    ['gear scores and Auto-Build count bonuses for the place and the creatures, sets too, and nothing without them', async () => {
+      const problems = [], item = (id) => Object.values(catalog).flat().find(i => i.id === id), who = { characterClass: 'shaman', spec: 'enhancement', race: 'tauren', level: 53 };
+      const score = (id, slot, more = {}) => engine.scoreItem(item(id), slot, { ...who, ...more }), near = (what, a, b) => { if (Math.abs(a - b) > 0.2) problems.push(`${what}: ${a.toFixed(1)}, expected ${b.toFixed(1)}`); };
+      near('Rune of the Guard Captain in a forest', score(19120, 'trinket1', { zone: 'forest' }) - score(19120, 'trinket1'), 28);
+      near('the same in Ashenvale, a forest', score(19120, 'trinket1', { zone: '331' }) - score(19120, 'trinket1'), 28);
+      near('the same in Tanaris, a desert', score(19120, 'trinket1', { zone: '440' }) - score(19120, 'trinket1'), 0);
+      near('Beastslayer against beasts', score(11907, 'mainhand', { mob: 'beast' }) - score(11907, 'mainhand'), 36);
+      near('Beastslayer against undead', score(11907, 'mainhand', { mob: 'undead' }) - score(11907, 'mainhand'), 0);
+      // Auto-Build picks a trinket that only works against undead for those alone
+      const small = { ...catalog, trinket: [19812, 19120].map(item) }, picks = (mob) => { const g = engine.buildSet({ characterClass: 'mage', spec: 'fire', race: 'gnome', level: 60, mob }, small, {}); return g.trinket1 === 19812 || g.trinket2 === 19812; };
+      if (!picks('undead')) problems.push('Auto-Build does not pick Rune of the Dawn against undead');
+      if (picks('beast')) problems.push('Auto-Build picks Rune of the Dawn against beasts');
+      const data = engine.addonData();
+      for (const [id, name, terrain] of [[2017, 'Stratholme', 'haunted'], [16805, 'The Undergrove', 'mountain'], [618, 'Winterspring', 'snow']]) if (data.zones[id]?.name !== name || !data.zones[id].areas.includes(terrain)) problems.push(`${name} is not listed as ${terrain}`);
+      if (!data.setBonuses[2110]?.some(b => b.versus)) problems.push("The Spiritcaller's Rage misses its bonus against elementals in the addon");
+      none(problems, 'conditions');
+    }],
     ['below 60 too, weapon scores follow the weapon talents and speed: maces, daggers, fists, and a second mace', () => {
       const problems = [], byId = Object.fromEntries(Object.values(engine.catalog).flat().map(i => [i.id, i])), of = (name, level) => json('tests/upstream_levels.json').find(c => c.name === name && c.level === level);
       const weapon = (slot, subclass, speed, extra = {}) => ({ id: -1, slot, invType: 13, itemClass: 2, subclass, speed, dps: 35, dmgMin: 35 * speed * 0.8, dmgMax: 35 * speed * 1.2, summary: '', reqLvl: 1, parsedStats: {}, ...extra });

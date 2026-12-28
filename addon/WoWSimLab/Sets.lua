@@ -262,6 +262,7 @@ function Sets:SyncAllFourWoWSets()
         return
     end
 
+    WoWSimLab.Scoring:ChooseConditions("zone", "") -- says which place the sets are for
     local sets = WoWSimLab.Scoring:GetFourSets()
     local origActiveIdx = WoWSimLab.Scoring:GetActiveSetIndex()
     local bankOpen = WoWSimLab.Scoring:IsBankOpen()
@@ -598,6 +599,16 @@ function Sets:RegisterOneForAllPlugin()
                 set = function(v) WoWSimLab.Scoring:GetDB().noRaidBuffs = not v; WoWSimLab.Scoring:InvalidateCaches() end,
             },
             {
+                type = "toggle", label = "Count Bonuses for the Zone You Are In",
+                desc = "Some items and sets are better in some places or against some creatures. For another place: /simsets zone Stratholme, /simsets enemy undead. Back: /simsets zone auto",
+                get = function() return (WoWSimLab.Scoring:GetDB().zone or "auto") ~= "none" end,
+                set = function(v)
+                    local db = WoWSimLab.Scoring:GetDB()
+                    db.zone, db.enemy = v and "auto" or "none", v and "auto" or "none"
+                    WoWSimLab.Scoring:InvalidateCaches()
+                end,
+            },
+            {
                 type = "button", label = "Tank Priority", text = "Balanced / Threat / Survival",
                 desc = "Switches what Protection and Bear sets are picked for. Also: /simsets tank threat",
                 onClick = function() Sets:SetTankPriority() end,
@@ -714,10 +725,12 @@ SlashCmdList["SIMSETS"] = function(msg)
         Sets:CreateOrUpdateSetMacros()
     elseif cmd == "tank" then
         Sets:SetTankPriority((msg or ""):lower():match("^%s*%S+%s+(%S+)"))
+    elseif cmd == "zone" or cmd == "enemy" then
+        WoWSimLab.Scoring:ChooseConditions(cmd, (msg or ""):match("^%s*%S+%s+(.+)"))
     elseif OneForAll_API and OneForAll_API.OpenPanel then
         OneForAll_API.OpenPanel("wowsimlab_4set_triage")
     else
-        print("|cff00e5ff[WoWSimLab]|r Commands: |cffffd100/simsets sync|r (build & save 4 WoW sets), |cffffd100/simsets macros|r, |cffffd100/simsets tank threat|r (or survival, balanced), |cffffd100/simset 1..4|r")
+        print("|cff00e5ff[WoWSimLab]|r Commands: |cffffd100/simsets sync|r (build & save 4 WoW sets), |cffffd100/simsets macros|r, |cffffd100/simsets zone Stratholme|r, |cffffd100/simsets enemy undead|r, |cffffd100/simsets tank threat|r (or survival, balanced), |cffffd100/simset 1..4|r")
     end
 end
 

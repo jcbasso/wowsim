@@ -62,6 +62,8 @@ function gameItem(it, unique) {
     const chance = { Crit: 'get a critical strike', Hit: 'hit', Dodge: 'dodge an attack', Parry: 'parry an attack', Block: 'block attacks with a shield' }[k]; if (chance && v > 0) tip.push(`Equip: ${k === 'Crit' ? 'Improves your chance to get a critical strike' : `Increases your chance to ${chance}`} by ${v}%.`);
     if (k === 'WeaponDmg') tip.push(`+${v} Weapon Damage`);
   }
+  const kinds = { humanoid: 'Humanoids', beast: 'Beasts', undead: 'Undead', demon: 'Demons', dragonkin: 'Dragonkin', elemental: 'Elementals', mechanical: 'Mechanical units', giant: 'Giants' };
+  for (const x of it.situational || []) if (x.mobs && x.stats.AP) tip.push(`Equip: +${x.stats.AP} Attack Power against ${x.mobs.map(m => kinds[m]).join(' and ')}.`);
   if (it.limitCategory) tip.push(`Unique-Equipped: Group ${it.limitCategory} (1)`); else if (unique) tip.push('Unique-Equipped');
   if (it.speed) tip.push(`Speed ${it.speed.toFixed(2)}`);
   return { name: it.name, ilvl: it.ilvl || 0, reqLvl: it.itemReqLvl ?? it.reqLvl ?? 0, subType: it.armorType || '', loc: 'INVTYPE_' + LOC[it.invType], classID: it.itemClass ?? 4, subclassID: it.subclass ?? 0, stats, tip };
@@ -82,6 +84,9 @@ function compareAddon({ bags = 1, levels = [24, 43, 60], part = 0, parts = 1 } =
     const characterClass = cls.toLowerCase(), tank = def.specKey === 'SHAMAN_TANK_CUSTOM', spec = tank ? 'tank' : def.specKey;
     const races = engine.CLASS_RACES[characterClass].map(r => r.id || r.key || r), race = races[random(races.length)], priority = ['balanced', 'threat', 'survival'][(bag + turn + n) % 3];
     const who = { characterClass, spec, race, level, weapons: SETUP[def.weaponSetup], priority, talents: HIT[characterClass].join('-') };
+    // Every other set is for a place and its creatures: some items and sets are better there
+    const place = turn % 2 ? null : [['forest', 'beast'], ['2017', 'undead'], ['2717', 'elemental'], ['618', 'humanoid'], ['haunted', 'demon'], ['mountain', 'dragonkin']][random(6)];
+    if (place) [who.zone, who.mob] = place;
     // A bag of useful things: per slot a few of the 40 best items at this level, some from the same item set
     const bagItems = {}, all = new Map();
     for (const [slot, list] of Object.entries(owned)) {
@@ -99,7 +104,7 @@ function compareAddon({ bags = 1, levels = [24, 43, 60], part = 0, parts = 1 } =
     const raceName = race === 'undead' ? 'Scourge' : race[0].toUpperCase() + race.slice(1);
     const out = run(`
       ME = { class = "${cls}", className = "${cls}", race = "${raceName}", level = ${level}, talents = ${toLua(who.talents.split('-'))} }; ITEMS = ${toLua(items)}; BAG = ${toLua(links)}; WoWSimLabDB = {}
-      local S, out = WoWSimLab.Scoring, {}; S:GetDB().tankPriority = "${priority}"; S:GetDB().noRaidBuffs = true; S:InvalidateCaches(); WoWSimLab.Character:Reset()
+      local S, out = WoWSimLab.Scoring, {}; S:GetDB().tankPriority = "${priority}"; S:GetDB().noRaidBuffs = true; S:GetDB().zone = ${place ? (/^\d/.test(place[0]) ? place[0] : `"${place[0]}"`) : '"none"'}; S:GetDB().enemy = "${place ? place[1] : 'none'}"; S:InvalidateCaches(); WoWSimLab.Character:Reset()
       local def = WoWSimLab_Data.defaultFourSets["${cls}"][${n + 1}]
       for slot, c in pairs((S:PlanSet(def, S:GetAllOwnedGear(), ${level}))) do out[#out + 1] = slot .. "=" .. c.entry.parsed.id .. "=" .. c.score end
       return table.concat(out, " ")`);
@@ -152,6 +157,46 @@ function dataIsCurrent() {
     end
     local page = ${toLua(loadEngine().addonData())}
     for key, v in pairs(page) do local d = differ(v, WoWSimLab_Data[key], key); if d then return d end end`);
+}
+
+// The addon knows the zone by the game's own names, follows the player's choice, and keeps what is good elsewhere
+function placeProblems() {
+  const problems = [], catalog = loadEngine().catalog, item = (id) => Object.values(catalog).flat().find(i => i.id === id), run = loadAddon();
+  const is = (what, got, want) => { if (String(got) !== String(want)) problems.push(`${what}: ${got}, expected ${want}`); };
+  const ids = [19120, 11907, 9413], items = Object.fromEntries(ids.map(id => [id, gameItem(item(id), true)]));
+  run(`ME = { class = "SHAMAN", className = "Shaman", race = "Tauren", level = 53, talents = {} }; ITEMS = ${toLua(items)}; BAG = ${toLua(ids.map(id => `item:${id}`))}; WoWSimLabDB = {}; PRINTED = {}
+    ZONE, SUB, INSIDE = "Orgrimmar", "", false; function print(t) PRINTED[#PRINTED + 1] = t end
+    function GetRealZoneText() return ZONE end; function GetSubZoneText() return SUB end; function IsInInstance() return INSIDE end
+    C_Map = { GetAreaInfo = function(id) return id == 331 and "Eschental" or nil end } -- another language
+    S = WoWSimLab.Scoring; S:InvalidateCaches(); INDEX = 1; for i, d in ipairs(S:GetFourSets()) do if d.specKey == "enhancement" then INDEX = i end end
+    function go(zone, sub, inside) ZONE, SUB, INSIDE = zone, sub or "", inside or false; S:PlaceChanged() end
+    function here() local c, l = S:GetConditions(), {}; for a in pairs(c.areas) do l[#l + 1] = a end; table.sort(l); return c.mob .. ":" .. table.concat(l, ",") end
+    function score(id) return S:ScoreParsedForSet(S:ParseItem("item:" .. id), S:GetFourSets()[INDEX], 53) end`);
+  try {
+    is('Orgrimmar', run('return here()'), 'none:city,desert,wasteland');
+    const away = Number(run('return score(19120)'));
+    is('a zone in another language', run('go("Eschental"); return here()'), 'none:forest');
+    is('Rune of the Guard Captain in a forest', (Number(run('return score(19120)')) - away).toFixed(1), '28.0');
+    is("Zul'Farrak, the dungeon", run(`go("Zul'Farrak", "", true); return here()`), 'humanoid:city,desert,haunted,wasteland');
+    is("Zul'Farrak, the land in front of it", run(`go("Tanaris", "Zul'Farrak"); return here()`), 'none:desert,wasteland');
+    is('an unknown place', run('go("Nowhere"); return here()'), 'none:');
+    const plain = Number(run('return score(11907)'));
+    is('a chosen enemy', run('S:ChooseConditions("enemy", "Beast"); return here()'), 'beast:');
+    is('Beastslayer against beasts', (Number(run('return score(11907)')) - plain).toFixed(1), '36.0');
+    is('a chosen zone', run('S:ChooseConditions("enemy", "auto"); S:ChooseConditions("zone", "stratholme"); return here()'), 'undead:city,haunted,wasteland');
+    is('a kind of place', run('S:ChooseConditions("zone", "forest"); return here()'), 'none:forest');
+    is('a name that does not exist', run('S:ChooseConditions("zone", "xyz"); return here()'), 'none:forest');
+    is('nothing', run('S:ChooseConditions("zone", "none"); return here()'), 'none:');
+    // A trinket worse than both others everywhere but in a forest
+    const verdict = run(`WoWSimLab_Data.situational[1] = { base = { AP = 1 }, when = { { area = "forest", stats = { AP = 400 } } } }
+      ITEMS[1] = { name = "Leaf", ilvl = 1, reqLvl = 1, subType = "", loc = "INVTYPE_TRINKET", classID = 4, subclassID = 0, stats = { ITEM_MOD_ATTACK_POWER_SHORT = 1 }, tip = { "Leaf" } }
+      for i = 2, 3 do ITEMS[i] = { name = "Stone " .. i, ilvl = 1, reqLvl = 1, subType = "", loc = "INVTYPE_TRINKET", classID = 4, subclassID = 0, stats = { ITEM_MOD_ATTACK_POWER_SHORT = 50, ITEM_MOD_SPELL_POWER_SHORT = 50, ITEM_MOD_STAMINA_SHORT = 50 }, tip = { "Stone" .. i } } end
+      BAG = { "item:1", "item:2", "item:3" }; S:InvalidateCaches(); local a = S:EvaluateItem("item:1", true).verdictLabel
+      S:ChooseConditions("zone", "forest"); local b = S:EvaluateItem("item:1", true).verdict; return a .. "|" .. b`);
+    is('a trinket for forests, elsewhere', verdict.split('|')[0], 'Keep: Good in forests and grassland');
+    if (/VENDOR|DE|AH|PLACE/.test(verdict.split('|')[1])) problems.push('in a forest the addon would sell the trinket for forests');
+  } catch (e) { problems.push(e.message); }
+  return problems;
 }
 
 // The character export and the hit talents, with only the functions WoW Forever's modern client has, and with only the Classic ones
@@ -207,7 +252,7 @@ else {
   const began = Date.now(), parts = Math.max(2, Math.min(4, os.availableParallelism())), bags = Number(process.argv[2]) || 1;
   const stale = dataIsCurrent();
   const all = await Promise.all(Array.from({ length: parts }, (_, part) => new Promise((done, fail) => new Worker(new URL(import.meta.url), { workerData: { part, parts, bags } }).on('message', done).on('error', fail))));
-  const problems = [...characterProblems(), ...all.flatMap(r => r.problems)], sum = (key) => all.reduce((n, r) => n + r[key], 0);
+  const problems = [...characterProblems(), ...placeProblems(), ...all.flatMap(r => r.problems)], sum = (key) => all.reduce((n, r) => n + r[key], 0);
   if (stale) problems.unshift(`SimData.lua is out of date (run: python sync_addon.py --no-deploy): ${stale}`);
   for (const p of problems.slice(0, 40)) console.log('        ' + p.slice(0, 420));
   console.log(`  ${problems.length ? 'FAIL' : 'ok  '}  the addon picks the same gear as the page and exports the whole character  (${sum('sets')} sets, ${sum('scores')} item scores, ${sum('arrows')} arrows, ${problems.length} differences)  ${((Date.now() - began) / 1000).toFixed(1)}s`);

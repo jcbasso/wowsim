@@ -332,6 +332,11 @@ local function OnTooltipSetItem(tooltip, tooltipData)
         tooltip:AddDoubleLine(leftTxt, rightTxt)
     end
 
+    for _, line in ipairs(WoWSimLab.Scoring:GetSituationalLines(eval.parsed.id)) do
+        if line.on then tooltip:AddLine(line.text .. " (counted here)", 0.18, 0.8, 0.44)
+        else tooltip:AddLine(line.text .. " (not counted here)", 0.55, 0.6, 0.68) end
+    end
+
     -- Verdict Line + TSM Price Details if relevant
     local vc = eval.verdictColor or { 0.8, 0.8, 0.8 }
     local ahVal, deVal = WoWSimLab.Scoring:GetTSMPrices(link, eval.parsed.id)
@@ -405,6 +410,7 @@ function Overlays:Init()
     WoWSimLab.Character.RegisterEvents(ev, {
         "BAG_UPDATE_DELAYED", "PLAYER_EQUIPMENT_CHANGED", "PLAYER_LEVEL_UP", "BANKFRAME_OPENED", "BANKFRAME_CLOSED", "PLAYERBANKSLOTS_CHANGED",
         "QUEST_DETAIL", "QUEST_COMPLETE", "START_LOOT_ROLL",
+        "PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA", "ZONE_CHANGED", "ZONE_CHANGED_INDOORS", -- some bonuses only count in some places
         "CHARACTER_POINTS_CHANGED", "TRAIT_CONFIG_UPDATED", "ACTIVE_COMBAT_CONFIG_CHANGED" -- talents: Classic, then Forever
     })
     ev:SetScript("OnEvent", function(_, event)
@@ -413,6 +419,9 @@ function Overlays:Init()
             if WoWSimLab.Sets and WoWSimLab.Sets.OnBankOpened then WoWSimLab.Sets:OnBankOpened() end
         elseif event == "BANKFRAME_CLOSED" then
             if WoWSimLab.Scoring then WoWSimLab.Scoring:SetBankOpen(false) end
+        elseif event == "PLAYER_ENTERING_WORLD" or event:find("^ZONE_CHANGED") then
+            if WoWSimLab.Scoring then WoWSimLab.Scoring:PlaceChanged() end
+            return
         elseif event == "CHARACTER_POINTS_CHANGED" or event == "TRAIT_CONFIG_UPDATED" or event == "ACTIVE_COMBAT_CONFIG_CHANGED" then
             WoWSimLab.Character:Reset()
             if WoWSimLab.Scoring then WoWSimLab.Scoring:InvalidateCaches() end

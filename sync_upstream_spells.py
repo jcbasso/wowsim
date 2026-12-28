@@ -494,6 +494,22 @@ SET_PROCS = {181: (5, SUDDEN_INSIGHT), 1671: (4, SUDDEN_INSIGHT), 182: (5, SUDDE
              186: (5, AUTO_INSIGHT), 1669: (4, AUTO_INSIGHT), 185: (5, WILDHEART), 1667: (4, WILDHEART)}
 
 
+AREAS = {1: 'forest', 2: 'mountain', 3: 'snow', 4: 'desert', 5: 'swamp', 6: 'wasteland', 7: 'haunted', 8: 'cavern', 9: 'volcanic', 10: 'city'}
+
+
+def zones(db):
+    """{area id: [name, terrain, instance type, parent]}. A place inside a zone also counts as that zone's terrain (EV-0315)."""
+    rows, out = {z['id']: z for z in db['zones']}, {}
+    for id, z in sorted(rows.items(), key=lambda x: x[1]['name']):
+        kinds, at = set(), z
+        while at:
+            kinds.update(AREAS[a] for a in at.get('areaTypes', []) if a in AREAS)
+            at = rows.get(at.get('parentZoneId'))
+        if kinds:
+            out[id] = [z['name'], [a for a in AREAS.values() if a in kinds], z.get('instanceType', 0), z.get('parentZoneId', 0)]
+    return out
+
+
 def set_bonuses(root, ladders, db, spells):
     """Item sets: {id: {name, bonuses: {pieces: {stats, versus, mods}}}}. Bonuses that are procs are left out."""
     raw = {int(m[1]): m[2] for m in RAW.finditer(open(os.path.join(root, 'sim/core/spelldata/spells_auto_gen.go'), encoding='utf8').read())}
@@ -1167,6 +1183,8 @@ def main():
     data += '    // Item sets: bonuses = { pieces: { stats, versus: [creature types and stats], mods: [field, value, abilities] } }\n'
     sets, item_mods = set_bonuses(root, ladders, db, spells)
     data += '    const SET_BONUSES = {\n' + ',\n'.join(f'      {k}: ' + json.dumps(v) for k, v in sets.items()) + '\n    };\n'
+    data += '    // Zones: [name, kinds of terrain, kind of place (1 dungeon, 2 raid, 3 battleground), the zone it lies in]\n'
+    data += '    const ZONES = {\n' + ',\n'.join(f'      {k}: ' + json.dumps(v) for k, v in zones(db).items()) + '\n    };\n'
     data += '    // Equipment that changes named abilities, in the same form\n'
     data += '    const ITEM_SPELL_MODS = {\n' + ',\n'.join(f'      {k}: ' + json.dumps(v) for k, v in item_mods.items()) + '\n    };\n'
     procs = item_effects(root, db, spells)

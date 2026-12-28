@@ -66,6 +66,7 @@ local parsedItemCache = {}
 local evalCache = {}
 local weightCache = {}
 local planCache = {}
+local plansByPlace = {} -- a plan for each place and kind of creature: planCache is the one for now
 local ownedBestBySet = {} -- [setIdx][slotKey] = { score, itemID, link, source }
 local ownedBestDirty = true
 local bankIsOpen = false
@@ -82,7 +83,9 @@ end
 function Scoring:InvalidateCaches()
     wipe(evalCache)
     wipe(weightCache)
-    wipe(planCache)
+    wipe(plansByPlace)
+    planCache = {}
+    self:ReadConditions()
     ownedBestDirty = true
     if WoWSimLab.Overlays and WoWSimLab.Overlays.RequestRefresh then
         WoWSimLab.Overlays:RequestRefresh()
@@ -151,6 +154,168 @@ function Scoring:SetActiveSetIndex(idx)
     WoWSimLabDB.activeSetByChar = WoWSimLabDB.activeSetByChar or {}
     WoWSimLabDB.activeSetByChar[GetCharKey()] = idx
     self:InvalidateCaches()
+end
+
+-- =========================================================================
+-- Bonuses that only count in some places or against some creatures
+-- =========================================================================
+local conditions = { mob = "none", areas = {} }
+local namedZones
+
+-- The zones by the names the game shows, in its own language. A dungeon and the land around it can share a name.
+local function ZoneByName(name, inside)
+    if not name or name == "" then return nil end
+    if not namedZones then
+        namedZones = {}
+        for id, z in pairs(WoWSimLab_Data and WoWSimLab_Data.zones or {}) do
+            local own = C_Map and C_Map.GetAreaInfo and C_Map.GetAreaInfo(id) or z.name
+            for _, n in ipairs({ own, z.name }) do
+                namedZones[n] = namedZones[n] or {}
+                namedZones[n][(z.kind or 0) > 0 and "inside" or "outside"] = z
+            end
+        end
+    end
+    local found = namedZones[name]
+    return found and (found[inside and "inside" or "outside"] or found.inside or found.outside)
+end
+
+-- Where the character is and what lives there, or what the player chose: /simsets zone, /simsets enemy
+function Scoring:ReadConditions()
+    local cfg, data = self:GetDB(), WoWSimLab_Data or {}
+    local areas, mob, names = {}, "none", {}
+    local function use(z)
+        if not z then return end
+        for _, a in ipairs(z.areas) do areas[a] = true end
+        mob = z.mob or mob
+        table.insert(names, z.name)
+    end
+    local zone = cfg.zone or "auto"
+    if zone == "auto" then
+        local inside = IsInInstance and IsInInstance() and true or false
+        use(ZoneByName(GetRealZoneText and GetRealZoneText(), inside))
+        -- A place inside a zone counts as its own kind of terrain too
+        local sub = ZoneByName(GetSubZoneText and GetSubZoneText(), inside)
+        if sub and sub.name ~= names[1] then use(sub) end
+    elseif data.areaNames and data.areaNames[zone] then
+        areas[zone] = true
+        table.insert(names, data.areaNames[zone])
+    elseif data.zones then
+        use(data.zones[zone])
+    end
+    if (cfg.enemy or "auto") ~= "auto" then mob = cfg.enemy end
+    conditions = { mob = mob, areas = areas, name = table.concat(names, ", ") }
+    return conditions
+end
+
+local function ConditionKey(c)
+    local list = {}
+    for a in pairs(c.areas) do table.insert(list, a) end
+    table.sort(list)
+    return c.mob .. ":" .. table.concat(list, ",")
+end
+
+-- After entering another zone: only score again when it makes a difference
+function Scoring:PlaceChanged()
+    local before = ConditionKey(conditions)
+    if ConditionKey(self:ReadConditions()) ~= before then self:InvalidateCaches() end
+end
+
+function Scoring:GetConditions() return conditions end
+
+local function Holds(x)
+    if x.mobs then
+        for _, m in ipairs(x.mobs) do if m == conditions.mob then return true end end
+        return false
+    end
+    return conditions.areas[x.area] or false
+end
+
+local function AddSituational(parsed, all)
+    local row = WoWSimLab_Data and WoWSimLab_Data.situational and WoWSimLab_Data.situational[parsed.id]
+    for _, x in ipairs(row and row.when or {}) do
+        if Holds(x) then
+            all = all or {}
+            for k, v in pairs(x.stats) do all[k] = (all[k] or 0) + v end
+        end
+    end
+    return all
+end
+
+local STAT_NAMES = { AP = "Attack Power", SP = "Spell Power", SpellDmg = "Spell Damage", SpellPen = "Spell Piercing", Str = "Strength", Agi = "Agility", Sta = "Stamina", Int = "Intellect", Spi = "Spirit" }
+local PERCENT = { Crit = true, Hit = true, Haste = true, Dodge = true, Parry = true, Block = true }
+
+-- { text = "+36 Attack Power against beasts", on = true } for each such bonus of an item
+function Scoring:GetSituationalLines(itemID)
+    local data, lines = WoWSimLab_Data or {}, {}
+    for _, x in ipairs(data.situational and data.situational[itemID] and data.situational[itemID].when or {}) do
+        local parts, where = {}, {}
+        for k, v in pairs(x.stats) do table.insert(parts, "+" .. v .. (PERCENT[k] and "% " or " ") .. (STAT_NAMES[k] or k)) end
+        table.sort(parts)
+        for _, m in ipairs(x.mobs or {}) do table.insert(where, data.creatureNames[m] or m) end
+        local place = x.mobs and ("against " .. table.concat(where, " and "))
+            or (((x.area == "day" or x.area == "night") and "during " or "in ") .. (data.areaNames[x.area] or x.area))
+        table.insert(lines, { text = table.concat(parts, ", ") .. " " .. place, place = place, on = Holds(x), bonus = x })
+    end
+    return lines
+end
+
+-- For an item that is of no use here: the first place or creature it is wanted for, as text
+function Scoring:WantedElsewhere(parsed, sets, level, isOwned)
+    local now, plans, wanted = conditions, planCache, nil
+    for _, line in ipairs(self:GetSituationalLines(parsed.id)) do
+        if not wanted and not line.on then
+            local x = line.bonus
+            conditions = { mob = x.mobs and x.mobs[1] or "none", areas = x.area and { [x.area] = true } or {} }
+            local key = ConditionKey(conditions)
+            plansByPlace[key] = plansByPlace[key] or {}
+            planCache = plansByPlace[key]
+            for setIdx, setDef in ipairs(sets) do
+                local score, ok = self:ScoreParsedForSet(parsed, setDef, level)
+                if not wanted and ok and score > 0 then
+                    local delta, baseline, inPlan = self:GetSetGain(parsed, setIdx, setDef, level, isOwned)
+                    if inPlan or (delta > 0.05 and (baseline <= 0 or delta / baseline * 100 >= (WoWSimLab_Data.upgradeThresholdPct or 0.5))) then
+                        wanted = { place = line.place, set = setDef }
+                    end
+                end
+            end
+        end
+    end
+    conditions, planCache = now, plans
+    return wanted
+end
+
+-- /simsets zone <name|auto|none> and /simsets enemy <kind|auto|none>
+function Scoring:ChooseConditions(what, choice)
+    local cfg, data = self:GetDB(), WoWSimLab_Data or {}
+    choice = (choice or ""):lower():match("^%s*(.-)%s*$")
+    local found
+    if choice == "auto" or choice == "none" then
+        found = choice
+    elseif choice ~= "" and what == "zone" then
+        if data.areaNames[choice] and choice ~= "day" and choice ~= "night" then found = choice end
+        local best
+        for id, z in pairs(data.zones or {}) do
+            local at = not found and z.name:lower():find(choice, 1, true)
+            -- The closest name wins, and a dungeon before the land around it
+            local rank = at and (#z.name * 10 - ((z.kind or 0) > 0 and 5 or 0))
+            if rank and (not best or rank < best.rank or (rank == best.rank and id < best.id)) then best = { id = id, rank = rank } end
+        end
+        found = found or (best and best.id)
+    elseif choice ~= "" then
+        for m, plural in pairs(data.creatureNames or {}) do if choice == m or choice == plural then found = m end end
+    end
+    if found then
+        cfg[what] = found
+        self:InvalidateCaches()
+    elseif choice ~= "" then
+        print("|cffe74c3c[WoWSimLab]|r Unknown " .. what .. ": " .. choice)
+    end
+    local list = {}
+    for a in pairs(conditions.areas) do table.insert(list, data.areaNames[a] or a) end
+    table.sort(list)
+    print("|cff2ecc71[WoWSimLab]|r Gear is scored for: |cffffd100" .. ((conditions.name or "") ~= "" and conditions.name or "no zone") .. "|r"
+        .. (#list > 0 and (" (" .. table.concat(list, ", ") .. ")") or "")
+        .. (conditions.mob ~= "none" and (", fighting |cffffd100" .. data.creatureNames[conditions.mob] .. "|r") or ""))
 end
 
 local function PlayerClass()
@@ -345,6 +510,15 @@ function Scoring:ParseItem(itemLink)
 
     if dpsFromTip > 0 then stats.dps = dpsFromTip end
 
+    -- "+36 Attack Power against Beasts" is not attack power everywhere: AddSituational counts it where it applies
+    local special = WoWSimLab_Data and WoWSimLab_Data.situational and WoWSimLab_Data.situational[itemID]
+    if special then
+        for k, v in pairs(special.base) do
+            stats[k] = v
+            if percent[k] then percent[k] = v end
+        end
+    end
+
     -- Prevent GetItemStats from double-counting SP alongside SpellDmg/Healing
     if (stats.Healing or 0) > 0 or (stats.SpellDmg or 0) > 0 then
         if (stats.Healing or 0) == (stats.SpellDmg or 0) and (stats.Healing or 0) > 0 then
@@ -504,7 +678,7 @@ local function EffectStats(parsed, setDef, level, inOffhand)
     local data = WoWSimLab_Data or {}
     local row = data.effects and data.effects[parsed.id]
     row = row and row[PlayerClass()] and row[PlayerClass()][EffectSpec(setDef)]
-    if not row then return nil end
+    if not row then return AddSituational(parsed) end
     local scales = row.scale and data.effectScales and data.effectScales[row.scale]
     local scale = scales and (scales[math.max(1, math.min(#scales, level))] or 1) or 1
     if inOffhand and row.offHand then row = row.offHand end
@@ -514,7 +688,7 @@ local function EffectStats(parsed, setDef, level, inOffhand)
     for k, v in pairs(row) do
         if type(v) == "number" and k ~= "at60" and k ~= "from" then out[k] = v * scale end
     end
-    return out
+    return AddSituational(parsed, out)
 end
 
 -- Score of an item in one slot, before any check whether the character can wear it. Returns the score and all its stats
@@ -631,7 +805,12 @@ function Scoring:NewPlanner(setDef, level)
         if not bonusCache[id] then
             local list = {}
             for _, b in ipairs(WoWSimLab_Data and WoWSimLab_Data.setBonuses and WoWSimLab_Data.setBonuses[id] or {}) do
-                table.insert(list, { pieces = b.pieces, score = ScoreStats(b.stats, w, false) + (b.extra[specKey] or 0), hit = b.stats.Hit or 0, mana = manaOf(b.stats) })
+                local st = {}
+                for k, v in pairs(b.stats) do st[k] = v end
+                for _, x in ipairs(b.versus or {}) do
+                    if Holds(x) then for k, v in pairs(x.stats) do st[k] = (st[k] or 0) + v end end
+                end
+                table.insert(list, { pieces = b.pieces, score = ScoreStats(st, w, false) + (b.extra[specKey] or 0), hit = st.Hit or 0, mana = manaOf(st) })
             end
             bonusCache[id] = list
         end
@@ -1146,6 +1325,8 @@ function Scoring:EvaluateItem(itemLink, isOwnedInBagOrBank)
         verdictColor = { 0.25, 0.9, 0.75 }
         arrowType = nil
     else
+        local elsewhere = (not isOverlevel or isWithinLookahead) and self:WantedElsewhere(parsed, sets, isWithinLookahead and parsed.reqLvl or lvl, isOwnedInBagOrBank)
+        if elsewhere then table.insert(badgeSets, elsewhere.set) end
         -- Not needed by any of the 4 sets -> Decide DE vs AH vs Vendor
         local vendorPrice = parsed.sellPrice or 0
         local ahVal, deVal = self:GetTSMPrices(itemLink, parsed.id)
@@ -1155,7 +1336,11 @@ function Scoring:EvaluateItem(itemLink, isOwnedInBagOrBank)
         local ahMult = cfg.ahVendorMultiplier or 2.0
         local deMult = cfg.deVendorMultiplier or 1.15
 
-        if canDE and cfg.preferDEOverVendor and deVal > (vendorPrice * deMult) and (parsed.isBoP or deVal >= ahVal) then
+        if elsewhere then
+            verdict = "KEEP_PLACE"
+            verdictLabel = "Keep: Good " .. elsewhere.place
+            verdictColor = { 0.4, 0.7, 1.0 }
+        elseif canDE and cfg.preferDEOverVendor and deVal > (vendorPrice * deMult) and (parsed.isBoP or deVal >= ahVal) then
             verdict = "DE"
             verdictLabel = "Disenchant"
             verdictColor = { 0.78, 0.45, 1.0 }

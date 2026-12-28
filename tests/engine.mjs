@@ -68,24 +68,28 @@ export function loadEngine(extraItems = []) {
       for (const [kind, , values] of tal.auras || []) if ((kind === 'spellHit' || kind === 'meleeHit') && !(tal.equip && tal.equip[2] === 4194304)) put(kind, values);
       for (const [kind, values, abilities] of tal.mods || []) if (kind === 'hit' && abilities.length > 1) put('someSpells', values);
     }
-    const bonuses = {}; for (const id of new Set(Object.values(sets))) for (const [pieces, b] of Object.entries(SET_BONUSES[id]?.bonuses || {})) if (Object.keys(b.stats || {}).length || SET_VALUES[id]?.[pieces]) (bonuses[id] ||= []).push({ pieces: Number(pieces), stats: b.stats || {}, extra: SET_VALUES[id]?.[pieces] || {} });
+    const bonuses = {}; for (const id of new Set(Object.values(sets))) for (const [pieces, b] of Object.entries(SET_BONUSES[id]?.bonuses || {})) if (Object.keys(b.stats || {}).length || b.versus?.length || SET_VALUES[id]?.[pieces]) (bonuses[id] ||= []).push({ ...(b.versus?.length ? { versus: b.versus } : {}), pieces: Number(pieces), stats: b.stats || {}, extra: SET_VALUES[id]?.[pieces] || {} });
     const weapons = {}, dualWield = {}; for (const [cls, id] of Object.entries(WOW_CLASS_IDS)) { weapons[cls.toUpperCase()] = FOREVER_TABLES.weaponProficiencies[id] || []; if (DUAL_WIELD_LEVEL_BY_CLASS[id]) dualWield[cls.toUpperCase()] = DUAL_WIELD_LEVEL_BY_CLASS[id]; }
-    return { weights, effects, effectScales: FOREVER_TABLES.effectLevelScales, itemSets: sets, setBonuses: bonuses, relics, hitTalents, talents: ${JSON.stringify(Object.fromEntries(Object.entries(json('talents_data.json')).map(([cls, trees]) => [cls.toUpperCase(), trees.map(t => ({ name: t.name, talents: t.talents.map(x => ({ id: x.definitionId, name: x.fancyName })) }))])))}, weapons, dualWield, manaLimits: MANA_LIMITS, notForTanks: all.filter(i => i.notTank).map(i => i.id) };
+    // Bonuses against some creatures or in some places; base: what the item gives of those stats everywhere
+    const situational = {}; for (const it of all) if (it.situational) situational[it.id] = { base: Object.fromEntries(it.situational.flatMap(x => Object.keys(x.stats)).flatMap(k => ['SP', 'SpellDmg', 'Healing'].includes(k) ? ['SP', 'SpellDmg', 'Healing'] : [k]).map(k => [k, it.parsedStats[k] || 0])), when: it.situational };
+    const zones = Object.fromEntries(Object.entries(ZONES).map(([id, [name, areas, kind]]) => [id, { name, areas, kind, ...(ZONE_CREATURES[id] ? { mob: ZONE_CREATURES[id] } : {}) }]));
+    return { situational, zones, areaNames: AREA_NAMES, creatureNames: CREATURE_NAMES, weights, effects, effectScales: FOREVER_TABLES.effectLevelScales, itemSets: sets, setBonuses: bonuses, relics, hitTalents, talents: ${JSON.stringify(Object.fromEntries(Object.entries(json('talents_data.json')).map(([cls, trees]) => [cls.toUpperCase(), trees.map(t => ({ name: t.name, talents: t.talents.map(x => ({ id: x.definitionId, name: x.fancyName })) }))])))}, weapons, dualWield, manaLimits: MANA_LIMITS, notForTanks: all.filter(i => i.notTank).map(i => i.id) };
   },
   // How the BiS lists score an item with the page's fixed stat weights
-  scoreItem: (item, slot, { characterClass, spec, race, level = 60, weapons, priority }) => { activeCharacterClass = characterClass; currentCharacterSpec = spec; activeCharacterRace = race; activeWeightProfile = characterClass + '_' + spec;
+  scoreItem: (item, slot, { characterClass, spec, race, level = 60, weapons, priority, zone, mob }) => { activeCharacterClass = characterClass; currentCharacterSpec = spec; activeCharacterRace = race; activeWeightProfile = characterClass + '_' + spec;
     const fields = { 'cfg-weapon-style': { value: weapons }, 'cfg-tank-priority': { value: priority } }, find = document.getElementById;
-    if (weapons || priority) document.getElementById = (id) => fields[id] || null;
+    if (zone) fields['ws-enc-zone'] = { value: zone }; if (mob) fields['ws-enc-mobtype'] = { value: mob };
+    if (weapons || priority || zone || mob) document.getElementById = (id) => fields[id] || null;
     try { return calculateItemScore(item, level, { slotContext: slot, ignoreSourceFilters: true }).score; } finally { document.getElementById = find; } },
   // What an item adds to worn gear, as the item list shows it: hit above the cap adds nothing
   scoreWorn: (item, slot, { characterClass, spec, race, level = 60, talents = '', gear }, items) => { activeCharacterClass = characterClass; currentCharacterSpec = spec; activeCharacterRace = race; activeWeightProfile = characterClass + '_' + spec;
     const was = [currentGear, talentPoints]; catalog = items; currentGear = { ...gear }; talentPoints = [0, 1, 2].map(n => [...(talents.split('-')[n] || '')].map(Number));
     try { return getWornGearScorer(slot, level)(item, calculateItemScore(item, level, { slotContext: slot, ignoreSourceFilters: true })); } finally { [currentGear, talentPoints] = was; } },
   // The set Auto-Build equips. talents: '123-45-6', buffs: { id: 1 }, weapons: auto, twohand, onehand_shield or dual_wield
-  buildSet: ({ characterClass, spec, race, level = 60, talents = '', buffs = {}, weapons = 'auto', priority = 'balanced' }, items, buffRows) => {
+  buildSet: ({ characterClass, spec, race, level = 60, talents = '', buffs = {}, weapons = 'auto', priority = 'balanced', zone = 'none', mob = 'none' }, items, buffRows) => {
     activeCharacterClass = characterClass; currentCharacterSpec = spec; activeCharacterRace = race; activeWeightProfile = characterClass + '_' + spec; userCustomizedStatWeights = false;
     talentPoints = [0, 1, 2].map(n => [...(talents.split('-')[n] || '')].map(Number)); activeBuffs = buffs; buffsCatalog = buffRows; catalog = items; activeSourceFilters.add('raid');
-    const fields = { 'cfg-level': { value: String(level) }, 'cfg-weapon-style': { value: weapons }, 'cfg-tank-priority': { value: priority } }, find = document.getElementById;
+    const fields = { 'cfg-level': { value: String(level) }, 'cfg-weapon-style': { value: weapons }, 'cfg-tank-priority': { value: priority }, 'ws-enc-zone': { value: zone }, 'ws-enc-mobtype': { value: mob } }, find = document.getElementById;
     document.getElementById = (id) => fields[id] || null;
     try { currentGear = {}; autoEquipLevelingBiS(false, true); return { ...currentGear }; } finally { document.getElementById = find; } } };`, context, { filename: 'index.html' });
   const engine = context.__engine;

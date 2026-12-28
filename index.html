@@ -1591,6 +1591,9 @@
     .picker-name.rare { color: var(--quality-rare); }
     .picker-name.epic { color: var(--quality-epic); }
 
+    .gear-conditions { margin: 0 0 8px; padding: 6px 10px; border: 1px solid rgba(46, 204, 113, 0.4); border-radius: 6px; font-size: 0.76rem; color: #cbd5e1; }
+    .situational { display: block; font-size: 0.72rem; color: #8b9bb3; }
+    .situational.on { color: #2ecc71; }
     .picker-sub {
       font-size: 0.74rem;
       color: var(--text-muted);
@@ -6481,6 +6484,7 @@
           <div class="ws-gear-layout">
             <!-- LEFT/CENTER: 2-COLUMN WOWSIMS EQUIPMENT CANVAS (+ LIST / ROADMAP MODES) -->
             <div class="ws-gear-canvas">
+              <div id="gear-conditions" class="gear-conditions" hidden></div>
               <div class="ws-gear-toolbar">
                 <div class="gear-subview-switcher" title="Switch between Gear Set and Next-Level Upgrade Roadmap">
                   <button type="button" class="gear-subview-btn active" id="btn-gear-subview-paperdoll" onclick="switchGearSubView('paperdoll')">
@@ -7005,26 +7009,15 @@
                 <button type="button" class="btn btn-secondary btn-sm" onclick="wsAddEnemy()">Add enemies</button>
 
                 <div class="ws-sub-label" style="margin-top:8px;">Conditions (WoW Forever)</div>
+                <p style="margin:0 0 6px;font-size:0.72rem;color:#8b9bb3;">Some items and sets are better in some places or against some creatures. The simulation, gear scores and Auto-Build count that for what you choose here. A dungeon or raid also fills in its usual creatures.</p>
                 <div class="ws-form-row-2">
                   <div class="ws-form-field">
                     <label for="ws-enc-zone">Zone</label>
-                    <select id="ws-enc-zone" onchange="onSettingChanged()">
-                      <option value="none" selected>Not set</option>
-                      <option value="forest">Forest or grassland</option>
-                      <option value="mountain">Mountains</option>
-                      <option value="snow">Snow</option>
-                      <option value="tanaris">Tanaris (Desert)</option>
-                      <option value="brd">Blackrock Depths</option>
-                      <option value="st">Sunken Temple</option>
-                      <option value="zf">Zul'Farrak</option>
-                      <option value="mc">Molten Core</option>
-                      <option value="strat">Stratholme</option>
-                      <option value="scholo">Scholomance</option>
-                    </select>
+                    <select id="ws-enc-zone" onchange="onZoneChanged()"></select>
                   </div>
                   <div class="ws-form-field">
                     <label for="ws-enc-mobtype">Mob Type</label>
-                    <select id="ws-enc-mobtype" onchange="onSettingChanged()">
+                    <select id="ws-enc-mobtype" onchange="onConditionsChanged()">
                       <option value="none" selected>None</option>
                       <option value="beast">Beast</option>
                       <option value="demon">Demon</option>
@@ -7040,7 +7033,7 @@
                 <div class="ws-form-row-2">
                   <div class="ws-form-field">
                     <label for="ws-enc-tod">Time of Day</label>
-                    <select id="ws-enc-tod" onchange="onSettingChanged()">
+                    <select id="ws-enc-tod" onchange="onConditionsChanged()">
                       <option value="none" selected>Not set</option>
                       <option value="day">Day</option>
                       <option value="night">Night</option>
@@ -7059,7 +7052,7 @@
                 </div>
                 <label class="ws-check-row">
                   <span>In or on Water</span>
-                  <input type="checkbox" id="ws-enc-water" onchange="onSettingChanged()">
+                  <input type="checkbox" id="ws-enc-water" onchange="onConditionsChanged()">
                 </label>
 
                 <div class="ws-sub-label" style="margin-top:8px;">Movement</div>
@@ -10437,6 +10430,142 @@
       2134: {"name": "Violet Sorcerer's Vestments", "bonuses": {"2": {"stats": {"ArcaneResist": 5}}, "3": {"stats": {"Spi": 10}}}},
       2135: {"name": "Krol'dok Battlegear", "bonuses": {"2": {"stats": {"Armor": 100}}, "3": {"stats": {"Def": 5}}}},
       2136: {"name": "Defias Enforcer's Garb", "bonuses": {"2": {"stats": {"FireResist": 10}}, "3": {"stats": {"Sta": 15}}}}
+    };
+    // Zones: [name, kinds of terrain, kind of place (1 dungeon, 2 raid, 3 battleground), the zone it lies in]
+    const ZONES = {
+      3428: ["Ahn'Qiraj", ["desert", "city"], 2, 0],
+      16620: ["Alcaz Prison", ["cavern", "city"], 1, 0],
+      36: ["Alterac Mountains", ["mountain", "snow"], 0, 0],
+      2597: ["Alterac Valley", ["forest", "mountain", "snow"], 3, 0],
+      3358: ["Arathi Basin", ["forest", "mountain"], 3, 0],
+      45: ["Arathi Highlands", ["forest", "mountain"], 0, 0],
+      16870: ["Archimonde's Fall", ["forest", "mountain"], 1, 0],
+      331: ["Ashenvale", ["forest"], 0, 0],
+      16: ["Azshara", ["forest", "mountain"], 0, 0],
+      3: ["Badlands", ["mountain", "desert", "wasteland"], 0, 0],
+      719: ["Blackfathom Deeps", ["city"], 1, 0],
+      17183: ["Blackmaw Den", ["forest", "swamp", "haunted", "cavern"], 2, 16871],
+      1216: ["Blackmaw Hold", ["forest", "mountain"], 0, 16],
+      16554: ["Blackmaw Hold", ["forest", "mountain", "cavern", "city"], 1, 0],
+      1584: ["Blackrock Depths", ["cavern", "volcanic", "city"], 1, 0],
+      25: ["Blackrock Mountain", ["mountain", "volcanic", "city"], 0, 0],
+      1583: ["Blackrock Spire", ["cavern", "volcanic", "city"], 1, 0],
+      2677: ["Blackwing Lair", ["cavern", "volcanic", "city"], 2, 0],
+      4: ["Blasted Lands", ["desert", "wasteland"], 0, 0],
+      35: ["Booty Bay", ["forest", "mountain", "city"], 0, 33],
+      46: ["Burning Steppes", ["mountain", "wasteland", "volcanic"], 0, 0],
+      16544: ["City of Dalaran", ["city"], 1, 0],
+      132: ["Coldridge Valley", ["forest", "mountain", "snow"], 0, 1],
+      279: ["Dalaran", ["mountain", "snow"], 0, 36],
+      16558: ["Dalaran", ["city"], 1, 16544],
+      148: ["Darkshore", ["forest", "swamp"], 0, 0],
+      16606: ["Darkspear Islands", ["forest"], 3, 0],
+      1657: ["Darnassus", ["forest", "city"], 0, 0],
+      41: ["Deadwind Pass", ["mountain", "wasteland", "haunted"], 0, 0],
+      154: ["Deathknell", ["forest", "wasteland", "haunted"], 0, 85],
+      405: ["Desolace", ["desert", "wasteland"], 0, 0],
+      2557: ["Dire Maul", ["forest", "haunted", "city"], 1, 0],
+      1: ["Dun Morogh", ["forest", "mountain", "snow"], 0, 0],
+      14: ["Durotar", ["desert", "wasteland"], 0, 0],
+      10: ["Duskwood", ["forest", "haunted"], 0, 0],
+      15: ["Dustwallow Marsh", ["forest", "swamp"], 0, 0],
+      139: ["Eastern Plaguelands", ["forest", "wasteland", "haunted"], 0, 0],
+      16848: ["Elderwild", ["forest", "mountain"], 0, 616],
+      12: ["Elwynn Forest", ["forest"], 0, 0],
+      2255: ["Everlook", ["forest", "mountain", "snow", "city"], 0, 618],
+      16732: ["Excavation Site: Wetlands", ["forest", "swamp"], 1, 0],
+      1116: ["Feathermoon Stronghold", ["forest", "swamp"], 0, 357],
+      361: ["Felwood", ["forest", "wasteland", "haunted"], 0, 0],
+      357: ["Feralas", ["forest", "swamp"], 0, 0],
+      17185: ["Fungi Forest", ["forest", "swamp", "haunted", "cavern"], 2, 16871],
+      976: ["Gadgetzan", ["desert", "wasteland", "city"], 0, 440],
+      3478: ["Gates of Ahn'Qiraj", ["desert", "city"], 0, 0],
+      17065: ["Gilneas", ["forest", "haunted", "city"], 0, 0],
+      133: ["Gnomeregan", ["forest", "mountain", "snow"], 0, 1],
+      721: ["Gnomeregan", ["cavern", "city"], 1, 0],
+      267: ["Hillsbrad Foothills", ["forest", "mountain"], 0, 0],
+      16597: ["Hyjal Summit", ["forest", "mountain"], 2, 0],
+      1537: ["Ironforge", ["cavern", "volcanic", "city"], 0, 0],
+      16842: ["Krol'dok Stronghold", ["forest", "mountain", "city"], 1, 0],
+      17188: ["Lair of the Seer", ["forest", "swamp", "haunted", "cavern"], 2, 16871],
+      38: ["Loch Modan", ["forest", "mountain"], 0, 0],
+      17186: ["Lucent Grotto", ["snow", "haunted", "cavern"], 2, 16871],
+      17191: ["Manor Mistmantle", ["haunted", "city"], 1, 0],
+      2100: ["Maraudon", ["swamp", "haunted", "cavern"], 1, 0],
+      2717: ["Molten Core", ["cavern", "volcanic"], 2, 0],
+      493: ["Moonglade", ["forest"], 0, 0],
+      616: ["Mount Hyjal", ["forest", "mountain"], 0, 0],
+      215: ["Mulgore", ["forest", "mountain"], 0, 0],
+      3456: ["Naxxramas", ["haunted", "city"], 2, 0],
+      9: ["Northshire Valley", ["forest"], 0, 12],
+      2159: ["Onyxia's Lair", ["cavern", "volcanic"], 2, 0],
+      1637: ["Orgrimmar", ["desert", "wasteland", "city"], 0, 0],
+      2437: ["Ragefire Chasm", ["cavern"], 1, 0],
+      722: ["Razorfen Downs", ["wasteland", "haunted", "city"], 1, 0],
+      491: ["Razorfen Kraul", ["wasteland", "city"], 1, 0],
+      1717: ["Razorfen Kraul", ["mountain", "desert", "wasteland"], 0, 17],
+      220: ["Red Cloud Mesa", ["forest", "mountain"], 0, 215],
+      44: ["Redridge Mountains", ["forest", "mountain"], 0, 0],
+      16591: ["Riverglades", ["forest", "swamp"], 0, 0],
+      3429: ["Ruins of Ahn'Qiraj", ["desert", "city"], 2, 0],
+      16756: ["Ruins of Gilneas", ["forest", "haunted", "city"], 0, 0],
+      16611: ["Ruins of Lordaeron", ["wasteland", "haunted", "city"], 1, 0],
+      796: ["Scarlet Monastery", ["haunted", "city"], 1, 0],
+      2057: ["Scholomance", ["haunted", "city"], 1, 0],
+      51: ["Searing Gorge", ["mountain", "wasteland", "volcanic"], 0, 0],
+      17184: ["Seat of the Raven", ["snow", "haunted", "cavern", "city"], 2, 16871],
+      209: ["Shadowfang Keep", ["forest", "haunted", "city"], 1, 0],
+      188: ["Shadowglen", ["forest"], 0, 141],
+      16651: ["Shen'dralas", ["forest", "wasteland", "haunted"], 0, 0],
+      17179: ["Shimmering Cavern", ["snow", "haunted", "cavern"], 2, 16871],
+      1377: ["Silithus", ["desert", "wasteland"], 0, 0],
+      17187: ["Silken Hollow", ["swamp", "haunted", "cavern"], 2, 16871],
+      130: ["Silverpine Forest", ["forest", "wasteland", "haunted"], 0, 0],
+      2317: ["South Seas", ["desert", "wasteland"], 0, 440],
+      16587: ["Southern Peaks", ["forest", "mountain", "snow"], 2, 16597],
+      406: ["Stonetalon Mountains", ["forest", "mountain"], 0, 0],
+      1519: ["Stormwind City", ["forest", "city"], 0, 0],
+      33: ["Stranglethorn Vale", ["forest", "mountain"], 0, 0],
+      2017: ["Stratholme", ["wasteland", "haunted", "city"], 1, 0],
+      8: ["Swamp of Sorrows", ["forest", "swamp", "haunted"], 0, 0],
+      440: ["Tanaris", ["desert", "wasteland"], 0, 0],
+      141: ["Teldrassil", ["forest"], 0, 0],
+      16076: ["Temple of Ahn'Qiraj", ["desert", "city"], 2, 0],
+      489: ["Thalanaar", ["forest", "swamp"], 0, 357],
+      17: ["The Barrens", ["mountain", "desert", "wasteland"], 0, 0],
+      16871: ["The Barrow Deeps", ["haunted", "cavern"], 2, 0],
+      1581: ["The Deadmines", ["cavern", "city"], 1, 0],
+      16550: ["The Drowned City", ["swamp", "haunted", "city"], 1, 0],
+      16919: ["The Hall of Thanes", ["haunted", "cavern", "city"], 1, 0],
+      47: ["The Hinterlands", ["forest", "mountain"], 0, 0],
+      3217: ["The Maul", ["forest", "swamp"], 0, 357],
+      16667: ["The Shaper's Terrace", ["forest", "swamp"], 1, 0],
+      717: ["The Stockade", ["cavern", "city"], 1, 0],
+      1477: ["The Temple of Atal'Hakkar", ["swamp", "haunted", "city"], 1, 0],
+      16805: ["The Undergrove", ["forest", "mountain", "swamp", "haunted", "cavern"], 2, 16597],
+      400: ["Thousand Needles", ["mountain", "desert"], 0, 0],
+      1638: ["Thunder Bluff", ["mountain", "city"], 0, 0],
+      85: ["Tirisfal Glades", ["forest", "wasteland", "haunted"], 0, 0],
+      1337: ["Uldaman", ["desert", "cavern", "city"], 1, 0],
+      1517: ["Uldaman", ["mountain", "desert", "wasteland"], 0, 3],
+      490: ["Un'Goro Crater", ["forest", "swamp"], 0, 0],
+      1497: ["Undercity", ["wasteland", "haunted", "cavern", "city"], 0, 0],
+      16638: ["Valanaar", ["forest", "mountain", "city"], 0, 16593],
+      363: ["Valley of Trials", ["desert", "wasteland"], 0, 14],
+      17182: ["Vault of Chains", ["wasteland", "haunted", "cavern", "city"], 2, 16871],
+      16590: ["Verdant Labyrinth", ["forest", "mountain", "haunted"], 2, 16597],
+      17181: ["Vor'danar Prison", ["wasteland", "haunted", "cavern", "city"], 2, 16871],
+      718: ["Wailing Caverns", ["swamp", "cavern"], 1, 0],
+      3277: ["Warsong Gulch", ["forest", "city"], 3, 0],
+      28: ["Western Plaguelands", ["forest", "wasteland", "haunted"], 0, 0],
+      40: ["Westfall", ["forest", "wasteland"], 0, 0],
+      11: ["Wetlands", ["forest", "swamp"], 0, 0],
+      618: ["Winterspring", ["forest", "mountain", "snow"], 0, 0],
+      16593: ["Zephras Isle", ["forest", "mountain"], 0, 0],
+      978: ["Zul'Farrak", ["desert", "wasteland"], 0, 440],
+      1176: ["Zul'Farrak", ["desert", "wasteland", "haunted", "city"], 1, 0],
+      19: ["Zul'Gurub", ["forest", "mountain"], 0, 33],
+      1977: ["Zul'Gurub", ["forest", "haunted", "city"], 2, 0]
     };
     // Equipment that changes named abilities, in the same form
     const ITEM_SPELL_MODS = {
@@ -15735,6 +15864,12 @@
     // An item's proc, use or equip effect as the stats it is worth to the active spec
     const EFFECT_STAT_KEYS = { critPct: 'Crit', hitPct: 'Hit', hastePct: 'Haste', armor: 'Armor', dodgePct: 'Dodge', blockPct: 'Block' };
     function getItemEffectStats(item, currentLevel, isOffhandWeapon) {
+      const effect = getAverageEffectStats(item, currentLevel, isOffhandWeapon), here = getSituationalStats(item);
+      if (!here) return effect;
+      for (const k in effect || {}) here[k] = (here[k] || 0) + effect[k];
+      return here;
+    }
+    function getAverageEffectStats(item, currentLevel, isOffhandWeapon) {
       const specModelKey = resolveForeverModelSpecKey(activeCharacterClass, currentCharacterSpec, activeWeightProfile);
       const effSpecKey = (specModelKey === 'SHAMAN_TANK_CUSTOM') ? 'enhancement' : specModelKey;
       const clsUpper = (activeCharacterClass || 'shaman').toUpperCase();
@@ -16165,7 +16300,7 @@
         const scRes = item ? calculateItemScore(item, currentLvl, { slotContext: slot }) : { score: 0, isOverlevel: true, isUnobtainableForChar: true, reason: 'Item not in catalog or not available to players' };
         const exQid = item ? getExclusiveQuestIdForChar(item, currentLvl) : null;
         const isDupQuest = Boolean(exQid && usedExclusiveQuestIds.has(exQid));
-        if (!item || UNAVAILABLE_ITEM_IDS.has(itemId) || scRes.isOverlevel || scRes.isUnobtainableForChar || scRes.isProfessionIneligible || scRes.score === 0 || isDupQuest) {
+        if (!item || UNAVAILABLE_ITEM_IDS.has(itemId) || scRes.isOverlevel || scRes.isUnobtainableForChar || scRes.isProfessionIneligible || (scRes.score === 0 && !item.situational) || isDupQuest) {
           const itemName = item ? item.name : `Item #${itemId}`;
           console.warn(`[TwinkSim] Purging illegal/conflicting gear: '${itemName}' in slot ${slot} (${isDupQuest ? 'Duplicate quest reward choice' : (scRes.profReason || scRes.reason || 'Not allowed')}). Auto-replacing with valid BiS item.`);
           const bopToggleEl = document.getElementById('src-filter-bop');
@@ -16548,9 +16683,10 @@
     // Values whole sets of { item, score, stats }: set bonuses count, hit and mana the character cannot use do not
     function getGearSetScorer(level, specKey) {
       const w = getEffectiveStatWeights(level), hitLimit = getGearHitLimit(level, specKey), manaLimit = getGearManaLimit(level, specKey);
-      const setScore = {}; // set -> [[pieces, score, hit, mana]]
+      const setScore = {}, now = activeConditions(); // set -> [[pieces, score, hit, mana]]
       const bonusesOf = (id) => setScore[id] || (setScore[id] = Object.entries(SET_BONUSES[id]?.bonuses || {}).map(([pieces, b]) => {
-        const st = b.stats || {}, extra = SET_VALUES[id]?.[pieces]?.[specKey] || 0;
+        const st = { ...(b.stats || {}) }, extra = SET_VALUES[id]?.[pieces]?.[specKey] || 0;
+        for (const v of b.versus || []) if (conditionHolds(v, now)) for (const k in v.stats) st[k] = (st[k] || 0) + v.stats[k];
         return [Number(pieces), scoreSingleStatMap(st, w) + extra, st.Hit || 0, manaLimit ? manaLimit.worth(st) : 0];
       }));
       const measure = (c) => {
@@ -17326,6 +17462,7 @@
 
     // --- GEAR RENDERING WITH AUTHENTIC WOW ICONS & TOOLTIPS ---
     function renderGearSlots() {
+      renderGearConditions();
       showTankPriority();
       clearUpgradeChainCache();
       if (typeof updateMobileHeaderSummary === 'function') updateMobileHeaderSummary();
@@ -18933,7 +19070,7 @@
               <div class="picker-name ${item.quality}">
                 ${displayName} ${item.source === 'WoW Forever (Custom Scaled)' ? '<span style="color:#f59e0b;font-size:0.68rem;font-weight:700;margin-left:4px;">[Twink Scaled]</span>' : ''} ${uniqueBadgeHtml} ${ownedBadgeHtml} ${isEquippedHere ? '<span style="color: #2ecc71; font-size: 0.7rem; font-weight: 700; margin-left: 6px;">✓ Equipped</span>' : ''}
               </div>
-              <div class="picker-sub">${subtitle}</div>
+              <div class="picker-sub">${subtitle}</div>${situationalHtml(item)}
               <div class="picker-source-row">${getSourceBadgeHtml(item, entry.activeSource)}</div>
             </div>
           </div>
@@ -19911,7 +20048,7 @@
     }
 
     function buildFullWowheadTooltipHtml(item, wowheadHtml) {
-      let html = `<div class="wh-imported-tt">${markWornSetPieces(wowheadHtml)}</div>${randomStatsTooltipHtml(item)}`;
+      let html = `<div class="wh-imported-tt">${markWornSetPieces(wowheadHtml)}</div>${randomStatsTooltipHtml(item)}${situationalHtml(item)}`;
       const srcText = item.sourceDetail || item.source;
       if (srcText) {
         html += `<div class="tt-gold" style="font-size: 0.72rem; margin-top: 6px; border-top: 1px solid rgba(255,255,255,0.12); padding-top: 4px;">Source: ${srcText}</div>`;
@@ -19931,7 +20068,7 @@
       if (wowheadTooltipCache[item.id]) {
         tt.innerHTML = buildFullWowheadTooltipHtml(item, wowheadTooltipCache[item.id]);
       } else {
-        tt.innerHTML = buildItemTooltipHtml(item) + randomStatsTooltipHtml(item);
+        tt.innerHTML = buildItemTooltipHtml(item) + randomStatsTooltipHtml(item) + situationalHtml(item);
         if (item.id > 0) {
           fetch(`${WOWHEAD_NETHER_URL}/tooltip/item/${item.id}`)
             .then(res => res.json())
@@ -25144,7 +25281,7 @@
       if (!setup) return;
       const put = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined && /^(INPUT|SELECT)$/.test(el.tagName)) { if (el.type === 'checkbox') el.checked = v === true; else el.value = v; } };
       const number = (v, or) => v === 'auto' ? v : Number.isFinite(Number(v)) ? Number(v) : or;
-      for (const [id, v] of Object.entries(setup.fields || {})) if (/^(ws-(enc|other|tank|heal)-|swap-)/.test(id)) put(id, v);
+      for (const [id, v] of Object.entries(setup.fields || {})) if (/^(ws-(enc|other|tank|heal)-|swap-)/.test(id)) put(id, id === 'ws-enc-zone' ? OLD_ZONES[v] || v : v);
       wsEnemies = (setup.enemies || []).slice(0, 12).map(e => Object.fromEntries(Object.entries(WS_ENEMY).map(([k, v]) => [k, number(e[k], v)])));
       wsActivePartyBuffs = setup.party || {}; wsActiveDebuffs = setup.debuffs || {}; wsActiveMiscCons = setup.misc || {};
       wsRenderEnemies(); wsRenderExtendedSettingsGrids(); renderWeaponSwap(); renderClassOptions(); renderBuffsView();
@@ -30371,16 +30508,65 @@
       set('ws-tank-swing', { onyxia: 2.5, umbrinoth: 2 }[p] || '');
       if (p === 'onyxia') set('ws-enc-mobtype', 'dragonkin');
       if (p === 'umbrinoth') set('ws-enc-mobtype', 'demon');
+      renderGearSlots();
       wsEnemies = wsPresetEnemies(p);
       wsRenderEnemies();
       wsEnemiesChanged();
     }
 
-    // Terrain of each zone, from wowsims/forever's zone table
-    const ZONE_AREAS = { tanaris: ['desert', 'wasteland'], zf: ['desert', 'wasteland', 'haunted', 'city'], st: ['swamp', 'haunted', 'city'], brd: ['cavern', 'volcanic', 'city'], mc: ['cavern', 'volcanic'], strat: ['wasteland', 'haunted', 'city'], scholo: ['haunted', 'city'],
-      forest: ['forest'], mountain: ['mountain'], snow: ['snow'] };
+    // The creatures most of a dungeon or raid consists of, where one kind clearly leads. No game file says it: from knowing the places
+    const ZONE_CREATURES = { 491: 'humanoid', 717: 'humanoid', 719: 'humanoid', 722: 'undead', 796: 'humanoid', 1176: 'humanoid', 1581: 'humanoid', 1583: 'humanoid', 1584: 'humanoid', 1977: 'humanoid',
+      2017: 'undead', 2057: 'undead', 2159: 'dragonkin', 2437: 'humanoid', 2677: 'dragonkin', 2717: 'elemental', 3456: 'undead' };
+    const AREA_NAMES = { forest: 'forests and grassland', mountain: 'mountains', snow: 'snow', desert: 'deserts', swamp: 'swamps', wasteland: 'wasteland', haunted: 'haunted areas', cavern: 'caves', volcanic: 'volcanic areas', city: 'cities and strongholds', day: 'the day', night: 'the night', water: 'water' };
+    const CREATURE_NAMES = { beast: 'beasts', demon: 'demons', dragonkin: 'dragonkin', elemental: 'elementals', giant: 'giants', humanoid: 'humanoids', mechanical: 'mechanicals', undead: 'undead' };
+    const OLD_ZONES = { tanaris: 440, zf: 1176, st: 1477, brd: 1584, mc: 2717, strat: 2017, scholo: 2057 }; // in links shared before every zone was listed
+    function fillZoneMenu() {
+      const menu = document.getElementById('ws-enc-zone'), group = (label, rows) => { const g = document.createElement('optgroup'); g.label = label; g.append(...rows.map(([v, t]) => new Option(t, v))); menu.append(g); };
+      const of = (kind) => Object.entries(ZONES).filter(([, z]) => z[2] === kind && !z[3]).map(([id, z]) => [id, z[0]]).sort((a, b) => a[1].localeCompare(b[1]));
+      menu.replaceChildren(new Option('Not set', 'none'));
+      group('Kind of place', Object.keys(AREA_NAMES).slice(0, 10).map(a => [a, AREA_NAMES[a][0].toUpperCase() + AREA_NAMES[a].slice(1)]));
+      group('Zones', of(0)); group('Dungeons', of(1)); group('Raids', of(2)); group('Battlegrounds', of(3));
+    }
+    const zoneAreas = (id) => ZONES[id]?.[1] || (AREA_NAMES[id] ? [id] : []);
+    // Gear scores count the place and the creatures as well
+    function onConditionsChanged() {
+      renderGearSlots();
+      onSettingChanged();
+    }
+    let _zoneCreatures = 'none'; // what the last zone filled in: another choice of yours stays
+    function onZoneChanged() {
+      const menu = document.getElementById('ws-enc-mobtype'), usual = ZONE_CREATURES[document.getElementById('ws-enc-zone').value] || 'none';
+      if (usual !== 'none' || menu.value === _zoneCreatures) menu.value = usual;
+      _zoneCreatures = usual;
+      onConditionsChanged();
+    }
+    function activeConditions() {
+      return { mob: document.getElementById('ws-enc-mobtype')?.value || 'none', areas: wsGetActiveAreas() };
+    }
+    const conditionHolds = (x, now = activeConditions()) => x.mobs ? x.mobs.includes(now.mob) : now.areas.includes(x.area);
+    // The stats an item only gives here, or null
+    function getSituationalStats(item) {
+      if (!item.situational) return null;
+      const now = activeConditions(), out = {};
+      for (const x of item.situational) if (conditionHolds(x, now)) for (const k in x.stats) out[k] = (out[k] || 0) + x.stats[k];
+      return Object.keys(out).length ? out : null;
+    }
+    // "+36 AP against beasts", for each such bonus of an item
+    function situationalLines(item) {
+      const label = { SpellDmg: 'Spell Damage', SP: 'Spell Power', AP: 'Attack Power', SpellPen: 'Spell Piercing' }, percent = ['Crit', 'Hit', 'Haste', 'Dodge', 'Parry', 'Block'];
+      return (item.situational || []).map(x => ({ on: conditionHolds(x),
+        text: `${Object.entries(x.stats).map(([k, v]) => `+${v}${percent.includes(k) ? '%' : ''} ${label[k] || k}`).join(', ')} ${x.mobs ? 'against ' + x.mobs.map(m => CREATURE_NAMES[m]).join(' and ') : (['day', 'night'].includes(x.area) ? 'during ' : 'in ') + AREA_NAMES[x.area]}` }));
+    }
+    const situationalHtml = (item) => situationalLines(item).map(x => `<span class="situational${x.on ? ' on' : ''}">${x.text}${x.on ? ' (counted)' : ' (not counted here)'}</span>`).join('');
+    function renderGearConditions() {
+      const box = document.getElementById('gear-conditions'), { mob, areas } = activeConditions();
+      if (!box) return;
+      const parts = [areas.length ? areas.map(a => AREA_NAMES[a]).filter(Boolean).join(', ') : '', mob !== 'none' ? 'fighting ' + CREATURE_NAMES[mob] : ''].filter(Boolean);
+      box.hidden = !parts.length;
+      box.textContent = parts.length ? `Gear is scored for: ${parts.join('; ')}. Change it under Settings, Conditions.` : '';
+    }
     function wsGetActiveAreas() {
-      const areas = [...(ZONE_AREAS[document.getElementById('ws-enc-zone')?.value] || [])], tod = document.getElementById('ws-enc-tod')?.value, season = document.getElementById('ws-enc-season')?.value;
+      const areas = [...zoneAreas(document.getElementById('ws-enc-zone')?.value)], tod = document.getElementById('ws-enc-tod')?.value, season = document.getElementById('ws-enc-season')?.value;
       for (const x of [tod, season]) if (x && x !== 'none') areas.push(x);
       if (document.getElementById('ws-enc-water')?.checked) areas.push('water');
       return areas;
@@ -30592,6 +30778,7 @@
       }
     }
 
+    window.addEventListener('DOMContentLoaded', fillZoneMenu);
     window.addEventListener('DOMContentLoaded', () => {
       try {
         const saved = JSON.parse(localStorage.getItem('wowsim_last_direct_armory') || 'null');

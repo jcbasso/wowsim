@@ -205,3 +205,10 @@ healer, the mix of heals, the in-game addon's advice.
 - [x] What 1% haste is worth at 60, measured in wowsims over five fight lengths: Destruction 6.0 to 2.3 spell damage, Affliction 3.6 to 2.3, Demonology 8.7 to 10.8, Elemental 4.6 to 6.6, Beast Mastery 16 to 21.8, Marksmanship 24 to 15.8, Enhancement 27 to 21, Retribution 16 to 21.7. Destruction's swings with the fight length, so its middle value is used. Tanks keep theirs: their scores also count threat and survival.
 - [x] Rotmender's Raiment, 5 pieces (level 17 to 19): its heal has a measured rate now (EV-0341). Worth about 17 healing.
 - No change here: Embrace of the Viper's bonus only stuns, Matron's Call summons a whelp that deals damage and heals nobody, and wowsims' new warrior rotations and sets do not change its rules.
+
+### 18. Bonuses for a place or a kind of creature
+
+- [x] Gear scores, set bonuses, Auto-Build and the addon count them, as the simulation already did. 190 items and 15 sets have one. Chosen under Settings, Conditions; without a choice nothing changes.
+- [x] Every zone of wowsims' zone table can be chosen (`ZONES`, written by `sync_upstream_spells.py`). A place inside a zone also counts as that zone's terrain (EV-0315). Dungeons and raids with one leading kind of creature fill it in (`ZONE_CREATURES`): that list is from knowledge of the places, no game file has it, and the new dungeons are left open.
+- [x] The addon knows the zone the player is in, in any game language, or takes `/simsets zone` and `/simsets enemy`. It keeps an item that is only wanted elsewhere, and no longer counts "+36 Attack Power against Beasts" everywhere.
+- Not detected in the addon: day, night and water (three items). When Forever's day begins is not known.

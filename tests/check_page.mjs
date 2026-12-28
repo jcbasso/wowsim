@@ -248,6 +248,20 @@ const features = [
     await click(`[onclick="wsAplResetToDefault()"]`); await settle(p); must(!(await flat()).some(s => s.prepull || s.type === 'wait'), 'reset left them in');
     await click('[data-apl-tab="groups"]');
   }],
+  ['zones and creatures: every zone can be chosen, a dungeon fills in its creatures, and gear scores follow', async () => {
+    const p = main; await tab(p, 'buffs');
+    const mob = () => p.run(`document.getElementById('ws-enc-mobtype').value`), score = (id, slot) => p.run(`calculateItemScore(Object.values(catalog).flat().find(i => i.id === ${id}), 60, { slotContext: '${slot}', ignoreSourceFilters: true }).score`);
+    must(await p.run(`document.querySelectorAll('#ws-enc-zone option').length`) > 90, 'zones are missing');
+    await choose(p, 'ws-enc-zone', 'none'); await choose(p, 'ws-enc-mobtype', 'none'); const before = await score(19120, 'trinket1');
+    await choose(p, 'ws-enc-zone', '331'); must(await score(19120, 'trinket1') > before, 'Rune of the Guard Captain is not better in Ashenvale'); must(await mob() === 'none', 'Ashenvale filled in creatures');
+    await choose(p, 'ws-enc-zone', '2017'); must(await mob() === 'undead', 'Stratholme did not fill in undead');
+    must(/haunted areas.*fighting undead/.test(await p.run(`document.getElementById('gear-conditions').textContent`)) && !await p.run(`document.getElementById('gear-conditions').hidden`), 'the gear tab does not say what gear is scored for');
+    const sent = await p.run(`(({ areas, mob_type }) => ({ areas, mob_type }))(buildSimRequest())`); must(sent.mob_type === 'undead' && sent.areas.includes('haunted'), `the simulation got ${JSON.stringify(sent)}`);
+    await choose(p, 'ws-enc-zone', '331'); must(await mob() === 'none', 'the undead of Stratholme stayed in Ashenvale');
+    must(await p.run(`situationalHtml(Object.values(catalog).flat().find(i => i.id === 19120))`).then(t => /\+28 Attack Power in forests and grassland \(counted\)/.test(t)), 'the item does not say what it gives in a forest');
+    await choose(p, 'ws-enc-mobtype', 'beast'); await choose(p, 'ws-enc-zone', 'none'); must(await mob() === 'beast', 'a chosen enemy was lost with the zone');
+    await choose(p, 'ws-enc-mobtype', 'none'); await settle(p); must(await p.run(`document.getElementById('gear-conditions').hidden`), 'the note stays without conditions');
+  }],
   ['several enemies: presets fill them in, each can be changed, and the picked rotation uses area spells', async () => {
     const p = main; await tab(p, 'buffs');
     const sent = () => p.run(`(({ enemies, execute_pct }) => ({ enemies, execute_pct }))(buildSimRequest())`), rows = () => p.run(`document.querySelectorAll('.ws-enemy-row').length`);
