@@ -353,6 +353,33 @@ if (!isMainThread && !isShared()) {
       const got = await swings(10626); if (!(got / bare > 1.01)) problems.push(`Ragehammer: ${got} swings, ${bare} without its effect`);
       none(problems, 'level weights and weapon effects');
     }],
+    ['haste on gear counts: the items have it, pets take it, and Totem of the Maelstrom brings Maelstrom Weapon', async () => {
+      const problems = [], byId = Object.fromEntries(Object.values(engine.catalog).flat().map(i => [i.id, i])), cases = json('tests/upstream_level60.json').cases;
+      // Every item with haste in wowsims' database, in percent
+      for (const [id, want] of Object.entries({ 278268: 2, 278657: 1, 278671: 2, 278941: 1, 278948: 1.1, 278968: 1, 278975: 1.5, 278978: 1.3, 278985: 1.8, 280205: 1, 280904: 1 })) if (byId[id].parsedStats.Haste !== want) problems.push(`${byId[id].name} has ${byId[id].parsedStats.Haste || 0}% haste, wowsims has ${want}%`);
+      const play = async (name, extra) => { const c = cases.find(c => c.name === name), pool = engine.generateCandidateRotationsForLevel(c.characterClass, c.spec, 60), preset = Object.keys(pool)[0];
+        return engine.simulate({ characterClass: c.characterClass, characterRace: c.race, spec: c.spec, level: 60, talents: c.talents, enchants: c.enchants, buffs: {}, debuffs: {}, misc_consumables: {}, imbue: 'None', duration: 180, iterations: 1500, seed: 3, target_level_offset: 3, custom_rotation: pool[preset], rotation_preset: preset, ...extra, gear: { ...c.gear, ...extra.gear } }); };
+      const casts = (r, name) => r.actions.filter(a => a.name.startsWith(name)).reduce((n, a) => n + a.casts_per_sim, 0);
+      for (const [name, action] of [['Beast Mastery Hunter', 'Pet (Melee)'], ['Demonology Warlock', 'Succubus (Melee)']]) {
+        const [slow, fast] = await Promise.all([play(name, {}), play(name, { bonusStats: { Haste: 10 } })]), more = casts(fast, action) / casts(slow, action);
+        if (!(more > 1.03)) problems.push(`${name}: 10% haste gives the pet ${((more - 1) * 100).toFixed(1)}% more attacks`);
+      }
+      const [none_, totem] = await Promise.all([play('Enhancement Shaman', { gear: { relic: 0 }, iterations: 6000 }), play('Enhancement Shaman', { gear: { relic: 272432 }, iterations: 6000 })]), bolts = casts(totem, 'Lightning Bolt') / casts(none_, 'Lightning Bolt');
+      if (!(bolts > 1.01 && bolts < 1.05)) problems.push(`Totem of the Maelstrom gives ${((bolts - 1) * 100).toFixed(1)}% more Lightning Bolts, 2.4% in wowsims`);
+      none(problems, 'haste');
+    }],
+    ["Rotmender's Raiment heals: five pieces add about 1.6 heals of 200 a minute, and the score says so", async () => {
+      const problems = [], five = { chest: 286978, hands: 286979, waist: 286980, legs: 271207, feet: 271214 }, four = { ...five }; delete four.waist;
+      for (const [characterClass, spec, race] of [['priest', 'holy', 'undead'], ['druid', 'restoration', 'tauren'], ['shaman', 'restoration', 'orc'], ['paladin', 'holy', 'human']]) {
+        const pool = engine.generateCandidateRotationsForLevel(characterClass, spec, 22), preset = Object.keys(pool)[0];
+        const hps = async (gear, bonusStats = {}) => (await engine.simulate({ characterClass, characterRace: race, spec, level: 22, talents: '', gear, bonusStats, enchants: {}, buffs: {}, debuffs: {}, misc_consumables: {}, imbue: 'None', duration: 60, iterations: 5, seed: 1, target_level_offset: 0, custom_rotation: pool[preset], rotation_preset: preset, fastMode: true })).healing.primary_hps;
+        const base = await hps(four, { Sta: 6, Int: 6 }), points = (await hps(five) - base) / ((await hps(four, { Sta: 6, Int: 6, Healing: 30 }) - base) / 30);
+        const who = { characterClass, spec, race, level: 22, gear: four }, belt = engine.catalog.waist.find(i => i.id === 286980), scored = engine.scoreWorn(belt, 'waist', who, engine.catalog) - engine.scoreItem(belt, 'waist', who);
+        if (!(points > 11 && points < 22)) problems.push(`${characterClass}: the bonus heals like ${points.toFixed(1)} healing, expected about 17`);
+        if (Math.abs(scored - 17) > 6) problems.push(`${characterClass}: the fifth piece scores ${scored.toFixed(1)} extra, expected 17`);
+      }
+      none(problems, 'Rotmender');
+    }],
     ['below 60 too, weapon scores follow the weapon talents and speed: maces, daggers, fists, and a second mace', () => {
       const problems = [], byId = Object.fromEntries(Object.values(engine.catalog).flat().map(i => [i.id, i])), of = (name, level) => json('tests/upstream_levels.json').find(c => c.name === name && c.level === level);
       const weapon = (slot, subclass, speed, extra = {}) => ({ id: -1, slot, invType: 13, itemClass: 2, subclass, speed, dps: 35, dmgMin: 35 * speed * 0.8, dmgMax: 35 * speed * 1.2, summary: '', reqLvl: 1, parsedStats: {}, ...extra });

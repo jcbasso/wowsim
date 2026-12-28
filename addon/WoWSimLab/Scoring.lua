@@ -326,6 +326,8 @@ function Scoring:ParseItem(itemLink)
         if critPct then percent.Crit = math.max(percent.Crit or 0, tonumber(critPct) or 0) end
         local hitPct = ltxt:match("chance to hit.- by ([%d%.]+)%%") or ltxt:match("^%+([%d%.]+)%% Hit")
         if hitPct then percent.Hit = math.max(percent.Hit or 0, tonumber(hitPct) or 0) end
+        local hastePct = ltxt:match("attack speed and casting speed by ([%d%.]+)%%") or ltxt:match("^%+([%d%.]+)%% Haste")
+        if hastePct then percent.Haste = math.max(percent.Haste or 0, tonumber(hastePct) or 0) end
         local dodgePct = ltxt:match("chance to dodge.- by ([%d%.]+)%%") or ltxt:match("^%+([%d%.]+)%% Dodge")
         if dodgePct then percent.Dodge = math.max(percent.Dodge or 0, tonumber(dodgePct) or 0) end
         local parryPct = ltxt:match("chance to parry.- by ([%d%.]+)%%") or ltxt:match("^%+([%d%.]+)%% Parry")
@@ -357,6 +359,7 @@ function Scoring:ParseItem(itemLink)
     -- Ratings instead of percentages
     if (stats.Crit or 0) >= 5 then stats.Crit = stats.Crit / 14.0 end
     if (stats.Hit or 0) >= 3 then stats.Hit = stats.Hit / 10.0 end
+    if (stats.Haste or 0) >= 5 then stats.Haste = stats.Haste / 10.0 end
     if (stats.Dodge or 0) >= 4 then stats.Dodge = stats.Dodge / 12.0 end
     if (stats.Parry or 0) >= 5 then stats.Parry = stats.Parry / 15.0 end
     if (stats.Block or 0) >= 4 then stats.Block = stats.Block / 5.0 end

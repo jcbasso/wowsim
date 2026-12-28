@@ -597,6 +597,9 @@ def set_bonuses(root, ladders, db, spells):
     # Manaflare Regalia, 5 pieces: +5% Fingers of Frost, Arcane Power 60 sec sooner, Combustion lasts one crit longer. Written by hand in mage/items.go
     if 2098 in used:
         out[2098]['bonuses'][5] = dict(talents=dict(fingersOfFrost=5, arcanePower=-60, combustion=1))
+    # Rotmender's Raiment, 5 pieces: 40 health every 3 sec for 15 sec, 1.6 times a minute on the cast time of healing spells (EV-0341)
+    if 2133 in out:
+        out[2133]['bonuses'][5] = dict(healProc=dict(ppm=1.6, heal=200))
     print(f'{len(out)} of {len(used)} item sets have bonuses the simulator can apply, {procs[0]} set procs left out')
     # Equipment that changes named abilities: idols, librams, totems and a few others
     items = {}

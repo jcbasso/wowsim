@@ -37,7 +37,7 @@ def play(sha, jobs, fights):
 KEYS = ('dps', 'tps', 'dtps', 'hps')
 def values(d): # what a saved number can rest on: totals, and healing per heal
     v = {k: d[k] for k in KEYS if d.get(k)}
-    v.update({f'{a} heal': x['heal'] for a, x in (d.get('actions') or {}).items() if x.get('heal')}); return v
+    v.update({f'{" ".join(a.split())} heal': x['heal'] for a, x in (d.get('actions') or {}).items() if x.get('heal')}); return v
 def differing(a, b, limit):
     out = {}
     for i in a:

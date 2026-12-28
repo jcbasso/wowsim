@@ -57,7 +57,7 @@ const STAT = { Str: 'STRENGTH', Agi: 'AGILITY', Sta: 'STAMINA', Int: 'INTELLECT'
 function gameItem(it, unique) {
   const stats = { RESISTANCE0_NAME: (it.armor || 0) + (it.parsedStats?.BonusArmor || 0), ITEM_MOD_DAMAGE_PER_SECOND_SHORT: it.dps || 0 }, tip = [it.name];
   for (const [k, v] of Object.entries(it.parsedStats || {})) {
-    if (STAT[k]) stats[`ITEM_MOD_${STAT[k]}_SHORT`] = v;
+    if (STAT[k]) stats[`ITEM_MOD_${STAT[k]}_SHORT`] = k === 'Haste' ? v * 10 : v; // the game gives haste as a rating, 10 for each percent
     const school = k.match(/^(Shadow|Fire|Frost|Nature|Arcane|Holy)SP$/); if (school) tip.push(`Equip: Increases damage done by ${school[1]} spells and effects by up to ${v}.`);
     const chance = { Crit: 'get a critical strike', Hit: 'hit', Dodge: 'dodge an attack', Parry: 'parry an attack', Block: 'block attacks with a shield' }[k]; if (chance && v > 0) tip.push(`Equip: ${k === 'Crit' ? 'Improves your chance to get a critical strike' : `Increases your chance to ${chance}`} by ${v}%.`);
     if (k === 'WeaponDmg') tip.push(`+${v} Weapon Damage`);

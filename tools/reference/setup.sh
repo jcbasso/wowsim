@@ -3,8 +3,8 @@
 # Leaves <folder>/forever (pinned, with bin/wowsimcli and bin/batchsim) and <folder>/fnew (newer game data for sync_upstream_spells.py)
 set -euo pipefail
 # Move both with the weekly wowsims check in ROADMAP.md
-PINNED=9cb908d22f83f4f351e417b5a84036f649efa7d7
-NEWER=9cb908d22f83f4f351e417b5a84036f649efa7d7
+PINNED=3081201d834c24aa2f41286b41fc269ab3e1e74c
+NEWER=3081201d834c24aa2f41286b41fc269ab3e1e74c
 HERE=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$1"; cd "$1"; ROOT=$PWD
 [ -d forever ] || git clone -q "${WOWSIMS_REPO:-https://github.com/wowsims/forever}" forever

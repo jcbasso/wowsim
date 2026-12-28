@@ -196,3 +196,12 @@ healer, the mix of heals, the in-game addon's advice.
 - Checked, no error: the new Enhancement sets with this page's rotation in wowsims do +0.8, +0.2, -0.6 and +2.1% at 22, 32, 42 and 52. The loss at 32 and 42 came from wowsims' own rotation.
 - Checked, no error: Shadow. Without mana regeneration each 100 mana is one more cast, so 5 and 10 Intellect are worth the same in both simulators at 32 (0.57). Stagspeaker Sash is -0.1% in wowsims and +0.3% here over seven fight lengths; the 1.1% was such a step.
 - Explained, left as it is: Destruction at 52 (0.76) wears a trinket with a 5 minute cooldown. Its score spreads the effect over the cooldown, which fits long fights; the comparison lasts a minute.
+
+### 17. wowsims of 27 December, and haste
+
+- [x] The reference is wowsims of 27 December 2026 (`3081201`). Of 303 level 60 cases only Enhancement and Demonology changed (saved again: Enhancement 468.8 to 465.4), and none of 948 while levelling. `compare_versions.py` no longer takes a changed label for a changed heal; `gear.py --only` measures single specs.
+- [x] Haste on items was missing: `sync_upstream_items.py` had no entry for it, so 11 raid items (Parallax, Destructive Bindings, Inverted Stopwatch and others) counted as if they had none. All other main stats of the items wowsims has agree. The addon read the rating as a percentage, ten times too much.
+- [x] Pets take the haste on their owner's gear (EV-0302). Totem of the Maelstrom brings Maelstrom Weapon in the simulator, on the bolt's cast time (EV-0344); its score was 45 attack power, measured 21.
+- [x] What 1% haste is worth at 60, measured in wowsims over five fight lengths: Destruction 6.0 to 2.3 spell damage, Affliction 3.6 to 2.3, Demonology 8.7 to 10.8, Elemental 4.6 to 6.6, Beast Mastery 16 to 21.8, Marksmanship 24 to 15.8, Enhancement 27 to 21, Retribution 16 to 21.7. Destruction's swings with the fight length, so its middle value is used. Tanks keep theirs: their scores also count threat and survival.
+- [x] Rotmender's Raiment, 5 pieces (level 17 to 19): its heal has a measured rate now (EV-0341). Worth about 17 healing.
+- No change here: Embrace of the Viper's bonus only stuns, Matron's Call summons a whelp that deals damage and heals nobody, and wowsims' new warrior rotations and sets do not change its rules.

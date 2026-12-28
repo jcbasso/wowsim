@@ -15,10 +15,10 @@ CATALOG = os.path.join(HERE, 'catalog_full.json')
 QUALITY = {0: 'poor', 1: 'common', 2: 'uncommon', 3: 'rare', 4: 'epic', 5: 'legendary'}
 CLASS_SIDE = {1: 1, 2: 2}
 STATS = {0: 'Str', 1: 'Agi', 2: 'Sta', 3: 'Int', 6: 'ArcaneSP', 7: 'FireSP', 8: 'FrostSP', 9: 'HolySP', 10: 'NatureSP',
-         11: 'ShadowSP', 12: 'SpellPen', 13: 'Spi', 14: 'AP', 16: 'FeralAP', 17: 'Hit', 18: 'Crit', 21: 'Exp', 22: 'Def', 23: 'Block',
+         11: 'ShadowSP', 12: 'SpellPen', 13: 'Spi', 14: 'AP', 16: 'FeralAP', 17: 'Hit', 18: 'Crit', 19: 'Haste', 21: 'Exp', 22: 'Def', 23: 'Block',
          24: 'BlockValue', 25: 'Dodge', 26: 'Parry', 28: 'BonusArmor', 29: 'HP', 31: 'MP5', 32: 'ArcaneResist', 33: 'FireResist',
          34: 'FrostResist', 35: 'NatureResist', 36: 'ShadowResist', 39: 'HP5'}
-PER_PERCENT = {'Hit': 10, 'Crit': 14, 'Exp': 10, 'Dodge': 12, 'Parry': 15, 'Block': 5}
+PER_PERCENT = {'Hit': 10, 'Crit': 14, 'Haste': 10, 'Exp': 10, 'Dodge': 12, 'Parry': 15, 'Block': 5}
 # upstream item type -> slot, display name, item subclass (None = armor type), inventory type
 ARMOR = {1: ('head', 'Head', None, 1), 2: ('neck', 'Neck', -3, 2), 3: ('shoulders', 'Shoulders', None, 3), 4: ('back', 'Back', -6, 16),
          5: ('chest', 'Chest', None, 5), 6: ('wrist', 'Wrist', None, 9), 7: ('hands', 'Hands', None, 10), 8: ('waist', 'Waist', None, 6),
