@@ -353,6 +353,21 @@ if (!isMainThread && !isShared()) {
       const got = await swings(10626); if (!(got / bare > 1.01)) problems.push(`Ragehammer: ${got} swings, ${bare} without its effect`);
       none(problems, 'level weights and weapon effects');
     }],
+    ['below 60 too, weapon scores follow the weapon talents and speed: maces, daggers, fists, and a second mace', () => {
+      const problems = [], byId = Object.fromEntries(Object.values(engine.catalog).flat().map(i => [i.id, i])), of = (name, level) => json('tests/upstream_levels.json').find(c => c.name === name && c.level === level);
+      const weapon = (slot, subclass, speed, extra = {}) => ({ id: -1, slot, invType: 13, itemClass: 2, subclass, speed, dps: 35, dmgMin: 35 * speed * 0.8, dmgMax: 35 * speed * 1.2, summary: '', reqLvl: 1, parsedStats: {}, ...extra });
+      const gap = (name, level, slot, a, b) => { const c = of(name, level); return engine.scoreItem(a, slot, c) - engine.scoreItem(b, slot, c); };
+      // [who, level, slot, weapon, compared with, attack power measured in this simulator]
+      const sword = weapon('mainhand', 7, 2.6), sword2 = weapon('mainhand', 8, 3.4, { is2H: true, invType: 17 }), off = weapon('offhand', 7, 1.8);
+      for (const [name, level, slot, a, b, want] of [['Combat Rogue', 42, 'mainhand', weapon('mainhand', 4, 2.6), sword, 43], ['Combat Rogue', 52, 'offhand', weapon('offhand', 4, 1.8), off, 88], ['Combat Rogue', 52, 'mainhand', weapon('mainhand', 13, 2.6), sword, 29],
+        ['Combat Rogue', 42, 'mainhand', weapon('mainhand', 15, 1.8), sword, -83], ['Combat Rogue', 52, 'mainhand', weapon('mainhand', 7, 1.8), sword, -79], ['Arms Warrior', 42, 'mainhand', weapon('mainhand', 5, 3.4, { is2H: true, invType: 17 }), sword2, -56],
+        ['Arms Warrior', 52, 'mainhand', weapon('mainhand', 8, 2.4, { is2H: true, invType: 17 }), sword2, -107], ['Arms Warrior', 32, 'mainhand', weapon('mainhand', 8, 2.4, { is2H: true, invType: 17 }), sword2, -1]]) {
+        const got = gap(name, level, slot, a, b); if (Math.abs(got - want) > 13) problems.push(`${name} ${level}, ${slot} of type ${a.subclass} and speed ${a.speed}: ${got.toFixed(0)} attack power, measured ${want}`); }
+      // Beside a mace the armor is already ignored: a second mace is worse than a sword
+      const c = of('Combat Rogue', 42), beside = (mainhand) => engine.scoreWorn(byId[281665], 'offhand', { ...c, gear: { ...c.gear, mainhand } }, engine.catalog) - engine.scoreItem(byId[281665], 'offhand', c), mace = beside(272093), blade = beside(869);
+      if (!(mace < blade - 55 && mace > blade - 85)) problems.push(`an off-hand mace scores ${(mace - blade).toFixed(0)} differently beside a mace, measured -69`);
+      none(problems, 'weapon scores');
+    }],
     ['bears use their own weights, and a low heal rank keeps part of its healing power', async () => {
       const problems = [], bear = { characterClass: 'druid', spec: 'feral_tank', race: 'nightelf', level: 60 };
       const worth = (stat) => engine.scoreItem({ ...catalog.neck[1], id: 9930001, armor: 0, dps: 0, parsedStats: { [stat]: 100 } }, 'neck', bear);

@@ -529,7 +529,8 @@ local function ScoreInSlot(parsed, setDef, level, slotKey, w)
             bonus = (sub == 15 and w.ohDagger) or (sub == 4 and w.ohMace) or 0
         else
             dpsW, speedW, ref = w.dps or 0, w.speed or 0, w.speedRef or (parsed.is2H and 3.3 or 2.4)
-            bonus = (sub == 15 and w.dagger) or ((sub == 4 or sub == 5) and w.mace) or 0
+            bonus = (sub == 15 and w.dagger) or ((sub == 4 or sub == 5) and w.mace)
+                or (sub == 13 and w.fist) or ((sub == 0 or sub == 1 or sub == 6) and w.axe) or 0
         end
         local speedPts = (parsed.speed or 0) > 0 and (parsed.speed - ref) * 10 * speedW or 0
         s = s + math.max(0, dps * dpsW + speedPts + bonus)
@@ -665,6 +666,9 @@ function Scoring:NewPlanner(setDef, level)
                 end
             end
         end
+        -- A mace in each hand ignores armor only once (Hack and Slash)
+        local mh, oh = set.mainhand and set.mainhand.entry.parsed, set.offhand and set.offhand.entry.parsed
+        if w.maceTwice and mh and oh and mh.classID == 2 and oh.classID == 2 and mh.subclassID == 4 and oh.subclassID == 4 then score = score - w.maceTwice end
         if hit > hitCap then score = score - (hit - hitCap) * (w.Hit or 0) * (1 - white) end
         if need and mp > need then score = score - (mp - need) * (w.MP5 or 0) end
         return score
