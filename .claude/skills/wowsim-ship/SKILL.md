@@ -5,7 +5,7 @@ description: Test, publish and verify any change to this WoW simulator. Use it f
 
 # Test, publish and verify a change
 
-The user wants every change checked for features, look, usability and agreement with wowsims, then pushed when everything passes, then checked on the live site. That is a standing go-ahead to push to `main` **after a full pass**. Do not ask before committing or pushing, and do not end with changes left uncommitted: always do it. It covers nothing else: no force push, no releases, no settings.
+The user wants every change checked for features, look, usability and agreement with wowsims, then pushed when everything passes, then checked on the live site. That is a standing go-ahead to push to `main` **after a full pass**. Do not ask before committing or pushing, and do not end with changes left uncommitted: always do it. It also covers the addon's releases, which GitHub makes by itself for each new addon version (see Addon data). It covers nothing else: no force push, no other releases, no settings.
 
 ## 1. While building
 
@@ -59,5 +59,7 @@ Run it in the background. It waits up to 10 minutes for GitHub Pages to serve th
 Say what changed, whether every check passed (name any that failed or were skipped), the DPS ratios if they moved, and that the live site was verified. The checks cannot prove everything: wowsims only plays level 60, it has no Shaman tank or druid healer rotation, and healing is checked one heal at a time.
 
 ## Addon data
+
+Every change in `addon/WoWSimLab`, its data file included, needs a new version in `WoWSimLab.toc` and `Export.lua`. Pushing it to `main` starts `.github/workflows/addon-release.yml`, which releases the zip that WowUp installs. The addon check fails when a released version was changed, and `--live` checks that the release is there.
 
 After changing `catalog_full.json`, stat weights, item or set effects, hit talents or mana limits, refresh the addon's data with `python sync_addon.py --no-deploy`. Without the flag it also copies the addon into the WoW folder on this computer: do that only when the user asks.

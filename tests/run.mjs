@@ -46,6 +46,17 @@ if (process.argv.includes('--live')) {
   }
   console.log(old.length ? `Still not published after 10 minutes: ${old.join(', ')}` : `The site has commit ${commit.slice(0, 7)} (${Math.round((Date.now() - start) / 1000)} s)`);
   if (old.length) process.exit(1);
+  // The addon's release, made by .github/workflows/addon-release.yml: what WowUp downloads
+  const version = git('show', 'HEAD:addon/WoWSimLab/WoWSimLab.toc').toString().match(/^## Version: *(\S+)/m)[1], zip = `WoWSimLab-${version}-forever.zip`;
+  let release;
+  for (const end = Date.now() + 5 * 60000; ;) {
+    release = await fetch(`https://github.com/jcbasso/wowsim/releases/download/addon-v${version}/${zip}`, { signal: AbortSignal.timeout(30000) }).then(async r => r.ok ? Buffer.from(await r.arrayBuffer()) : `answer ${r.status}`).catch(e => e.cause?.message || e.message);
+    if (Buffer.isBuffer(release) || Date.now() > end) break;
+    await new Promise(r => setTimeout(r, 10000));
+  }
+  const good = Buffer.isBuffer(release) && release.toString('latin1', 0, 2) === 'PK' && release.includes('WoWSimLab/WoWSimLab.toc');
+  console.log(good ? `The addon's release has ${zip}` : `The addon's release misses ${zip}: ${Buffer.isBuffer(release) ? 'not a zip of the addon' : release}`);
+  results['addon release'] = good;
   results['live site'] = await run('check_page.mjs', ['--url', `${SITE}?check=${commit.slice(0, 7)}`]);
 } else {
   let folder = root;

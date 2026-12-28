@@ -1,0 +1,34 @@
+# Puts every new version of the in-game addon on the releases page, where WowUp finds it.
+# WowUp wants a zip whose name ends in -forever.zip, and reads the version from that name.
+name: Addon release
+on:
+  push:
+    branches: [main]
+    paths: ['addon/WoWSimLab/**', '.github/workflows/addon-release.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: addon-release
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Release this version unless it is out already
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(tr -d '\r' < addon/WoWSimLab/WoWSimLab.toc | sed -n 's/^## Version: *//p')
+          tag="addon-v$version"
+          if gh release view "$tag" > /dev/null 2>&1; then
+            git fetch -q --depth 1 origin "refs/tags/$tag:refs/tags/$tag"
+            git diff --quiet "$tag" HEAD -- addon/WoWSimLab && { echo "$version is out already"; exit 0; }
+            echo "::error::The addon changed but its version is still $version. Raise it in WoWSimLab.toc and Export.lua."; exit 1
+          fi
+          zip="WoWSimLab-$version-forever.zip"
+          git archive --format=zip --prefix=WoWSimLab/ -o "$zip" HEAD:addon/WoWSimLab
+          gh release create "$tag" "$zip" --target "$GITHUB_SHA" --title "WoWSimLab $version" \
+            --notes "$(git log -1 --format=%s -- addon/WoWSimLab)
+
+          Install and update it with WowUp: Get Addons > Install from URL > https://github.com/$GITHUB_REPOSITORY
+          By hand: unpack the zip into _forever_/Interface/AddOns."

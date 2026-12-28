@@ -21,9 +21,11 @@
 ## 🔄 How to Sync Your Character, Bags & Bank into the Web Simulator
 
 1. **Install the Addon:**
+   With [WowUp](https://wowup.io), which also updates it: Get Addons > Install from URL > `https://github.com/jcbasso/wowsim`.
+   Or by hand:
    Copy the `addon/WoWSimLab` folder into your World of Warcraft AddOns directory:
    ```text
-   World of Warcraft/_classic_era_/Interface/AddOns/WoWSimLab/
+   World of Warcraft/_forever_/Interface/AddOns/WoWSimLab/
    ```
 2. **Cache Your Bank (Once per Bank Visit):**
    Open your Bank in-game. You will see:

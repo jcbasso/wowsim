@@ -3,6 +3,8 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import vm from 'node:vm';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { loadEngine } from './engine.mjs';
 import { SPECS, bestScores } from '../tools/addon_best.mjs';
@@ -332,6 +334,32 @@ export function iconProblems(show) {
   return problems;
 }
 
+// What WowUp installs: the zip .github/workflows/addon-release.yml makes of this folder, and a new version for every change
+export function releaseProblems() {
+  const problems = [], toc = file('WoWSimLab.toc'), version = (toc.match(/^## Version: *(\S+)/m) || [])[1], inExport = (file('Export.lua').match(/addon_version = "([^"]+)"/) || [])[1];
+  if (!/^\d+\.\d+\.\d+$/.test(version || '') || version !== inExport) problems.push(`the addon calls itself ${version} in WoWSimLab.toc and ${inExport} in Export.lua`);
+  const listed = toc.split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith('#')), used = fs.readdirSync(ADDON).filter(f => f.endsWith('.lua'));
+  for (const f of listed) if (!used.includes(f)) problems.push(`WoWSimLab.toc loads ${f}, which does not exist`);
+  for (const f of used) if (!listed.includes(f)) problems.push(`${f} is in the addon but WoWSimLab.toc does not load it`);
+  const root = fileURLToPath(new URL('..', import.meta.url)), flow = new URL('../.github/workflows/addon-release.yml', import.meta.url), yml = fs.existsSync(flow) ? fs.readFileSync(flow, 'utf8') : '';
+  if (!yml.includes('zip="WoWSimLab-$version-forever.zip"')) problems.push('the release has no zip ending in -forever.zip, so WowUp would not find it');
+  const pack = (yml.match(/git archive --format=zip (--prefix=\S+) -o "\$zip" (\S+)/) || []).slice(1);
+  if (pack.length !== 2) problems.push('cannot tell how the release packs the addon');
+  if (pack.length !== 2 || !fs.existsSync(root + '.git')) return problems; // a copy of the last commit has no history to ask
+  const git = (...args) => execFileSync('git', args, { cwd: root, maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] });
+  const tar = git('archive', '--format=tar', ...pack), inside = [];
+  for (let at = 0; at + 512 <= tar.length && tar[at];) { // the names in the archive
+    const size = parseInt(tar.toString('latin1', at + 124, at + 136), 8) || 0, type = String.fromCharCode(tar[at + 156]);
+    if (type !== 'g') inside.push(tar.toString('utf8', at, at + 100).replace(/\0.*$/s, ''));
+    at += 512 + Math.ceil(size / 512) * 512;
+  }
+  for (const f of ['WoWSimLab.toc', ...listed, 'ArrowUp.tga', 'ArrowDown.tga']) if (!inside.includes('WoWSimLab/' + f)) problems.push(`the zip misses WoWSimLab/${f} (committed?)`);
+  for (const f of inside) if (!f.startsWith('WoWSimLab/')) problems.push(`the zip holds ${f}, outside the addon's folder`);
+  let out = ''; try { out = git('rev-parse', '-q', '--verify', `refs/tags/addon-v${version}`).toString(); } catch { /* not released yet */ }
+  if (out && git('diff', '--stat', `addon-v${version}`, '--', 'addon/WoWSimLab').length) problems.push(`the addon changed since ${version} was released: raise the version in WoWSimLab.toc and Export.lua, or WowUp offers no update`);
+  return problems;
+}
+
 // The Spirit set and the set button: dropdown, both clicks, moving, options, and clicks during a fight
 export function setBarProblems() {
   const problems = [], catalog = loadEngine().catalog, run = loadAddon(), must = (ok, what) => { if (!ok) problems.push('set button: ' + what); };
@@ -460,7 +488,7 @@ else {
   const began = Date.now(), parts = Math.max(2, Math.min(4, os.availableParallelism())), bags = Number(process.argv[2]) || 1;
   const stale = dataIsCurrent();
   const all = await Promise.all(Array.from({ length: parts }, (_, part) => new Promise((done, fail) => new Worker(new URL(import.meta.url), { workerData: { part, parts, bags } }).on('message', done).on('error', fail))));
-  const problems = [...characterProblems(), ...placeProblems(), ...tooltipProblems(process.argv.includes('--show')), ...iconProblems(process.argv.includes('--show')), ...setBarProblems(), ...bestProblems(), ...all.flatMap(r => r.problems)], sum = (key) => all.reduce((n, r) => n + r[key], 0);
+  const problems = [...releaseProblems(), ...characterProblems(), ...placeProblems(), ...tooltipProblems(process.argv.includes('--show')), ...iconProblems(process.argv.includes('--show')), ...setBarProblems(), ...bestProblems(), ...all.flatMap(r => r.problems)], sum = (key) => all.reduce((n, r) => n + r[key], 0);
   if (stale) problems.unshift(`SimData.lua is out of date (run: python sync_addon.py --no-deploy): ${stale}`);
   for (const p of problems.slice(0, 40)) console.log('        ' + p.slice(0, 420));
   console.log(`  ${problems.length ? 'FAIL' : 'ok  '}  the addon picks the same gear as the page and exports the whole character  (${sum('sets')} sets, ${sum('scores')} item scores, ${sum('arrows')} arrows, ${problems.length} differences)  ${((Date.now() - began) / 1000).toFixed(1)}s`);
