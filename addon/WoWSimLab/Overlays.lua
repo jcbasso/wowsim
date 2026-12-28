@@ -12,6 +12,17 @@ local GetItemInfoCompat = (C_Item and C_Item.GetItemInfo) or GetItemInfo
 local ARROW_UP, ARROW_DOWN = "Interface\\AddOns\\WoWSimLab\\ArrowUp", "Interface\\AddOns\\WoWSimLab\\ArrowDown" -- white: coloured below
 local GREEN, RED, GREY = { 46, 204, 113 }, { 239, 68, 68 }, { 148, 163, 184 }
 -- The size of an upgrade in the colours of item quality (Scoring:GetTier)
+-- How good an item is, as a share of the best in the game: the same colours, down to white and grey
+local WHITE, YELLOW = { 226, 232, 240 }, { 250, 214, 90 }
+local function Grade(share)
+    share = share or 0
+    return share >= 0.995 and { 255, 140, 26 } or share >= 0.85 and { 190, 90, 255 } or share >= 0.65 and { 56, 150, 255 } or share >= 0.45 and GREEN or share >= 0.25 and WHITE or GREY
+end
+-- What is worse: yellow = nearly as good, red = clearly worse, grey = not worth a look
+local function Loss(delta, before)
+    local pct = before > 0 and -delta / before or 1
+    return pct < 0.1 and YELLOW or pct < 0.5 and RED or GREY
+end
 local TIER_COLOR = { bis = { 255, 140, 26 }, huge = { 190, 90, 255 }, good = { 56, 150, 255 }, normal = GREEN }
 
 local function FormatCopper(copper)
@@ -236,7 +247,7 @@ end
 local function Paint(c, text) return string.format("|cff%02x%02x%02x%s|r", c[1], c[2], c[3], text) end
 local function Arrow(up, c) return string.format("|T%s:13:13:0:0:32:32:0:32:0:32:%d:%d:%d|t ", up and ARROW_UP or ARROW_DOWN, c[1], c[2], c[3]) end
 
--- A small bar: how close the item comes to the best one in the game, in the colour of the verdict beside it
+-- A small bar: how close the item comes to the best one in the game, in the colour of that grade
 local function Bar(share, c)
     local width, out = 36, ""
     local full = math.floor(width * share + 0.5)
@@ -260,35 +271,37 @@ function Overlays:DescribeSet(sr, itemLevel)
     if not sr.ok or sr.score <= 0 then
         return { { name, Paint(GREY, sr.ok and "No use" or sr.reason or "Can't use") } }, false
     end
-    local color = (sr.isUpgrade or (sr.isWornUpgrade and not sr.isWorn)) and TIER_COLOR[sr.tier] or sr.isBestOwned and GREEN or sr.delta < 0 and RED or GREY
+    local color = Grade(sr.share)
     local lines = { { (sr.share and Bar(sr.share, color) or "") .. name, string.format("|cffffffff%.1f|r", sr.score) } }
     local function versus(item, place)
         return Paint(GREY, item and ("vs " .. item .. ((place == "bag" and " (bags)") or (place == "bank" and " (bank)") or "")) or "vs empty slot")
     end
     local note, up
-    if sr.isUpgrade then
+    if sr.apart then
+        note = Paint(GREY, sr.isBestOwned and "Your best, but a two-hander is better" or "Your set uses a two-hander")
+    elseif sr.isUpgrade and not sr.isWorn then
         local later = itemLevel > (UnitLevel("player") or 1)
         up = TIER_COLOR[sr.tier]
         lines[2] = { Gain(sr.delta, sr.baseline, up), versus(sr.rivalName, sr.rivalPlace) }
         if later then note = Paint(GREY, "At level " .. itemLevel) end
     elseif sr.isBestOwned then
         if sr.isWorn then
-            note = Paint(GREEN, "Equipped, your best")
+            note = Paint(WHITE, "Equipped, your best")
         elseif sr.isWornUpgrade then
             up = TIER_COLOR[sr.tier]
             lines[2] = { Gain(sr.wornGain, sr.wornScore, up), versus(sr.wornName) }
-            note = Paint(GREEN, "Best you own")
+            note = Paint(WHITE, "Best you own")
         else
-            note = Paint(GREY, "Best you own")
+            note = Paint(WHITE, "Best you own")
         end
     elseif sr.delta < 0 then
-        lines[2] = { Gain(sr.delta, sr.baseline, RED), versus(sr.rivalName, sr.rivalPlace) }
+        lines[2] = { Gain(sr.delta, sr.baseline, Loss(sr.delta, sr.baseline)), versus(sr.rivalName, sr.rivalPlace) }
     else
         lines[2] = { Paint(GREY, "Same"), versus(sr.rivalName, sr.rivalPlace) }
     end
-    local share = sr.share and Paint(GREY, string.format("%.0f%% of best at level %d", sr.share * 100, sr.level))
+    local share = sr.share and Paint(color, string.format("%.0f%% of best at level %d", sr.share * 100, sr.level))
     if share or note then lines[#lines + 1] = { share or note, share and note or " " } end
-    return lines, up
+    return lines, up or (sr.share and color) or false
 end
 
 -- A coloured panel behind the lines of the main spec
@@ -332,7 +345,9 @@ end
 
 function Overlays:FillTooltip(tooltip, tooltipData)
     if not tooltip or not WoWSimLab.Scoring then return end
-    if tooltip.GetName and tooltip:GetName() == "WoWSimLabScanTooltip" then return end
+    local own = tooltip.GetName and tooltip:GetName() or ""
+    if own == "WoWSimLabScanTooltip" then return end
+    if own:find("ShoppingTooltip") then return end -- "Equipped", beside the item under the mouse: that one says it all
     HidePanel(tooltip)
     local cfg = WoWSimLab.Scoring:GetDB()
     if not cfg.showTooltip then return end
@@ -367,7 +382,7 @@ function Overlays:FillTooltip(tooltip, tooltipData)
     for idx, sr in ipairs(eval.setResults) do
         if idx ~= active then
             if all then order[#order + 1] = sr
-            elseif sr.isUpgrade or sr.isBestOwned then others[#others + 1] = sr end
+            elseif sr.isUpgrade or (sr.isBestOwned and not sr.apart) then others[#others + 1] = sr end
         end
     end
     for n, sr in ipairs(order) do

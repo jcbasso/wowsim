@@ -152,7 +152,21 @@ local function LocateItemByLink(targetLink, includeBank)
     return nil, nil
 end
 
--- Equip a computed gear plan step-by-step safely out of combat, then run onDone()
+-- Runs fn once the game has loaded every item: one that is not loaded yet would be left out of the set
+local function WhenLoaded(fn, tries)
+    local _, missing = WoWSimLab.Scoring:GetAllOwnedGear(true)
+    if missing == 0 or (tries or 0) >= 24 or not (C_Timer and C_Timer.After) then
+        if missing > 0 then print("|cffffd100[WoWSimLab]|r The game has not loaded " .. missing .. " item(s) yet, so they were left out. Try again in a moment.") end
+        return fn()
+    end
+    C_Timer.After(0.25, function() WhenLoaded(fn, (tries or 0) + 1) end)
+end
+
+local TWIN = { ring1 = "ring2", trinket1 = "trinket2", mainhand = "offhand" }
+for a, b in pairs({ ring1 = "ring2", trinket1 = "trinket2", mainhand = "offhand" }) do TWIN[b] = a end
+
+-- Equip a computed gear plan step-by-step safely out of combat, then run onDone(). Every piece is checked afterwards and
+-- tried again: a single try can fail while the game still moves another item.
 function Sets:EquipPlanAsync(plan, onDone)
     if InCombatLockdown() then
         print("|cffff4444[WoWSimLab]|r Cannot equip gear in combat!")
@@ -160,21 +174,32 @@ function Sets:EquipPlanAsync(plan, onDone)
         return
     end
 
-    local queue = {}
+    local SLOTS = WoWSimLab.Scoring.SLOT_TO_INVSLOT
+    local function wornIn(slotKey, entry)
+        return entry and WoWSimLab.Scoring.ItemKey(GetInventoryItemLink("player", SLOTS[slotKey])) == entry.parsed.key
+    end
+    -- A ring or trinket that is worn already stays in its slot
+    for _, a in ipairs({ "ring1", "trinket1" }) do
+        local b = TWIN[a]
+        if (wornIn(b, plan[a]) and not wornIn(a, plan[a])) or (wornIn(a, plan[b]) and not wornIn(b, plan[b])) then plan[a], plan[b] = plan[b], plan[a] end
+    end
+
+    local queue, passes = {}, 1
     local includeBank = WoWSimLab.Scoring and WoWSimLab.Scoring:IsBankOpen()
-    for _, slotKey in ipairs(EQUIP_SLOTS_ORDER) do
-        local entry = plan[slotKey]
-        local invSlot = WoWSimLab.Scoring.SLOT_TO_INVSLOT[slotKey]
-        if entry and invSlot then
-            local curLink = GetInventoryItemLink("player", invSlot)
-            if curLink ~= entry.parsed.link then
-                table.insert(queue, { invSlot = invSlot, link = entry.parsed.link, slotKey = slotKey })
+    local function fillQueue()
+        queue = {}
+        for _, slotKey in ipairs(EQUIP_SLOTS_ORDER) do
+            local entry = plan[slotKey]
+            if entry and SLOTS[slotKey] and not wornIn(slotKey, entry) then
+                table.insert(queue, { invSlot = SLOTS[slotKey], link = entry.parsed.link, slotKey = slotKey, entry = entry })
             end
         end
     end
+    fillQueue()
 
     local idx = 1
-    local function step()
+    local step
+    step = function()
         if InCombatLockdown() then
             print("|cffff4444[WoWSimLab]|r Stopped equipping due to combat.")
             if onDone then onDone(false) end
@@ -182,6 +207,13 @@ function Sets:EquipPlanAsync(plan, onDone)
         end
         if idx > #queue then
             ClearCursor()
+            fillQueue()
+            if #queue > 0 and passes < 4 and C_Timer and C_Timer.After then
+                passes, idx = passes + 1, 1
+                C_Timer.After(0.4, step)
+                return
+            end
+            for _, job in ipairs(queue) do print("|cffff9900[WoWSimLab]|r Could not put on " .. job.link .. " (" .. job.slotKey .. ").") end
             if onDone then onDone(true) end
             return
         end
@@ -191,6 +223,13 @@ function Sets:EquipPlanAsync(plan, onDone)
         if bag and slot and PickupContainerItemCompat then
             ClearCursor()
             PickupContainerItemCompat(bag, slot)
+            if CursorHasItem() then
+                EquipCursorItem(job.invSlot)
+                ClearCursor()
+            end
+        elseif TWIN[job.slotKey] and wornIn(TWIN[job.slotKey], job.entry) and PickupInventoryItem then -- worn in the other hand
+            ClearCursor()
+            PickupInventoryItem(SLOTS[TWIN[job.slotKey]])
             if CursorHasItem() then
                 EquipCursorItem(job.invSlot)
                 ClearCursor()
@@ -256,6 +295,7 @@ function Sets:EquipSet(setIdx, forceRecompute)
         end
     end
 
+    WhenLoaded(function()
     local plan, skipped = self:ComputeBestOwnedPlan(setDef)
     self:EquipPlanAsync(plan, function(ok)
         if ok then
@@ -273,6 +313,7 @@ function Sets:EquipSet(setIdx, forceRecompute)
             PrintSkippedBoEs(setDef.name, skipped)
             if WoWSimLab.SetBar then WoWSimLab.SetBar:Refresh() end
         end
+    end)
     end)
 end
 
@@ -337,7 +378,7 @@ function Sets:SyncAllFourWoWSets()
         end)
     end
 
-    nextSet()
+    WhenLoaded(nextSet)
 end
 
 -- Auto-create / update 4 WoW Macros (SimSet1..SimSet4)

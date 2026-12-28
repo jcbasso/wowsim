@@ -249,11 +249,12 @@ export function tooltipProblems(show) {
     needs('an upgrade that waits in the bags', (run(`WORN[7] = nil; S:InvalidateCaches()`), tip('Hydra Leather Legs')), /▲ \+40\.9 .*vs empty slot/, /Best you own/);
     if (run(`return S:EvaluateItem("item:${ids['Hydra Leather Legs']}", true).arrowType`) !== 'green') problems.push('no arrow on the icon of the best item you own while something worse is worn');
     needs('boots of the wrong armor', tip('Silksand Boots'), /Enh DPS \|\| .*Cloth/);
-    // The bar has the colour of the verdict beside it: worn and best green, worse red, an upgrade the colour of its arrow
+    // The bar has the colour of how close the item comes to the best in the game, whatever it is compared with
     run(`WORN[7] = "item:${ids['Scarlet Leggings']}"; S:InvalidateCaches()`);
     const bar = (name) => (run(`return tip(${ids[name]}, false)`).match(/WHITE8X8:7:\d+:0:0:8:8:0:8:0:8:(\d+:\d+:\d+)/) || [])[1];
-    for (const [name, want] of [['Scarlet Leggings', '46:204:113'], ['Stargazer Cloak', '239:68:68']]) if (bar(name) !== want) problems.push(`the bar of ${name} is ${bar(name)}, not ${want}`);
-    run('WORN[7] = nil; S:InvalidateCaches()'); if (bar('Hydra Leather Legs') !== '190:90:255') problems.push(`the bar of a huge upgrade is ${bar('Hydra Leather Legs')}`);
+    for (const [name, want] of [['Scarlet Leggings', '46:204:113'], ['Stargazer Cloak', '148:163:184'], ['Hydra Leather Legs', '46:204:113'], ['The Rockpounder', '56:150:255']]) if (bar(name) !== want) problems.push(`the bar of ${name} is ${bar(name)}, not ${want}`);
+    if (run(`local fill = FILL; FILL = function(t) t.GetName = function() return "ShoppingTooltip1" end; fill(t, {}) end; local out = tip(${ids['Scarlet Leggings']}, false); FILL = fill; return out`)) problems.push('the tooltips of equipped items beside the first one are filled too');
+    run('WORN[7] = nil; S:InvalidateCaches()'); tip('Hydra Leather Legs');
     // Alt writes an open tooltip again
     run(`GameTooltip = TIP; for _, f in ipairs(FRAMES) do pcall(f, nil, "MODIFIER_STATE_CHANGED", "LALT", 1) end`); if (Number(run('return TIP.REFRESHED')) !== 1) problems.push('pressing Alt does not write the tooltip again');
     for (const f of ['ArrowUp.tga', 'ArrowDown.tga']) { const b = fs.readFileSync(new URL(f, ADDON)); if (b[2] !== 2 || b[16] !== 32 || b.readUInt16LE(12) !== 32) problems.push(`${f} is not a picture the game can read`); }
@@ -361,6 +362,32 @@ export function releaseProblems() {
 }
 
 // The Spirit set and the set button: dropdown, both clicks, moving, options, and clicks during a fight
+export function saveProblems() {
+  // The rings of a real shaman: the better pair is worn and in the bank, one item loads late, and the first try to equip fails
+  const problems = [], all = Object.values(loadEngine().catalog).flat(), run = loadAddon(), names = ['Woodseed Hoop', 'Purified Ring', 'Blackstone Ring', 'The Rockpounder', 'Fatebound Buckler'], ids = Object.fromEntries(names.map(n => [n, all.find(i => i.name === n)?.id]));
+  for (const n of names) if (!ids[n]) return [`${n} is not in the catalogue`];
+  const must = (ok, what) => { if (!ok) problems.push('saving a set: ' + what); }, say = (lua) => run(`return tostring(${lua})`), L = (n, more = '') => `"item:${ids[n]}${more}"`;
+  try {
+    run(`ME = { class = "SHAMAN", className = "Shaman", race = "Tauren", level = 54, talents = {} }; ITEMS = ${toLua(Object.fromEntries(names.map(n => [ids[n], gameItem(all.find(i => i.name === n), n === 'Blackstone Ring')])))}; WoWSimLabDB = {}
+      WORN = { [11] = ${L('Purified Ring')}, [12] = ${L('Woodseed Hoop')}, [16] = ${L('The Rockpounder')} }; BAG = {}; BANK = { [5] = { ${L('Blackstone Ring')}, ${L('Fatebound Buckler')} } }
+      LATE = true; local info = GetItemInfo; GetItemInfo = function(l) if LATE and l == ${L('Purified Ring')} then return nil end return info(l) end
+      LATER, PRINTED = {}, {}; C_Timer = { After = function(_, f) LATER[#LATER + 1] = f end }; function print(x) PRINTED[#PRINTED + 1] = x end; function InCombatLockdown() return false end
+      local hand, tries; TRIES = 0; function ClearCursor() hand = nil end; function CursorHasItem() return hand ~= nil end
+      function PickupContainerItem(bag, slot) hand = { t = bag == 0 and BAG or BANK[bag], i = slot } end; function PickupInventoryItem(i) hand = { t = WORN, i = i } end
+      function EquipCursorItem(i) TRIES = TRIES + 1; if TRIES > 1 then WORN[i], hand.t[hand.i] = hand.t[hand.i], WORN[i] end; hand = nil end
+      SAVED = {}; C_EquipmentSet = { GetEquipmentSetIDs = function() return { 1 } end, GetEquipmentSetInfo = function() return "Sim: Enh DPS", 1, 1, false end, UseEquipmentSet = function() end, SaveEquipmentSet = function() SAVED = { WORN[11], WORN[12] } end }
+      function tick(n) for _ = 1, n do local f = table.remove(LATER, 1); if f then f() end end end`);
+    run(file('Scoring.lua').replace(/^local GetItemInfoCompat = .*$/m, 'local GetItemInfoCompat = function(...) return GetItemInfo(...) end'), 'Scoring.lua'); run(file('Sets.lua').replace(/^local PickupContainerItemCompat = .*$/m, 'local PickupContainerItemCompat = PickupContainerItem'), 'Sets.lua');
+    run(`S = WoWSimLab.Scoring; S:SetBankOpen(true); S:InvalidateCaches(); E = S:EvaluateItem(${L('Blackstone Ring')}, true)`); must(say('S.gearNotLoaded') === 'true', 'nothing notes that worn gear is not loaded yet');
+    run('WoWSimLab.Sets:EquipSet(1, true); tick(3)'); must(say('TRIES') === '0', 'it equips before all items are loaded'); run('LATE = false; tick(60)');
+    must([ids['Purified Ring'], ids['Blackstone Ring']].every(i => say('SAVED[1] .. " " .. SAVED[2]').includes(i)), `the best rings are not in the saved set: ${say('tostring(SAVED[1]) .. " " .. tostring(SAVED[2])')}`);
+    // A link with another level in it is still the same item, and a shield says that the set uses a two-hander
+    run(`S:InvalidateCaches(); E = S:EvaluateItem(${L('Purified Ring', '::::::::53:263')}, true).setResults[1]; F = S:EvaluateItem(${L('Fatebound Buckler')}, true).setResults[1]`);
+    must(say('E.isBestOwned') === 'true' && say('E.isUpgrade') === 'false', 'a worn ring counts as an upgrade'); must(say('F.apart') === 'true', 'a shield is compared with nothing while the set uses a two-hander');
+  } catch (e) { problems.push('saving a set: ' + e.message); }
+  return problems;
+}
+
 export function setBarProblems() {
   const problems = [], catalog = loadEngine().catalog, run = loadAddon(), must = (ok, what) => { if (!ok) problems.push('set button: ' + what); };
   // For two slots: the cloth with the most Spirit and the mail Enhancement would take
@@ -488,7 +515,7 @@ else {
   const began = Date.now(), parts = Math.max(2, Math.min(4, os.availableParallelism())), bags = Number(process.argv[2]) || 1;
   const stale = dataIsCurrent();
   const all = await Promise.all(Array.from({ length: parts }, (_, part) => new Promise((done, fail) => new Worker(new URL(import.meta.url), { workerData: { part, parts, bags } }).on('message', done).on('error', fail))));
-  const problems = [...releaseProblems(), ...characterProblems(), ...placeProblems(), ...tooltipProblems(process.argv.includes('--show')), ...iconProblems(process.argv.includes('--show')), ...setBarProblems(), ...bestProblems(), ...all.flatMap(r => r.problems)], sum = (key) => all.reduce((n, r) => n + r[key], 0);
+  const problems = [...releaseProblems(), ...characterProblems(), ...placeProblems(), ...tooltipProblems(process.argv.includes('--show')), ...iconProblems(process.argv.includes('--show')), ...saveProblems(), ...setBarProblems(), ...bestProblems(), ...all.flatMap(r => r.problems)], sum = (key) => all.reduce((n, r) => n + r[key], 0);
   if (stale) problems.unshift(`SimData.lua is out of date (run: python sync_addon.py --no-deploy): ${stale}`);
   for (const p of problems.slice(0, 40)) console.log('        ' + p.slice(0, 420));
   console.log(`  ${problems.length ? 'FAIL' : 'ok  '}  the addon picks the same gear as the page and exports the whole character  (${sum('sets')} sets, ${sum('scores')} item scores, ${sum('arrows')} arrows, ${problems.length} differences)  ${((Date.now() - began) / 1000).toFixed(1)}s`);

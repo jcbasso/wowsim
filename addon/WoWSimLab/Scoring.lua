@@ -388,6 +388,17 @@ function Scoring:GetPlayerProfessions()
 end
 
 -- Parse live item stats from GetItemStats + hidden tooltip scan
+-- One item whatever the link says besides: item, enchant, gems and random stats. The level in a link changes with yours.
+function Scoring.ItemKey(link)
+    local fields, n = {}, 0
+    for v in ((link or ""):match("item:([%-%d:]+)") or ""):gmatch("([^:]*):?") do
+        n = n + 1
+        if n > 7 then break end
+        fields[n] = (v == "" or v == "0") and "" or v
+    end
+    return (table.concat(fields, ":"):gsub(":+$", ""))
+end
+
 function Scoring:ParseItem(itemLink)
     if not itemLink or type(itemLink) ~= "string" then return nil end
     if parsedItemCache[itemLink] then return parsedItemCache[itemLink] end
@@ -584,6 +595,7 @@ function Scoring:ParseItem(itemLink)
         reqProf = reqProf,
         classID = classID,
         subclassID = subclassID,
+        key = Scoring.ItemKey(itemLink),
         isUnique = isUnique,
         uniqueGroup = uniqueGroup,
         onlyClasses = onlyClasses,
@@ -1070,7 +1082,7 @@ function Scoring:GetSetGain(parsed, setIdx, setDef, level, isOwned)
     local plan = self:GetOwnedPlan(setIdx, setDef, level)
     local entry
     for _, c in ipairs(isOwned and plan.entries or {}) do
-        if c.parsed.link == parsed.link then entry = c; break end
+        if c.parsed.key == parsed.key then entry = c; break end
     end
     for _, slot in ipairs(SLOT_ORDER) do
         local c = plan.set[slot]
@@ -1135,7 +1147,7 @@ function Scoring:GetSetGain(parsed, setIdx, setDef, level, isOwned)
     if not bestGain then -- the set uses a two-hander: compare one-handers and off hands with their own kind
         local other = plan.pools[parsed.slots[1]] and plan.pools[parsed.slots[1]][1]
         local before = other and other.score or 0
-        return -math.max(before, 0.1), before, false, other and other.entry
+        return -math.max(before, 0.1), before, false, other and other.entry, plan.set.mainhand and plan.set.mainhand.entry.parsed.is2H or nil
     end
     return bestGain, replaced, false, rival
 end
@@ -1216,8 +1228,12 @@ end
 
 -- Collect all owned gear: equipped, bags, and the bank as it is or as it was when last open.
 -- reachable: only what can be put on right now
+-- Also gives how many items the game has not loaded yet: those are missing from the list, and compared again once they are there
 function Scoring:GetAllOwnedGear(reachable)
-    local owned = {}
+    local owned, missing = {}, 0
+    local function absent(link)
+        if not GetItemInfoCompat(link) then missing = missing + 1; self.gearNotLoaded = true end
+    end
     -- 1. Equipped
     for slotKey, invSlot in pairs(SLOT_TO_INVSLOT) do
         local link = GetInventoryItemLink("player", invSlot)
@@ -1225,7 +1241,7 @@ function Scoring:GetAllOwnedGear(reachable)
             local p = self:ParseItem(link)
             if p then
                 table.insert(owned, { parsed = p, location = "equipped", invSlot = invSlot, slotKey = slotKey })
-            end
+            else absent(link) end
         end
     end
     -- 2. Bags (0..4)
@@ -1237,7 +1253,7 @@ function Scoring:GetAllOwnedGear(reachable)
                 local p = self:ParseItem(link)
                 if p then
                     table.insert(owned, { parsed = p, location = "bag", bag = bag, slot = slot })
-                end
+                else absent(link) end
             end
         end
     end
@@ -1251,7 +1267,7 @@ function Scoring:GetAllOwnedGear(reachable)
                     local p = self:ParseItem(link)
                     if p then
                         table.insert(owned, { parsed = p, location = "bank", bag = bag, slot = slot })
-                    end
+                    else absent(link) end
                 end
             end
         end
@@ -1259,10 +1275,10 @@ function Scoring:GetAllOwnedGear(reachable)
         for _, item in ipairs(WoWSimLabDB and WoWSimLabDB.bankByChar and WoWSimLabDB.bankByChar[GetCharKey()] or {}) do
             local p = self:ParseItem(item.link)
             if p then table.insert(owned, { parsed = p, location = "bank", bag = item.bag, slot = item.slot })
-            else self.gearNotLoaded = true end -- compared again once the game has loaded it
+            else absent(item.link) end
         end
     end
-    return owned
+    return owned, missing
 end
 
 -- Rebuild best owned item per set & per slot (for deterministic 4-set comparison & triage)
@@ -1354,9 +1370,9 @@ function Scoring:EvaluateItem(itemLink, isOwnedInBagOrBank, isBound)
         local bestList = ownedBestBySet[setIdx] and ownedBestBySet[setIdx][primarySlot] or {}
         local cmpIdx = (primarySlot == "ring1" or primarySlot == "trinket1") and 2 or 1
         -- What the item does to the whole set, compared with the best set from owned gear (Equipped + Bags + Cached Bank)
-        local delta, baseline, inPlan, rival = 0, 0, false, nil
+        local delta, baseline, inPlan, rival, apart = 0, 0, false, nil, nil
         if ok and score > 0 then
-            delta, baseline, inPlan, rival = self:GetSetGain(parsed, setIdx, setDef, evalLvl, isOwnedInBagOrBank)
+            delta, baseline, inPlan, rival, apart = self:GetSetGain(parsed, setIdx, setDef, evalLvl, isOwnedInBagOrBank)
         end
 
         -- Check if THIS exact item IS one of the top-N owned items for this set (match by link OR itemID)
@@ -1368,6 +1384,7 @@ function Scoring:EvaluateItem(itemLink, isOwnedInBagOrBank, isBound)
             end
         end
         if inPlan then isBestOwnedForSet = true end
+        if rival and rival.parsed.id == parsed.id and math.abs(delta) < 0.05 then isBestOwnedForSet = true end -- another copy of it
         -- Also treat currently equipped item as Best Owned if it ties with the best set
         local isWornNow = wornLink and (wornLink == itemLink or (wornParsed and wornParsed.id == parsed.id)) or false
         for i = 2, #parsed.slots do -- the second ring, trinket or hand
@@ -1391,7 +1408,7 @@ function Scoring:EvaluateItem(itemLink, isOwnedInBagOrBank, isBound)
             elseif isUpgrade and isWithinLookahead then
                 table.insert(upgradeSetsLater, { idx = setIdx, set = setDef, delta = delta, deltaPct = deltaPct, score = score })
             elseif isBestOwnedForSet and not isOverlevel then
-                table.insert(keepSetsOwned, { idx = setIdx, set = setDef, score = score })
+                table.insert(keepSetsOwned, { idx = setIdx, set = setDef, score = score, apart = apart })
             end
         end
 
@@ -1407,6 +1424,7 @@ function Scoring:EvaluateItem(itemLink, isOwnedInBagOrBank, isBound)
             isUpgrade = isUpgrade,
             isBestOwned = isBestOwnedForSet,
             isWorn = isWornNow,
+            apart = apart, -- the set uses another kind of weapon: not comparable
             level = evalLvl,
             rivalName = rival and rival.parsed.name,
             rivalPlace = rival and rival.location,
@@ -1457,7 +1475,9 @@ function Scoring:EvaluateItem(itemLink, isOwnedInBagOrBank, isBound)
         verdictColor = { 0.4, 0.7, 1.0 }
         arrowType = "blue"
     elseif #keepSetsOwned > 0 then
-        for _, u in ipairs(keepSetsOwned) do table.insert(badgeSets, u.set) end
+        local used = false
+        for _, u in ipairs(keepSetsOwned) do used = used or not u.apart end
+        for _, u in ipairs(keepSetsOwned) do if not (used and u.apart) then table.insert(badgeSets, u.set) end end
         verdict = "KEEP_SET"
         verdictLabel = #keepSetsOwned == 1 and keepSetsOwned[1].set.utility and "In Your Spirit Set" or "In Best Owned Set"
         verdictColor = { 0.25, 0.9, 0.75 }
