@@ -129,6 +129,34 @@ const features = [
     });
     must(!out.length, out.join('; '));
   }],
+  ['on a phone, details open in a card that is easy to close, and a tap leaves nothing behind', async () => {
+    const p = await visit({ width: 390, height: 844, mobile: true });
+    await choose(p, 'cfg-level', 60); await settle(p); await p.run('runUnifiedAutoBiS()'); await settle(p); await tab(p, 'gear');
+    const now = () => p.run(() => ({ card: !!document.getElementById('tip-card')?.open, text: document.getElementById('tip-card-body')?.innerText || '', loose: document.getElementById('unified-tooltip').checkVisibility({ visibilityProperty: true }), picker: !!document.querySelector('.modal-overlay.open'), points: getTotalSpentPoints() }));
+    const row = '#pd-slot-waist .ws-slot-info', name = await p.run(`catalog.waist.find(i => i.id === currentGear.waist).name`), closed = async (how) => must(!(await now()).card, `${how} does not close the card`);
+    let s;
+    // A tap changes the item and shows no loose tooltip
+    await p.touch('#pd-slot-waist .ws-slot-icon-box'); s = await now(); must(s.picker, 'a tap does not open the item list'); must(!s.loose && !s.card, 'a tap leaves a tooltip on the screen');
+    await p.touch('.picker-item-row:nth-child(3)', 700); s = await now(); must(s.card && s.picker, 'holding an item of the list does not show its details'); await p.touch('#tip-card-close'); await closed('the button'); must((await now()).picker, 'closing the details closed the list too');
+    await p.run('closePickerModal()');
+    // Holding shows the details, and does nothing else. Three ways to close them.
+    for (const [how, close] of [['the button', () => p.touch('#tip-card-close')], ['a tap beside the card', () => p.touch({ x: 195, y: 30 })], ['Escape or the phone\'s back button', () => p.key('Escape')]]) {
+      await p.touch(row, 700); s = await now(); must(s.card && s.text.includes(name.replace(/ of (the )?.*/, '')), `holding ${name} shows ${JSON.stringify(s)}`); must(!s.picker && !s.loose, 'holding an item does more than show its details');
+      const box = await p.run(`(() => { const r = document.querySelector('.tip-card-in').getBoundingClientRect(), b = document.getElementById('tip-card-close').getBoundingClientRect(); return [r.top, r.bottom, b.height, innerHeight]; })()`);
+      must(box[0] > 60 && box[1] <= box[3] + 1 && box[2] >= 44, `the card goes from ${box[0]} to ${box[1]} px, its button is ${box[2]} px high`);
+      await close(); await closed(how);
+    }
+    // Talents: a point can be taken back without a right mouse button
+    await tab(p, 'talents'); // the deepest talent of the build: nothing else needs it
+    await p.run(() => { [...document.querySelectorAll('.talent-node')].filter(n => n.matches('.maxed, .partial')).pop().id = 'held-talent'; }); const before = (await now()).points;
+    await p.touch('#held-talent', 700); s = await now(); must(s.card && s.points === before, 'holding a talent does not only show it');
+    await p.touch('#tip-card-remove'); s = await now(); must(s.card && s.points === before - 1, `removing a point: ${before} became ${s.points}`);
+    await p.touch('#tip-card-add'); s = await now(); must(s.card && s.points === before, `adding it again: ${s.points}, not ${before}`);
+    await p.touch('#tip-card-close'); await closed('the button');
+    // Rows of the results have no action of their own: a tap is enough
+    await tab(p, 'results'); await p.touch('#ws-res-damage-body tr td'); must((await now()).card, 'a tap on a row of the results shows nothing'); await p.touch('#tip-card-close'); await closed('the button');
+    noErrors(p); await p.close();
+  }],
   ['item tooltips count the worn pieces of a set', async () => {
     const text = await main.run(() => {
       const saved = { ...currentGear }, wowhead = '<span class="q"><a href="#">Test Set</a> (0/3)</span><div><span><!--si101:201--><a href="#">One</a></span><span><!--si102--><a href="#">Two</a></span><span><!--si103--><a href="#">Three</a></span></div><span>(2) Set : <a href="#">Two pieces</a></span><span>(3) Set : <a href="#">Three pieces</a></span>';

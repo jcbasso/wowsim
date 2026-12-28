@@ -1051,6 +1051,27 @@
       color: #ffffff;
     }
 
+    /* Touch screens have no pointer that can leave: there the details open in a card instead (see openTipCard) */
+    html.touch-input #unified-tooltip { visibility: hidden; }
+    #tip-card { position: fixed; inset: auto 0 0 0; width: 100%; max-width: 560px; max-height: none; margin: 0 auto; padding: 0; border: 0; background: transparent; }
+    #tip-card::backdrop { background: rgba(3, 6, 12, 0.66); }
+    html:has(#tip-card[open]) { overflow: hidden; }
+    .tip-card-in { display: flex; flex-direction: column; max-height: 82dvh; background: #0f1523; border: 1px solid #5a667d; border-bottom: 0; border-radius: 14px 14px 0 0; }
+    .tip-card-body.wow-unified-tooltip { position: static; display: block; max-width: none; min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; pointer-events: auto; background: none; border: 0; box-shadow: none; padding: 16px 18px; font-size: 0.92rem; }
+    .tip-card-body a { pointer-events: none; }
+    .tip-card-body .tt-mouse { display: none !important; }
+    .tip-card-foot { display: flex; gap: 8px; padding: 10px 14px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid rgba(148, 163, 184, 0.22); }
+    .tip-card-foot > * { flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 8px; border-radius: 8px; border: 1px solid #334155; background: #162033; color: #e2e8f0; font-family: inherit; font-size: 0.86rem; font-weight: 600; line-height: 1.15; text-decoration: none; cursor: pointer; }
+    .tip-card-foot > [hidden] { display: none; }
+    .tip-card-foot > :disabled { opacity: 0.45; }
+    .tip-card-foot > .primary { background: #2563eb; border-color: #3b82f6; color: #fff; }
+    .touch-hint { display: none; font-size: 0.74rem; color: #94a3b8; }
+    @media (hover: none) {
+      .touch-hint { display: block; }
+      .mouse-hint { display: none; }
+      .ws-slot-row, .picker-item-row, .talent-node, .ws-buff-tile { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+    }
+
     .wow-unified-tooltip table {
       border-collapse: collapse;
       width: 100%;
@@ -6512,6 +6533,7 @@
             <!-- LEFT/CENTER: 2-COLUMN WOWSIMS EQUIPMENT CANVAS (+ LIST / ROADMAP MODES) -->
             <div class="ws-gear-canvas">
               <div id="gear-conditions" class="gear-conditions" hidden></div>
+              <div class="touch-hint" style="margin-bottom: 8px;">Tap an item to change it, hold it to see its details.</div>
               <div class="ws-gear-toolbar">
                 <div class="gear-subview-switcher" title="Switch between Gear Set and Next-Level Upgrade Roadmap">
                   <button type="button" class="gear-subview-btn active" id="btn-gear-subview-paperdoll" onclick="switchGearSubView('paperdoll')">
@@ -6714,7 +6736,8 @@
                 <option value="5">Rank 5 (first point at 5)</option>
               </select>
             </label>
-            <div style="font-size: 0.78rem; color: var(--text-muted);">
+            <div class="touch-hint">Tap a talent to add a point, hold it for details and to remove one.</div>
+            <div class="mouse-hint" style="font-size: 0.78rem; color: var(--text-muted);">
               <i class="fa-solid fa-computer-mouse ico" aria-hidden="true"></i><span style="color: #2ecc71; font-weight: 600;">Left-Click</span> to allocate •
               <i class="fa-solid fa-computer-mouse ico" aria-hidden="true"></i><span style="color: #ff7675; font-weight: 600;">Right-Click</span> to refund
             </div>
@@ -7887,6 +7910,7 @@
             <span id="modal-filter-chevron">▾</span>
           </button>
         </div>
+        <div class="touch-hint" style="margin-top: 6px;">Tap an item to equip it, hold it to see its details.</div>
         <div class="modal-filters-collapsible" id="modal-filters-collapsible">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px; flex-wrap: wrap; gap: 6px;">
             <div class="chips-row modal-chips-scroll" style="margin-top: 0;">
@@ -8102,6 +8126,18 @@
 
   <!-- SINGLE UNIFIED AUTHENTIC WOW CLASSIC TOOLTIP -->
   <div class="wow-unified-tooltip" id="unified-tooltip"></div>
+  <!-- The same details on a touch screen: a card with a button to close it -->
+  <dialog id="tip-card" aria-label="Details">
+    <div class="tip-card-in">
+      <div class="tip-card-body wow-unified-tooltip" id="tip-card-body"></div>
+      <div class="tip-card-foot">
+        <button type="button" id="tip-card-remove" onclick="removeTalentPoint(activeHoveredTalent.treeIdx, activeHoveredTalent.talentIdx)"><i class="fa-solid fa-minus ico" aria-hidden="true"></i>Remove</button>
+        <button type="button" id="tip-card-add" onclick="addTalentPoint(activeHoveredTalent.treeIdx, activeHoveredTalent.talentIdx)"><i class="fa-solid fa-plus ico" aria-hidden="true"></i>Add</button>
+        <a id="tip-card-wowhead" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-arrow-up-right-from-square ico" aria-hidden="true"></i>Wowhead</a>
+        <button type="button" id="tip-card-close" class="primary" onclick="document.getElementById('tip-card').close()"><i class="fa-solid fa-xmark ico" aria-hidden="true"></i>Close</button>
+      </div>
+    </div>
+  </dialog>
 
   <script>
     // --- STATE ---
@@ -19928,12 +19964,12 @@
       } else {
         if (!isMax && pointsLeft > 0) {
           if (curPts > 0) {
-            html += `<div class="tt-green" style="font-size: 0.72rem; margin-top: 8px;">Left-click to learn. • Right-click to unlearn.</div>`;
+            html += `<div class="tt-green tt-mouse" style="font-size: 0.72rem; margin-top: 8px;">Left-click to learn. • Right-click to unlearn.</div>`;
           } else {
-            html += `<div class="tt-green" style="font-size: 0.72rem; margin-top: 8px;">Click to learn · Shift-click to learn all ranks</div>`;
+            html += `<div class="tt-green tt-mouse" style="font-size: 0.72rem; margin-top: 8px;">Click to learn · Shift-click to learn all ranks</div>`;
           }
         } else if (isMax) {
-          html += `<div class="tt-green" style="font-size: 0.72rem; margin-top: 8px;">Right-click to unlearn.</div>`;
+          html += `<div class="tt-green tt-mouse" style="font-size: 0.72rem; margin-top: 8px;">Right-click to unlearn.</div>`;
         } else if (pointsLeft <= 0) {
           html += `<div class="tt-muted" style="font-size: 0.72rem; margin-top: 8px;">No talent points available.</div>`;
         }
@@ -20041,7 +20077,7 @@
       }
 
       if (item.id > 0) {
-        html += `<div style="font-size: 0.7rem; color: #ffd100; margin-top: 6px; padding-top: 4px; border-top: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center;">
+        html += `<div class="tt-mouse" style="font-size: 0.7rem; color: #ffd100; margin-top: 6px; padding-top: 4px; border-top: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center;">
           <span><i class="fa-solid fa-arrow-up-right-from-square ico" aria-hidden="true"></i>Wowhead</span>
           <span style="color: #a0aec0; font-size: 0.7rem;"><i class="fa-solid fa-computer-mouse ico" aria-hidden="true"></i>Middle-click to open on Wowhead</span>
         </div>`;
@@ -20070,7 +20106,7 @@
       if (srcText) {
         html += `<div class="tt-gold" style="font-size: 0.72rem; margin-top: 6px; border-top: 1px solid rgba(255,255,255,0.12); padding-top: 4px;">Source: ${srcText}</div>`;
       }
-      html += `<div style="font-size: 0.7rem; color: #ffd100; margin-top: 6px; padding-top: 4px; border-top: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center;">
+      html += `<div class="tt-mouse" style="font-size: 0.7rem; color: #ffd100; margin-top: 6px; padding-top: 4px; border-top: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center;">
         <span><i class="fa-solid fa-arrow-up-right-from-square ico" aria-hidden="true"></i>Wowhead</span>
         <span style="color: #a0aec0; font-size: 0.7rem;"><i class="fa-solid fa-computer-mouse ico" aria-hidden="true"></i>Middle-click to open on Wowhead</span>
       </div>`;
@@ -20306,6 +20342,7 @@
     function moveUnifiedTooltip(e) {
       const tt = document.getElementById('unified-tooltip');
       if (!tt || !e) return;
+      if (document.getElementById('tip-card').open) return fillTipCard();
       lastTooltipPointer = { clientX: e.clientX, clientY: e.clientY };
       if (tt.style.display === 'none') return;
 
@@ -20327,7 +20364,76 @@
       tt.style.top = `${Math.max(8, y)}px`;
     }
 
+    // --- DETAILS ON A TOUCH SCREEN ---
+    // A finger cannot hover, and nothing tells the page that it has left. So a tap does what the element is for, and
+    // holding it opens the same details in a card. What has no action of its own opens the card with a tap.
+    let touchHold = null, swallowClick = false;
+    function openTipCard(target, x, y) {
+      const card = document.getElementById('tip-card'), tt = document.getElementById('unified-tooltip');
+      if (card.open) return true;
+      for (let el = target; el && el !== document.body; el = el.parentElement) {
+        const show = el.onmouseenter || el.onmousemove;
+        if (!show) continue;
+        hideUnifiedTooltip();
+        show.call(el, { type: 'hold', target, currentTarget: el, clientX: x, clientY: y, preventDefault() {}, stopPropagation() {} });
+        if (tt.style.display !== 'block') continue;
+        fillTipCard();
+        document.getElementById('tip-card-body').scrollTop = 0;
+        card.showModal();
+        document.getElementById('tip-card-body').scrollTop = 0;
+        card.onclose = () => { if (el.onmouseleave) el.onmouseleave({ type: 'hold', target, currentTarget: el, stopPropagation() {} }); hideUnifiedTooltip(); };
+        return true;
+      }
+      return false;
+    }
+    function fillTipCard() {
+      const get = (id) => document.getElementById(id), talent = activeHoveredTalent, link = get('tip-card-wowhead');
+      get('tip-card-body').innerHTML = get('unified-tooltip').innerHTML;
+      link.hidden = !(activeTooltipItemId > 0);
+      if (!link.hidden) link.href = `${WOWHEAD_BASE_URL}/item=${activeTooltipItemId}`;
+      get('tip-card-remove').hidden = get('tip-card-add').hidden = !talent;
+      if (talent) {
+        const points = talentPoints[talent.treeIdx][talent.talentIdx];
+        get('tip-card-remove').disabled = points <= 0;
+        get('tip-card-add').disabled = points >= talentTrees[talent.treeIdx].talents[talent.talentIdx].maxPoints || getTotalSpentPoints() >= maxTalentPoints || !isTalentAvailable(talent.treeIdx, talent.talentIdx);
+      }
+    }
+    (function listenForTouch() {
+      const isTouch = () => document.documentElement.classList.contains('touch-input');
+      const stopHold = () => { clearTimeout(touchHold && touchHold.timer); touchHold = null; };
+      const inCard = (e) => e.target.closest && e.target.closest('#tip-card');
+      const hasAction = (el) => {
+        if (el.closest('.ws-log-spell-link')) return false; // opens another site: the card shows the same first
+        for (; el && el !== document.body; el = el.parentElement) if (el.onclick || el.matches('a[href], button, input, select, textarea, label, summary')) return true;
+        return false;
+      };
+      const listen = (type, f) => window.addEventListener(type, f, { capture: true, passive: false });
+      listen('pointerdown', (e) => {
+        stopHold(); swallowClick = false;
+        if (e.pointerType === 'mouse') { if (isTouch()) { hideUnifiedTooltip(); document.documentElement.classList.remove('touch-input'); } return; }
+        if (e.pointerType !== 'touch') return;
+        document.documentElement.classList.add('touch-input');
+        if (inCard(e) || !e.isPrimary || !e.target.closest) return;
+        const { target, clientX: x, clientY: y } = e;
+        touchHold = { x, y, timer: setTimeout(() => { touchHold = null; if (openTipCard(target, x, y)) swallowClick = true; }, 420) };
+      });
+      listen('pointermove', (e) => { if (touchHold && Math.hypot(e.clientX - touchHold.x, e.clientY - touchHold.y) > 10) stopHold(); });
+      for (const type of ['pointerup', 'pointercancel', 'scroll']) listen(type, stopHold);
+      // The browser's own menu for a held finger would come on top of the card
+      listen('contextmenu', (e) => {
+        if (!isTouch() || (inCard(e) && !swallowClick)) return;
+        if (swallowClick || (e.target.closest && openTipCard(e.target, e.clientX, e.clientY))) { stopHold(); swallowClick = true; e.preventDefault(); e.stopImmediatePropagation(); }
+      });
+      listen('click', (e) => {
+        if (swallowClick) { swallowClick = false; e.preventDefault(); e.stopImmediatePropagation(); return; } // the finger that opened the card was lifted
+        if (!isTouch() || !e.target.closest) return;
+        if (e.target.id === 'tip-card') { e.target.close(); return; } // beside the card
+        if (!inCard(e) && !hasAction(e.target)) openTipCard(e.target, e.clientX, e.clientY);
+      });
+    })();
+
     function hideUnifiedTooltip() {
+      if (document.getElementById('tip-card').open) return; // closing the card does this
       activeHoveredTalent = null;
       activeTooltipItemId = null;
       const tt = document.getElementById('unified-tooltip');
@@ -29397,7 +29503,7 @@
             </div>
           </div>
           <div style="color:#ffd100;font-size:0.76rem;line-height:1.35;margin-bottom:6px;">${desc}</div>
-          <div style="font-size:0.69rem;color:#94a3b8;border-top:1px solid rgba(148,163,184,0.2);padding-top:4px;"><i class="fa-solid fa-arrow-up-right-from-square ico" aria-hidden="true"></i>Click to view on Wowhead</div>
+          <div class="tt-mouse" style="font-size:0.69rem;color:#94a3b8;border-top:1px solid rgba(148,163,184,0.2);padding-top:4px;"><i class="fa-solid fa-arrow-up-right-from-square ico" aria-hidden="true"></i>Click to view on Wowhead</div>
         `);
       };
       host.onmouseleave = () => hideUnifiedTooltip();
@@ -30201,8 +30307,8 @@
       if (item.desc) {
         html += `<div class="tt-green" style="font-size:0.76rem;line-height:1.38;margin-top:3px;">${item.desc}</div>`;
       }
-      html += `<div class="tt-divider"></div>`;
-      html += `<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:0.72rem;color:#94a3b8;">
+      html += `<div class="tt-divider tt-mouse"></div>`;
+      html += `<div class="tt-mouse" style="display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:0.72rem;color:#94a3b8;">
         <span style="color:#fbbf24;"><i class="fa-solid fa-arrow-up-right-from-square ico" aria-hidden="true"></i>Wowhead</span>
         <span><i class="fa-solid fa-computer-mouse ico" aria-hidden="true"></i>Middle-click to open on Wowhead</span>
       </div>`;
@@ -30213,6 +30319,7 @@
       const tt = document.getElementById('unified-tooltip');
       if (!tt || !item) return;
       const itemId = Number(item.itemId || 0);
+      activeTooltipItemId = itemId > 0 ? itemId : null;
       if (itemId > 0 && typeof wowheadTooltipCache !== 'undefined' && wowheadTooltipCache[itemId] && typeof buildFullWowheadTooltipHtml === 'function') {
         tt.innerHTML = buildFullWowheadTooltipHtml({ id: itemId, name: item.name, quality: 'uncommon', sourceDetail: item.category ? item.category.toUpperCase() : 'Consumable' }, wowheadTooltipCache[itemId]);
       } else {

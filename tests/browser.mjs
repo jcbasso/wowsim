@@ -115,6 +115,13 @@ export async function launch() {
           for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) await call('Input.dispatchMouseEvent', { type, x: at.x, y: at.y, button: type === 'mouseMoved' ? 'none' : 'left', clickCount: type === 'mouseMoved' ? 0 : 1 });
           await sleep(120);
         },
+        // A finger on the middle of an element, for `ms` milliseconds
+        async touch(at, ms = 60) {
+          await call('Emulation.setTouchEmulationEnabled', { enabled: true });
+          if (typeof at === 'string') at = await page.run((s) => { const el = document.querySelector(s); el.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = el.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; }, at);
+          await call('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] }); await sleep(ms);
+          await call('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await sleep(350);
+        },
         async key(key, code = key, windowsVirtualKeyCode = { Escape: 27, Tab: 9, Enter: 13 }[key]) {
           for (const type of ['keyDown', 'keyUp']) await call('Input.dispatchKeyEvent', { type, key, code, windowsVirtualKeyCode });
           await sleep(80);
