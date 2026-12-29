@@ -5992,9 +5992,6 @@
   .ws-spell-option.is-locked img { filter: grayscale(1); opacity: 0.6; }
   .ws-spell-option.is-locked { color: #b6c2d4; }
   .ws-spell-option small { display: block; color: #fbbf24; font-weight: 500; }
-  @media (max-width: 700px) {
-    #ws-spell-picker { left: 0; right: 0; bottom: 0; top: auto; width: 100%; max-width: none; max-height: 78vh; border-radius: 14px 14px 0 0; border-width: 1px 0 0; }
-  }
   .ws-apl-num {
     background: #131c2e;
     border: 1px solid rgba(148, 163, 184, 0.25);
@@ -6080,6 +6077,11 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
+  }
+  @media (max-width: 700px) {
+    .ws-apl-icon-btn, .ws-apl-plus-btn { min-width: 34px; min-height: 34px; }
+    .ws-apl-sel, .ws-apl-num { min-height: 34px; }
+    #ws-spell-picker { left: 0; right: 0; bottom: 0; top: auto; width: 100%; max-width: none; max-height: 78vh; border-radius: 14px 14px 0 0; border-width: 1px 0 0; }
   }
   .ws-apl-plus-btn:hover {
     background: rgba(34, 197, 94, 0.14);
