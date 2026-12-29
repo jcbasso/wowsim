@@ -306,6 +306,23 @@ const features = [
     await click(`[onclick="wsAplResetToDefault()"]`); await settle(p); must(JSON.stringify(await flat()) === fresh, 'reset left them in');
     await click('[data-apl-tab="groups"]');
   }],
+  ['rotation editor: a spell is chosen by its icon and its rank on its own', async () => {
+    const p = await visit(); await choose(p, 'cfg-active-class', 'shaman'); await choose(p, 'cfg-level', 53); await settle(p); await p.click('#spec-btn-elemental'); await settle(p); await tab(p, 'rotation');
+    await p.run(() => { currentRotation = [{ spellId: 403, condition: 'on_cd', enabled: true, actionType: 'cast' }]; wsRenderAplFromExternal(); wsFlattenAplToCurrentRotation(); wsSwitchAplSubTab('groups'); }); await settle(p);
+    const row = '#ws-apl-groups-container .ws-apl-card ', step = () => p.run(`currentRotation.find(s => !s.prepull && !JSON.stringify(s.condTree || '').includes('target_count'))`), high = await precise(p);
+    await p.click(row + '.ws-spell-btn');
+    const list = await p.run(`[...document.querySelectorAll('#ws-spell-picker [data-id]')].map(e => ({ name: e.textContent.trim(), icon: /\\.jpg/.test(e.querySelector('img').src) }))`), names = list.map(x => x.name);
+    must(list.length > 15 && list.every(x => x.icon), 'spells without an icon'); must(new Set(names).size === names.length && names.filter(n => n === 'Healing Wave').length === 1, 'a spell is listed twice'); must(!names.some(n => /Rank/.test(n)), 'ranks are still in the list');
+    await p.run(`(e => { e.value = 'shock'; e.dispatchEvent(new Event('input', { bubbles: true })); })(document.querySelector('#ws-spell-picker input'))`); must(/^(\w+ Shock\s*){3}$/.test(await text(p, '#ws-spell-picker .ws-spell-grid')), 'the search finds ' + await text(p, '#ws-spell-picker .ws-spell-grid'));
+    await p.click('#ws-spell-picker [data-id="8045"]'); await settle(p); must((await step()).spellId === 8045 && !(await p.run(`document.querySelector('#ws-spell-picker').open`)), 'the chosen spell is not in the rotation');
+    await p.click(row + '.ws-spell-btn'); await p.click('#ws-spell-picker [data-id="403"]'); await settle(p);
+    const rank = (n) => p.run((q, n) => { const e = document.querySelector(q); e.value = n; e.dispatchEvent(new Event('change', { bubbles: true })); }, row + '[aria-label="Rank"]', n);
+    await rank(2); await settle(p); const low = await precise(p); must((await step()).rank === 2 && low < high * 0.8, `rank 2 does ${low} DPS, the highest ${high}`);
+    await p.run('wsRenderAplFromExternal()'); must(await p.run(`[...document.querySelectorAll('#ws-apl-groups-container [data-spell="403"]')].some(e => e.parentElement.querySelector('[aria-label="Rank"]').value === '2')`) && (await step()).rank === 2, 'the rank is lost');
+    await p.run(() => { currentRotation = currentRotation.filter(s => s.spellId === 403); wsRenderAplFromExternal(); }); await sleep(200);
+    await p.click(row + '.ws-spell-btn'); await p.click('#ws-spell-picker [data-id="8045"]'); await settle(p); must(!(await step()).rank, 'another spell keeps the old rank');
+    const note = `${list.length} spells, ${high} DPS, ${low} with rank 2`; await p.close(); return note;
+  }],
   ['shaman: the imbue and the totems are part of the rotation, and older setups keep their imbue', async () => {
     const p = await visit();
     await choose(p, 'cfg-active-class', 'shaman'); await choose(p, 'cfg-level', 53); await settle(p); await p.click('#spec-btn-enhancement'); await settle(p);
@@ -313,12 +330,13 @@ const features = [
     await tab(p, 'rotation'); must(!/active weapon imbue|active totems/i.test(await text(p, '#view-rotation')), 'the rotation tab still has a separate imbue or totem panel');
     await p.run(() => wsSwitchAplSubTab('prepull')); await sleep(200);
     const imbues = () => p.run(`currentRotation.filter(s => IMBUE_SPELLS[s.spellId]).map(s => IMBUE_SPELLS[s.spellId]).join()`);
-    const spells = () => p.run(`[...document.querySelectorAll('#ws-apl-prepull-list [aria-label="Spell"]')].map(e => e.selectedOptions[0].text)`), shown = await spells();
+    const spells = () => p.run(`[...document.querySelectorAll('#ws-apl-prepull-list .ws-spell-btn')].map(e => e.textContent.trim())`), shown = await spells();
     must(/Windfury Weapon|Flametongue Weapon|Rockbiter Weapon/.test(shown[0]) && shown.slice(1).some(t => /Totem/.test(t)), 'before the pull it shows ' + shown.join(', '));
-    const dpsWith = async (id) => { await p.run((id) => { const e = document.querySelector('#ws-apl-prepull-list [aria-label="Spell"]'); e.value = id; e.dispatchEvent(new Event('change', { bubbles: true })); }, id); await settle(p); return precise(p); };
+    const dpsWith = async (id) => { await p.click('#ws-apl-prepull-list .ws-spell-btn'); if (await p.run(`document.querySelector('#ws-apl-prepull-list .ws-spell-btn').dataset.spell`) === String(id)) await p.key('Escape'); else await p.click(`#ws-spell-picker [data-id="${id}"]`); await settle(p); return precise(p); };
     const wind = await dpsWith(8232), frost = await dpsWith(8033);
     must(await imbues() === 'FrostbrandWeapon' && Math.abs(wind / frost - 1) > 0.02, `choosing another imbue changed nothing: ${wind} and ${frost}`);
-    must(!(await p.run(`[...document.querySelectorAll('#ws-apl-groups-container option')].map(o => o.text).join()`)).includes('Frostbrand Weapon'), 'an imbue is offered during the fight');
+    await p.run(() => wsSwitchAplSubTab('groups')); await sleep(200); await p.click('#ws-apl-groups-container .ws-spell-btn'); const offered = await text(p, '#ws-spell-picker'); await p.key('Escape');
+    must(/Totem/.test(offered) && !offered.includes('Frostbrand Weapon'), 'an imbue is offered during the fight');
     await p.run(() => autoOptimizeRotationForCurrentGear(true)); await settle(p); must(/^\w+$/.test(await imbues()) && await imbues() !== 'FrostbrandWeapon', 'after optimizing the imbues are: ' + await imbues());
     await p.run(() => { const c = JSON.parse(localStorage.getItem(STORAGE_KEY)); c.imbue = 'RockbiterWeapon'; c.customRotation = c.customRotation.filter(s => !IMBUE_SPELLS[s.spellId]); localStorage.setItem(STORAGE_KEY, JSON.stringify(c)); currentRotation = []; loadUserSettings(); });
     must(await imbues() === 'RockbiterWeapon', 'an older setup lost its imbue');
@@ -622,7 +640,7 @@ const features = [
 ];
 
 // ---- LOOK AND USABILITY
-const DIALOGS = { items: `openPickerModal('head')`, enchants: `openEnchantPickerModal('head')`, weights: 'openWeightsModal()', 'patch notes': 'openPatchNotesModal()', SimLab: 'openSimLabDialog()', import: 'openArmoryImportModal()', compare: 'openCompareModal()', sweep: `openCompareModal('sweep')`, combinations: `openCompareModal('combos')`, drops: `openCompareModal('drops')`, share: 'openShareModal()' };
+const DIALOGS = { spells: `toggleBuildSubPanel('rotation'), wsOpenSpellPicker(document.querySelector('.ws-spell-btn'), () => {}, false)`, items: `openPickerModal('head')`, enchants: `openEnchantPickerModal('head')`, weights: 'openWeightsModal()', 'patch notes': 'openPatchNotesModal()', SimLab: 'openSimLabDialog()', import: 'openArmoryImportModal()', compare: 'openCompareModal()', sweep: `openCompareModal('sweep')`, combinations: `openCompareModal('combos')`, drops: `openCompareModal('drops')`, share: 'openShareModal()' };
 const DIALOG_OPEN = `[...document.querySelectorAll('.modal-overlay.open, dialog[open], #armory-import-modal')].some(e => e.checkVisibility())`;
 async function inspect(width, height, mobile) {
   const found = {}, notClosing = [];

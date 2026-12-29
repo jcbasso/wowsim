@@ -5975,6 +5975,26 @@
     cursor: pointer;
   }
   .ws-apl-sel:focus { border-color: #3b82f6; }
+  .ws-spell-btn { display: inline-flex; align-items: center; gap: 8px; text-align: left; color: #f8fafc; font-weight: 700; }
+  .ws-spell-btn.is-locked { color: #fbbf24; }
+  .ws-spell-btn > i { font-size: 0.65rem; color: #94a3b8; }
+  #ws-spell-picker { position: fixed; margin: 0; padding: 12px; width: 480px; max-width: calc(100vw - 16px); max-height: min(520px, calc(100vh - 16px)); background: #0f1726; color: #e2e8f0; border: 1px solid #334155; border-radius: 10px; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.6); }
+  #ws-spell-picker[open] { display: flex; flex-direction: column; gap: 10px; }
+  #ws-spell-picker::backdrop { background: rgba(2, 6, 23, 0.45); }
+  .ws-spell-picker-top { display: flex; gap: 8px; align-items: center; }
+  .ws-spell-picker-top input { flex: 1; min-width: 0; background: #131c2e; color: #f8fafc; border: 1px solid #334155; border-radius: 6px; padding: 8px 10px; font-size: 0.85rem; }
+  .ws-spell-picker-top button { min-width: 36px; min-height: 36px; }
+  .ws-spell-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; overflow-y: auto; outline: none; }
+  .ws-spell-option { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 5px 8px; background: #131c2e; color: #f1f5f9; border: 1px solid transparent; border-radius: 8px; font: inherit; font-size: 0.8rem; font-weight: 600; text-align: left; cursor: pointer; }
+  .ws-spell-option:hover, .ws-spell-option:focus-visible { border-color: #3b82f6; }
+  .ws-spell-option.active { border-color: #60a5fa; background: #1e3a5f; }
+  .ws-spell-option img { border-radius: 5px; border: 1px solid #334155; flex: none; }
+  .ws-spell-option.is-locked img { filter: grayscale(1); opacity: 0.6; }
+  .ws-spell-option.is-locked { color: #b6c2d4; }
+  .ws-spell-option small { display: block; color: #fbbf24; font-weight: 500; }
+  @media (max-width: 700px) {
+    #ws-spell-picker { left: 0; right: 0; bottom: 0; top: auto; width: 100%; max-width: none; max-height: 78vh; border-radius: 14px 14px 0 0; border-width: 1px 0 0; }
+  }
   .ws-apl-num {
     background: #131c2e;
     border: 1px solid rgba(148, 163, 184, 0.25);
@@ -8531,7 +8551,7 @@
         ]
       },
       frost_resist_totem: {
-        baseName: "Frost Resistance Totem", icon: "spell_frost_frostresistancetotem", school: "Frost", minLvl: 24,
+        baseName: "Frost Resistance Totem", icon: "spell_frostresistancetotem_01", school: "Frost", minLvl: 24,
         ranks: [
           { rank: 1, minLvl: 24, id: 8181, mana: 75 },
           { rank: 2, minLvl: 38, id: 10478, mana: 120 },
@@ -9070,7 +9090,7 @@
         ]
       },
       rapid_fire: {
-        baseName: "Rapid Fire", icon: "ability_hunter_runninghot", school: "Physical", minLvl: 26,
+        baseName: "Rapid Fire", icon: "ability_hunter_runningshot", school: "Physical", minLvl: 26,
         ranks: [
           { rank: 1, minLvl: 26, id: 3045, mana: 100, cd: 300, haste: 0.4, dur: 15 }
         ]
@@ -11093,9 +11113,9 @@
       return { ...resolveRankForLevel(available[available.length - 1], playerLvl), isUnlocked: true, ...meta };
     }
 
-    function getImbueRank(imbueKey, playerLvl) {
+    function getImbueRank(imbueKey, playerLvl, rank = 0) {
       const available = (IMBUE_RANK_TABLE[imbueKey] || []).filter(r => playerLvl >= r.minLvl);
-      return available.length ? resolveRankForLevel(available[available.length - 1], playerLvl) : null;
+      return available.length ? resolveRankForLevel(available.find(r => r.rank === Number(rank)) || available[available.length - 1], playerLvl) : null;
     }
 
     // What a class's talents do to one ability. talentRank(tree, index) gives the points spent.
@@ -11241,8 +11261,11 @@
     const defaultImbue = (spec = currentCharacterSpec, lvl = getCurrentPlayerLevel()) =>
       spec === 'tank' || lvl < 10 ? 8017 : spec === 'enhancement' && lvl >= 30 ? 8232 : 8024;
     // The last one cast counts
-    const imbueOf = (steps, lvl = 60) => (steps || []).filter(s => s && s.enabled !== false && IMBUE_SPELLS[s.spellId] && getImbueRank(IMBUE_SPELLS[s.spellId], lvl))
-      .sort((a, b) => (b.prepull || 0) - (a.prepull || 0)).pop()?.spellId || null;
+    const imbueStepOf = (steps, lvl = 60) => (steps || []).filter(s => s && s.enabled !== false && IMBUE_SPELLS[s.spellId] && getImbueRank(IMBUE_SPELLS[s.spellId], lvl))
+      .sort((a, b) => (b.prepull || 0) - (a.prepull || 0)).pop() || null;
+    const imbueOf = (steps, lvl = 60) => imbueStepOf(steps, lvl)?.spellId || null;
+    // The ranks of an ability that a level knows, lowest first
+    const knownRanks = (spellId, lvl) => (IMBUE_RANK_TABLE[IMBUE_SPELLS[spellId]] || SPELL_RANK_TABLE[SPELL_ID_TO_KEY[spellId]]?.ranks || []).filter(r => r.minLvl <= lvl);
     // What a shaman casts before the fight: the imbue, then every totem the rotation keeps up, one global cooldown apart
     function withShamanOpening(steps, spec, lvl, imbue = imbueOf(steps, lvl) || defaultImbue(spec, lvl)) {
       const elements = ['air', 'water', 'earth', 'fire'].map(e => Object.values(TOTEM_ELEMENT_SPELL_MAP[e]));
@@ -11257,15 +11280,17 @@
       return id && !steps.some(s => IMBUE_SPELLS[s.spellId]) ? [imbueStep(Number(id)), ...steps] : steps;
     }
 
-    function getSpellDisplayInfo(spellId, currentLvl = getCurrentPlayerLevel()) {
+    // rank: a chosen one. Without it, or when the level does not know it, the highest
+    function getSpellDisplayInfo(spellId, currentLvl = getCurrentPlayerLevel(), rank = 0) {
       const imbue = IMBUE_SPELLS[spellId];
       if (imbue) {
-        const row = getImbueRank(imbue, currentLvl), spell = ALL_CLASS_SPELLS.shaman[spellId], name = imbue.replace('Weapon', ' Weapon');
+        const row = getImbueRank(imbue, currentLvl, rank), spell = ALL_CLASS_SPELLS.shaman[spellId], name = imbue.replace('Weapon', ' Weapon');
         return { name: name + (row ? ` (Rank ${row.rank})` : ` [Requires Lvl ${IMBUE_RANK_TABLE[imbue][0].minLvl}]`), baseName: name, rank: row ? row.rank : 1, isUnlocked: Boolean(row), reqLvl: IMBUE_RANK_TABLE[imbue][0].minLvl, icon: spell.icon, school: spell.school, spellKey: null, data: null };
       }
       const key = SPELL_ID_TO_KEY[spellId];
       if (key && SPELL_RANK_TABLE[key]) {
-        const rInfo = getHighestSpellRank(key, currentLvl);
+        const rInfo = getHighestSpellRank(key, currentLvl), chosen = rank && knownRanks(spellId, currentLvl).find(r => r.rank === Number(rank));
+        if (rInfo && chosen) Object.assign(rInfo, resolveRankForLevel(chosen, currentLvl));
         if (rInfo) {
           const rankSuffix = rInfo.rank ? " (Rank " + rInfo.rank + ")" : "";
           const lockSuffix = !rInfo.isUnlocked ? " [Requires Lvl " + rInfo.reqLvl + "]" : "";
@@ -11838,7 +11863,7 @@
         8071: { name: "Stoneskin Totem", icon: "spell_nature_stoneskintotem", school: "Nature", defaultCondition: "totem_le_1s", conditions: [{ id: "totem_le_1s", label: "Drop on pull & refresh when expiring (≤1s)" }] },
         5675: { name: "Mana Spring Totem", icon: "spell_nature_manaregentotem", school: "Nature", defaultCondition: "totem_le_1s", conditions: [{ id: "totem_le_1s", label: "Drop on pull & refresh when expiring (≤1s)" }] },
         8227: { name: "Flametongue Totem", icon: "spell_nature_guardianward", school: "Fire", defaultCondition: "totem_le_1s", conditions: [{ id: "totem_le_1s", label: "Drop on pull & refresh when expiring (≤1s)" }] },
-        8181: { name: "Frost Resistance Totem", icon: "spell_frost_frostresistancetotem", school: "Frost", defaultCondition: "totem_le_1s", conditions: [{ id: "totem_le_1s", label: "Drop on pull & refresh when expiring (≤1s)" }] },
+        8181: { name: "Frost Resistance Totem", icon: "spell_frostresistancetotem_01", school: "Frost", defaultCondition: "totem_le_1s", conditions: [{ id: "totem_le_1s", label: "Drop on pull & refresh when expiring (≤1s)" }] },
         8184: { name: "Fire Resistance Totem", icon: "spell_fireresistancetotem_01", school: "Fire", defaultCondition: "totem_le_1s", conditions: [{ id: "totem_le_1s", label: "Drop on pull & refresh when expiring (≤1s)" }] },
         10595: { name: "Nature Resistance Totem", icon: "spell_nature_natureresistancetotem", school: "Nature", defaultCondition: "totem_le_1s", conditions: [{ id: "totem_le_1s", label: "Drop on pull & refresh when expiring (≤1s)" }] },
         5394: { name: "Healing Stream Totem", icon: "inv_spear_04", school: "Nature", defaultCondition: "totem_le_1s", conditions: [{ id: "totem_le_1s", label: "Drop on pull & refresh when expiring (≤1s)" }] },
@@ -11907,7 +11932,7 @@
         14305: { name: "Immolation Trap", icon: "spell_fire_flameshock", school: "Fire", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "At your feet, in melee" }] },
         1299447: { name: "Aspect of the Beast", icon: "ability_mount_pinktiger", school: "Physical", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "Up all fight, in place of Aspect of the Hawk" }] },
         14317: { name: "Explosive Trap", icon: "spell_fire_selfdestruct", school: "Fire", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "Cast on Cooldown" }] },
-        3045: { name: "Rapid Fire", icon: "ability_hunter_runninghot", school: "Physical", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "+40% Ranged Speed Burst" }] },
+        3045: { name: "Rapid Fire", icon: "ability_hunter_runningshot", school: "Physical", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "+40% Ranged Speed Burst" }] },
         20904: { name: "Aimed Shot", icon: "inv_spear_07", school: "Physical", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "Cast on 6s Cooldown" }] },
         2643: { name: "Multi-Shot", icon: "ability_upgrademoonglaive", school: "Physical", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "Instant 10s Cooldown Shot" }] },
         20900: { name: "Arcane Shot", icon: "ability_impalingbolt", school: "Arcane", defaultCondition: "on_cd", conditions: [{ id: "on_cd", label: "Instant Arcane Shot" }] },
@@ -12634,7 +12659,7 @@
 
       const curLvl = getCurrentPlayerLevel();
       currentRotation.forEach((step, idx) => {
-        const sInfo = getSpellDisplayInfo(step.spellId, curLvl);
+        const sInfo = getSpellDisplayInfo(step.spellId, curLvl, step.rank);
         const isLocked = !sInfo.isUnlocked;
         const minReqLvl = sInfo.reqLvl || (sInfo.data && sInfo.data.minLvl) || 1;
         const spell = Object.assign({}, availableSpells[step.spellId] || {}, {
@@ -12783,8 +12808,8 @@
       activeSteps.forEach((s, i) => {
         if (s.actionType === 'wait') { banner.innerHTML += `<span class="flow-step-pill">${i + 1}. Wait ${s.wait}s</span><span class="flow-arrow"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>`; return; }
         if (s.actionType === 'move') { banner.innerHTML += `<span class="flow-step-pill">${i + 1}. Move to ${s.yards} yd${s.prepull ? ` (${s.prepull}s before)` : ''}</span><span class="flow-arrow"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>`; return; }
-        if (s.actionType === 'sequence') { banner.innerHTML += `<span class="flow-step-pill">${i + 1}. ${s.spells.map(id => getSpellDisplayInfo(id, curLvl).baseName).join(', then ')}</span><span class="flow-arrow"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>`; return; }
-        const sInfo = getSpellDisplayInfo(s.spellId, curLvl);
+        if (s.actionType === 'sequence') { banner.innerHTML += `<span class="flow-step-pill">${i + 1}. ${s.spells.map((id, k) => getSpellDisplayInfo(id, curLvl).baseName + (s.ranks?.[k] ? ' R' + s.ranks[k] : '')).join(', then ')}</span><span class="flow-arrow"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>`; return; }
+        const sInfo = getSpellDisplayInfo(s.spellId, curLvl, s.rank);
         const isLocked = !sInfo.isUnlocked;
         const minReqLvl = sInfo.reqLvl || (sInfo.data && sInfo.data.minLvl) || 1;
         const sName = sInfo.baseName + (sInfo.rank ? " R" + sInfo.rank : "");
@@ -20479,6 +20504,7 @@
       const rotationPreset = reqBody.rotation_preset || 'burst';
       const customRotation = reqBody.custom_rotation || null;
       // The rotation says which imbue is on the weapon. A request may also name one itself
+      const imbueRank = reqBody.imbue || !Array.isArray(customRotation) ? 0 : imbueStepOf(customRotation, level)?.rank || 0;
       const imbue = reqBody.imbue || (Array.isArray(customRotation) ? IMBUE_SPELLS[imbueOf(customRotation, level)] || 'None' : level >= 10 ? 'FlametongueWeapon' : 'RockbiterWeapon');
       const gear = reqBody.gear || {};
       const enchants = reqBody.enchants || {};
@@ -20871,7 +20897,7 @@
 
       let rockbiterBonusAP = 0;
       if (charClass === 'shaman' && imbue === 'RockbiterWeapon') {
-        rockbiterBonusAP = getImbueRank('RockbiterWeapon', level).ap;
+        rockbiterBonusAP = getImbueRank('RockbiterWeapon', level, imbueRank).ap;
         const rbElemMult = [1.0, 1.07, 1.13, 1.20][Math.min(3, elemWpnRank)] || 1.0;
         rockbiterBonusAP = Math.round(rockbiterBonusAP * rbElemMult);
       }
@@ -21285,7 +21311,7 @@
       // Heroic Strike and Maul replace the next swing
       const prepullSteps = aplSteps.filter(s => s.prepull > 0).sort((a, b) => b.prepull - a.prepull); // Cast before the fight, the earliest first
       aplSteps = aplSteps.filter(s => !(s.prepull > 0));
-      const castable = aplSteps.flatMap(s => s.actionType === 'sequence' ? s.spells.map(id => ({ spellId: id })) : s.actionType === 'wait' || s.actionType === 'move' ? [] : [s]);
+      const castable = aplSteps.flatMap(s => s.actionType === 'sequence' ? s.spells.map((id, k) => ({ spellId: id, rank: s.ranks?.[k] })) : s.actionType === 'wait' || s.actionType === 'move' ? [] : [s]);
       const afterSwing = aplSteps.some(s => s.condition === 'after_swing'); // Such a step must look again at every swing
       const queuedStrike = isBearTank ? 9880 : 25289;
       const hsStep = castable.find(s => Number(s.spellId) === queuedStrike);
@@ -21315,18 +21341,22 @@
           duration: (sec) => (sec + m.durMs / 1000) * m.durPct
         });
       };
+      // A step casts the rank chosen for it; without one the highest, or a cheaper one to save mana (below)
+      const rowOf = (sid, rank) => (rank && !IMBUE_SPELLS[sid] && knownRanks(sid, level).find(r => r.rank === Number(rank))) || null;
+      // For what is up all fight or set off later: the rank its first step names
+      const chosenInfo = (sid) => getSpellInfoCached(sid, rowOf(sid, [...prepullSteps, ...castable].find(s => Number(s.spellId) === sid && s.rank)?.rank));
       const sealInUse = charClass === 'paladin' ? [20375, 20423, 20293].find(id => castable.some(s => Number(s.spellId) === id)) : 0;
       const ripPlanned = castable.some(s => Number(s.spellId) === 1079);
       const stanceRage = 10 + tv('improvedTacticalMastery');
-      const heroicInfo = getSpellInfoCached(queuedStrike);
-      const raptorInfo = hunterMelee && castable.some(s => Number(s.spellId) === 14266) ? getSpellInfoCached(14266) : null;
-      const cleaveInfo = getSpellInfoCached(20569), cleaveStep = charClass === 'warrior' && cleaveInfo.isUnlocked && castable.some(s => Number(s.spellId) === 20569);
-      const rightSeal = charClass === 'paladin' && castable.some(s => Number(s.spellId) === 20293) ? getSpellInfoCached(20293) : null;
+      const heroicInfo = chosenInfo(queuedStrike);
+      const raptorInfo = hunterMelee && castable.some(s => Number(s.spellId) === 14266) ? chosenInfo(14266) : null;
+      const cleaveInfo = chosenInfo(20569), cleaveStep = charClass === 'warrior' && cleaveInfo.isUnlocked && castable.some(s => Number(s.spellId) === 20569);
+      const rightSeal = charClass === 'paladin' && castable.some(s => Number(s.spellId) === 20293) ? chosenInfo(20293) : null;
       const rightHand = is2H ? [1.2, 0.12] : [0.85 - 0.17 * Math.max(0, 2 - wpnSpeed), 0.1]; // Share of the Seal's damage and of spell power by kind of weapon (EV-0059)
       const sealEchoes = charClass === 'paladin' && rankOf('unsealedWrath') > 0;
       // Worn items that raise your Judgement of the Crusader: Libram of Fervor and the officers' gloves
       const crusaderItems = (Number((reqBody.gear || {}).relic) === 23203 ? 33 : 0) + ([16410, 16471, 23274].includes(Number((reqBody.gear || {}).hands)) ? 20 : 0);
-      const furySeal = charClass === 'paladin' && castable.some(s => Number(s.spellId) === 20423) ? getSpellInfoCached(20423) : null;
+      const furySeal = charClass === 'paladin' && castable.some(s => Number(s.spellId) === 20423) ? chosenInfo(20423) : null;
 
       // Mana recovery. Amounts come from MANA_RECOVERY (upstream data); the rules for when to use each follow upstream too.
       const bestFor = (list) => list.filter(x => x.minLvl <= level).pop() || null;
@@ -21338,7 +21368,7 @@
       const fillerRanks = {};
       for (const step of castable) {
         const sid = Number(step.spellId), top = getSpellInfoCached(sid);
-        if (lifeTap || step.condition !== 'continuous' || !top.spellKey || !(top.data.minD > 0) || !(top.mana > 0) || !(top.cast > 0)) continue;
+        if (lifeTap || step.rank || step.condition !== 'continuous' || !top.spellKey || !(top.data.minD > 0) || !(top.mana > 0) || !(top.cast > 0)) continue;
         fillerRanks[sid] = SPELL_RANK_TABLE[top.spellKey].ranks.filter(row => row.minLvl <= level && row.mana > 0 && row.cast > 0)
           .map(row => row.rank === top.rank ? top : getSpellInfoCached(sid, row));
       }
@@ -21429,11 +21459,11 @@
       const clearcastChance = charClass === 'mage' ? 0.02 * getTal(t0, 5) : (charClass === 'shaman' ? 0.10 * getTal(t0, 6) : 0);
       const critManaRefund = charClass === 'mage' ? 0.10 * getTal(t1, 12) : 0; // Master of Elements
       const sealRefund = charClass === 'paladin' ? [0, 0.33 * 0.20, 0.66 * 0.40, 0.60][Math.min(3, getTal(t2, 4))] : 0; // Sanctified Judgement, averaged: this share of the Seal's cost
-      const dearestSpell = Math.max(0, ...castable.map(s => getSpellInfoCached(Number(s.spellId))).map(i => (i && i.isUnlocked ? i.mana : 0)));
+      const dearestSpell = Math.max(0, ...castable.map(s => getSpellInfoCached(Number(s.spellId), rowOf(Number(s.spellId), s.rank))).map(i => (i && i.isUnlocked ? i.mana : 0)));
       const socChance = Math.min(1, 7 * wpnSpeed / 60); // Seal of Command: 7 procs per minute
-      const wfImbue = getImbueRank('WindfuryWeapon', level);
-      const ftImbue = getImbueRank('FlametongueWeapon', level);
-      const fbImbue = getImbueRank('FrostbrandWeapon', level);
+      const wfImbue = getImbueRank('WindfuryWeapon', level, imbueRank);
+      const ftImbue = getImbueRank('FlametongueWeapon', level, imbueRank);
+      const fbImbue = getImbueRank('FrostbrandWeapon', level, imbueRank);
       // Weapon strike: (weapon roll + attack power + flat bonus) x the ability's weapon percent
       const rollStrike = (d, ap, flat = 0) => (wpnMin + Math.random() * (wpnMax - wpnMin) + (ap / 14.0) * (d.normalized ? normSpeed : wpnSpeed) + (d.bonusDmg || 0) + flat) * (d.wpnPct || 1);
       const rollRanged = (d, ap, flat = 0) => rangedMin + Math.random() * (rangedMax - rangedMin) + (ap / 14.0) * 2.8 + (d.bonusDmg || 0) + flat;
@@ -22072,7 +22102,7 @@
         let sunderArmorPerStack = 0;
         let sunderUntil = reqDebuffs.major_armor ? Infinity : -1; // Your own lasts 30 seconds and is renewed with 5 left
         // The first seal of the rotation is up as the fight starts
-        let sealCommandUntil = sealInUse === 20375 && getSpellInfoCached(20375).isUnlocked ? 30.0 : -1;
+        let sealCommandUntil = sealInUse === 20375 && chosenInfo(20375).isUnlocked ? 30.0 : -1;
         let sealFuryUntil = sealInUse === 20423 ? 30.0 : -1;
         let sealRightUntil = rightSeal && sealCommandUntil < 0 && sealFuryUntil < 0 ? 30.0 : -1;
         // Unsealed Wrath: every swing that lands stores a copy of the active Seal. The next one under another Seal uses the copies up
@@ -22089,7 +22119,7 @@
           rollItemProcs('m', wpnSpeed, 'mainhand', '', !command); // Only Seal of Command's hit counts as an attack for trinkets
         };
         const commandHit = (chance, name = '') => {
-          const info = getSpellInfoCached(20375);
+          const info = chosenInfo(20375);
           sealHit(name || info.name, 'ability_warrior_innerrage', (rollStrike({}, meleeAP()) + holySP * 0.29) * 0.70 * (1 + tv('improvedSeals') / 100) * schoolMult('Holy') + crusaderTaken * 0.29, chance, true);
           rollWindfuryTotem(meleeAP(), chance);
         };
@@ -22259,7 +22289,7 @@
               if (charClass === 'paladin' && isAttacked) perAttack(() => {
                 const blocked = hasShield && Math.random() < (5 + defBonus + talentBlockChance + (gearStats.Block || 0) + redoubtBlock + (t < holyShieldUntil ? tv('holyShield') : 0)) / 100;
                 if (blocked && t < holyShieldUntil) { // each block hurts the attacker and uses one of the shield's charges
-                  const hs = getSpellInfoCached(20925);
+                  const hs = chosenInfo(20925);
                   if (Math.random() < spellMissChance) recordAction(hs.name, 'Holy', hs.icon, 0, false, false, false, true);
                   else {
                     const hsDmg = (hs.data.blockDmg + holySP * hs.data.sp) * hs.dmgMult * schoolMult('Holy') + crusaderTaken * hs.data.sp;
@@ -22408,7 +22438,7 @@
           // 1B. Process Fire Nova Totem Detonation
           if (fireNovaExplodeAt > 0 && t >= fireNovaExplodeAt) {
             let fnDmg = fireNovaMin + Math.random() * (fireNovaMax - fireNovaMin) + (fireSP * fireNovaSp);
-            const fnInfo = getSpellInfoCached(1535);
+            const fnInfo = chosenInfo(1535);
             fnDmg *= fnInfo.dmgMult * schoolMult('Fire');
             let isMiss = Math.random() < spellMissChance;
             let isCrit = !isMiss && Math.random() < spellCritChance;
@@ -22829,7 +22859,8 @@
                 const next = others().slice(0, step.maxDots - 1).find(e => !(activeDots[sid + '@' + e.id] && activeDots[sid + '@' + e.id].until > t));
                 if (next) { setAside = { sid, dot: activeDots[sid], enemy: next }; delete activeDots[sid]; }
               }
-              let sInfo = isWait || isMove ? {} : getSpellInfoCached(sid);
+              const ownRank = isWait || isMove ? null : rowOf(sid, step.actionType === 'sequence' ? step.ranks?.[inSequence ? sequence.at : 0] : step.rank);
+              let sInfo = isWait || isMove ? {} : getSpellInfoCached(sid, ownRank);
               if (!isWait && !isMove && (!sInfo || !sInfo.isUnlocked)) continue; // Locked at current player level
               if (charClass === 'druid' && (isBearTank ? sInfo.energy > 0 : sInfo.rage > 0)) continue; // Bears cannot use cat abilities, nor the other way round
 
@@ -23011,14 +23042,14 @@
                 if (reach && !within(reach, yardsAt(t))) continue;
               }
 
-              if (fillerRanks[sid] && !clearcasting && !st.freeFocus) {
+              if (fillerRanks[sid] && !ownRank && !clearcasting && !st.freeFocus) {
                 const left = duration - t, gained = manaSpent - (maxMana - curMana) - innervateGained;
                 const income = t > 20 ? gained / t : (gearStats.MP5 || 0) / 5;
                 // A rotation that mostly casts other spells leaves the filler only a share of the time and mana, as it did so far
                 const mixed = t > 20 && fillerTime < t * 0.4, others = mixed ? (manaSpent - fillerSpent) / t * left : 0, share = mixed ? Math.max(0.1, fillerTime / t) : 1;
                 sInfo = affordableRank(sid, SCHOOL_SP[sInfo.school] || 0, Math.max(0, curMana + income * left + manaToCome(left) - others), left * share);
               }
-              if (shotRanks[sid]) {
+              if (shotRanks[sid] && !ownRank) {
                 const left = duration - t, gained = manaSpent - (maxMana - curMana) - innervateGained;
                 sInfo = affordableShot(sid, 0.5 * Math.max(0, curMana + (t > 20 ? gained / t : 0) * left + manaToCome(left)), left);
               }
@@ -23058,7 +23089,7 @@
               if (sid === 17962 && !(activeDots[11668] && activeDots[11668].until >= t)) continue; // Conflagrate needs Immolate on the target
               if (sid === 22829 && isCat && ripPlanned && !(activeDots[1079] && activeDots[1079].until - t >= 4 && duration - t > 0) && duration - t > 8) continue; // Combo points go to Rip first
               // Consecration leaves enough mana for the next seal and its Judgements, which are worth more per point
-              if (sid === 20924 && sealInUse && curMana - manaCost < getSpellInfoCached(sealInUse).mana + 3 * getSpellInfoCached(20271).mana) continue;
+              if (sid === 20924 && sealInUse && curMana - manaCost < chosenInfo(sealInUse).mana + 3 * getSpellInfoCached(20271).mana) continue;
               if (sid === 5308 && t < duration * executeFrom) continue; // Execute needs a target below 20% health
               if (DASHES.has(sid) && t < dashUntil) continue; // One leap at a time
               if (sid === 14271 && !up('exposePrey')) continue; // Mongoose Bite needs an opening
@@ -23096,7 +23127,7 @@
               let gcdAdvance = Math.max(castTime, (charClass === 'rogue' || isTotem || (charClass === 'druid' && rData.energy)) ? 1.0 : 1.5);
               if (sid !== 1953 && sid !== 414924 && DASHES.has(sid)) gcdAdvance = 0;
               if (graceHaste > 1) gcdAdvance = Math.max(castTime, 1.5 * 0.9 / 1.10);
-              if (fillerRanks[sid]) { fillerSpent += manaCost; fillerTime += gcdAdvance; }
+              if (fillerRanks[sid] && !ownRank) { fillerSpent += manaCost; fillerTime += gcdAdvance; }
               if (usesInstant) st.instant = false;
               if (sid === 11661) st.nightfall = false;
               if (sid === 1464) gcdAdvance = 1.5 + sInfo.gcdShift; // Improved Slam also shortens its global cooldown
@@ -23591,7 +23622,7 @@
               // PALADIN SPELLS
               else if (sid === 20308) { // Seal of the Crusader, judged at once. Melee hits keep the Judgement up
                 crusaderTaken = rData.taken + crusaderItems;
-                const judge = getSpellInfoCached(20271);
+                const judge = chosenInfo(20271);
                 curMana = Math.max(0, curMana - judge.mana);
                 cdUntil[20271] = t + judge.cd;
                 castNoDamage();
@@ -23619,7 +23650,7 @@
                 if (!spellMissed) furyHit(critChance);
                 // Shieldsworn: a Holy Strike that lands while Holy Shield is up also deals the shield's damage
                 if (!spellMissed && rankOf('shieldsworn') > 0 && hasShield && t < holyShieldUntil && Math.random() >= spellMissChance) {
-                  const hs = getSpellInfoCached(20925), crit = Math.random() < spellCritChance;
+                  const hs = chosenInfo(20925), crit = Math.random() < spellCritChance;
                   const swornDmg = ((hs.data.blockDmg + holySP * hs.data.sp) * hs.dmgMult * schoolMult('Holy') + crusaderTaken * hs.data.sp) * (crit ? 1.5 : 1);
                   iterDamage += swornDmg;
                   recordAction('Holy Shield (Shieldsworn)', 'Holy', hs.icon, swornDmg, false, true, crit, false);
@@ -23767,7 +23798,7 @@
                 if (landed && spellCrit && critManaRefund > 0 && (sInfo.school === 'Fire' || sInfo.school === 'Frost')) {
                   curMana = Math.min(maxMana, curMana + (rData.mana || 0) * critManaRefund);
                 }
-                if (sid === 20271 && sealRefund > 0) curMana = Math.min(maxMana, curMana + sealRefund * getSpellInfoCached(t <= sealFuryUntil ? 20423 : t <= sealRightUntil ? 20293 : 20375).mana);
+                if (sid === 20271 && sealRefund > 0) curMana = Math.min(maxMana, curMana + sealRefund * chosenInfo(t <= sealFuryUntil ? 20423 : t <= sealRightUntil ? 20293 : 20375).mana);
                 if (landed && reqDebuffs.judgement_light && charClass !== 'hunter' && (sInfo.school === 'Physical' || /Strike/.test(sInfo.name)) && Math.random() < 0.50) lightHits++;
                 if (landed && reqDebuffs.judgement_wisdom && Math.random() < 0.50) {
                   curMana = Math.min(maxMana, curMana + Math.round(15 + level * 0.75));
@@ -29035,7 +29066,7 @@
         spellId: sid,
         maxDots: step.maxDots || 1,
         overlapMs: step.overlapMs || 0,
-        ...(step.wait ? { wait: step.wait } : {}), ...(step.actionType === 'move' ? { yards: step.yards, recheck: Boolean(step.recheck) } : {}), ...(step.spells ? { spells: step.spells.slice() } : {}), ...(step.prepull ? { prepull: step.prepull } : {}),
+        ...(step.wait ? { wait: step.wait } : {}), ...(step.actionType === 'move' ? { yards: step.yards, recheck: Boolean(step.recheck) } : {}), ...(step.spells ? { spells: step.spells.slice(), ranks: (step.ranks || []).slice() } : {}), ...(step.rank ? { rank: step.rank } : {}), ...(step.prepull ? { prepull: step.prepull } : {}),
         condition: step.condition || 'on_cd',
         condTree
       };
@@ -29128,12 +29159,12 @@
           actionType: act.actionType,
           maxDots: act.maxDots || 1,
           overlapMs: act.overlapMs || 0,
-          ...(act.actionType === 'wait' ? { wait: Number(act.wait) || 0.5 } : {}), ...(act.actionType === 'move' ? { yards: Number(act.yards) || 0, ...(act.recheck ? { recheck: true } : {}) } : {}), ...(act.actionType === 'sequence' ? { spells: (act.spells || []).map(Number) } : {}),
+          ...(act.actionType === 'wait' ? { wait: Number(act.wait) || 0.5 } : {}), ...(act.actionType === 'move' ? { yards: Number(act.yards) || 0, ...(act.recheck ? { recheck: true } : {}) } : {}), ...(act.actionType === 'sequence' ? { spells: (act.spells || []).map(Number), ...((act.ranks || []).some(Boolean) ? { ranks: act.spells.map((_, k) => Number(act.ranks[k]) || 0) } : {}) } : act.rank ? { rank: Number(act.rank) } : {}),
           condTree: withNumbers(mergedCond)
         });
       };
 
-      (wsAplState.prepull || []).filter(a => a.enabled).forEach(a => flat.push({ spellId: Number(a.spellId), condition: 'on_cd', enabled: true, actionType: a.actionType === 'move' ? 'move' : 'cast', ...(a.actionType === 'move' ? { yards: Number(a.yards) || 0 } : {}), prepull: Math.min(30, Number(a.prepull) || 1.5) }));
+      (wsAplState.prepull || []).filter(a => a.enabled).forEach(a => flat.push({ spellId: Number(a.spellId), condition: 'on_cd', enabled: true, actionType: a.actionType === 'move' ? 'move' : 'cast', ...(a.actionType === 'move' ? { yards: Number(a.yards) || 0 } : a.rank ? { rank: Number(a.rank) } : {}), prepull: Math.min(30, Number(a.prepull) || 1.5) }));
       wsAplState.priorityList.forEach(item => pushAction(item, null));
       wsAplInternalSync = true;
       currentRotation = flat;
@@ -29162,15 +29193,68 @@
       wsRenderAplEditor();
     }
 
-    function wsGetClassSpellOptionsHtml(selectedSid, beforePull = false) {
-      const curLvl = getCurrentPlayerLevel();
-      const sids = Object.keys(availableSpells || {}).map(Number).filter(id => beforePull || !IMBUE_SPELLS[id]);
-      if (selectedSid && !sids.includes(Number(selectedSid))) sids.unshift(Number(selectedSid));
-      return sids.map(sid => {
-        const sInfo = getSpellDisplayInfo(sid, curLvl);
-        const label = sInfo ? (sInfo.baseName + (sInfo.rank ? ` (Rank ${sInfo.rank})` : '') + (!sInfo.isUnlocked ? ` [Lvl ${sInfo.reqLvl || '?'}]` : '')) : `Spell #${sid}`;
-        return `<option value="${sid}" ${Number(sid) === Number(selectedSid) ? 'selected' : ''}>${label}</option>`;
-      }).join('');
+    // One entry per ability: some have several ids, one for each rank a preset names
+    function wsClassSpells(selected, beforePull) {
+      const lvl = getCurrentPlayerLevel(), byAbility = new Map();
+      for (const id of [Number(selected), ...Object.keys(availableSpells || {}).map(Number)]) {
+        if (!id || (id !== Number(selected) && !beforePull && IMBUE_SPELLS[id])) continue;
+        const info = getSpellDisplayInfo(id, lvl), key = info.spellKey || info.baseName;
+        if (!byAbility.has(key)) byAbility.set(key, { id, name: info.baseName, icon: info.icon || 'inv_misc_questionmark', locked: info.isUnlocked ? 0 : info.reqLvl || 1 });
+      }
+      return [...byAbility.values()].sort((a, b) => Boolean(a.locked) - Boolean(b.locked) || a.name.localeCompare(b.name));
+    }
+
+    // The button that shows a spell and opens the list. onPick: code that takes the chosen `id`
+    function wsSpellButtonHtml(id, label, onPick, beforePull = false) {
+      const info = getSpellDisplayInfo(id, getCurrentPlayerLevel());
+      return `<button type="button" class="ws-apl-sel ws-spell-btn ${info.isUnlocked ? '' : 'is-locked'}" aria-label="${label}: ${info.baseName}" aria-haspopup="dialog" data-spell="${Number(id)}" onclick="wsOpenSpellPicker(this, (id) => ${onPick}, ${beforePull})"><span class="ws-apl-spell-ico" style="background-image:url('${getIconUrl(info.icon || 'inv_misc_questionmark')}');"></span><span>${info.baseName}${info.isUnlocked ? '' : ` (level ${info.reqLvl || '?'})`}</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>`;
+    }
+
+    function wsRankSelectHtml(id, rank, label, onPick, savesMana = false) {
+      const lvl = getCurrentPlayerLevel(), ranks = knownRanks(id, lvl).slice().reverse();
+      if (ranks.length < 2) return '';
+      const cost = (r) => { const x = resolveRankForLevel(r, lvl); return x.mana ? ` · ${Math.round(x.mana)} mana` : ''; };
+      const auto = savesMana ? `Auto rank (${ranks[0].rank} or lower)` : `Highest rank (${ranks[0].rank})`;
+      return `<select aria-label="${label}" class="ws-apl-sel" title="${savesMana ? 'Auto casts the highest rank, and cheaper ones when your mana would not last the fight' : 'Highest follows your level'}" onchange="${onPick}"><option value="0">${auto}</option>${ranks.map(r => `<option value="${r.rank}" ${Number(rank) === r.rank ? 'selected' : ''}>Rank ${r.rank}${cost(r)}</option>`).join('')}</select>`;
+    }
+
+    function wsOpenSpellPicker(button, onPick, beforePull) {
+      let box = document.getElementById('ws-spell-picker');
+      if (!box) {
+        box = document.createElement('dialog');
+        box.id = 'ws-spell-picker';
+        box.setAttribute('aria-label', 'Choose a spell');
+        box.innerHTML = '<div class="ws-spell-picker-top"><input type="search" placeholder="Search spells" aria-label="Search spells" autocomplete="off"><button type="button" class="ws-apl-icon-btn" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div><div class="ws-spell-grid" tabindex="-1" autofocus></div>';
+        document.body.appendChild(box);
+        box.addEventListener('click', (e) => { if (e.target === box || e.target.closest('[aria-label="Close"]')) box.close(); });
+      }
+      const now = Number(button.dataset.spell), spells = wsClassSpells(now, beforePull), grid = box.querySelector('.ws-spell-grid'), search = box.querySelector('input');
+      const place = [...document.querySelectorAll('.ws-spell-btn')].indexOf(button);
+      const show = () => {
+        const q = search.value.trim().toLowerCase(), found = spells.filter(x => x.name.toLowerCase().includes(q));
+        grid.innerHTML = found.map(x => `<button type="button" class="ws-spell-option ${x.id === now ? 'active' : ''} ${x.locked ? 'is-locked' : ''}" data-id="${x.id}" ${x.id === now ? 'aria-current="true"' : ''}><img src="${getIconUrl(x.icon)}" alt="" width="36" height="36"><span>${x.name}${x.locked ? `<small>Level ${x.locked}</small>` : ''}</span></button>`).join('') || '<p>No spell has that name.</p>';
+      };
+      search.value = ''; search.oninput = show;
+      search.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); grid.querySelector('button')?.click(); } };
+      grid.onclick = (e) => {
+        const pick = e.target.closest('[data-id]');
+        if (!pick) return;
+        box.close();
+        if (Number(pick.dataset.id) !== now) onPick(Number(pick.dataset.id));
+        document.querySelectorAll('.ws-spell-btn')[place]?.focus();
+      };
+      show();
+      box.showModal();
+      if (innerWidth > 700) { // Under the button; phones get a sheet at the bottom
+        const at = button.getBoundingClientRect(), h = box.offsetHeight;
+        box.style.left = Math.max(8, Math.min(at.left, innerWidth - box.offsetWidth - 8)) + 'px';
+        box.style.top = Math.max(8, at.bottom + 4 + h > innerHeight - 8 ? Math.min(innerHeight - h - 8, at.top - h - 4) : at.bottom + 4) + 'px';
+        search.focus();
+      } else {
+        box.style.left = box.style.top = '';
+        grid.focus(); // Not the search field: the keyboard would cover the icons
+      }
+      grid.querySelector('.active')?.scrollIntoView({ block: 'nearest' });
     }
 
     function wsAplAuraOptions(selected) {
@@ -29202,7 +29286,7 @@
         const aOpts = wsAplAuraOptions(n.aura);
         extra = `<select aria-label="Aura" class="ws-apl-sel" onchange="wsAplSetCondField('${pathExpr}','aura',this.value)">${aOpts}</select>`;
       } else if (n.op === 'spell_ready') {
-        extra = `<select aria-label="Spell" class="ws-apl-sel" onchange="wsAplSetCondField('${pathExpr}','spellId',Number(this.value))">${wsGetClassSpellOptionsHtml(n.spellId)}</select>`;
+        extra = wsSpellButtonHtml(n.spellId, 'Spell', `wsAplSetCondField('${pathExpr}','spellId',id)`);
       } else if (n.op === 'compare') {
         const mOpts = [
           ['aura_stacks', 'Aura Num Stacks'],
@@ -29226,7 +29310,7 @@
         const pick = (label, field, options) => `<select aria-label="${label}" class="ws-apl-sel" onchange="wsAplSetCondField('${pathExpr}','${field}',${field === 'spellId' ? 'Number(this.value)' : 'this.value'})">${options}</select>`;
         const m = n.metric || 'aura_stacks';
         const auraSel = m === 'aura_stacks' || m === 'aura_left' ? pick('Aura', 'aura', wsAplAuraOptions(n.aura))
-          : m === 'cooldown' || m === 'dot_left' ? pick('Spell', 'spellId', wsGetClassSpellOptionsHtml(n.spellId))
+          : m === 'cooldown' || m === 'dot_left' ? wsSpellButtonHtml(n.spellId, 'Spell', `wsAplSetCondField('${pathExpr}','spellId',id)`)
           : m === 'talent_rank' ? pick('Talent', 'talent', Object.keys(TALENT_EFFECTS[activeCharacterClass] || {}).map(k => `<option value="${k}" ${k === n.talent || prettyTalentKey(k) === n.aura ? 'selected' : ''}>${prettyTalentKey(k)}</option>`).join('')) : '';
         extra = `
           <select aria-label="Value to compare" class="ws-apl-sel" onchange="wsAplSetCondField('${pathExpr}','metric',this.value)">${mOpts}</select>
@@ -29278,12 +29362,11 @@
           + (act.actionType === 'wait' ? `<input aria-label="Seconds to wait" type="number" min="0.1" max="30" step="0.1" class="ws-apl-num" value="${act.wait || 0.5}" onchange="wsAplUpdateAction('${scope}',${idx},'wait',Number(this.value))"><span style="color:#94a3b8;font-size:0.75rem;">seconds without casting</span>`
             : act.actionType === 'move' ? `<span style="color:#94a3b8;font-size:0.75rem;">to</span><input aria-label="Yards from the target" type="number" min="0" max="45" step="any" class="ws-apl-num" value="${act.yards ?? 5}" onchange="wsAplUpdateAction('${scope}',${idx},'yards',Number(this.value))"><span style="color:#94a3b8;font-size:0.75rem;">yards from the target</span>`
               + (pull ? '' : `<label style="display:inline-flex;align-items:center;gap:5px;color:#cbd5e1;font-size:0.75rem;" title="Looks at the condition again while walking, and stops where you are once it no longer holds"><input type="checkbox" ${act.recheck ? 'checked' : ''} onchange="wsAplUpdateAction('${scope}',${idx},'recheck',this.checked)"> stop when the condition ends</label>`)
-            : (act.spells || []).map((id, k) => `<span style="color:#94a3b8;">${k + 1}.</span><select aria-label="Spell ${k + 1}" class="ws-apl-sel" onchange="wsAplSetSequence('${scope}',${idx},${k},Number(this.value))">${wsGetClassSpellOptionsHtml(id)}</select>`).join('')
+            : (act.spells || []).map((id, k) => `<span style="color:#94a3b8;">${k + 1}.</span>${wsSpellButtonHtml(id, `Spell ${k + 1}`, `wsAplSetSequence('${scope}',${idx},${k},id)`)}${wsRankSelectHtml(id, (act.ranks || [])[k], `Rank of spell ${k + 1}`, `wsAplSetSequenceRank('${scope}',${idx},${k},Number(this.value))`)}`).join('')
               + `<button type="button" class="ws-apl-plus-btn" aria-label="Add a spell to the sequence" onclick="wsAplSetSequence('${scope}',${idx},${(act.spells || []).length},${Number((act.spells || [])[0]) || 0})">+</button><button type="button" class="ws-apl-icon-btn" aria-label="Remove the last spell of the sequence" onclick="wsAplSetSequence('${scope}',${idx},-1)">−</button>`);
       } else {
         const sInfo = getSpellDisplayInfo(act.spellId, curLvl);
         isLocked = sInfo && !sInfo.isUnlocked;
-        const ico = (sInfo && sInfo.icon) || (availableSpells[act.spellId] && availableSpells[act.spellId].icon) || 'inv_misc_questionmark';
         if (isLocked) {
           const reqL = (sInfo && sInfo.reqLvl) || '?';
           warnHtml = `<span class="ws-apl-warn" title="Locked at Level ${curLvl} — unlocks at Level ${reqL} (auto-bypassed in sim)"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i></span>`;
@@ -29305,10 +29388,8 @@
             <option value="move">Move</option>
             ${scope === 'priority' ? `<option value="group_ref">Group Reference</option>` : ''}
           </select>
-          <div class="ws-apl-spell-ico" style="background-image:url('${getIconUrl(ico)}');"></div>
-          <select aria-label="Spell" class="ws-apl-sel" style="font-weight:700;color:${isLocked ? '#fbbf24' : '#f8fafc'};" onchange="wsAplUpdateAction('${scope}',${idx},'spellId',Number(this.value))">
-            ${wsGetClassSpellOptionsHtml(act.spellId, scope === 'prepull')}
-          </select>
+          ${wsSpellButtonHtml(act.spellId, 'Spell', `wsAplUpdateAction('${scope}',${idx},'spellId',id)`, scope === 'prepull')}
+          ${wsRankSelectHtml(act.spellId, act.rank, 'Rank', `wsAplUpdateAction('${scope}',${idx},'rank',Number(this.value))`, act.condition === 'continuous' && activeCharacterClass !== 'warlock')}
           ${multiDotExtra}
         `;
       }
@@ -29477,6 +29558,7 @@
       const list = wsResolveAplList(scope);
       if (!list || !list[idx]) return;
       list[idx][field] = val;
+      if (field === 'spellId') delete list[idx].rank; // Another spell has other ranks
       if (field === 'actionType' && val === 'group_ref' && !list[idx].groupId && wsAplState.groups[0]) {
         list[idx].groupId = wsAplState.groups[0].id;
       }
@@ -29495,7 +29577,15 @@
     function wsAplSetSequence(scope, idx, at, spellId) {
       const act = wsResolveAplList(scope)?.[idx];
       if (!act) return;
-      if (at < 0) { if (act.spells.length > 1) act.spells.pop(); } else act.spells[at] = spellId;
+      act.ranks = act.spells.map((_, k) => (act.ranks || [])[k] || 0);
+      if (at < 0) { if (act.spells.length > 1) { act.spells.pop(); act.ranks.pop(); } } else { act.spells[at] = spellId; act.ranks[at] = 0; }
+      wsRenderAplEditor();
+      wsFlattenAplToCurrentRotation();
+    }
+    function wsAplSetSequenceRank(scope, idx, at, rank) {
+      const act = wsResolveAplList(scope)?.[idx];
+      if (!act) return;
+      (act.ranks ||= [])[at] = rank;
       wsRenderAplEditor();
       wsFlattenAplToCurrentRotation();
     }
