@@ -46,6 +46,19 @@ export function loadEngine(extraItems = []) {
 ;globalThis.__engine = { getSpellDisplayInfo, simulateCombatInBrowser, simulateSingleScenarioInBrowser, generateCandidateRotationsForLevel, ALL_CLASS_ROTATIONS, WOW_CLASSES, CLASS_RACES, TALENT_EFFECTS,
   classBaseStats: getClassBaseStats,
   isUniqueItem, haveSecondCopyOfItem, UNAVAILABLE_ITEM_IDS,
+  getRandomSuffixes, isRaceAllowedByMask, canClassUseWeaponSubclass, getMinWeaponWieldLevel, resolveForeverModelSpecKey, WOW_RACES, WOW_CLASS_IDS, WOWHEAD_PLANNER, WOWHEAD_ENV, WOWHEAD_SLOTS, PLANNER_ALPHABET, writePlanner, readPlanner,
+  // The item list of the page for one slot. sources: the ticked gear sources; any: all of them
+  listItems: ({ characterClass, spec, race, level = 60, weapons = 'auto', priority = 'balanced', zone = 'none', mob = 'none', talents = '', gear = {}, professions = [], otherProfs = false, sources, versions = {} }, slot, items, buffRows) => {
+    activeCharacterClass = characterClass; currentCharacterSpec = spec; activeCharacterRace = race; activeWeightProfile = characterClass + '_' + spec; userCustomizedStatWeights = false;
+    const was = [currentGear, talentPoints, activeSourceFilters, activeCharacterProfessions, itemSuffixes, activeBuffs, activeCharacterFaction], find = document.getElementById;
+    activeCharacterFaction = WOW_RACES[race].faction;
+    const fields = { 'cfg-level': { value: String(level) }, 'cfg-weapon-style': { value: weapons }, 'cfg-tank-priority': { value: priority }, 'ws-enc-zone': { value: zone }, 'ws-enc-mobtype': { value: mob }, 'src-filter-other-profs': { checked: otherProfs } };
+    document.getElementById = (id) => fields[id] || null;
+    try {
+      catalog = items; buffsCatalog = buffRows; activeBuffs = {}; currentGear = { ...gear }; itemSuffixes = { ...versions }; talentPoints = [0, 1, 2].map(n => [...(talents.split('-')[n] || '')].map(Number));
+      if (sources) activeSourceFilters = new Set(sources); activeCharacterProfessions = { prof1: professions[0] || '', prof2: professions[1] || '' };
+      return listItemsForSlot(slot, level, { anySource: !sources });
+    } finally { document.getElementById = find; [currentGear, talentPoints, activeSourceFilters, activeCharacterProfessions, itemSuffixes, activeBuffs, activeCharacterFaction] = was; } },
   // Everything the in-game addon needs to score gear the way the page does (sync_addon.py writes it to SimData.lua)
   addonData: (items) => {
     const all = Object.values(items).flat(), weights = {}, effects = {}, relics = {}, sets = {}, hitTalents = {};
@@ -86,7 +99,8 @@ export function loadEngine(extraItems = []) {
     const was = [currentGear, talentPoints]; catalog = items; currentGear = { ...gear }; talentPoints = [0, 1, 2].map(n => [...(talents.split('-')[n] || '')].map(Number));
     try { return getWornGearScorer(slot, level)(item, calculateItemScore(item, level, { slotContext: slot, ignoreSourceFilters: true })); } finally { [currentGear, talentPoints] = was; } },
   // The set Auto-Build equips. talents: '123-45-6', buffs: { id: 1 }, weapons: auto, twohand, onehand_shield or dual_wield
-  buildSet: ({ characterClass, spec, race, level = 60, talents = '', buffs = {}, weapons = 'auto', priority = 'balanced', zone = 'none', mob = 'none' }, items, buffRows) => {
+  buildSet: ({ characterClass, spec, race, level = 60, talents = '', buffs = {}, weapons = 'auto', priority = 'balanced', zone = 'none', mob = 'none', professions }, items, buffRows) => {
+    if (professions) { activeCharacterProfessions = professions; activeCharacterFaction = WOW_RACES[race].faction; }
     activeCharacterClass = characterClass; currentCharacterSpec = spec; activeCharacterRace = race; activeWeightProfile = characterClass + '_' + spec; userCustomizedStatWeights = false;
     talentPoints = [0, 1, 2].map(n => [...(talents.split('-')[n] || '')].map(Number)); activeBuffs = buffs; buffsCatalog = buffRows; catalog = items; activeSourceFilters.add('raid');
     const fields = { 'cfg-level': { value: String(level) }, 'cfg-weapon-style': { value: weapons }, 'cfg-tank-priority': { value: priority }, 'ws-enc-zone': { value: zone }, 'ws-enc-mobtype': { value: mob } }, find = document.getElementById;
@@ -101,6 +115,8 @@ export function loadEngine(extraItems = []) {
     scenarios: json('scenarios_data.json'),
     buffs: data[2],
     addonData: () => engine.addonData(data[0]),
+    enchants: data[1],
+    listItems: (who, slot) => engine.listItems(who, slot, data[0], data[2]),
     buildSet: (who, items = data[0]) => engine.buildSet(who, items, data[2]),
     simulate: (request) => engine.simulateCombatInBrowser(request, ...data),
     simulateScenario: (scenario, request) => engine.simulateSingleScenarioInBrowser(scenario, request, ...data)

@@ -8,11 +8,12 @@ import { fileURLToPath } from 'node:url';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { loadEngine } from './engine.mjs';
 import { SPECS, bestScores } from '../tools/addon_best.mjs';
+import { itemsLua } from '../tools/addon_items.mjs';
 
 const ADDON = new URL('../addon/WoWSimLab/', import.meta.url);
 const file = (name) => fs.readFileSync(new URL(name, ADDON), 'utf8');
 
-function loadAddon() {
+function loadAddon(items) {
   const box = { console, setTimeout, clearTimeout }; box.window = box.self = box;
   vm.runInNewContext(fs.readFileSync(new URL('./vendor/fengari-web.js', import.meta.url), 'utf8'), box);
   const { lua, lauxlib, lualib, to_luastring, to_jsstring } = box.fengari || box.window.fengari;
@@ -47,6 +48,7 @@ function loadAddon() {
     function GetContainerNumSlots(bag) return bag == 0 and #BAG or BANK[bag] and #BANK[bag] or 0 end
     function GetContainerItemLink(bag, slot) if BANK[bag] then return BANK[bag][slot] end return BAG[slot] end`);
   for (const name of ['SimData.lua', 'SimProfile.lua', 'Character.lua', 'Export.lua', 'Scoring.lua', 'Sets.lua']) run(file(name), name);
+  if (items) for (const name of ['Items.lua', 'Catalog.lua']) run(file(name), name);
   return run;
 }
 
@@ -149,6 +151,151 @@ function compareAddon({ bags = 1, levels = [24, 43, 60], part = 0, parts = 1 } =
     }
   }
   return { problems, sets, scores, arrows };
+}
+
+// Items.lua is what the page's items make today
+const itemsFileProblems = () => itemsLua(loadEngine()) === file('Items.lua') ? [] : ['Items.lua is out of date (run: node tools/addon_items.mjs --write)'];
+
+// The gear planner of the addon: the same items as on the page, in the same order, with the same scores and levels
+export function catalogProblems({ part = 0, parts = 1 } = {}) {
+  const engine = loadEngine(), run = loadAddon(true), problems = [], config = JSON.parse(fs.readFileSync(new URL('../scoring_config.json', import.meta.url), 'utf8'));
+  let turn = 0, seed = 11, lists = 0, items = 0;
+  const random = (n) => { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor(seed / 2147483648 * n); };
+  const SLOTS = ['head', 'neck', 'shoulders', 'back', 'chest', 'wrist', 'hands', 'waist', 'legs', 'feet', 'ring1', 'ring2', 'trinket1', 'trinket2', 'mainhand', 'offhand', 'relic'], SOURCES = ['world', 'quest', 'dungeon', 'crafted', 'pvp', 'rep', 'vendor'];
+  for (const [cls, defs] of Object.entries(config.defaultFourSets)) for (const [n, def] of defs.entries()) {
+    if (def.weightOverrides || def.specKey === 'survivalmelee') continue; // the page has no such specs
+    const characterClass = cls.toLowerCase(), races = engine.CLASS_RACES[characterClass].map(r => r.id || r.key || r), race = races[random(races.length)], level = [19, 34, 47, 53, 60][random(5)];
+    const professions = [['tailoring', 'enchanting'], ['blacksmithing', 'engineering'], ['leatherworking', 'mining'], []][random(4)], otherProfs = random(2) === 1, any = random(2) === 1;
+    const spec = Object.keys(Object.fromEntries(engine.WOW_CLASSES[characterClass].specs.map(s => [s.id, 0]))).find(id => engine.resolveForeverModelSpecKey(characterClass, id, `${characterClass}_${id}`) === def.specKey);
+    const who = { characterClass, spec, race, level, weapons: SETUP[def.weaponSetup], talents: HIT[characterClass].join('-'), professions, otherProfs, sources: any ? undefined : SOURCES, gear: {} };
+    const picks = [random(17), random(17), ...(n ? [] : [14, 15])], rolls = SLOTS.map(() => random(12));
+    if (turn++ % parts !== part) continue;
+    // Something is worn already, so that hit and set bonuses play a part
+    for (const [k, slot] of SLOTS.entries()) if (k % 2) { const e = engine.listItems({ ...who, gear: {} }, slot).filter(x => x.rank)[rolls[k]]; if (e && !(slot === 'offhand')) who.gear[slot] = e.item.id; }
+    run(`ME = { class = "${cls}", className = "${cls}", race = "${race === 'undead' ? 'Scourge' : race[0].toUpperCase() + race.slice(1)}", level = ${level}, talents = ${toLua(who.talents.split('-'))} }; WoWSimLabDB = {}
+      S, C = WoWSimLab.Scoring, WoWSimLab.Catalog; S:GetDB().noRaidBuffs = true; S:GetDB().zone = "none"; S:GetDB().enemy = "none"; S:InvalidateCaches(); WoWSimLab.Character:Reset()
+      function S:GetPlayerProfessions() return ${toLua(Object.fromEntries(professions.map(p => [p, 300])))} end; DEF = WoWSimLab_Data.defaultFourSets["${cls}"][${n + 1}]`);
+    for (const slot of new Set(picks.map(k => SLOTS[k]))) {
+      const page = engine.listItems(who, slot), out = run(`local out = {}; for _, e in ipairs(C:List("${slot}", ${level}, DEF, { gear = ${toLua(who.gear)}, versions = {}, anySource = ${any}, otherProfs = ${otherProfs} })) do
+        out[#out + 1] = ("%d|%.1f|%d|%d|%d|%s|%s"):format(e.item.id, e.score, e.rank, e.pct, e.reqLvl, e.version and e.version.name or "", e.source and e.source.detail or "") end; return table.concat(out, "\\n")`);
+      const addon = out.split('\n').filter(Boolean).map(l => l.split('|')), at = `${characterClass} ${def.name} level ${level} ${race}, ${slot}`;
+      lists++; items += page.length;
+      const mine = new Map(addon.map((r, i) => [Number(r[0]), { r, i }])), wrong = [];
+      if (page.length !== addon.length) wrong.push(`${page.length} items here, ${addon.length} in the addon`);
+      for (const [i, e] of page.entries()) {
+        const found = mine.get(e.item.id), name = e.item.name;
+        if (!found) { wrong.push(`${name} is missing in the addon`); continue; }
+        const [, score, rank, , req, version, source] = found.r;
+        if (Math.abs(score - e.score) > 0.11) wrong.push(`${name} scores ${e.score} here, ${score} in the addon`);
+        // Two items within the rounding of each other may change places
+        else if (found.i !== i && Math.abs((page[found.i]?.score ?? -1) - e.score) > 0.21) wrong.push(`${name} is number ${i + 1} here, ${found.i + 1} in the addon`);
+        else if (Number(req) !== e.reqLvl) wrong.push(`${name} needs level ${e.reqLvl} here, ${req} in the addon`);
+        else if (Boolean(Number(rank)) !== Boolean(e.rank)) wrong.push(`${name} can be used in only one of the two`);
+        else if (!e.isProfessionIneligible && (e.suffixName || '') !== version) wrong.push(`${name} is ${e.suffixName} here, ${version} in the addon`);
+        else if (e.activeSource && (e.activeSource.detail || e.activeSource.label).replace(/\s+/g, ' ').trim() !== source) wrong.push(`${name} comes from ${e.activeSource.detail} here, ${source} in the addon`);
+      }
+      if (wrong.length) problems.push(`${at}: ${wrong.length} differences, such as ${wrong.slice(0, 3).join('; ')}`);
+    }
+  }
+  return { problems, lists, items };
+}
+
+// The gear planner: opened from the minimap, used with clicks, and its links read by the page
+const BY_CLASS = [['WARRIOR', 'Orc', 'fury', 42], ['PALADIN', 'Human', 'retribution', 60], ['HUNTER', 'Troll', 'marksmanship', 47], ['ROGUE', 'Scourge', 'combat', 34], ['PRIEST', 'Scourge', 'shadow', 60], ['MAGE', 'Gnome', 'frost', 42], ['WARLOCK', 'Orc', 'affliction', 52], ['DRUID', 'Tauren', 'bear', 28]];
+export function plannerProblems(look, classes) {
+  const problems = [], engine = loadEngine(), byId = (id) => Object.values(engine.catalog).flat().find(i => i.id === id), must = (ok, what) => { if (!ok) problems.push('gear planner: ' + what); };
+  const start = (cls, race, level, gear, talents = []) => {
+    const run = loadAddon(true), all = Object.entries(gear).map(([slot, id]) => [slot, byId(id)]);
+    run(`ME = { class = "${cls}", className = "${cls}", race = "${race}", level = ${level}, talents = ${toLua(talents)} }; ITEMS = ${toLua(Object.fromEntries(all.map(([, i]) => [i.id, gameItem(i, false)])))}; WoWSimLabDB = {}
+      function UnitFactionGroup() return "Horde" end; function S_PROFS() return { tailoring = 300 } end; math.atan2 = math.atan2 or math.atan
+      FIGHT = false; function InCombatLockdown() return FIGHT end; function print() end; MENUS = nil
+      MenuUtil = { CreateContextMenu = function(_, build) MENUS = {}; local function add(_, text, get, set) MENUS[#MENUS + 1] = { text = text, get = get, set = set } end
+        build(nil, { CreateTitle = function() end, CreateRadio = add, CreateCheckbox = add, SetScrollMode = function() end }) end }
+      function choose(text) for _, m in ipairs(MENUS) do if m.text:find(text, 1, true) then m.set(); return end end; error("no menu entry " .. text) end` + FRAMES);
+    run(`Minimap = CreateFrame("Frame"); Minimap.w = 140; UISpecialFrames = {}`);
+    for (const name of ['SetBar.lua', 'Planner.lua']) run(file(name), name);
+    run(`S, C, P = WoWSimLab.Scoring, WoWSimLab.Catalog, WoWSimLab.Planner; function S:GetPlayerProfessions() return S_PROFS() end
+      for slot, id in pairs(${toLua(gear)}) do WORN[S.SLOT_TO_INVSLOT[slot]] = "item:" .. id .. ":0" end; S:InvalidateCaches()
+      WoWSimLab.SetBar:RegisterOptions(); for _, f in ipairs(EVENTS.PLAYER_LOGIN) do f.scripts.OnEvent(f, "PLAYER_LOGIN") end
+      function click(b, mouse) b.scripts.OnClick(b, mouse or "LeftButton") end
+      function row(name) for _, r in ipairs(P.rows) do if r.shown and r.entry.item.name == name then return r end end; error("not in the list: " .. name) end
+      function names() local l = {}; for _, r in ipairs(P.rows) do if r.shown then l[#l + 1] = r.entry.item.id end end; return table.concat(l, ",") end
+      function gear() local l = {}; for slot, id in pairs((P:Plan()).gear) do l[#l + 1] = slot .. "=" .. id end; table.sort(l); return table.concat(l, " ") end`);
+    return { run, say: (lua) => run(`return tostring(${lua})`) };
+  };
+  try {
+    if (classes) {
+      // Every class can open it, fill it and make a link the page reads
+      for (const [cls, race, spec, level] of classes) {
+        const { run, say } = start(cls, race, level, {}, HIT[cls.toLowerCase()]), characterClass = cls.toLowerCase(), own = race === 'Scourge' ? 'undead' : race.toLowerCase();
+        run(`function UnitFactionGroup() return "${engine.WOW_RACES[own].faction}" end; S:GetDB().noRaidBuffs = true; S:GetDB().zone = "none"; S:GetDB().enemy = "none"; WoWSimLab.Character:Reset(); C:Sources().raid = true; S:InvalidateCaches()
+          for i, d in ipairs(S:GetFourSets()) do if d.specKey == "${spec}" then P.setIndex = P.setIndex or i end end; click(P.icon); click(P.frame["Best in game"])`);
+        const setup = SETUP[say('P:Set().weaponSetup')], plan = say('gear()'), link = say(`C:Link(P:Plan(), P:Set(), ${level})`).match(/#gear=(\w+)\/(\w+)\/(\w+)\/([\w-]+)$/), read = link && engine.readPlanner(link[4]);
+        const page = engine.buildSet({ characterClass, spec: link?.[2], race: own, level, weapons: setup, talents: HIT[characterClass].join('-'), professions: { prof1: 'tailoring', prof2: '' } });
+        const wants = Object.entries(page).filter(([, id]) => id).map(([k, v]) => `${k}=${v}`).sort().join(' '); must(plan === wants, `${cls} ${spec} level ${level}: Auto-Build on the page takes ${wants.split(' ').filter(x => !plan.includes(x)).join(' ')}, "Best in game" ${plan.split(' ').filter(x => !wants.includes(x)).join(' ')}`);
+        must(read && read.items.length === plan.split(' ').length, `${cls}: the page reads ${read?.items.length} items`);
+        must(link && engine.WOW_CLASSES[link[1]].specs.some(s => s.id === link[2]) && link[3] === own, `${cls}: spec or race in ${link?.[0]}`);
+      }
+      return problems;
+    }
+    const top = (slot, n, fine = () => true) => engine.listItems({ characterClass: 'shaman', spec: 'enhancement', race: 'tauren', level: 53, weapons: 'twohand', professions: ['tailoring'], sources: ['world', 'quest', 'dungeon', 'crafted', 'pvp', 'rep', 'vendor'], gear: {} }, slot).filter(e => e.rank && !e.item.rand && fine(e.item))[n].item;
+    const worn = { head: top('head', 4).id, chest: top('chest', 9).id, ring1: top('ring1', 3).id, ring2: top('ring1', 8).id, trinket1: top('trinket1', 2).id, mainhand: top('mainhand', 5, i => i.invType !== 17).id, offhand: top('offhand', 2, i => i.invType === 14).id };
+    const { run, say } = start('SHAMAN', 'Tauren', 53, worn, ['0505001000000000', '055030310151212251']);
+    must(say('P.icon.shown') === 'true' && say('P.icon.parent == Minimap') === 'true', 'no button on the minimap');
+    run('click(P.icon, "RightButton")'); must(say('OPENED') === '7' && say('P.frame == nil') === 'true', 'right-click on the minimap does not open the settings');
+    run('click(P.icon)'); must(say('P.frame.shown') === 'true', 'left-click on the minimap does not open it');
+    const listed = Object.entries(worn).map(([k, v]) => `${k}=${v}`).sort().join(' '); must(say('gear()') === listed, `it does not start with the worn gear: ${say('gear()')}, not ${listed}`);
+    // The list is the page's list
+    const who = { characterClass: 'shaman', spec: 'enhancement', race: 'tauren', level: 53, weapons: 'twohand', professions: ['tailoring'], otherProfs: false, talents: '0505001-055030310151212251', sources: ['world', 'quest', 'dungeon', 'crafted', 'pvp', 'rep', 'vendor'] };
+    const page = (slot, extra = {}, fine = () => true) => engine.listItems({ ...who, gear: worn, ...extra }, slot).filter(e => !e.isOverlevel && !e.isProfessionIneligible && fine(e)).slice(0, 9).map(e => e.item.id).join(',');
+    run('S:GetDB().noRaidBuffs = true; S:GetDB().zone = "none"; S:GetDB().enemy = "none"; S:InvalidateCaches(); P:Refresh()');
+    must(say('names()') === page('head'), `it lists ${say('names()')} for the head, the page ${page('head')}`);
+    run('click(P.frame.sources); choose("Raids")'); const raids = [...who.sources, 'raid']; must(say('names()') === page('head', { sources: raids }), 'with raids it lists other items than the page'); run('choose("Raids")');
+    run('click(P.slots.legs)'); must(say('names()') === page('legs'), 'a click on a slot does not list its items');
+    run('BEFORE = P.frame.count.text; P.frame.higher.checked = true; click(P.frame.higher)'); must(say('BEFORE ~= P.frame.count.text') === 'true', '"Higher levels" lists nothing more'); run('P.frame.higher.checked = nil; click(P.frame.higher)');
+    run('P.frame.wheel.scripts.OnMouseWheel(P.frame.wheel, -1)'); must(say('P.rows[1].entry.rank') === '4', 'the mouse wheel does not scroll'); run('P:Scroll(0)');
+    const leg = top('legs', 0); run(`P.frame.search:SetText("${leg.name.toUpperCase()}")`); must(say('P.rows[1].entry.item.id') === String(leg.id), 'the search does not find an item by name');
+    run('click(P.rows[1]); P.frame.search:SetText("")'); must(say('(P:Plan()).gear.legs') === String(leg.id), 'a click does not plan the item'); must(/\+\d/.test(say('P.frame.total.text')), `the total does not show the gain: ${say('P.frame.total.text')}`);
+    run('click(P.slots.legs, "RightButton")'); must(say('(P:Plan()).gear.legs') === 'nil', 'right-click does not empty a slot');
+    // What cannot be worn together
+    const two = top('mainhand', 0, i => i.invType === 17); run(`click(P.slots.mainhand); P.frame.search:SetText("${two.name}"); click(row("${two.name}")); P.frame.search:SetText("")`);
+    must(say('(P:Plan()).gear.offhand') === 'nil' && say('P.frame.note.text:find("Off hand") ~= nil') === 'true', 'a two-hander leaves the off hand, or does not say so');
+    const ring = byId(worn.ring1); run(`click(P.slots.ring2); P.frame.search:SetText("${ring.name}"); click(row("${ring.name}")); P.frame.search:SetText("")`);
+    must(say('(P:Plan()).gear.ring1') === String(worn.ring2) && say('(P:Plan()).gear.ring2') === String(worn.ring1), 'the ring of the other finger is there twice or gone');
+    // Random stats
+    const random = engine.listItems({ ...who, gear: {} }, 'waist').find(e => e.rank && e.item.rand); run(`click(P.slots.waist); P.frame.search:SetText("${random.item.name}"); R = row("${random.item.name}"); click(R); click(R, "RightButton"); choose("of Stamina")`);
+    must(say('P.slots.waist.name.text:find("of Stamina", 1, true) ~= nil') === 'true', 'the chosen random stats are not used'); run('P.frame.search:SetText("")');
+    // Level and set
+    run('click(P.frame.up); click(P.frame.up)'); must(say('P:Level()') === '55', 'the level buttons do nothing'); run('click(P.frame.level)'); must(say('P:Level()') === '53', 'a click on the level does not go back');
+    run('HERE = gear(); click(P.frame.spec); choose("Elem")'); must(say('P:Set().specKey') === 'elemental' && say('gear()') === listed, 'another set does not have its own plan'); run('choose("Enh")'); must(say('gear() == HERE') === 'true', 'the plan of the first set is lost');
+    run('P.frame.mine.checked = true; click(P.frame.mine); click(P.slots.head)'); must(say('names()') === String(worn.head), 'only owned items: ' + say('names()')); run('P.frame.mine.checked = nil; click(P.frame.mine)');
+    // Out to the page and back
+    run('P:Plan().enchants.head = 1503; click(P.frame.export)'); const link = say('P.box.edit.text'), m = link.match(/^https:\/\/jcbasso\.github\.io\/wowsim\/#gear=shaman\/enhancement\/tauren\/([\w-]+)$/);
+    must(m, 'the link looks wrong: ' + link);
+    if (m) {
+      const read = engine.readPlanner(m[1]), mine = say('gear()'), back = read.items.map(i => `${Object.keys(engine.WOWHEAD_SLOTS).find(k => engine.WOWHEAD_SLOTS[k] === i.slot)}=${i.id}`).sort().join(' ');
+      must(back === mine, `the page reads ${back}, the plan is ${mine}`); must(read.level === 53 && read.talents === '0505001-055030310151212251', `the page reads level ${read.level} and talents ${read.talents}`);
+      must(engine.writePlanner({ ...read, items: read.items }) === m[1], 'the page would write another link for the same gear');
+      const suffix = read.items.find(i => i.id === random.item.id)?.suffix; must(engine.getRandomSuffixes(random.item).find(x => x.id === suffix)?.name === 'of Stamina', 'the random stats are not in the link');
+      run('P.box.edit:SetText("x")'); must(say('P.box.edit.text') === link, 'the link can be changed by mistake');
+      const gave = { head: 'x' }; for (const slot of ['neck', 'legs', 'mainhand']) gave[slot] = top(slot, 6).id; delete gave.head;
+      const made = engine.writePlanner({ level: 47, talents: '05-0550303', items: Object.entries(gave).map(([slot, id]) => ({ slot: engine.WOWHEAD_SLOTS[slot], id, enchant: 0, suffix: 0 })) });
+      run(`click(P.frame.import); P.box.edit:SetText("https://jcbasso.github.io/wowsim/#gear=mage/fire/orc/${made}"); click(P.box.go)`); must(say('P.box.shown') === 'true' && say('P.box.status.text:find("another class") ~= nil') === 'true', 'gear of another class is taken');
+      run(`P.box.edit:SetText("https://jcbasso.github.io/wowsim/#gear=shaman/elemental/tauren/${made}"); click(P.box.go)`);
+      must(say('P.box.shown') === 'false' && say('P:Level()') === '47' && say('P:Set().specKey') === 'elemental', 'an imported link does not set level and spec'); must(say('gear()') === Object.entries(gave).map(([k, v]) => `${k}=${v}`).sort().join(' '), `imported ${say('gear()')}`);
+      run('click(P.frame.import); P.box.edit:SetText("hello"); click(P.box.go)'); must(say('P.box.shown') === 'true', 'any text is taken as gear'); run('P.box:Hide()');
+    }
+    run('P.level = nil; P.setIndex = 1; click(P.frame["Best in game"])'); const total = Number(say('(C:Total(P:Plan().gear, {}, P:Set(), 53))')), before = Number(say(`(C:Total(${toLua(worn)}, {}, P:Set(), 53))`)); must(total > before * 1.2, `the best set of the game is worth ${total}, the worn one ${before}`);
+    run('OPTIONS.WoWSimLab_MinimapButton.set(false)'); must(say('P.icon.shown') === 'false', 'the minimap button cannot be hidden'); run('OPTIONS.WoWSimLab_MinimapButton.set(true)'); must(say('P.icon.shown') === 'true', 'the minimap button does not come back');
+    run('WoWSimLab_OnAddonCompartmentClick("WoWSimLab", "LeftButton")'); must(say('P.frame.shown') === 'false', 'the game\'s addon menu does not open or close it');
+    if (look) { run('SlashCmdList.SIMGEAR(""); click(P.slots.chest)'); return JSON.parse(run(`local ids, out = {}, {}; for i, o in ipairs(MADE) do ids[o] = i end
+      local function q(x) return '"' .. tostring(x):gsub('\\\\', '/'):gsub('"', "'") .. '"' end
+      for i, o in ipairs(MADE) do local p = o.point or {}; local pts = {}; for k = 1, 5 do pts[k] = type(p[k]) == "table" and tostring(ids[p[k]] or 0) or p[k] ~= nil and q(p[k]) or "null" end
+        local c = {}; for k, v in ipairs(o.color or {}) do c[k] = v end
+        out[i] = ('{"id":%d,"kind":%s,"parent":%d,"w":%s,"h":%s,"shown":%s,"text":%s,"texture":%s,"font":%s,"justify":%s,"all":%s,"template":%s,"name":%s,"checked":%s,"color":[%s],"point":[%s]}'):format(i, q(o.kind), ids[o.parent] or 0, o.w or 0, o.h or 0, tostring(o.shown), q(o.text or ""), q(o.texture or ""), q(o.font or ""), q(o.justify or ""), tostring(o.all or false), q(o.template or ""), q(o.name or ""), tostring(o.checked and true or false), table.concat(c, ","), table.concat(pts, ",")) end
+      return "[" .. table.concat(out, ",") .. "]"`)); }
+  } catch (e) { problems.push('gear planner: ' + (e.stack || e.message).slice(0, 300)); }
+  return problems;
 }
 
 // The addon's copy of the page's data (SimData.lua) is up to date
@@ -410,6 +557,28 @@ export function saveProblems() {
   return problems;
 }
 
+// Windows, buttons and the game's own options, as far as the addon uses them
+const FRAMES = `
+    EVENTS, MADE = {}, {}
+    local function thing() local o = { shown = true, scripts = {} }
+      o.Show = function() o.shown = true end; o.Hide = function() o.shown = false end; o.IsShown = function() return o.shown end; o.IsMouseOver = function() return o.over or false end
+      o.SetScript = function(_, k, f) o.scripts[k] = f end; o.RegisterEvent = function(_, e) EVENTS[e] = EVENTS[e] or {}; table.insert(EVENTS[e], o) end
+      o.SetTexture = function(_, x) o.texture = x end; o.SetSize = function(_, w, h) o.w, o.h = w, h end; o.SetPoint = function(_, ...) o.point = { ... } end; o.SetAllPoints = function() o.all = true end; o.SetText = function(_, x) o.text = x; if o.scripts.OnTextChanged then o.scripts.OnTextChanged(o) end end; o.GetText = function() return o.text or "" end
+      o.SetWidth = function(_, w) o.w = w end; o.GetWidth = function() return o.w or 0 end; o.SetChecked = function(_, x) o.checked = x end; o.GetChecked = function() return o.checked end; o.SetJustifyH = function(_, x) o.justify = x end; o.SetColorTexture = function(_, ...) o.color = { ... } end
+      o.GetEffectiveScale = function() return 1 end; o.GetPoint = function() return "LEFT", nil, "LEFT", 40, 12 end
+      o.GetCenter = function() return 500, o.y or 100 end; o.GetHeight = function() return 1000 end; o.SetAlpha = function(_, a) o.alpha = a end; o.StartMoving = function() o.moved = true end
+      o.GetNormalTexture = function() o.n = o.n or thing(); return o.n end; o.GetPushedTexture, o.GetHighlightTexture = o.GetNormalTexture, o.GetNormalTexture
+      o.CreateTexture = function(_, _, layer) local t = thing(); t.kind, t.parent, t.layer = "Texture", o, layer; MADE[#MADE + 1] = t; return t end; o.CreateFontString = function(_, _, _, font) local t = o.CreateTexture(); t.kind, t.font = "Text", font; return t end
+      return setmetatable(o, { __index = function(_, k) if k:find("^Set") or k:find("^Clear") or k:find("^Register") or k:find("^Enable") or k:find("^Stop") or k:find("^Highlight") then return function() end end end }) end
+    UIParent, GameTooltip = thing(), setmetatable({}, { __index = function() return function() end end })
+    function CreateFrame(kind, name, parent, template) local o = thing(); o.kind, o.name, o.parent, o.template = kind, name, parent, template; MADE[#MADE + 1] = o; return o end
+    OPTIONS = {}; local cat = { GetID = function() return 7 end }
+    Settings = { RegisterVerticalLayoutCategory = function() return cat end, RegisterAddOnCategory = function() end, OpenToCategory = function(id) OPENED = id end, CreateCheckbox = function() end, CreateSlider = function() end,
+      CreateSliderOptions = function() return {} end, CreateControlTextContainer = function() local d = {}; return { Add = function(_, a, b) d[#d + 1] = { a, b } end, GetData = function() return d end } end,
+      CreateDropdown = function(_, _, options) CHOICES = #options() end,
+      RegisterAddOnSetting = function(_, variable, key, tbl, kind, name, default) assert(type(default) == kind and type(tbl[key]) == kind, "wrong kind of value: " .. key); assert(not OPTIONS[variable], "twice: " .. variable)
+        local s = { set = function(v) tbl[key] = v; OPTIONS[variable].changed() end, SetValueChangedCallback = function(_, f) OPTIONS[variable].changed = f end }; OPTIONS[variable] = s; return s end }`;
+
 export function setBarProblems() {
   const problems = [], catalog = loadEngine().catalog, run = loadAddon(), must = (ok, what) => { if (!ok) problems.push('set button: ' + what); };
   // For two slots: the cloth with the most Spirit and the mail Enhancement would take
@@ -423,24 +592,7 @@ export function setBarProblems() {
     BANK = { [13] = { "item:${spirit[1].id}" } } -- the eighth bag of the bank
     FIGHT, USED, PRINTED = false, {}, {}; function InCombatLockdown() return FIGHT end; function print(x) PRINTED[#PRINTED + 1] = x end
     SAVED = { { "Sim: Enh DPS", 1, true }, { "Sim: Spirit", 2, false }, { "PvP Fun", 3, false } }
-    C_EquipmentSet = { GetEquipmentSetIDs = function() return { 1, 2, 3 } end, GetEquipmentSetInfo = function(id) return SAVED[id][1], SAVED[id][2], id, SAVED[id][3] end, SaveEquipmentSet = function() end, UseEquipmentSet = function(id) USED[#USED + 1] = id end }
-    EVENTS, MADE = {}, {}
-    local function thing() local o = { shown = true, scripts = {} }
-      o.Show = function() o.shown = true end; o.Hide = function() o.shown = false end; o.IsShown = function() return o.shown end; o.IsMouseOver = function() return o.over or false end
-      o.SetScript = function(_, k, f) o.scripts[k] = f end; o.RegisterEvent = function(_, e) EVENTS[e] = EVENTS[e] or {}; table.insert(EVENTS[e], o) end
-      o.SetTexture = function(_, x) o.texture = x end; o.SetSize = function(_, w, h) o.w, o.h = w, h end; o.SetPoint = function(_, ...) o.point = { ... } end; o.GetPoint = function() return "LEFT", nil, "LEFT", 40, 12 end
-      o.GetCenter = function() return 500, o.y or 100 end; o.GetHeight = function() return 1000 end; o.SetAlpha = function(_, a) o.alpha = a end; o.StartMoving = function() o.moved = true end
-      o.GetNormalTexture = function() o.n = o.n or thing(); return o.n end; o.GetPushedTexture, o.GetHighlightTexture = o.GetNormalTexture, o.GetNormalTexture
-      o.CreateTexture = function() return thing() end; o.CreateFontString = o.CreateTexture
-      return setmetatable(o, { __index = function(_, k) if k:find("^Set") or k:find("^Clear") or k:find("^Register") or k:find("^Enable") or k:find("^Stop") then return function() end end end }) end
-    UIParent, GameTooltip = thing(), setmetatable({}, { __index = function() return function() end end })
-    function CreateFrame(kind, name, parent) local o = thing(); o.kind, o.name, o.parent = kind, name, parent; MADE[#MADE + 1] = o; return o end
-    OPTIONS = {}; local cat = { GetID = function() return 7 end }
-    Settings = { RegisterVerticalLayoutCategory = function() return cat end, RegisterAddOnCategory = function() end, OpenToCategory = function(id) OPENED = id end, CreateCheckbox = function() end, CreateSlider = function() end,
-      CreateSliderOptions = function() return {} end, CreateControlTextContainer = function() local d = {}; return { Add = function(_, a, b) d[#d + 1] = { a, b } end, GetData = function() return d end } end,
-      CreateDropdown = function(_, _, options) CHOICES = #options() end,
-      RegisterAddOnSetting = function(_, variable, key, tbl, kind, name, default) assert(type(default) == kind and type(tbl[key]) == kind, "wrong kind of value: " .. key); assert(not OPTIONS[variable], "twice: " .. variable)
-        local s = { set = function(v) tbl[key] = v; OPTIONS[variable].changed() end, SetValueChangedCallback = function(_, f) OPTIONS[variable].changed = f end }; OPTIONS[variable] = s; return s end }`);
+    C_EquipmentSet = { GetEquipmentSetIDs = function() return { 1, 2, 3 } end, GetEquipmentSetInfo = function(id) return SAVED[id][1], SAVED[id][2], id, SAVED[id][3] end, SaveEquipmentSet = function() end, UseEquipmentSet = function(id) USED[#USED + 1] = id end }` + FRAMES);
   const say = (lua) => run(`return tostring(${lua})`);
   try {
     run(file('SetBar.lua'), 'SetBar.lua');
@@ -463,7 +615,7 @@ export function setBarProblems() {
     must(say('#buttons(BAR)') === '1' && say('MAIN.w') === '32', 'it is not one small button'); must(say('MENU.shown') === 'false', 'the dropdown is open from the start');
     run('MAIN.scripts.OnEnter(MAIN)'); must(say('MENU.shown') === 'true', 'the mouse does not open the dropdown'); must(say('MENU.point[1]') === 'BOTTOMLEFT', 'low on the screen it does not open upwards');
     run('NAMES = {}; for i, b in ipairs(buttons(MENU)) do NAMES[i] = b.entry.name end'); const names = say('table.concat(NAMES, ",")');
-    must(names === 'Enh DPS,Tank,Elem,Resto,Spirit,PvP Fun,Save all sets,Options', 'the dropdown lists ' + names);
+    must(names === 'Enh DPS,Tank,Elem,Resto,Spirit,PvP Fun,Save all sets', 'the dropdown lists ' + names);
     run('for _, b in ipairs(buttons(MENU)) do if b.entry.name == "Spirit" then SPIRIT = b elseif b.entry.name == "PvP Fun" then OWN = b end end; SPIRIT.scripts.OnClick(SPIRIT, "LeftButton")');
     must(say('USED[#USED]') === '2', 'left-click does not put the saved set on'); must(say('S:GetActiveSetIndex()') === '1', 'the Spirit set became the main spec');
     run('AGAIN = nil; local old = WoWSimLab.Sets.ComputeBestOwnedPlan; WoWSimLab.Sets.ComputeBestOwnedPlan = function(self, d) AGAIN = d.name; return {}, {} end; SPIRIT.scripts.OnClick(SPIRIT, "RightButton"); WoWSimLab.Sets.ComputeBestOwnedPlan = old'); must(say('AGAIN') === 'Sim: Spirit', 'right-click does not pick the gear again');
@@ -478,7 +630,7 @@ export function setBarProblems() {
     run('MAIN.scripts.OnDragStart(MAIN); MAIN.scripts.OnDragStop(MAIN)'); must(say('BAR.moved') === 'true' && say('B:GetDB().place.x') === '40', 'its new place is not kept');
     run('B:Command("lock"); BAR.moved = false; MAIN.scripts.OnDragStart(MAIN)'); must(say('BAR.moved') === 'false', 'locked, it still moves');
     run('OPTIONS.WoWSimLab_SetBar_size.set(24)'); must(say('MAIN.w') === '24', 'the size option does nothing'); run('OPTIONS.WoWSimLab_SetBar_Sim__Spirit.set(false); OPTIONS.WoWSimLab_SetBar_style.set("row")');
-    must(say('#buttons(BAR)') === '7', `${say('#buttons(BAR)')} buttons in a row without Spirit, not 7`); run('OPTIONS.WoWSimLab_SetBar_style.set("menu"); OPTIONS.WoWSimLab_SetBar_shown.set(false)'); must(say('BAR.shown') === 'false', 'it cannot be hidden');
+    must(say('#buttons(BAR)') === '6', `${say('#buttons(BAR)')} buttons in a row without Spirit, not 6`); run('OPTIONS.WoWSimLab_SetBar_style.set("menu"); OPTIONS.WoWSimLab_SetBar_shown.set(false)'); must(say('BAR.shown') === 'false', 'it cannot be hidden');
     run('B:Command("options")'); must(say('OPENED') === '7', '/simbar options does not open the options');
   } catch (e) { problems.push('set button: ' + e.message); }
   return problems;
@@ -531,16 +683,22 @@ function characterProblems() {
   return problems;
 }
 
-if (!isMainThread) parentPort.postMessage(compareAddon(workerData));
-else {
+if (!isMainThread) { const gear = compareAddon(workerData), list = catalogProblems(workerData), planner = plannerProblems(false, BY_CLASS.filter((_, i) => i % workerData.parts === workerData.part)); parentPort.postMessage({ ...gear, problems: [...gear.problems, ...list.problems, ...planner], lists: list.lists, items: list.items }); }
+else if (process.argv.includes('--planner')) { const only = process.argv[process.argv.indexOf('--planner') + 1], p = plannerProblems(false, only && BY_CLASS.filter(c => c[0] === only)); console.log(p.join('\n') || 'ok'); process.exit(p.length ? 1 : 0); }
+else if (process.argv.includes('--planner-layout')) { console.log(JSON.stringify(plannerProblems(true))); process.exit(); }
+else if (process.argv.includes('--catalog')) { // node tests/check_addon.mjs --catalog [part of 4]: only the item lists
+  const part = process.argv[process.argv.indexOf('--catalog') + 1], { problems, lists, items } = catalogProblems(part ? { part: Number(part), parts: 4 } : {});
+  console.log(problems.join('\n')); console.log(`${lists} lists, ${items} items, ${problems.length} lists differ`); process.exit(problems.length ? 1 : 0);
+} else {
   // node tests/check_addon.mjs [bags per set, level and class: more finds rarer differences]
   const began = Date.now(), parts = Math.max(2, Math.min(4, os.availableParallelism())), bags = Number(process.argv[2]) || 1;
   const stale = dataIsCurrent();
-  const all = await Promise.all(Array.from({ length: parts }, (_, part) => new Promise((done, fail) => new Worker(new URL(import.meta.url), { workerData: { part, parts, bags } }).on('message', done).on('error', fail))));
+  const working = Promise.all(Array.from({ length: parts }, (_, part) => new Promise((done, fail) => new Worker(new URL(import.meta.url), { workerData: { part, parts, bags } }).on('message', done).on('error', fail))));
   if (process.argv.includes('--tooltip')) { console.log(tooltipProblems(true)); process.exit(); }
-  const problems = [...releaseProblems(), ...characterProblems(), ...placeProblems(), ...tooltipProblems(process.argv.includes('--show')), ...iconProblems(process.argv.includes('--show')), ...saveProblems(), ...setBarProblems(), ...bestProblems(), ...all.flatMap(r => r.problems)], sum = (key) => all.reduce((n, r) => n + r[key], 0);
+  const mine = [...releaseProblems(), ...characterProblems(), ...placeProblems(), ...tooltipProblems(process.argv.includes('--show')), ...iconProblems(process.argv.includes('--show')), ...saveProblems(), ...setBarProblems(), ...plannerProblems(), ...itemsFileProblems(), ...bestProblems()]; // while the workers are busy
+  const all = await working, problems = [...mine, ...all.flatMap(r => r.problems)], sum = (key) => all.reduce((n, r) => n + r[key], 0);
   if (stale) problems.unshift(`SimData.lua is out of date (run: python sync_addon.py --no-deploy): ${stale}`);
   for (const p of problems.slice(0, 40)) console.log('        ' + p.slice(0, 420));
-  console.log(`  ${problems.length ? 'FAIL' : 'ok  '}  the addon picks the same gear as the page and exports the whole character  (${sum('sets')} sets, ${sum('scores')} item scores, ${sum('arrows')} arrows, ${problems.length} differences)  ${((Date.now() - began) / 1000).toFixed(1)}s`);
+  console.log(`  ${problems.length ? 'FAIL' : 'ok  '}  the addon picks the same gear as the page and exports the whole character  (${sum('sets')} sets, ${sum('scores')} item scores, ${sum('arrows')} arrows, ${sum('lists')} item lists, ${problems.length} differences)  ${((Date.now() - began) / 1000).toFixed(1)}s`);
   process.exit(problems.length ? 1 : 0);
 }

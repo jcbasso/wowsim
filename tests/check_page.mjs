@@ -605,6 +605,20 @@ const features = [
     const pawn = await p.run(`SHARE_EXPORTS.pawn[2]()`), ep = await p.run(`SHARE_EXPORTS.sixty[2]()`); must(/^\( Pawn: v1: "Warrior .*": Class=Warrior,.*Strength=\d+\.\d{3}.*HitRating=.*MeleeDps=.* \)$/.test(pawn), pawn); must(/^https:\/\/sixtyupgrades\.com\/forever\/ep\/import\?name=[^&]+&strength=\d.*&hit=/.test(ep), ep);
     noErrors(p); noErrors(other); await other.close(); await p.close(); return `link of ${link.length} characters`;
   }],
+  ['share: gear links to and from the planner of the addon', async () => {
+    const p = await visit({}); await warrior60(p); await autoBuild(p); const what = `[...[currentGear, currentEnchants].map(x => Object.entries(x).filter(([, id]) => id).map(String).sort().join(' ')), getSerializedTalents().replace(/-+$/, ''), getCurrentPlayerLevel(), currentCharacterSpec, activeCharacterRace].join(' | ')`, mine = await p.run(what);
+    await p.run(`openShareModal()`); must((await text(p, '#share-modal')).includes('Gear for the addon'), 'Share does not offer it'); const link = await p.run(`gearLink()`); must(/#gear=warrior\/\w+\/\w+\/F[\w-]+$/.test(link), link);
+    // Pasted under Share, with a mage on the page
+    const other = await visit({}); await choose(other, 'cfg-active-class', 'mage'); await settle(other); const mage = await other.run(`JSON.stringify(currentGear)`);
+    await other.run(`openShareModal(); document.getElementById('share-paste').value = ${JSON.stringify(link)}; importShared()`); await settle(other); must(await other.run(what) === mine, `pasted: ${await other.run(what)}, not ${mine}`);
+    // Opened from the address bar, which must keep the own setup
+    await choose(other, 'cfg-active-class', 'mage'); await settle(other); await other.run(`location.hash = ${JSON.stringify(link.split('#')[1])}`); await other.until(`activeCharacterClass === 'warrior'`, 'the linked gear', 30000); await settle(other);
+    must(await other.run(what) === mine, `opened: ${await other.run(what)}, not ${mine}`); must(!await other.run(`location.hash`), 'the link stays in the address bar, so a reload would undo later changes');
+    await other.run(`openShareModal(); backToOwnSetup()`).catch(() => {}); await other.until(`typeof latestSimData !== 'undefined' && latestSimData && activeCharacterClass === 'mage' && !isInitializing`, 'the own setup', 60000);
+    // A damaged link says so and changes nothing
+    await other.run(`openShareModal(); document.getElementById('share-paste').value = 'https://x/#gear=nobody/arms/orc/FAAA'; importShared()`); must(/Unknown class/.test(await text(other, '#share-status')), await text(other, '#share-status')); must(await other.run(`activeCharacterClass`) === 'mage', 'a wrong link changed the character');
+    noErrors(p); noErrors(other); await other.close(); await p.close(); return `link of ${link.length} characters`;
+  }],
   ['stat sweep: attack power helps, stamina does not', async () => {
     const p = main; await warrior60(p); await autoBuild(p); const result = {};
     for (const stat of ['AP', 'Sta']) { await p.run(`openCompareModal('sweep')`); await choose(p, 'sweep-stat', stat); await p.click('#sweep-run'); await p.until(`!document.getElementById('sweep-run').disabled`, 'the sweep'); result[stat] = await text(p, '#sweep-status'); }

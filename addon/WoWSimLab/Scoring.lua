@@ -606,6 +606,21 @@ function Scoring:ParseItem(itemLink)
     return parsed
 end
 
+-- Casters and healers may wear any lighter armor, the others only one kind below their own
+function Scoring:IsCasterOrHealer(setDef)
+    local specStr = ""
+    if setDef then
+        specStr = ((setDef.specKey or "") .. " " .. (setDef.role or "") .. " " .. (setDef.label or "") .. " " .. (setDef.name or "")):lower()
+    end
+    return (
+        specStr:find("elem") or specStr:find("resto") or specStr:find("heal") or
+        specStr:find("balance") or specStr:find("holy") or specStr:find("caster") or
+        specStr:find("disc") or specStr:find("shadow") or specStr:find("arcane") or
+        specStr:find("fire") or specStr:find("frost") or specStr:find("affliction") or
+        specStr:find("demonology") or specStr:find("destruction")
+    ) and true or false
+end
+
 -- Check class armor / shield / profession eligibility (matches index.html)
 function Scoring:CheckEligibility(parsed, levelOverride, setDef)
     if not parsed then return false, "Not gear" end
@@ -614,17 +629,7 @@ function Scoring:CheckEligibility(parsed, levelOverride, setDef)
     local lvl = levelOverride or UnitLevel("player") or 1
     local cfg = self:GetDB()
 
-    local specStr = ""
-    if setDef then
-        specStr = ((setDef.specKey or "") .. " " .. (setDef.role or "") .. " " .. (setDef.label or "") .. " " .. (setDef.name or "")):lower()
-    end
-    local isCasterOrHealer = (
-        specStr:find("elem") or specStr:find("resto") or specStr:find("heal") or
-        specStr:find("balance") or specStr:find("holy") or specStr:find("caster") or
-        specStr:find("disc") or specStr:find("shadow") or specStr:find("arcane") or
-        specStr:find("fire") or specStr:find("frost") or specStr:find("affliction") or
-        specStr:find("demonology") or specStr:find("destruction")
-    ) and true or false
+    local isCasterOrHealer = self:IsCasterOrHealer(setDef)
 
     local rules = WoWSimLab_Data and WoWSimLab_Data.classArmorRules and WoWSimLab_Data.classArmorRules[classFile]
     if rules then
@@ -772,6 +777,8 @@ local function ScoreInSlot(parsed, setDef, level, slotKey, w)
     return math.max(0, math.floor(s * 10 + 0.5) / 10), all
 end
 
+Scoring.ScoreStats, Scoring.ScoreInSlot = ScoreStats, ScoreInSlot
+
 -- Score of one item for a set (mirrors calculateItemScore in index.html)
 function Scoring:ScoreParsedForSet(parsed, setDef, levelOverride, slotKey)
     if not parsed or not setDef then return 0, false, "Invalid" end
@@ -794,6 +801,7 @@ end
 -- =========================================================================
 local SLOT_ORDER = { "mainhand", "offhand", "head", "neck", "shoulders", "back", "chest", "wrist", "hands", "waist", "legs", "feet",
     "ring1", "ring2", "trinket1", "trinket2", "relic" }
+Scoring.SLOT_ORDER = SLOT_ORDER
 local CASTER = { balance = true, elemental = true, shadow = true, arcane = true, fire = true, frost = true, affliction = true, demonology = true, destruction = true }
 local WHITE_HIT = { fury = 0.5, assassination = 0.9, combat = 0.9, subtlety = 0.9 } -- what hit above the cap is still worth to auto attacks
 
@@ -817,6 +825,7 @@ local function Clash(a, b)
     if a.key == b.key then return true end -- one item cannot be in two slots
     local p, q = a.entry.parsed, b.entry.parsed
     return (p.isUnique and q.isUnique and (p.id == q.id or p.name == q.name)) or (p.uniqueGroup ~= nil and p.uniqueGroup == q.uniqueGroup)
+        or (p.quest ~= nil and p.quest == q.quest) -- two rewards of one quest (items from the item list only)
 end
 
 local function EntryKey(entry)

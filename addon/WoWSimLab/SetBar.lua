@@ -1,6 +1,6 @@
 -- WoWSimLab: SetBar.lua
 -- The set button: one small icon in the look of the action bar, with the other sets in a dropdown of icons.
--- Left-click puts a set on, right-click picks the best gear again and saves it. Drag to move. Options: /simbar options
+-- Left-click puts a set on, right-click picks the best gear again and saves it. Drag to move. Options: right-click the minimap button, or /simbar options
 WoWSimLab = WoWSimLab or {}
 
 local Bar = {}
@@ -47,7 +47,6 @@ function Bar:Entries()
     end
     if db.tools then
         list[#list + 1] = { kind = "sync", name = "Save all sets", icon = "Interface\\Icons\\INV_Misc_Bag_08" }
-        list[#list + 1] = { kind = "options", name = "Options", icon = "Interface\\Icons\\INV_Misc_Gear_01" }
     end
     return list
 end
@@ -69,8 +68,7 @@ local function Click(entry, mouse)
     local Sets = WoWSimLab.Sets
     if entry.kind == "sim" then Sets:EquipSet(entry.index, mouse == "RightButton")
     elseif entry.kind == "wow" then if mouse ~= "RightButton" then Sets:UseWoWSet(entry.id, entry.name) end
-    elseif entry.kind == "sync" then Sets:SyncAllFourWoWSets()
-    else Bar:OpenOptions() end
+    elseif entry.kind == "sync" then Sets:SyncAllFourWoWSets() end
     Bar:Refresh()
 end
 
@@ -320,9 +318,7 @@ end
 function Bar:BuildRow(parent, x, y)
     local holder, pool = CreateFrame("Frame", nil, parent), {}
     holder:SetPoint("TOPLEFT", parent, "TOPLEFT", x, y)
-    local list = {}
-    for _, e in ipairs(self:Entries()) do if e.kind ~= "options" then list[#list + 1] = e end end
-    Lay(holder, pool, list, "RIGHT", { size = 28, gap = 4, perLine = 20 }, 0)
+    Lay(holder, pool, self:Entries(), "RIGHT", { size = 28, gap = 4, perLine = 20 }, 0)
     return pool
 end
 
@@ -362,7 +358,15 @@ function Bar:RegisterOptions()
     check("locked", "Lock the position", "Unlocked, drag the button to move it.")
     check("hideInCombat", "Hide in combat", nil)
     check("mySets", "Show my own equipment sets", "Sets you saved yourself in the game's Equipment Manager.")
-    check("tools", "Show the save and options icons", "Without them: /simsets sync and /simbar options.")
+    check("tools", "Show the save icon", "Without it: /simsets sync")
+    if WoWSimLab.Planner then
+        local planner = WoWSimLab.Planner
+        local iconShown = setmetatable({}, { __index = function(_, k) if k == "minimap" then return not planner:DB().hideIcon end end,
+            __newindex = function(_, k, v) if k == "minimap" then planner:DB().hideIcon = not v or nil end end })
+        local icon = Settings.RegisterAddOnSetting(cat, "WoWSimLab_MinimapButton", "minimap", iconShown, "boolean", "Show the minimap button", true)
+        icon:SetValueChangedCallback(function() planner:PlaceIcon() end)
+        Settings.CreateCheckbox(cat, icon, "Left-click: gear planner. Right-click: these settings. Without it: /simgear and /simbar options.")
+    end
     for _, set in ipairs(WoWSimLab.Scoring:GetFourSets()) do
         if db.sets[set.name] == nil then db.sets[set.name] = true end
         check(set.name, "Show set: " .. ShortName(set), nil, db.sets)

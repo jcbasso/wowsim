@@ -2,11 +2,14 @@
 ## Title: |cff00e5ffWoWSimLab|r |cffffd100[4-Set BiS, Triage & Sim Lab]|r
 ## Notes: Deterministic 4-set BiS overlays, DE/AH/Vendor triage, WoW Equipment Manager sync, and two-way sync with WoW Forever Sim.
 ## Author: WoW Forever Team
-## Version: 2.6.4
+## Version: 2.7.0
+## IconTexture: Interface\Icons\INV_Chest_Plate06
+## AddonCompartmentFunc: WoWSimLab_OnAddonCompartmentClick
 ## OptionalDeps: OneForAll, TradeSkillMaster
 ## SavedVariables: WoWSimLabDB
 
 SimData.lua
+Items.lua
 Character.lua
 SimProfile.lua
 Coords.lua
@@ -14,8 +17,10 @@ Arrow.lua
 Gear.lua
 Export.lua
 Scoring.lua
+Catalog.lua
 Overlays.lua
 SetBar.lua
 Sets.lua
+Planner.lua
 Dungeons.lua
 WoWSimLab.lua

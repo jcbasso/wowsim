@@ -13775,6 +13775,7 @@
       } finally {
         isInitializing = false;
       }
+      openGearLink();
       startTourOnFirstVisit();
     }
 
@@ -18747,23 +18748,12 @@
       renderModalItems();
     }
 
-    function renderModalItems() {
-      if (!activeSlotPicking) return;
-      const container = document.getElementById('modal-items-container');
-      container.innerHTML = '';
-
-      const query = (document.getElementById('modal-search-input').value || '').toLowerCase().trim();
-      const hideOverlevel = document.getElementById('modal-hide-overlevel') ? document.getElementById('modal-hide-overlevel').checked : true;
-      const currentLvl = getCurrentPlayerLevel();
-      const rawItems = getCatalogForSlot(activeSlotPicking);
-
-      // Score all items for the current level (ignoreSourceFilters when browsing a specific modal source chip)
-      const wornScore = getWornGearScorer(activeSlotPicking, currentLvl);
-      const scoredItems = rawItems.map(it => {
-        const res = calculateItemScore(it, currentLvl, {
-          slotContext: activeSlotPicking,
-          ignoreSourceFilters: modalSourceFilter !== 'all'
-        });
+    // Every item this character could put in a slot, best first, with rank and percentage. The gear planner of the in-game addon shows
+    // the same list (Catalog.lua); tests/check_addon.mjs compares the two.
+    function listItemsForSlot(slot, level, { anySource = false, twins = false } = {}) {
+      const wornScore = getWornGearScorer(slot, level);
+      const list = getCatalogForSlot(slot).filter(it => it && it.id && !UNAVAILABLE_ITEM_IDS.has(it.id)).map(it => {
+        const res = calculateItemScore(it, level, { slotContext: slot, ignoreSourceFilters: anySource });
         return {
           item: it,
           score: wornScore(it, res),
@@ -18780,36 +18770,28 @@
           suffixName: res.suffixName || null,
           suffixSummary: res.suffixSummary || null
         };
-      }).filter(entry => !entry.isUnobtainableForChar && !entry.isLowerArmorType && (modalSourceFilter !== 'all' || !entry.isFilteredOutBySource));
+      }).filter(e => !e.isUnobtainableForChar && !e.isLowerArmorType && (anySource || !e.isFilteredOutBySource));
+      // What the character can use now comes first, then by score and item level
+      const later = (e) => Boolean(e.isOverlevel || e.isProfessionIneligible);
+      const best = Math.max(0, ...list.filter(e => !later(e)).map(e => e.score));
+      list.sort((a, b) => later(a) - later(b) || b.score - a.score || (b.item.ilvl || 0) - (a.item.ilvl || 0));
+      let rank = 0;
+      for (const e of list) { e.rank = later(e) ? 0 : ++rank; e.pct = later(e) ? 0 : best > 0 ? Math.round((e.score / best) * 100) : 100; }
+      if (twins) return list;
+      // Of unique items with the same name only the best one is shown, unless you search for them
+      const seen = new Set();
+      return list.filter(e => { const name = (e.item.name || '').toLowerCase().trim(), again = isUniqueItem(e.item) && seen.has(name); seen.add(name); return !again; });
+    }
 
-      // Calculate max score among eligible items for percentage
-      const eligible = scoredItems.filter(s => !s.isOverlevel && !s.isProfessionIneligible);
-      const maxScore = eligible.length > 0 ? Math.max(...eligible.map(s => s.score)) : 1;
+    function renderModalItems() {
+      if (!activeSlotPicking) return;
+      const container = document.getElementById('modal-items-container');
+      container.innerHTML = '';
 
-      // Sort items:
-      // 1. Eligible items first, sorted by score descending
-      // 2. Ineligible/Overlevel items sorted by reqLvl ascending, then score descending
-      scoredItems.sort((a, b) => {
-        const aBad = a.isOverlevel || a.isProfessionIneligible;
-        const bBad = b.isOverlevel || b.isProfessionIneligible;
-        if (!aBad && bBad) return -1;
-        if (aBad && !bBad) return 1;
-        if (b.score !== a.score) return b.score - a.score;
-        return (b.item.ilvl || 0) - (a.item.ilvl || 0);
-      });
-
-      // Assign BiS rank
-      let eligibleRank = 0;
-      scoredItems.forEach(s => {
-        if (!s.isOverlevel && !s.isProfessionIneligible) {
-          eligibleRank++;
-          s.rank = eligibleRank;
-          s.pct = maxScore > 0 ? Math.round((s.score / maxScore) * 100) : 100;
-        } else {
-          s.rank = 0;
-          s.pct = 0;
-        }
-      });
+      const query = (document.getElementById('modal-search-input').value || '').toLowerCase().trim();
+      const hideOverlevel = document.getElementById('modal-hide-overlevel') ? document.getElementById('modal-hide-overlevel').checked : true;
+      const currentLvl = getCurrentPlayerLevel();
+      const scoredItems = listItemsForSlot(activeSlotPicking, currentLvl, { anySource: modalSourceFilter !== 'all', twins: Boolean(query) });
 
       // Add "None / Empty" option first
       const emptyRow = document.createElement('div');
@@ -18832,7 +18814,6 @@
       container.appendChild(emptyRow);
 
       let renderedCount = 0;
-      const seenModalNames = new Set();
 
       const companionSlot = (activeSlotPicking === 'ring1') ? 'ring2' :
                             (activeSlotPicking === 'ring2') ? 'ring1' :
@@ -18845,19 +18826,11 @@
 
       for (const entry of scoredItems) {
         const item = entry.item;
-        if (!item || item.id === 0 || UNAVAILABLE_ITEM_IDS.has(item.id)) continue;
-
         if (hideOverlevel && entry.isOverlevel) {
           continue;
         }
 
         const normName = (item.name || '').toLowerCase().trim();
-        // Deduplicate items with identical name if unique and not specifically searching
-        if (isUniqueItem(item) && seenModalNames.has(normName) && !query) {
-          continue;
-        }
-        seenModalNames.add(normName);
-
         // Query filter
         const matchQuery = !query || item.name.toLowerCase().includes(query) || (item.summary && item.summary.toLowerCase().includes(query)) || (item.source && item.source.toLowerCase().includes(query));
         if (!matchQuery) continue;
@@ -24792,7 +24765,7 @@
       setup.config.suffixes = Object.fromEntries(Object.entries(itemSuffixes).filter(([id]) => Object.values(currentGear).includes(Number(id))));
       const packed = new Uint8Array(await new Response(new Blob([JSON.stringify(setup)]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
       let text = ''; for (const b of packed) text += String.fromCharCode(b);
-      return `${location.origin === 'null' ? location.href.split('#')[0] : location.origin + location.pathname}#setup=${btoa(text).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}`;
+      return `${pageAddress()}#setup=${btoa(text).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}`;
     }
     // A link can come from anybody. Its text is shown on the page, so nothing that could be read as HTML or code stays in it
     const plainText = (x) => typeof x === 'string' ? (/^[<>=!]=?$/.test(x) ? x : x.replace(/[<>"`&\\]/g, '').replace(/'(?!s\b)/g, ''))
@@ -24811,7 +24784,7 @@
       history.replaceState(null, '', location.pathname + location.search);
       try {
         const setup = await readSetupLink(hash);
-        if (!localStorage.getItem(OWN_SETUP_KEY)) localStorage.setItem(OWN_SETUP_KEY, JSON.stringify(Object.fromEntries(SETUP_KEYS().map(k => [k, localStorage.getItem(k)]))));
+        keepOwnSetup();
         for (const k of SETUP_KEYS()) localStorage.removeItem(k);
         localStorage.setItem(STORAGE_KEY, JSON.stringify(setup.config));
         activeBuffs = setup.buffs || {};
@@ -24903,12 +24876,34 @@
       return { level, talents: env === WOWHEAD_ENV ? trees.join('-').replace(/-+$/, '') : '', items };
     }
     const linkName = (name) => name.toLowerCase().replace(/ /g, '-'), sameName = (x) => String(x || '').toLowerCase().replace(/[^a-z]/g, '');
-    function plannerLink() {
+    function plannerHash() {
       const items = Object.keys(WOWHEAD_SLOTS).filter(s => currentGear[s]).map(s => {
         const item = catalogItem(s, currentGear[s]), enchant = currentEnchants[s] && enchantsCatalog.find(e => e.effectId === Number(currentEnchants[s]));
         return { slot: WOWHEAD_SLOTS[s], id: currentGear[s], enchant: enchant ? enchant.spell : 0, suffix: item && item.rand ? itemSuffixes[item.id] || (getRandomSuffixes(item).find(x => x.name === calculateItemScore(item, getCurrentPlayerLevel(), { slotContext: s }).suffixName) || {}).id || 0 : 0 };
       });
-      return `${WOWHEAD_PLANNER}/${linkName(WOW_CLASSES[activeCharacterClass].name)}/${linkName(WOW_RACES[activeCharacterRace].name)}/${writePlanner({ level: getCurrentPlayerLevel(), talents: getSerializedTalents(), items })}`;
+      return writePlanner({ level: getCurrentPlayerLevel(), talents: getSerializedTalents(), items });
+    }
+    const plannerLink = () => `${WOWHEAD_PLANNER}/${linkName(WOW_CLASSES[activeCharacterClass].name)}/${linkName(WOW_RACES[activeCharacterRace].name)}/${plannerHash()}`;
+    // Gear, enchants, talents and level for the gear planner of the in-game addon, which makes the same links (Catalog.lua)
+    const GEAR_LINK = /#gear=([a-z_]+)\/([a-z_]+)\/([a-z_]+)\/([\w-]+)/;
+    const pageAddress = () => location.origin === 'null' ? location.href.split('#')[0] : location.origin + location.pathname;
+    const gearLink = () => `${pageAddress()}#gear=${activeCharacterClass}/${currentCharacterSpec}/${activeCharacterRace}/${plannerHash()}`;
+    function applyPlanner(cls, race, hash, spec) {
+      const p = readPlanner(hash), slots = Object.fromEntries(Object.entries(WOWHEAD_SLOTS).map(([k, v]) => [v, k]));
+      return applyForeignSetup({ cls, race, spec, level: p.level, talents: p.talents, items: p.items.filter(i => slots[i.slot]).map(i => ({ ...i, slot: slots[i.slot], enchant: i.enchant && (enchantsCatalog.find(e => e.spell === i.enchant) || { missing: i.enchant }) })) });
+    }
+    const keepOwnSetup = () => { if (!localStorage.getItem(OWN_SETUP_KEY)) localStorage.setItem(OWN_SETUP_KEY, JSON.stringify(Object.fromEntries(SETUP_KEYS().map(k => [k, localStorage.getItem(k)])))); };
+    // A gear link in the address bar: once the page has started, or when it is pasted into an open page
+    async function openGearLink() {
+      const m = location.hash.match(GEAR_LINK);
+      if (!m) return;
+      history.replaceState(null, '', location.pathname + location.search);
+      try {
+        saveUserSettings(); keepOwnSetup();
+        const notes = applyPlanner(m[1], m[3], m[4], m[2]);
+        await runOneStopSimulate();
+        showToastNotice(['This is the gear from the link. Your own setup is kept: Share, then "Back to my own setup"', ...notes].join('. ') + '.');
+      } catch (e) { showToastNotice(`This gear link could not be read: ${e.message}`); }
     }
     // Stat weights under the names the other tools use. The site's are per point, and per 1% for hit, crit, haste, dodge, parry and block, which is what both tools want
     const WEIGHT_NAMES = {
@@ -24927,6 +24922,7 @@
     const weightsName = () => `${WOW_CLASSES[activeCharacterClass].name} ${currentCharacterSpec.replace(/_/g, ' ')} ${getCurrentPlayerLevel()}`;
     const SHARE_EXPORTS = {
       setup: ['Link to this whole setup', 'Character, gear, talents, rotation, buffs, enemies and settings', setupLink],
+      addon: ['Gear for the addon', 'In the game: click the minimap button, Import, then paste', gearLink],
       wowhead: ['Wowhead gear planner', 'Gear, enchants and talents', plannerLink, true],
       sixty: ['SixtyUpgrades stat weights', 'Opens SixtyUpgrades with the weights of this spec and level', () => `https://sixtyupgrades.com/forever/ep/import?name=${encodeURIComponent(weightsName() + ' (WoW Sim)')}${weightsFor(1).map(([k, v]) => `&${k}=${v.toFixed(3)}`).join('')}`, true],
       pawn: ['Pawn stat weights', 'In the game: /pawn, Scale, Import, then paste', () => `( Pawn: v1: "${weightsName()} (WoW Sim)": Class=${WOW_CLASSES[activeCharacterClass].name},${weightsFor(0).map(([k, v]) => `${k}=${v.toFixed(3)}`).join(',')} )`]
@@ -24947,17 +24943,17 @@
     async function importShared() {
       const text = document.getElementById('share-paste').value.trim(), status = document.getElementById('share-status');
       try {
-        const setup = (text.match(/#setup=([\w-]+)/) || [])[1], planner = text.match(/wowhead\.com\/(?:[a-z-]+\/)?gear-planner\/([a-z-]+)\/([a-z-]+)\/([\w-]+)/);
+        const setup = (text.match(/#setup=([\w-]+)/) || [])[1], planner = text.match(/wowhead\.com\/(?:[a-z-]+\/)?gear-planner\/([a-z-]+)\/([a-z-]+)\/([\w-]+)/), gear = text.match(GEAR_LINK);
         if (setup) {
           await readSetupLink(setup).catch(() => { throw new Error('This setup link is damaged or cut off.'); });
           location.hash = `setup=${setup}`; location.reload(); return;
         }
         let notes;
-        if (planner) {
-          const p = readPlanner(planner[3]), slots = Object.fromEntries(Object.entries(WOWHEAD_SLOTS).map(([k, v]) => [v, k]));
-          notes = applyForeignSetup({ cls: planner[1], race: planner[2], level: p.level, talents: p.talents, items: p.items.filter(i => slots[i.slot]).map(i => ({ ...i, slot: slots[i.slot], enchant: i.enchant && (enchantsCatalog.find(e => e.spell === i.enchant) || { missing: i.enchant }) })) });
+        if (gear) notes = applyPlanner(gear[1], gear[3], gear[4], gear[2]);
+        else if (planner) {
+          notes = applyPlanner(planner[1], planner[2], planner[3]);
         } else {
-          let data; try { data = JSON.parse(text); } catch (e) { throw new Error('This is none of the four formats.'); }
+          let data; try { data = JSON.parse(text); } catch (e) { throw new Error('This is none of the five formats.'); }
           if (data.character && Array.isArray(data.items)) {
             const used = {};
             notes = applyForeignSetup({ cls: data.character.gameClass, race: data.character.race, level: Number(data.character.level) || 60, talents: '', items: data.items.map(i => {
@@ -24976,8 +24972,8 @@
         showToastNotice(['Imported', ...notes].join('. ') + '.');
       } catch (e) { status.innerText = e.message; }
     }
-    // Gear from another site: { cls, race, level, talents: '05-3', items: [{ slot, id, enchant, suffix }] }. Returns what did not fit
-    function applyForeignSetup({ cls, race, level, talents, items }) {
+    // Gear from another site: { cls, race, level, talents: '05-3', items: [{ slot, id, enchant, suffix }], spec (if known) }. Returns what did not fit
+    function applyForeignSetup({ cls, race, level, talents, items, spec: wanted }) {
       const classKey = Object.keys(WOW_CLASSES).find(k => sameName(k) === sameName(cls)), raceKey = raceKeyOf(race), notes = [];
       if (!classKey) throw new Error(`Unknown class: ${sameName(cls)}`);
       level = Math.max(1, Math.min(60, Math.round(level) || 60));
@@ -24986,12 +24982,14 @@
         if (raceKey) onFactionChanged(WOW_RACES[raceKey].faction || getActiveCharacterFaction()); else notes.push('the race is not known here');
         document.getElementById('cfg-active-class').value = classKey; onClassSelected(classKey);
         if (raceKey) { activeCharacterRace = raceKey; document.getElementById('cfg-active-race').value = raceKey; }
+        const known = WOW_CLASSES[classKey].specs.find(x => x.id === wanted);
+        if (known) selectCharacterSpec(known.id, false);
         document.getElementById('cfg-level').value = level; maxTalentPoints = talentPointsAtLevel(level);
         document.querySelectorAll('.cur-lvl-label').forEach(el => { el.innerText = level; });
         const points = talentTrees.map((tree, t) => tree.talents.map((x, i) => Math.min(x.maxPoints || 5, Number((talents.split('-')[t] || '')[i]) || 0))), sums = points.map(tree => tree.reduce((a, b) => a + b, 0));
         if (sums.some(Boolean)) {
           const tree = sameName(talentTrees[sums.indexOf(Math.max(...sums))].name).slice(0, 4), spec = WOW_CLASSES[classKey].specs.find(x => sameName(x.name).startsWith(tree) || sameName(x.id).startsWith(tree));
-          if (spec) selectCharacterSpec(spec.id, false);
+          if (spec && !known) selectCharacterSpec(spec.id, false);
           talentPoints = points; setLegacyTalentedFrom(sums.reduce((a, b) => a + b, 0), level);
         }
         syncSpellRanksForLevel(level);
@@ -30442,7 +30440,7 @@
         <h4 class="share-title">Export</h4>
         <div id="share-exports"></div>
         <h4 class="share-title">Import</h4>
-        <label class="cmp-help" for="share-paste">A setup link of this site, a Wowhead gear planner link, a SixtyUpgrades export (JSON) or the text of the addon's <strong>/simsync</strong></label>
+        <label class="cmp-help" for="share-paste">A setup link of this site, a gear link of the addon, a Wowhead gear planner link, a SixtyUpgrades export (JSON) or the text of the addon's <strong>/simsync</strong></label>
         <textarea id="share-paste" rows="4" spellcheck="false" placeholder="Paste it here"></textarea>
         <div class="cmp-row">
           <button type="button" class="btn-sim cmp-go" onclick="importShared()">Import</button>
@@ -31989,7 +31987,7 @@
       return true;
     }
 
-    window.addEventListener('hashchange', () => { checkArmoryHashImport(); });
+    window.addEventListener('hashchange', () => { checkArmoryHashImport(); openGearLink(); });
 
     function loadSampleArmoryJson() {
       const sample = {
