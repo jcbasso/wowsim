@@ -57,7 +57,7 @@ if (!isMainThread && !isShared()) {
     ['addon: every Lua file has matching blocks and brackets, and logging out keeps the last good save', () => {
       const dir = new URL('../addon/WoWSimLab/', import.meta.url), problems = [], files = fs.readFileSync(new URL('WoWSimLab.toc', dir), 'utf8').split(/\r?\n/).filter(l => /\.lua$/.test(l.trim())).map(l => l.trim());
       for (const file of files) {
-        const code = fs.readFileSync(new URL(file, dir), 'utf8').replace(/--\[\[[\s\S]*?\]\]|\[\[[\s\S]*?\]\]|"(?:[^"\\\n]|\\[\s\S])*"|'(?:[^'\\\n]|\\[\s\S])*'|--[^\n]*/g, m => m.startsWith('--') ? ' ' : '""');
+        const code = fs.readFileSync(new URL(file, dir), 'utf8').replace(/--\[\[[\s\S]*?\]\]|\[(=*)\[[\s\S]*?\]\1\]|"(?:[^"\\\n]|\\[\s\S])*"|'(?:[^'\\\n]|\\[\s\S])*'|--[^\n]*/g, m => m.startsWith('--') ? ' ' : '""');
         const open = [];
         for (const [word] of code.matchAll(/\b(?:function|if|do|repeat|end|until)\b|[(){}[\]]/g)) {
           if (/^(function|if|do|repeat|[({[])$/.test(word)) { open.push(word); continue; }
