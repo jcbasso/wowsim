@@ -1041,12 +1041,3 @@ index a12e0f8e78..575814c6a4 100644
  		}),
  		healthPerStamina:     0,
  		manaPerIntellect:     11.5,
-@@ -406,7 +406,7 @@ func (pet *WarlockPet) registerFirebolt() {
- 
- // The 12s cooldown is the spell's category cooldown, which SpellConfig reads.
- func (pet *WarlockPet) registerLashOfPain() {
--	rankedSpell := spellData.LashOfPain.ByID(11780)
-+	rankedSpell := spellData.LashOfPain.Highest()
- 	lashHit := rankedSpell.DamageEffect()
- 
- 	pet.MinMana = rankedSpell.Cost()

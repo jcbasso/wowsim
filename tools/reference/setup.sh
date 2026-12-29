@@ -3,8 +3,8 @@
 # Leaves <folder>/forever (pinned, with bin/wowsimcli and bin/batchsim) and <folder>/fnew (newer game data for sync_upstream_spells.py)
 set -euo pipefail
 # Move both with the weekly wowsims check in ROADMAP.md
-PINNED=3081201d834c24aa2f41286b41fc269ab3e1e74c
-NEWER=3081201d834c24aa2f41286b41fc269ab3e1e74c
+PINNED=46742a71b2bac3092d252ede0d7c838b494cc514
+NEWER=46742a71b2bac3092d252ede0d7c838b494cc514
 HERE=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$1"; cd "$1"; ROOT=$PWD
 [ -d forever ] || git clone -q "${WOWSIMS_REPO:-https://github.com/wowsims/forever}" forever
@@ -26,6 +26,6 @@ cp "$HERE"/res/main.go cmd/res/
 go build --tags=with_db -o bin/sheet ./cmd/sheet # character sheet of a request
 go build --tags=with_db -o bin/res ./cmd/res # mana, rage and energy gained, and buff uptimes
 # A second copy that plays any level (tools/reference/levels)
-[ -d "$ROOT/flvl" ] || { git worktree add -q "$ROOT/flvl" $PINNED; mkdir -p "$ROOT/flvl/cmd/batchsim"; cp "$HERE"/batchsim/*.go "$ROOT/flvl/cmd/batchsim/"; cp sim/core/proto/*.pb.go "$ROOT/flvl/sim/core/proto/"; git -C "$ROOT/flvl" apply "$HERE/levels/levels.patch"; }
+[ -d "$ROOT/flvl" ] || { git worktree add -q "$ROOT/flvl" $PINNED; mkdir -p "$ROOT/flvl/cmd/batchsim"; cp "$HERE"/batchsim/*.go "$ROOT/flvl/cmd/batchsim/"; cp sim/core/proto/*.pb.go "$ROOT/flvl/sim/core/proto/"; git -C "$ROOT/flvl" apply "$HERE/levels/levels.patch"; sed -i 's/spellData.LashOfPain.ByID(11780)/spellData.LashOfPain.Highest()/' "$ROOT/flvl/sim/warlock/pets.go"; }
 (cd "$ROOT/flvl" && go build --tags=with_db -o bin/batchsim ./cmd/batchsim)
 echo "ready: $ROOT/forever/bin/batchsim"
