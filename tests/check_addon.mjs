@@ -232,9 +232,9 @@ export function tooltipProblems(show) {
       FILL(t, {}); return table.concat(lines, "\\n") end`);
   const plain = (s) => s.replace(/\|T[^|]*ArrowUp[^|]*\|t/g, '▲').replace(/\|T[^|]*ArrowDown[^|]*\|t/g, '▼').replace(/\|T[^|]*\|t/g, '').replace(/\|c[0-9a-f]{8}|\|r/g, '');
   const tip = (name, alt = false) => plain(run(`return tip(${ids[name]}, ${alt})`)), needs = (what, text, ...all) => { if (show) console.log(`--- ${what}\n${text}`); for (const r of all) if (!r.test(text)) problems.push(`tooltip of ${what}: no ${r} in "${text.replace(/\n/g, ' / ')}"`); };
-  const specs = (t) => ['Enh DPS', 'Tank', 'Elem', 'Resto'].filter(n => new RegExp(`^ *${n} \\|\\|`, 'm').test(t)).length;
+  const specs = (t) => ['Enh DPS', 'Tank', 'Elem', 'Resto'].filter(n => new RegExp(`^ *${n}( +\\d+% of best)? \\|\\|`, 'm').test(t)).length;
   try {
-    const legs = tip('Hydra Leather Legs'); needs('Hydra Leather Legs', legs, /Enh DPS \|\| 40\.9/, /48% of best at level 53/, /Hold Alt/);
+    const legs = tip('Hydra Leather Legs'); needs('Hydra Leather Legs', legs, /Enh DPS +48% of best \|\| 40\.9/, /WoWSimLab +level 53/, /Hold Alt/);
     if (specs(legs) !== 1) problems.push(`${specs(legs)} specs shown without Alt`);
     const alt = tip('Hydra Leather Legs', true); needs('Hydra Leather Legs with Alt', alt, /Best you own/); if (specs(alt) !== 4) problems.push(`${specs(alt)} specs shown with Alt, not 4`);
     if (alt.indexOf('Enh DPS') > alt.indexOf('Resto')) problems.push('the main spec is not first');
@@ -249,10 +249,32 @@ export function tooltipProblems(show) {
     needs('an upgrade that waits in the bags', (run(`WORN[7] = nil; S:InvalidateCaches()`), tip('Hydra Leather Legs')), /▲ \+40\.9 .*vs empty slot/, /Best you own/);
     if (run(`return S:EvaluateItem("item:${ids['Hydra Leather Legs']}", true).arrowType`) !== 'green') problems.push('no arrow on the icon of the best item you own while something worse is worn');
     needs('boots of the wrong armor', tip('Silksand Boots'), /Enh DPS \|\| .*Cloth/);
-    // The bar has the colour of how close the item comes to the best in the game, whatever it is compared with
+    { // Each spec has a panel of its own behind exactly its lines, and they go with the item
+      const drawn = run(`local fill, made, hide = FILL, {}, nil
+        for i = 1, 60 do _G["PanelTipTextLeft" .. i] = { line = i } end
+        FILL = function(t) t.GetName = function() return "PanelTip" end; t.HasScript = function() return true end; t.HookScript = function(_, _, f) hide = f end
+          t.CreateTexture = function() local p = { on = false, at = {} }; made[#made + 1] = p
+            p.ClearAllPoints = function() p.at = {} end; p.SetPoint = function(_, k, to) p.at[k] = to.line end; p.SetWidth = function() end; p.SetColorTexture = function() end; p.Show = function() p.on = true end; p.Hide = function() p.on = false end; return p end
+          fill(t, {}) end
+        local text = tip(${ids['Hydra Leather Legs']}, true); FILL = fill
+        local out = {}; for i = 1, #made, 3 do out[#out + 1] = (made[i].on and "" or "hidden") .. made[i].at.TOPLEFT .. "-" .. made[i].at.BOTTOMLEFT end
+        hide(TIP); for _, p in ipairs(made) do if p.on then out[#out + 1] = "left behind" end end
+        return table.concat(out, " ") .. "#" .. text`).split('#'), lines = plain(drawn.slice(1).join('#')).split('\n');
+      const want = lines.flatMap((l, i) => /^ *(Enh DPS|Tank|Elem|Resto|Spirit)\b.*\|\| [\d.]+$/.test(l) ? [`${i + 1}-${i + lines.slice(i).findIndex(x => x === ' ')}`] : []).join(' ');
+      if (!want || drawn[0] !== want) problems.push(`panels behind lines ${drawn[0]}, the specs are at ${want}`);
+    }
+    // Every spec has one colour: its bar, its share, its arrow and gain. And a gap before the next one
+    for (const name of names) {
+      const raw = run(`return tip(${ids[name]}, true)`).split('\n'), blocks = raw.slice(raw.findIndex(l => l.includes('WoWSimLab|r')) + 1, raw.findIndex(l => l.startsWith('>>'))).join('\n').split(/\n \n/);
+      if (blocks.filter(b => b.includes('WHITE8X8')).some(b => (b.match(/WHITE8X8:7:36|WHITE8X8/g) || []).length > 2)) problems.push(`${name}: two specs without a gap between them`);
+      for (const b of blocks.filter(x => x.includes('WHITE8X8'))) {
+        const used = new Set([(b.match(/WHITE8X8:7:\d+:0:0:8:8:0:8:0:8:(\d+:\d+:\d+)/) || [])[1], (b.match(/Arrow(?:Up|Down)[^|]*:(\d+:\d+:\d+)\|t/) || [])[1], ...[...b.matchAll(/\|cff([0-9a-f]{6})(?=[+-]|\d+% of best)/g)].map(m => m[1].match(/../g).map(h => parseInt(h, 16)).join(':'))].filter(Boolean));
+        if (used.size !== 1) problems.push(`${name}: a spec shows ${used.size} colours: ${plain(b)}`);
+      }
+    }
     run(`WORN[7] = "item:${ids['Scarlet Leggings']}"; S:InvalidateCaches()`);
     const bar = (name) => (run(`return tip(${ids[name]}, false)`).match(/WHITE8X8:7:\d+:0:0:8:8:0:8:0:8:(\d+:\d+:\d+)/) || [])[1];
-    for (const [name, want] of [['Scarlet Leggings', '46:204:113'], ['Stargazer Cloak', '148:163:184'], ['Hydra Leather Legs', '46:204:113'], ['The Rockpounder', '56:150:255']]) if (bar(name) !== want) problems.push(`the bar of ${name} is ${bar(name)}, not ${want}`);
+    for (const [name, want] of [['Scarlet Leggings', '46:204:113'], ['The Rockpounder', '56:150:255']]) if (bar(name) !== want) problems.push(`the bar of ${name} is ${bar(name)}, not ${want}`);
     if (run(`local fill = FILL; FILL = function(t) t.GetName = function() return "ShoppingTooltip1" end; fill(t, {}) end; local out = tip(${ids['Scarlet Leggings']}, false); FILL = fill; return out`)) problems.push('the tooltips of equipped items beside the first one are filled too');
     run('WORN[7] = nil; S:InvalidateCaches()'); tip('Hydra Leather Legs');
     // Alt writes an open tooltip again
@@ -515,6 +537,7 @@ else {
   const began = Date.now(), parts = Math.max(2, Math.min(4, os.availableParallelism())), bags = Number(process.argv[2]) || 1;
   const stale = dataIsCurrent();
   const all = await Promise.all(Array.from({ length: parts }, (_, part) => new Promise((done, fail) => new Worker(new URL(import.meta.url), { workerData: { part, parts, bags } }).on('message', done).on('error', fail))));
+  if (process.argv.includes('--tooltip')) { console.log(tooltipProblems(true)); process.exit(); }
   const problems = [...releaseProblems(), ...characterProblems(), ...placeProblems(), ...tooltipProblems(process.argv.includes('--show')), ...iconProblems(process.argv.includes('--show')), ...saveProblems(), ...setBarProblems(), ...bestProblems(), ...all.flatMap(r => r.problems)], sum = (key) => all.reduce((n, r) => n + r[key], 0);
   if (stale) problems.unshift(`SimData.lua is out of date (run: python sync_addon.py --no-deploy): ${stale}`);
   for (const p of problems.slice(0, 40)) console.log('        ' + p.slice(0, 420));

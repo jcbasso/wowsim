@@ -264,71 +264,75 @@ local function Gain(delta, before, c)
     return Arrow(delta > 0, c) .. Paint(c, string.format("%+.1f%s", delta, pct))
 end
 
--- The lines of one spec: { left, right }, and the colour of the upgrade if it is one
+-- The lines of one spec: { left, right }, its colour, and whether the spec can use the item.
+-- One colour says it all, on the bar, the share, the arrow and the panel: the size of an upgrade, how much worse
+-- it is, or, when there is nothing to compare, how close it comes to the best in the game.
 function Overlays:DescribeSet(sr, itemLevel)
     local icon = sr.set.icon and ("|T" .. sr.set.icon .. ":14:14:0:0:64:64:4:60:4:60|t ") or ""
     local name = icon .. "|cff93c5fd" .. ((sr.set.name or ("Set " .. sr.idx)):gsub("^Sim: ", "")) .. "|r"
     if not sr.ok or sr.score <= 0 then
-        return { { name, Paint(GREY, sr.ok and "No use" or sr.reason or "Can't use") } }, false
+        return { { name, Paint(GREY, sr.ok and "No use" or sr.reason or "Can't use") } }, GREY, false
     end
-    local color = Grade(sr.share)
-    local lines = { { (sr.share and Bar(sr.share, color) or "") .. name, string.format("|cffffffff%.1f|r", sr.score) } }
     local function versus(item, place)
         return Paint(GREY, item and ("vs " .. item .. ((place == "bag" and " (bags)") or (place == "bank" and " (bank)") or "")) or "vs empty slot")
     end
-    local note, up
+    local color, lines, note = Grade(sr.share), { true }, nil
     if sr.apart then
         note = Paint(GREY, sr.isBestOwned and "Your best, but a two-hander is better" or "Your set uses a two-hander")
     elseif sr.isUpgrade and not sr.isWorn then
-        local later = itemLevel > (UnitLevel("player") or 1)
-        up = TIER_COLOR[sr.tier]
-        lines[2] = { Gain(sr.delta, sr.baseline, up), versus(sr.rivalName, sr.rivalPlace) }
-        if later then note = Paint(GREY, "At level " .. itemLevel) end
+        color = TIER_COLOR[sr.tier]
+        lines[2] = { Gain(sr.delta, sr.baseline, color), versus(sr.rivalName, sr.rivalPlace) }
+        if itemLevel > (UnitLevel("player") or 1) then note = Paint(GREY, "At level " .. itemLevel) end
     elseif sr.isBestOwned then
-        if sr.isWorn then
-            note = Paint(WHITE, "Equipped, your best")
-        elseif sr.isWornUpgrade then
-            up = TIER_COLOR[sr.tier]
-            lines[2] = { Gain(sr.wornGain, sr.wornScore, up), versus(sr.wornName) }
-            note = Paint(WHITE, "Best you own")
-        else
-            note = Paint(WHITE, "Best you own")
+        note = Paint(WHITE, sr.isWorn and "Equipped, your best" or "Best you own")
+        if not sr.isWorn and sr.isWornUpgrade then
+            color = TIER_COLOR[sr.tier]
+            lines[2] = { Gain(sr.wornGain, sr.wornScore, color), versus(sr.wornName) }
         end
     elseif sr.delta < 0 then
-        lines[2] = { Gain(sr.delta, sr.baseline, Loss(sr.delta, sr.baseline)), versus(sr.rivalName, sr.rivalPlace) }
+        color = Loss(sr.delta, sr.baseline)
+        lines[2] = { Gain(sr.delta, sr.baseline, color), versus(sr.rivalName, sr.rivalPlace) }
     else
         lines[2] = { Paint(GREY, "Same"), versus(sr.rivalName, sr.rivalPlace) }
     end
-    local share = sr.share and Paint(color, string.format("%.0f%% of best at level %d", sr.share * 100, sr.level))
-    if share or note then lines[#lines + 1] = { share or note, share and note or " " } end
-    return lines, up or (sr.share and color) or false
+    lines[1] = { sr.share and (Bar(sr.share, color) .. name .. "  " .. Paint(color, string.format("%.0f%% of best", sr.share * 100))) or name, string.format("|cffffffff%.1f|r", sr.score) }
+    if note then lines[#lines + 1] = { note, " " } end
+    return lines, color, true
 end
 
--- A coloured panel behind the lines of the main spec
+-- A panel behind the lines of each spec, with a stripe in its colour. The main spec has a frame in that colour too
 local function HidePanel(tooltip)
-    if tooltip.wowSimPanel then for _, t in ipairs(tooltip.wowSimPanel) do t:Hide() end end
+    for _, panel in ipairs(tooltip.wowSimPanels or {}) do for _, t in ipairs(panel) do t:Hide() end end
     tooltip.wowSimItem = nil
 end
-local function ShowPanel(tooltip, first, last, up)
+local function ShowPanel(tooltip, n, first, last, c)
     local name = tooltip.GetName and tooltip:GetName()
     local top, bottom = name and _G[name .. "TextLeft" .. first], name and _G[name .. "TextLeft" .. last]
     if not (top and bottom and tooltip.CreateTexture) then return end
-    if not tooltip.wowSimPanel then
-        tooltip.wowSimPanel = { tooltip:CreateTexture(nil, "BORDER", nil, 1), tooltip:CreateTexture(nil, "BORDER", nil, 2) }
+    if not tooltip.wowSimPanels then
+        tooltip.wowSimPanels = {}
         for _, script in ipairs({ "OnTooltipCleared", "OnHide" }) do
             if tooltip.HasScript and tooltip:HasScript(script) then tooltip:HookScript(script, HidePanel) end
         end
     end
-    local c = up or { 71, 85, 105 }
-    for i, t in ipairs(tooltip.wowSimPanel) do
-        local edge = i == 1 and 1 or 0 -- the first is the frame, one pixel larger than the fill
-        t:ClearAllPoints()
-        t:SetPoint("TOPLEFT", top, "TOPLEFT", -4 - edge, 3 + edge)
-        t:SetPoint("BOTTOM", bottom, "BOTTOM", 0, -3 - edge)
-        t:SetPoint("RIGHT", tooltip, "RIGHT", -6 + edge, 0)
-        if i == 1 then t:SetColorTexture(c[1] / 255, c[2] / 255, c[3] / 255, 0.7) else t:SetColorTexture(0.03 + c[1] / 2600, 0.04 + c[2] / 2600, 0.07 + c[3] / 2600, 1) end
-        t:Show()
+    local panel = tooltip.wowSimPanels[n]
+    if not panel then
+        panel = {}
+        for i = 1, 3 do panel[i] = tooltip:CreateTexture(nil, "BORDER", nil, i) end
+        tooltip.wowSimPanels[n] = panel
     end
+    for i, t in ipairs(panel) do
+        local edge = i == 1 and 1 or 0 -- 1 is the frame, one pixel larger than 2, the fill; 3 is the stripe
+        t:ClearAllPoints()
+        t:SetPoint("TOPLEFT", top, "TOPLEFT", -5 - edge, 3 + edge)
+        t:SetPoint("BOTTOMLEFT", bottom, "BOTTOMLEFT", -5 - edge, -3 - edge)
+        if i == 3 then t:SetWidth(3) else t:SetPoint("RIGHT", tooltip, "RIGHT", -6 + edge, 0) end
+    end
+    local frame = n == 1 and c or { 51, 60, 77 }
+    panel[1]:SetColorTexture(frame[1] / 255, frame[2] / 255, frame[3] / 255, n == 1 and 0.7 or 1)
+    panel[2]:SetColorTexture(0.03 + c[1] / 2600, 0.04 + c[2] / 2600, 0.07 + c[3] / 2600, 1)
+    panel[3]:SetColorTexture(c[1] / 255, c[2] / 255, c[3] / 255, 1)
+    for _, t in ipairs(panel) do t:Show() end
 end
 
 -- Whether the tooltip shows a copy that is already bound
@@ -375,27 +379,34 @@ function Overlays:FillTooltip(tooltip, tooltipData)
     local all = IsAltKeyDown and IsAltKeyDown() or false
     local active = WoWSimLab.Scoring:GetActiveSetIndex()
     tooltip:AddLine(" ")
-    tooltip:AddDoubleLine("|cff00e5ffWoWSimLab|r", #eval.setResults > 1 and not all and Paint(GREY, "Hold Alt: all specs") or " ")
+    local level = eval.setResults[active] and eval.setResults[active].level
+    tooltip:AddDoubleLine("|cff00e5ffWoWSimLab|r" .. (level and Paint(GREY, "  level " .. level) or ""), #eval.setResults > 1 and not all and Paint(GREY, "Hold Alt: all specs") or " ")
 
-    -- The main spec first, the others below it
-    local order, first, last, panelUp, others = { eval.setResults[active] }, nil, nil, false, {}
+    -- The main spec first, then the others, each in a panel of its own. Specs that cannot use it come last, one line each
+    local order, useless, others = { eval.setResults[active] }, {}, {}
     for idx, sr in ipairs(eval.setResults) do
         if idx ~= active then
-            if all then order[#order + 1] = sr
+            if all then
+                local list = sr.ok and sr.score > 0 and order or useless
+                list[#list + 1] = sr
             elseif sr.isUpgrade or (sr.isBestOwned and not sr.apart) then others[#others + 1] = sr end
         end
     end
+    local panels = {}
     for n, sr in ipairs(order) do
-        local lines, up = self:DescribeSet(sr, eval.parsed.reqLvl or 0)
-        for i, l in ipairs(lines) do
-            tooltip:AddDoubleLine(l[1], l[2])
-            if n == 1 and tooltip.NumLines then
-                last = tooltip:NumLines()
-                if i == 1 then first, panelUp = last, up end
-            end
-        end
+        if n > 1 then tooltip:AddLine(" ") end
+        local lines, color = self:DescribeSet(sr, eval.parsed.reqLvl or 0)
+        for _, l in ipairs(lines) do tooltip:AddDoubleLine(l[1], l[2]) end
+        local last = tooltip.NumLines and tooltip:NumLines()
+        if last then panels[n] = { last - #lines + 1, last, color } end
     end
-    if first and last then ShowPanel(tooltip, first, last, panelUp) end
+    for n, p in ipairs(panels) do ShowPanel(tooltip, n, p[1], p[2], p[3]) end
+    if #useless > 0 then tooltip:AddLine(" ") end
+    for _, sr in ipairs(useless) do
+        local l = self:DescribeSet(sr, eval.parsed.reqLvl or 0)[1]
+        tooltip:AddDoubleLine(l[1], l[2])
+    end
+    if #order + #useless > 1 or panels[1] then tooltip:AddLine(" ") end
     -- Without Alt: only which other specs want it
     if #others > 0 then
         local names = {}
