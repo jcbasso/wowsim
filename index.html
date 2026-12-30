@@ -1747,6 +1747,7 @@
       overflow: hidden;
       max-width: 200px;
     }
+    @media (min-width: 700px) { #item-picker-modal .badge-source { max-width: 360px; } }
     .badge-source.dungeon {
       background: rgba(0, 112, 221, 0.15);
       border: 1px solid rgba(0, 112, 221, 0.45);
@@ -8119,7 +8120,7 @@
         vendor: '<i class="fa-solid fa-coins ico" aria-hidden="true"></i>'
       };
       const icon = icons[cat] || '<i class="fa-solid fa-box" aria-hidden="true"></i>';
-      const label = (srcObj && srcObj.detail) || item.sourceDetail || item.sourceLabel || 'World Drop';
+      const label = (dropShort(srcObj) ? `${dropShort(srcObj)} · ` : '') + ((srcObj && srcObj.detail) || item.sourceDetail || item.sourceLabel || 'World Drop'); // a long source is cut off at its end
 
       let reqProfBadge = '';
       if (item.requiredProfessionName) {
@@ -13684,15 +13685,16 @@
           return null;
         };
 
-        const [catData, talData, encData, scData, buffData] = await Promise.all([
+        const [catData, talData, encData, scData, buffData, dropData] = await Promise.all([
           fetchAsset('/api/catalog?v=bop_fix_v2', './catalog_full.json'),
           fetchAsset('/api/talents?v=talents_ranks_v5', './talents_data.json?v=talents_ranks_v5'),
           fetchAsset('/api/enchants?v=bop_fix_v2', './enchants_data.json'),
           fetchAsset('/api/scenarios', './scenarios_data.json'),
-          fetchAsset('/api/buffs', './buffs_data.json')
+          fetchAsset('/api/buffs', './buffs_data.json'),
+          fetchAsset('./drop_rates.json', './drop_rates.json')
         ]);
 
-        catalog = catData || {};
+        catalog = applyDropRates(catData || {}, dropData);
         allTalentsByClass = talData || {};
         if (allTalentsByClass[activeCharacterClass]) {
           talentTrees = allTalentsByClass[activeCharacterClass];
@@ -15763,6 +15765,42 @@
       if (!sc.suffixName) return '';
       return `<div class="tt-green" style="font-size: 0.74rem; margin-top: 6px;">${sc.suffixName}: ${sc.suffixSummary}<br><span style="color: #a0aec0;">${itemSuffixes[item.id] ? 'The version you chose or own' : 'The best version for your spec'}</span></div>`;
     }
+
+    // --- DROP CHANCES --- drop_rates.json: { item: { boss: [chance per kill, looted kills, the creature that has it instead] } }.
+    // A few texts of the catalogue end in an older figure that nobody can trace; it only counts where nothing was measured
+    const dropSourceName = (detail) => { const m = (detail || '').match(/^(?:Raid|Dungeon|Dungeon BoE): .* \(([^()]*)\)$|^World BoE: (.+?) \(/); return m ? m[1] || m[2] : ''; };
+    function applyDropRates(items, file) {
+      const rates = (file && file.rates) || {}, bare = (text) => (text || '').replace(/\)\s*[\d.]+%$/, ')');
+      for (const item of new Set(Object.values(items || {}).flat())) {
+        const older = {};
+        for (const s of item.obtainSources || []) {
+          const old = (s.detail || '').match(/\)\s*([\d.]+)%$/); s.detail = bare(s.detail);
+          if (old) older[dropSourceName(s.detail)] ??= Number(old[1]);
+        }
+        for (const s of item.obtainSources || []) {
+          const name = dropSourceName(s.detail), r = name && rates[item.id] && rates[item.id][name];
+          if (r) s.drop = { name, pct: r[0], kills: r[1], from: r[2] || '' };
+          else if (name && older[name]) s.drop = { name, pct: older[name], kills: 0, from: '' };
+        }
+        item.sourceDetail = bare(item.sourceDetail);
+      }
+      return items;
+    }
+    const dropPct = (pct) => `${pct >= 10 ? Math.round(pct) : Math.round(pct * 10) / 10}%`;
+    // Behind the source in a list
+    function dropShort(source) {
+      const d = source && source.drop; if (!d) return '';
+      return !d.pct ? `not seen in ${d.kills} kills` : `${d.kills ? '' : 'about '}${dropPct(d.pct)} ${d.from ? 'from ' + d.from : 'drop'}`;
+    }
+    // In the tooltip: every creature once, the best first
+    function dropLines(item) {
+      const seen = new Map();
+      for (const { drop: d } of item.obtainSources || []) if (d && !seen.has(d.from || d.name)) seen.set(d.from || d.name, d);
+      return [...seen].sort((a, b) => b[1].pct - a[1].pct || (a[0] < b[0] ? -1 : 1)).slice(0, 3)
+        .map(([who, d]) => ({ who, text: !d.pct ? `not seen in ${d.kills} kills` : d.kills ? `${dropPct(d.pct)} (${d.kills} kills)` : `about ${dropPct(d.pct)} (not measured)` }));
+    }
+    // Wowhead's text has a drop chance of its own, so there the label says where this one comes from
+    const dropHtml = (item, label = 'Drop chance') => dropLines(item).map(l => `<div class="tt-drop" style="font-size: 0.72rem; color: #e2e8f0; margin-top: 2px;">${label}: ${l.who} ${l.text}</div>`).join('');
 
     function pickCharacterDisplaySource(item) {
       if (!item || !Array.isArray(item.obtainSources) || item.obtainSources.length === 0) return null;
@@ -19910,7 +19948,7 @@
 
       const srcText = item.sourceDetail || item.source;
       if (srcText) {
-        html += `<div class="tt-gold" style="font-size: 0.72rem; margin-top: 4px; border-top: 1px solid rgba(255,255,255,0.12); padding-top: 4px;">Source: ${srcText}</div>`;
+        html += `<div class="tt-gold" style="font-size: 0.72rem; margin-top: 4px; border-top: 1px solid rgba(255,255,255,0.12); padding-top: 4px;">Source: ${srcText}</div>${dropHtml(item)}`;
       }
 
       if (item.id > 0) {
@@ -19941,7 +19979,7 @@
       let html = `<div class="wh-imported-tt">${markWornSetPieces(wowheadHtml)}</div>${randomStatsTooltipHtml(item)}${situationalHtml(item)}`;
       const srcText = item.sourceDetail || item.source;
       if (srcText) {
-        html += `<div class="tt-gold" style="font-size: 0.72rem; margin-top: 6px; border-top: 1px solid rgba(255,255,255,0.12); padding-top: 4px;">Source: ${srcText}</div>`;
+        html += `<div class="tt-gold" style="font-size: 0.72rem; margin-top: 6px; border-top: 1px solid rgba(255,255,255,0.12); padding-top: 4px;">Source: ${srcText}</div>${dropHtml(item, 'Counted by players')}`;
       }
       html += `<div class="tt-mouse" style="font-size: 0.7rem; color: #ffd100; margin-top: 6px; padding-top: 4px; border-top: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center;">
         <span><i class="fa-solid fa-arrow-up-right-from-square ico" aria-hidden="true"></i>Wowhead</span>

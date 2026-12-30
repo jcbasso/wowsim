@@ -14,17 +14,12 @@ local ARROW_UP, ARROW_DOWN = "Interface\\AddOns\\WoWSimLab\\ArrowUp", "Interface
 --   better: green up to 15%, blue up to 40%, violet above, orange = the best in the game (Scoring:GetTier)
 --   the same, worn or the best you own: white
 --   worse: yellow = less than 10%, red = less than 50%, grey = more
--- How good is it in the whole game? The bar, the rank and the share of the best (Grade):
+-- How good is it in the whole game? The bar, the rank and the share of the best (Scoring.Grade):
 --   orange = the best in slot, violet from 90%, blue from 75%, green from 50%, white from 25%, grey below
 local RED, GREY, WHITE, YELLOW = { 239, 68, 68 }, { 148, 163, 184 }, { 226, 232, 240 }, { 250, 214, 90 }
 local function Loss(delta, before)
     local pct = before > 0 and -delta / before or 1
     return pct < 0.1 and YELLOW or pct < 0.5 and RED or GREY
-end
-local function Grade(rank, share)
-    share = share or 0
-    return (rank == 1 or not rank and share >= 0.995) and { 255, 140, 26 } or share >= 0.9 and { 190, 90, 255 } or share >= 0.75 and { 56, 150, 255 }
-        or share >= 0.5 and { 46, 204, 113 } or share >= 0.25 and WHITE or GREY
 end
 local TIER_COLOR = { bis = { 255, 140, 26 }, huge = { 190, 90, 255 }, good = { 56, 150, 255 }, normal = { 46, 204, 113 } }
 
@@ -302,7 +297,7 @@ function Overlays:DescribeSet(sr, itemLevel)
     local rank, share = nil, sr.share
     if WoWSimLab.Catalog and sr.rankOf then rank, share = WoWSimLab.Catalog:Rank(sr.rankOf, sr.set, sr.level, sr.score) end
     local standing = (rank and ("#" .. rank) or "") .. (share and string.format("%s%.0f%% of best", rank and "  " or "", math.min(share * 100, rank and rank > 1 and 99 or 100)) or "")
-    local grade = Grade(rank, share)
+    local grade = WoWSimLab.Scoring.Grade(rank, share)
     lines[1] = { (share and Bar(share, grade) or "") .. name .. (standing ~= "" and ("  " .. Paint(grade, standing)) or ""), string.format("|cffffffff%.1f|r", sr.score) }
     if note then lines[#lines + 1] = { note, " " } end
     return lines, color, true
@@ -389,6 +384,10 @@ function Overlays:FillTooltip(tooltip, tooltipData)
     tooltip:AddLine(" ")
     local level = eval.setResults[active] and eval.setResults[active].level
     tooltip:AddDoubleLine("|cff00e5ffWoWSimLab|r" .. (level and Paint(GREY, "  level " .. level) or ""), #eval.setResults > 1 and not all and Paint(GREY, "Hold Alt: all specs") or " ")
+
+    for _, l in ipairs(WoWSimLab.Catalog and WoWSimLab.Catalog:DropLines(tonumber(link:match("item:(%d+)")) or 0) or {}) do
+        tooltip:AddDoubleLine(Paint(GREY, "Drop chance: ") .. Paint(WHITE, l[1]), Paint(WHITE, l[2]))
+    end
 
     -- The main spec first, then the others, each in a panel of its own. Specs that cannot use it come last, one line each
     local order, useless, others = { eval.setResults[active] }, {}, {}

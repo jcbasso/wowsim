@@ -153,4 +153,6 @@ This repository runs directly on **GitHub Pages** as a static web application:
 
 Items, spells, talents, base stats and combat formulas come from [wowsims/forever](https://github.com/wowsims/forever), by the wowsims team. This is a separate project with its own simulator, so please report problems with it here and not to them.
 
-MIT. See [LICENSE](LICENSE), which includes the wowsims notice.
+Drop chances come from [Forever Drop Tables](https://github.com/valcheffnet/DropTables) and its contributors, counted by players in the game. The files made from them, `drop_rates.json` and `addon/WoWSimLab/Drops.lua`, are under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) and name every source. Loot that went to a roll can be missing in the counts, so chances of dungeon bosses may read a little low. `sync_drop_rates.py` refreshes them.
+
+Everything else is MIT. See [LICENSE](LICENSE), which includes the wowsims notice.

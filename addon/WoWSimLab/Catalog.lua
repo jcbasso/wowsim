@@ -142,6 +142,52 @@ function Catalog:Me()
     return { class = class, classID = WoWSimLab_Items.classIds[class], race = race, side = faction == "Alliance" and 1 or 2, profs = WoWSimLab.Scoring:GetPlayerProfessions() }
 end
 
+-- Drop chances (Drops.lua), as on the site: { name, pct, kills, from }
+local drops
+local function Drops(id)
+    if not drops then
+        drops = {}
+        for line in (WoWSimLab_Drops or ""):gmatch("[^\n]+") do
+            local f, list = Split(line, "|"), {}
+            for i = 2, #f, 4 do list[#list + 1] = { name = f[i], pct = tonumber(f[i + 1]), kills = tonumber(f[i + 2]), from = f[i + 3] or "" } end
+            drops[tonumber(f[1])] = list
+        end
+    end
+    return drops[id]
+end
+
+local function Pct(pct) return ("%g%%"):format(pct >= 10 and math.floor(pct + 0.5) or math.floor(pct * 10 + 0.5) / 10) end
+
+-- Behind the source in the planner
+function Catalog:DropShort(id, source)
+    local list = source and Drops(id)
+    if not list then return "" end
+    local detail = source.detail
+    local name = (detail:find("^Raid: ") or detail:find("^Dungeon: ") or detail:find("^Dungeon BoE: ")) and detail:match(".* %(([^()]*)%)$") or detail:match("^World BoE: (.-) %(")
+    for _, d in ipairs(list) do
+        if d.name == name then
+            if d.pct == 0 then return "not seen in " .. d.kills .. " kills" end
+            return (d.kills > 0 and "" or "about ") .. Pct(d.pct) .. (d.from ~= "" and " from " .. d.from or " drop")
+        end
+    end
+    return ""
+end
+
+-- In the tooltip: every creature once, the best first: { who, text }
+function Catalog:DropLines(id)
+    local seen, order, out = {}, {}, {}
+    for _, d in ipairs(Drops(id) or {}) do
+        local who = d.from ~= "" and d.from or d.name
+        if not seen[who] then seen[who] = true; order[#order + 1] = { who, d } end
+    end
+    table.sort(order, function(a, b) if a[2].pct ~= b[2].pct then return a[2].pct > b[2].pct end return a[1] < b[1] end)
+    for i = 1, math.min(3, #order) do
+        local d = order[i][2]
+        out[i] = { order[i][1], d.pct == 0 and "not seen in " .. d.kills .. " kills" or d.kills > 0 and Pct(d.pct) .. " (" .. d.kills .. " kills)" or "about " .. Pct(d.pct) .. " (not measured)" }
+    end
+    return out
+end
+
 -- The gear sources that are ticked, as on the site: everything but raids to start with
 function Catalog:Sources()
     WoWSimLabDB = WoWSimLabDB or {}
@@ -339,6 +385,7 @@ function Catalog:List(slot, level, setDef, opts)
         if e.bad then e.rank, e.pct = 0, 0
         else
             rank = rank + 1
+            e.share = best > 0 and e.score / best or 1
             e.rank, e.pct = rank, best > 0 and math.floor(e.score / best * 100 + 0.5) or 100
         end
         local name = e.item.name:lower()

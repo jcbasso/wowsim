@@ -54,6 +54,23 @@ if (!isMainThread && !isShared()) {
       none(problems, 'bad items'); must(count > 3000, `only ${count} items`);
       return `${count} items`;
     }],
+    ['drop chances belong to listed items, say how many kills they rest on, and keep their credit and licence', () => {
+      const file = json('drop_rates.json'), problems = [], byId = new Map(Object.values(engine.catalog).flat().map(i => [String(i.id), i])); let shown = 0;
+      must(/Forever Drop Tables contributors, https:\/\/github.com\/valcheffnet\/DropTables/.test(file.credit) && /CC BY-SA 4\.0/.test(file.license) && file.imports.length >= 3 && file.imports.some(i => /Permission is hereby granted/.test(i.notice)), 'the credit or a licence text of the drop data is missing');
+      for (const [id, by] of Object.entries(file.rates)) for (const [name, [pct, kills, from]] of Object.entries(by)) {
+        const item = byId.get(id), source = item?.obtainSources.find(s => engine.dropSourceName(s.detail) === name);
+        if (!source) { problems.push(`${id} does not come from ${name}`); continue; }
+        if (!(pct >= 0 && pct <= 100) || kills < (pct ? 10 : 30)) problems.push(`${item.name}: ${pct}% of ${kills} kills`);
+        const text = engine.dropShort(source); shown++;
+        if (!(pct ? text.includes('%') && !text.startsWith('about') && (!from || text.includes(from)) : text === `not seen in ${kills} kills`)) problems.push(`${item.name} says "${text}"`);
+        if (engine.dropLines(item).length > 3 || !engine.dropLines(item).length) problems.push(`${item.name}: ${engine.dropLines(item).length} lines`);
+      }
+      for (const i of byId.values()) for (const s of [{ detail: i.sourceDetail }, ...(i.obtainSources || [])]) if (/%$/.test(s.detail || '')) problems.push(`${i.name}: the source text still ends in a figure of its own: ${s.detail}`);
+      const made = { x: [{ id: 5, sourceDetail: 'Dungeon: A (B) 12.5%', obtainSources: [{ detail: 'Dungeon: A (B) 12.5%' }, { detail: 'Dungeon: A (C)' }] }] }; engine.applyDropRates(made, { rates: { 5: { C: [4, 50] } } });
+      const lines = engine.dropLines(made.x[0]).map(l => `${l.who} ${l.text}`).join('; '); must(lines === 'B about 13% (not measured); C 4% (50 kills)' && made.x[0].sourceDetail === 'Dungeon: A (B)', `an older figure and a measured one read "${lines}"`);
+      none(problems, 'wrong drop chances'); must(shown > 900, `only ${shown} drop chances`);
+      return `${shown} chances`;
+    }],
     ['addon: every Lua file has matching blocks and brackets, and logging out keeps the last good save', () => {
       const dir = new URL('../addon/WoWSimLab/', import.meta.url), problems = [], files = fs.readFileSync(new URL('WoWSimLab.toc', dir), 'utf8').split(/\r?\n/).filter(l => /\.lua$/.test(l.trim())).map(l => l.trim());
       for (const file of files) {

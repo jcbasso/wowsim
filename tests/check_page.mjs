@@ -186,6 +186,15 @@ const features = [
     await p.touch('#buffs-list-food .ws-consume-tile', 700); must(await p.run(`document.getElementById('tip-card').open && !document.getElementById('tip-card-wowhead').hidden`), 'holding a food does not offer Wowhead');
     noErrors(p); await p.close();
   }],
+  ['tooltips and item lists show the drop chance per kill', async () => {
+    const p = await visit({}), r = await p.run(async () => {
+      const item = Object.values(catalog).flat().find(i => i.id === 13372), l = dropLines(item)[0], own = buildFullWowheadTooltipHtml(item, '<div>x</div>'), badge = getSourceBadgeHtml(item);
+      return { l, own, badge, loaded: Object.values(catalog).flat().filter(i => (i.obtainSources || []).some(s => s.drop && s.drop.kills)).length };
+    });
+    must(r.loaded > 900, `only ${r.loaded} items have a measured drop chance on the page`);
+    must(r.l && /^[\d.]+% \(\d+ kills\)$/.test(r.l.text) && r.own.includes(`Counted by players: Ramstein the Gorger ${r.l.text}`), `the tooltip of Slavedriver's Cane has no drop chance`);
+    must(/>[\d.]+% drop · Dungeon: Stratholme \(Ramstein the Gorger\)</.test(r.badge), `its source in the lists reads "${r.badge.replace(/<[^>]*>/g, '')}"`);
+  }],
   ['item tooltips count the worn pieces of a set', async () => {
     const text = await main.run(() => {
       const saved = { ...currentGear }, wowhead = '<span class="q"><a href="#">Test Set</a> (0/3)</span><div><span><!--si101:201--><a href="#">One</a></span><span><!--si102--><a href="#">Two</a></span><span><!--si103--><a href="#">Three</a></span></div><span>(2) Set : <a href="#">Two pieces</a></span><span>(3) Set : <a href="#">Three pieces</a></span>';

@@ -11,7 +11,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const SITE = 'https://jcbasso.github.io/wowsim/';
-const PUBLISHED = ['index.html', 'catalog_full.json', 'enchants_data.json', 'buffs_data.json', 'talents_data.json', 'scenarios_data.json'];
+const PUBLISHED = ['index.html', 'catalog_full.json', 'enchants_data.json', 'buffs_data.json', 'talents_data.json', 'scenarios_data.json', 'drop_rates.json'];
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const git = (...args) => execFileSync('git', args, { cwd: root, maxBuffer: 1 << 28, env: { ...process.env, GIT_TERMINAL_PROMPT: '0' }, timeout: 30000 });
 const hash = (data) => createHash('sha1').update(data).digest('hex');

@@ -218,13 +218,15 @@ function Planner:Draw()
                 text = text .. (text ~= "" and ", " or "") .. table.concat(parts, ", ")
             end
             row.stats:SetText(text)
-            local where = owned[item.id]
-            row.source:SetText((where and ("|cff40c0ff" .. (where == "equipped" and "Worn" or where == "bank" and "In your bank" or "In your bags") .. "|r  ") or "") .. (e.source and e.source.detail or ""))
+            local where, drop = owned[item.id], Catalog():DropShort(item.id, e.source) -- the chance first: a long source is cut off at its end
+            row.source:SetText((where and ("|cff40c0ff" .. (where == "equipped" and "Worn" or where == "bank" and "In your bank" or "In your bags") .. "|r  ") or "")
+                .. (drop ~= "" and "|cffe2e8f0" .. drop .. "|r  " or "") .. (e.source and e.source.detail or ""))
             if e.bad then
                 row.rank:SetText("|cffff6060Level " .. e.reqLvl .. "|r")
                 row.gain:SetText("")
             else
-                row.rank:SetText(("|cff%s#%d|r  %d%%"):format(e.rank == 1 and "ff8000" or "ffd100", e.rank, e.pct))
+                local c = Scoring().Grade(e.rank, e.share) -- as in the tooltips; only the first one is "100%"
+                row.rank:SetText(("|cff%02x%02x%02x#%d  %d%%|r"):format(c[1], c[2], c[3], e.rank, e.rank > 1 and math.min(99, e.pct) or e.pct))
                 local both = self.overTwoHander or (item.is2H and self.hasOffhand and slotNow == "mainhand")
                 local gain = e.score - (both and self.nowBoth or self.now)
                 row.gain:SetText(here and "|cff40c0ffPlanned|r" or ("|cff%s%+.1f|r"):format(gain > 0.05 and "1eff00" or "9d9d9d", gain))

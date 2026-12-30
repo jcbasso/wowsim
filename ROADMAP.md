@@ -28,7 +28,8 @@ Stop and ask when a task needs a choice only the user can make, when a check can
 3. "SOMETHING DIFFERS": for each case, find the commit and its evidence note. A rule with data from the live game: bring it into this site, measure the saved numbers of the cases that differ again (never the others), and say old and new values. A rule without evidence, or for an unreleased patch: leave it, write it under "wowsims differs on purpose" below, and do not move the pin past it unless the saved numbers stay valid.
 4. `python3 -I tools/reference/recipe_sources.py <folder>/v-<commit>`: crafted items nobody can learn to make, against the hidden ones (`UNAVAILABLE_ITEM_IDS`). Bring back what has a source now.
    New or changed items: look at what the site shows for them; items missing from the catalogue go through its usual scripts.
-5. More than about an hour of work, or a choice for the user: add a task below, and tell them.
+5. Drop chances: `git clone --depth 1 https://github.com/valcheffnet/DropTables`, `python3 -I sync_drop_rates.py <it> <folder>/v-<commit>`, then `node tools/addon_items.mjs --write`. Publish it with a new addon version when something else changes too, or once a month.
+6. More than about an hour of work, or a choice for the user: add a task below, and tell them.
 
 wowsims differs on purpose: demon melee crit (EV-0081), low-rank healing of paladins and shamans, Lapidis Tankard in combat, Thorns without the druid's spell power.
 

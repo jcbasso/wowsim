@@ -45,7 +45,7 @@ export function loadEngine(extraItems = []) {
   vm.runInContext(code + `
 ;globalThis.__engine = { getSpellDisplayInfo, simulateCombatInBrowser, simulateSingleScenarioInBrowser, generateCandidateRotationsForLevel, ALL_CLASS_ROTATIONS, WOW_CLASSES, CLASS_RACES, TALENT_EFFECTS,
   classBaseStats: getClassBaseStats,
-  isUniqueItem, haveSecondCopyOfItem, UNAVAILABLE_ITEM_IDS,
+  isUniqueItem, haveSecondCopyOfItem, UNAVAILABLE_ITEM_IDS, applyDropRates, dropShort, dropLines, dropSourceName,
   getRandomSuffixes, isRaceAllowedByMask, canClassUseWeaponSubclass, getMinWeaponWieldLevel, resolveForeverModelSpecKey, WOW_RACES, WOW_CLASS_IDS, WOWHEAD_PLANNER, WOWHEAD_ENV, WOWHEAD_SLOTS, PLANNER_ALPHABET, writePlanner, readPlanner,
   // The item list of the page for one slot. sources: the ticked gear sources; any: all of them
   listItems: ({ characterClass, spec, race, level = 60, weapons = 'auto', priority = 'balanced', zone = 'none', mob = 'none', talents = '', gear = {}, professions = [], otherProfs = false, sources, versions = {} }, slot, items, buffRows) => {
@@ -108,6 +108,7 @@ export function loadEngine(extraItems = []) {
     try { currentGear = {}; autoEquipLevelingBiS(false, true); return { ...currentGear }; } finally { document.getElementById = find; } } };`, context, { filename: 'index.html' });
   const engine = context.__engine;
   const data = [json('catalog_full.json'), json('enchants_data.json'), json('buffs_data.json')];
+  engine.applyDropRates(data[0], json('drop_rates.json'));
   for (const item of extraItems) data[0][item.slot].push(item);
   return {
     ...engine,

@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { loadEngine } from './engine.mjs';
 import { SPECS, bestScores } from '../tools/addon_best.mjs';
-import { itemsLua } from '../tools/addon_items.mjs';
+import { itemsLua, dropsLua } from '../tools/addon_items.mjs';
 
 const ADDON = new URL('../addon/WoWSimLab/', import.meta.url);
 const file = (name) => fs.readFileSync(new URL(name, ADDON), 'utf8');
@@ -48,7 +48,7 @@ function loadAddon(items) {
     function GetContainerNumSlots(bag) return bag == 0 and #BAG or BANK[bag] and #BANK[bag] or 0 end
     function GetContainerItemLink(bag, slot) if BANK[bag] then return BANK[bag][slot] end return BAG[slot] end`);
   for (const name of ['SimData.lua', 'SimProfile.lua', 'Character.lua', 'Export.lua', 'Scoring.lua', 'Sets.lua']) run(file(name), name);
-  if (items) for (const name of ['Items.lua', 'Catalog.lua']) run(file(name), name);
+  if (items) for (const name of ['Items.lua', 'Drops.lua', 'Catalog.lua']) run(file(name), name);
   return run;
 }
 
@@ -154,7 +154,18 @@ function compareAddon({ bags = 1, levels = [24, 43, 60], part = 0, parts = 1 } =
 }
 
 // Items.lua is what the page's items make today
-const itemsFileProblems = () => itemsLua(loadEngine()) === file('Items.lua') ? [] : ['Items.lua is out of date (run: node tools/addon_items.mjs --write)'];
+const itemsFileProblems = () => {
+  const engine = loadEngine(), problems = [['Items.lua', itemsLua(engine)], ['Drops.lua', dropsLua(engine)]].filter(([name, text]) => file(name) !== text).map(([name]) => `${name} is out of date (run: node tools/addon_items.mjs --write)`);
+  // Every drop chance reads as on the page
+  const run = loadAddon(true), items = [...new Map(Object.values(engine.catalog).flat().filter(i => i.id && !engine.UNAVAILABLE_ITEM_IDS.has(i.id)).map(i => [i.id, i])).values()];
+  const page = items.map(i => `${i.id} ${engine.dropLines(i).map(l => `${l.who}: ${l.text}`).join('; ')} / ${i.obtainSources.map(s => engine.dropShort(s)).join('; ')}`);
+  const addon = run(`local C, out = WoWSimLab.Catalog, {}; for _, i in ipairs(${toLua(items.map(i => [i.id, i.obtainSources.map(s => ({ detail: s.detail }))]))}) do local a, b = {}, {}
+    for _, l in ipairs(C:DropLines(i[1])) do a[#a + 1] = l[1] .. ": " .. l[2] end; for _, s in ipairs(i[2]) do b[#b + 1] = C:DropShort(i[1], s) end
+    out[#out + 1] = i[1] .. " " .. table.concat(a, "; ") .. " / " .. table.concat(b, "; ") end; return table.concat(out, "\\n")`).split('\n');
+  const wrong = page.filter((l, i) => l !== addon[i]); if (wrong.length) problems.push(`${wrong.length} drop chances differ, such as "${wrong[0]}" here and "${addon[page.indexOf(wrong[0])]}" in the addon`);
+  if (page.filter(l => l.includes('%')).length < 900) problems.push('the drop chances are missing');
+  return problems;
+};
 
 // The gear planner of the addon: the same items as on the page, in the same order, with the same scores and levels
 export function catalogProblems({ part = 0, parts = 1 } = {}) {
@@ -253,7 +264,22 @@ export function plannerProblems(look, classes) {
     run('click(P.frame.sources); choose("Raids")'); const raids = [...who.sources, 'raid']; must(say('names()') === page('head', { sources: raids }), 'with raids it lists other items than the page'); run('choose("Raids")');
     run('click(P.slots.legs)'); must(say('names()') === page('legs'), 'a click on a slot does not list its items');
     run('BEFORE = P.frame.count.text; P.frame.higher.checked = true; click(P.frame.higher)'); must(say('BEFORE ~= P.frame.count.text') === 'true', '"Higher levels" lists nothing more'); run('P.frame.higher.checked = nil; click(P.frame.higher)');
+    { // Rank and percentage have the colour of the share of the best, as in the tooltips
+      const colors = new Set(), from = [['90', 'be5aff'], ['75', '3896ff'], ['50', '2ecc71'], ['25', 'e2e8f0'], ['0', '94a3b8']];
+      for (let k = 0; k < 40; k++) { // the whole list, a piece at a time
+        for (const l of run(`P:Scroll(${k * 8}); local l = {}; for _, r in ipairs(P.rows) do if r.shown and not r.entry.bad then l[#l + 1] = r.entry.share * 100 .. " " .. r.rank.text end end; return table.concat(l, "\\n")`).split('\n').filter(Boolean)) {
+          const [, share, color, rank, pct] = l.match(/^([\d.e-]+) \|cff(\w{6})#(\d+)  (\d+)%\|r$/) || [], want = rank === '1' ? 'ff8c1a' : from.find(([x]) => Number(share) >= Number(x))?.[1];
+          if (!rank || color !== want || (rank !== '1' && Number(pct) > 99)) { must(false, `the rank in the list is "${l}", its colour should be ${want}`); k = 99; break; }
+          colors.add(color);
+        }
+      }
+      must(colors.size >= 5, `only ${colors.size} rank colours were seen`); run('P:Scroll(0)');
+    }
     run('P.frame.wheel.scripts.OnMouseWheel(P.frame.wheel, -1)'); must(say('P.rows[1].entry.rank') === '4', 'the mouse wheel does not scroll'); run('P:Scroll(0)');
+    { // Where it drops, with the chance per kill
+      const e = engine.listItems({ characterClass: 'shaman', spec: 'enhancement', race: 'tauren', level: 53, weapons: 'twohand', professions: ['tailoring'], gear: {} }, 'legs').find(x => x.rank && x.activeSource?.drop?.kills && x.activeSource.drop.pct && x.activeSource.cat === 'dungeon');
+      run(`P.frame.search:SetText("${e.item.name}")`); const said = say(`row("${e.item.name}").source.text`).replace(/\|c[0-9a-f]{8}|\|r/g, ''); must(said.includes(`${engine.dropShort(e.activeSource)}  ${e.activeSource.detail}`), `the row of ${e.item.name} says "${said}" without its drop chance`); run('P.frame.search:SetText("")');
+    }
     const leg = top('legs', 0); run(`P.frame.search:SetText("${leg.name.toUpperCase()}")`); must(say('P.rows[1].entry.item.id') === String(leg.id), 'the search does not find an item by name');
     run('click(P.rows[1]); P.frame.search:SetText("")'); must(say('(P:Plan()).gear.legs') === String(leg.id), 'a click does not plan the item'); must(/\+\d/.test(say('P.frame.total.text')), `the total does not show the gain: ${say('P.frame.total.text')}`);
     run('click(P.slots.legs, "RightButton")'); must(say('(P:Plan()).gear.legs') === 'nil', 'right-click does not empty a slot');
@@ -462,6 +488,10 @@ export function tooltipProblems(show) {
       const top = Number(run(`return S:EvaluateItem("item:${high[1].id}", true).arrow.pct`)), over = (high[0] / low[0] - 1) * 100;
       if (Math.abs(top - over) > 1) problems.push(`the icon of ${high[1].name} says +${top.toFixed(0)}%, it is ${over.toFixed(0)}% better than what is worn`);
       run('WORN[7], BAG = KEEP[1], KEEP[2]; S:InvalidateCaches()');
+    }
+    { // The drop chance, by the creature that has it
+      const text = plain(run('return tip(10330, false)')), l = loadEngine().dropLines(find('Scarlet Leggings'))[0];
+      if (!l || !text.includes(`Drop chance: ${l.who} || ${l.text}`)) problems.push(`the tooltip of Scarlet Leggings has no drop chance: ${text}`);
     }
     { // The rank is the item's place in the site's own list: every source, without what needs a profession the character lacks
       const engine = loadEngine(), professions = ['tailoring', 'leatherworking'], talents = HIT.shaman.join('-');

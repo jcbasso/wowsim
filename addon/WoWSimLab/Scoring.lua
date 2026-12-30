@@ -1337,6 +1337,13 @@ function Scoring:GetTSMPrices(itemLink, itemID)
     return ahVal, deVal
 end
 
+-- The colour of an item's place in the whole game, in the tooltips and in the gear planner. share: of the best, 0 to 1
+function Scoring.Grade(rank, share)
+    share = share or 0
+    return (rank == 1 or not rank and share >= 0.995) and { 255, 140, 26 } or share >= 0.9 and { 190, 90, 255 } or share >= 0.75 and { 56, 150, 255 }
+        or share >= 0.5 and { 46, 204, 113 } or share >= 0.25 and { 226, 232, 240 } or { 148, 163, 184 }
+end
+
 -- Full deterministic evaluation of an item across all 4 sets + Equip/Keep/DE/AH/Vendor verdict
 -- How big an upgrade is: "bis" = nothing in the game is better at this level, then by the gain in percent
 -- (nil = nothing to compare with)
