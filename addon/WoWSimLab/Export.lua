@@ -363,7 +363,7 @@ function WoWSimLab:CaptureCharacterSnapshot(testMeta)
     local buffs = safeCall(function() return Character:Buffs() end) or {}
 
     local snapshot = {
-        addon_version = "2.7.4",
+        addon_version = "2.7.5",
         client = safeCall(function() return Character:ClientInfo() end),
         session_id = testMeta and testMeta.sessionId or ("simsync_" .. time()),
         timestamp = date("%Y-%m-%d %H:%M:%S"),

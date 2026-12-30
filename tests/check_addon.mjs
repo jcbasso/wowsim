@@ -477,13 +477,21 @@ export function tooltipProblems(show) {
         if e and not up then for _, c in pairs(S.TIER_COLOR) do if c == e.verdictColor then out[#out + 1] = ITEMS[id].name end end end end; return table.concat(out, ", ")`);
       if (odd) problems.push(`no upgrade, but the last line has the colour of one: ${odd}`);
     }
-    { // The gain is over what is worn, also with something better in the bags; then it says so, and the icon has no arrow
+    { // Everything compares with the best owned, also when that is in the bags and something worse is worn; the best itself with what is worn
       const legs = catalog.legs.filter(i => i.reqLvl >= 30 && i.reqLvl <= 53 && !i.rand && !i.setId && LOC[i.invType] && ['Mail', 'Leather'].includes(i.armorType)).map(i => [run(`return (S:ScoreParsedForSet(S:ParseItem("item:${i.id}") or {}, S:GetFourSets()[S:GetActiveSetIndex()], 53))`.replace('S:ParseItem', `(function() ITEMS[${i.id}] = ${toLua(gameItem(i, false))} end)() or S:ParseItem`)), i]).map(([s, i]) => [Number(s), i]).filter(x => x[0] > 5).sort((a, b) => a[0] - b[0]);
       const [low, mid, high] = [0.1, 0.5, 0.95].map(q => legs[Math.floor(legs.length * q)]);
       run(`KEEP = { WORN[7], BAG }; WORN[7] = "item:${low[1].id}"; BAG = { "item:${high[1].id}", "item:${mid[1].id}" }; S:InvalidateCaches()`);
-      const text = plain(run(`return tip(${mid[1].id}, false)`)), pct = Math.round((mid[0] / low[0] - 1) * 100), said = Number((text.match(/▲ \+[\d.]+ \(\+(\d+)%\)/) || [])[1]);
-      needs('a middling item, with a better one in the bags', text, /▲ \+[\d.]+/, new RegExp(`vs ${low[1].name}`), new RegExp(`You own better: ${high[1].name} \\(bags\\)`));
-      if (Math.abs(said - pct) > 1 && pct < 900) problems.push(`${mid[1].name} is ${pct}% better than the worn ${low[1].name}, the tooltip says ${said}%`);
+      const text = plain(run(`return tip(${mid[1].id}, false)`)), pct = Math.round((mid[0] / high[0] - 1) * 100), said = Number((text.match(/▼ -[\d.]+ \((-\d+)%\)/) || [])[1]);
+      needs('a middling item, with a better one in the bags', text, new RegExp(`vs ${high[1].name} \\(bags\\)`));
+      if (!(Math.abs(said - pct) <= 1)) problems.push(`${mid[1].name} is ${pct}% against ${high[1].name} in the bags, the tooltip says ${said}%`);
+      if (/▲|You own better/.test(text.split('Also good for')[0])) problems.push(`${mid[1].name} looks like an upgrade although a better one is in the bags: ${text}`);
+      needs('the best one, in the bags', plain(run(`return tip(${high[1].id}, false)`)), /▲ \+[\d.]+/, new RegExp(`vs ${low[1].name} \\(worn\\)`), /Best you own/);
+      { // A quest reward: against the best owned as well, whatever is worn
+        run(`BAG = { "item:${mid[1].id}" }; S:InvalidateCaches()`); const reward = plain(run(`return tip(${high[1].id}, false)`)), up = (high[0] / mid[0] - 1) * 100, shows = Number((reward.match(/▲ \+[\d.]+ \(\+(\d+)%\)/) || [])[1]);
+        needs('a better reward, with the best owned in the bags', reward, new RegExp(`vs ${mid[1].name} \\(bags\\)`)); if (!(Math.abs(shows - up) <= 1)) problems.push(`the reward ${high[1].name} is ${up.toFixed(0)}% better than the best owned, the tooltip says ${shows}%`);
+        const icon = Number(run(`return S:EvaluateItem("item:${high[1].id}", true).arrow.pct`)); if (Math.abs(icon - up) > 1) problems.push(`the icon of the reward says ${icon.toFixed(0)}%, not ${up.toFixed(0)}%`);
+        run(`BAG = { "item:${high[1].id}", "item:${mid[1].id}" }; S:InvalidateCaches()`);
+      }
       if (run(`local e = S:EvaluateItem("item:${mid[1].id}", true); return e.arrow and e.arrow.main and "arrow" or ""`)) problems.push('an upgrade arrow on the icon of an item although a better one is in the bags');
       const top = Number(run(`return S:EvaluateItem("item:${high[1].id}", true).arrow.pct`)), over = (high[0] / low[0] - 1) * 100;
       if (Math.abs(top - over) > 1) problems.push(`the icon of ${high[1].name} says +${top.toFixed(0)}%, it is ${over.toFixed(0)}% better than what is worn`);

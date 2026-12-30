@@ -10,7 +10,8 @@ local GetItemLinkCompat = (C_Container and C_Container.GetContainerItemLink) or 
 local GetItemInfoCompat = (C_Item and C_Item.GetItemInfo) or GetItemInfo
 
 local ARROW_UP, ARROW_DOWN = "Interface\\AddOns\\WoWSimLab\\ArrowUp", "Interface\\AddOns\\WoWSimLab\\ArrowDown" -- white: coloured below
--- Two questions, a colour for each. Is it an upgrade? The arrow, the gain, the frame and the icons compare with what you wear:
+-- Two questions, a colour for each. Is it an upgrade? The arrow, the gain, the frame and the icons compare with the best you own
+-- for that spec, in the bank and bags too (the best itself, when it is not worn: with what is):
 --   better: green up to 15%, blue up to 40%, violet above, orange = the best in the game (Scoring:GetTier)
 --   the same, worn or the best you own: white
 --   worse: yellow = less than 10%, red = less than 50%, grey = more
@@ -263,7 +264,7 @@ local function Gain(delta, before, c)
 end
 
 -- The lines of one spec: { left, right }, its colour, and whether the spec can use the item.
--- The first line says how good the item is in the whole game, the second how it compares with what you wear, each in its
+-- The first line says how good the item is in the whole game, the second how it compares with the best you own, each in its
 -- own colour (see the top). The panel has the second one.
 function Overlays:DescribeSet(sr, itemLevel)
     local icon = sr.set.icon and ("|T" .. sr.set.icon .. ":14:14:0:0:64:64:4:60:4:60|t ") or ""
@@ -272,7 +273,7 @@ function Overlays:DescribeSet(sr, itemLevel)
         return { { name, Paint(GREY, sr.ok and "No use" or sr.reason or "Can't use") } }, GREY, false
     end
     local function versus(item, place)
-        return Paint(GREY, item and ("vs " .. item .. ((place == "bag" and " (bags)") or (place == "bank" and " (bank)") or "")) or "vs empty slot")
+        return Paint(GREY, item and ("vs " .. item .. ((place == "bag" and " (bags)") or (place == "bank" and " (bank)") or (place == "worn" and " (worn)") or "")) or "vs empty slot")
     end
     local color, lines, note = WHITE, { true }, nil
     if sr.apart then
@@ -289,10 +290,8 @@ function Overlays:DescribeSet(sr, itemLevel)
             lines[2] = { Gain(sr.gain, sr.over, color), versus(sr.overName, sr.overPlace) }
         end
     else
-        if sr.gain > 0.05 then color = TIER_COLOR[WoWSimLab.Scoring:GetTier(sr.over > 0 and sr.gain / sr.over * 100 or nil)] -- but you own something better
-        elseif sr.gain < -0.05 then color = Loss(sr.gain, sr.over) end
-        lines[2] = { math.abs(sr.gain) > 0.05 and Gain(sr.gain, sr.over, color) or Paint(WHITE, "Same"), versus(sr.overName, sr.overPlace) }
-        if sr.betterName then note = Paint(GREY, "You own better: " .. sr.betterName .. (sr.betterPlace == "bank" and " (bank)" or " (bags)")) end
+        if sr.gain < -0.05 then color = Loss(sr.gain, sr.over) end
+        lines[2] = { sr.gain < -0.05 and Gain(sr.gain, sr.over, color) or Paint(WHITE, "Same"), versus(sr.overName, sr.overPlace) }
     end
     local rank, share = nil, sr.share
     if WoWSimLab.Catalog and sr.rankOf then rank, share = WoWSimLab.Catalog:Rank(sr.rankOf, sr.set, sr.level, sr.score) end

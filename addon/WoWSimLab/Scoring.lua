@@ -1459,18 +1459,14 @@ function Scoring:EvaluateItem(itemLink, isOwnedInBagOrBank, isBound)
         if ok and score > 0 then
             r.rankOf = parsed -- the tooltip looks up its place among all items (Catalog:Rank)
             r.share = self:ShareOfBest(parsed, setDef, evalLvl, score)
-            -- What the marks and the tooltip say: the gain over what is worn. Over the best owned set where that says nothing:
-            -- one hand against a two-hander, or a gain that only comes from a set bonus
+            -- What the marks and the tooltip say: the gain over the best owned for this spec, worn or not. Only when the item is
+            -- that best itself, and something else is worn, it is the gain from putting it on
             r.gain, r.over, r.overName, r.overPlace = delta, baseline, r.rivalName, r.rivalPlace
-            if not isWornNow and not apart and (isBestOwnedForSet or not (rival and rival.location == "equipped")) then
+            if isBestOwnedForSet and not isUpgrade and not isWornNow and not apart then
                 local gain, over, name = self:CompareWithWorn(parsed, setDef, evalLvl)
-                if isBestOwnedForSet and not isUpgrade then
-                    if gain and gain > 0.05 and not isOverlevel then r.isWornUpgrade = true end
-                    if not r.isWornUpgrade then gain = nil end
-                elseif isUpgrade and gain and gain <= 0.05 then gain = nil end
-                if gain then
-                    r.gain, r.over, r.overName, r.overPlace = gain, over, name, nil
-                    if not isUpgrade and not isBestOwnedForSet and rival and delta < -0.05 then r.betterName, r.betterPlace = r.rivalName, r.rivalPlace end
+                if gain and gain > 0.05 and not isOverlevel then
+                    r.isWornUpgrade = true
+                    r.gain, r.over, r.overName, r.overPlace = gain, over, name, "worn"
                 end
             end
         end
