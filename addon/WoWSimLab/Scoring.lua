@@ -1452,14 +1452,22 @@ function Scoring:EvaluateItem(itemLink, isOwnedInBagOrBank, isBound)
         if ok and score > 0 then
             r.rankOf = parsed -- the tooltip looks up its place among all items (Catalog:Rank)
             r.share = self:ShareOfBest(parsed, setDef, evalLvl, score)
-            -- The best you own, but something else is worn: the gain is over what is worn
-            if isBestOwnedForSet and not isUpgrade and not isWornNow then
-                r.wornGain, r.wornScore, r.wornName = self:CompareWithWorn(parsed, setDef, evalLvl)
+            -- What the marks and the tooltip say: the gain over what is worn. Over the best owned set where that says nothing:
+            -- one hand against a two-hander, or a gain that only comes from a set bonus
+            r.gain, r.over, r.overName, r.overPlace = delta, baseline, r.rivalName, r.rivalPlace
+            if not isWornNow and not apart and (isBestOwnedForSet or not (rival and rival.location == "equipped")) then
+                local gain, over, name = self:CompareWithWorn(parsed, setDef, evalLvl)
+                if isBestOwnedForSet and not isUpgrade then
+                    if gain and gain > 0.05 and not isOverlevel then r.isWornUpgrade = true end
+                    if not r.isWornUpgrade then gain = nil end
+                elseif isUpgrade and gain and gain <= 0.05 then gain = nil end
+                if gain then
+                    r.gain, r.over, r.overName, r.overPlace = gain, over, name, nil
+                    if not isUpgrade and not isBestOwnedForSet and rival and delta < -0.05 then r.betterName, r.betterPlace = r.rivalName, r.rivalPlace end
+                end
             end
         end
-        if r.wornGain and r.wornGain > 0.05 and not isOverlevel then r.isWornUpgrade = true end
-        if r.isUpgrade then r.pct = baseline > 0 and deltaPct or nil
-        elseif r.isWornUpgrade then r.pct = r.wornScore > 0 and r.wornGain / r.wornScore * 100 or nil end
+        if r.isUpgrade or r.isWornUpgrade then r.pct = r.over > 0 and r.gain / r.over * 100 or nil end
         if r.isUpgrade or r.isWornUpgrade then r.tier = self:GetTier(r.pct, r.share) end
         if setIdx == activeIdx then activeResult = r end
     end

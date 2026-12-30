@@ -10,14 +10,21 @@ local GetItemLinkCompat = (C_Container and C_Container.GetContainerItemLink) or 
 local GetItemInfoCompat = (C_Item and C_Item.GetItemInfo) or GetItemInfo
 
 local ARROW_UP, ARROW_DOWN = "Interface\\AddOns\\WoWSimLab\\ArrowUp", "Interface\\AddOns\\WoWSimLab\\ArrowDown" -- white: coloured below
--- One rule for every mark: the colour says how the item compares with what you have.
+-- Two questions, a colour for each. Is it an upgrade? The arrow, the gain, the frame and the icons compare with what you wear:
 --   better: green up to 15%, blue up to 40%, violet above, orange = the best in the game (Scoring:GetTier)
 --   the same, worn or the best you own: white
 --   worse: yellow = less than 10%, red = less than 50%, grey = more
+-- How good is it in the whole game? The bar, the rank and the share of the best (Grade):
+--   orange = the best in slot, violet from 90%, blue from 75%, green from 50%, white from 25%, grey below
 local RED, GREY, WHITE, YELLOW = { 239, 68, 68 }, { 148, 163, 184 }, { 226, 232, 240 }, { 250, 214, 90 }
 local function Loss(delta, before)
     local pct = before > 0 and -delta / before or 1
     return pct < 0.1 and YELLOW or pct < 0.5 and RED or GREY
+end
+local function Grade(rank, share)
+    share = share or 0
+    return (rank == 1 or not rank and share >= 0.995) and { 255, 140, 26 } or share >= 0.9 and { 190, 90, 255 } or share >= 0.75 and { 56, 150, 255 }
+        or share >= 0.5 and { 46, 204, 113 } or share >= 0.25 and WHITE or GREY
 end
 local TIER_COLOR = { bis = { 255, 140, 26 }, huge = { 190, 90, 255 }, good = { 56, 150, 255 }, normal = { 46, 204, 113 } }
 
@@ -261,8 +268,8 @@ local function Gain(delta, before, c)
 end
 
 -- The lines of one spec: { left, right }, its colour, and whether the spec can use the item.
--- One colour says it all, on the bar, the rank, the arrow and the panel: how it compares with what you have (see the top).
--- How good it is in the whole game is what the rank and the length of the bar are for.
+-- The first line says how good the item is in the whole game, the second how it compares with what you wear, each in its
+-- own colour (see the top). The panel has the second one.
 function Overlays:DescribeSet(sr, itemLevel)
     local icon = sr.set.icon and ("|T" .. sr.set.icon .. ":14:14:0:0:64:64:4:60:4:60|t ") or ""
     local name = icon .. "|cff93c5fd" .. ((sr.set.name or ("Set " .. sr.idx)):gsub("^Sim: ", "")) .. "|r"
@@ -278,24 +285,25 @@ function Overlays:DescribeSet(sr, itemLevel)
         note = Paint(GREY, sr.isBestOwned and "Your best, but a two-hander is better" or "Your set uses a two-hander")
     elseif sr.isUpgrade and not sr.isWorn then
         color = TIER_COLOR[sr.tier]
-        lines[2] = { Gain(sr.delta, sr.baseline, color), versus(sr.rivalName, sr.rivalPlace) }
+        lines[2] = { Gain(sr.gain, sr.over, color), versus(sr.overName, sr.overPlace) }
         if itemLevel > (UnitLevel("player") or 1) then note = Paint(GREY, "At level " .. itemLevel) end
     elseif sr.isBestOwned then
         note = Paint(WHITE, sr.isWorn and "Equipped, your best" or "Best you own")
         if not sr.isWorn and sr.isWornUpgrade then
             color = TIER_COLOR[sr.tier]
-            lines[2] = { Gain(sr.wornGain, sr.wornScore, color), versus(sr.wornName) }
+            lines[2] = { Gain(sr.gain, sr.over, color), versus(sr.overName, sr.overPlace) }
         end
-    elseif sr.delta < -0.05 then
-        color = Loss(sr.delta, sr.baseline)
-        lines[2] = { Gain(sr.delta, sr.baseline, color), versus(sr.rivalName, sr.rivalPlace) }
     else
-        lines[2] = { Paint(WHITE, "Same"), versus(sr.rivalName, sr.rivalPlace) }
+        if sr.gain > 0.05 then color = TIER_COLOR[WoWSimLab.Scoring:GetTier(sr.over > 0 and sr.gain / sr.over * 100 or nil)] -- but you own something better
+        elseif sr.gain < -0.05 then color = Loss(sr.gain, sr.over) end
+        lines[2] = { math.abs(sr.gain) > 0.05 and Gain(sr.gain, sr.over, color) or Paint(WHITE, "Same"), versus(sr.overName, sr.overPlace) }
+        if sr.betterName then note = Paint(GREY, "You own better: " .. sr.betterName .. (sr.betterPlace == "bank" and " (bank)" or " (bags)")) end
     end
     local rank, share = nil, sr.share
     if WoWSimLab.Catalog and sr.rankOf then rank, share = WoWSimLab.Catalog:Rank(sr.rankOf, sr.set, sr.level, sr.score) end
     local standing = (rank and ("#" .. rank) or "") .. (share and string.format("%s%.0f%% of best", rank and "  " or "", math.min(share * 100, rank and rank > 1 and 99 or 100)) or "")
-    lines[1] = { (share and Bar(share, color) or "") .. name .. (standing ~= "" and ("  " .. Paint(color, standing)) or ""), string.format("|cffffffff%.1f|r", sr.score) }
+    local grade = Grade(rank, share)
+    lines[1] = { (share and Bar(share, grade) or "") .. name .. (standing ~= "" and ("  " .. Paint(grade, standing)) or ""), string.format("|cffffffff%.1f|r", sr.score) }
     if note then lines[#lines + 1] = { note, " " } end
     return lines, color, true
 end
