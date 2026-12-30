@@ -430,7 +430,7 @@ function Scoring:ParseItem(itemLink)
         stats.SP = (rawStats["ITEM_MOD_SPELL_POWER_SHORT"] or 0)
         stats.SpellDmg = (rawStats["ITEM_MOD_SPELL_DAMAGE_DONE_SHORT"] or 0)
         stats.Healing = (rawStats["ITEM_MOD_SPELL_HEALING_DONE_SHORT"] or 0)
-        stats.MP5 = (rawStats["ITEM_MOD_POWER_REGEN0_SHORT"] or 0)
+        stats.MP5 = (rawStats["ITEM_MOD_POWER_REGEN0_SHORT"] or rawStats["ITEM_MOD_MANA_REGENERATION_SHORT"] or 0)
         stats.HP5 = (rawStats["ITEM_MOD_HEALTH_REGEN_SHORT"] or 0)
         stats.Def = (rawStats["ITEM_MOD_DEFENSE_SKILL_RATING_SHORT"] or 0)
         stats.Dodge = (rawStats["ITEM_MOD_DODGE_RATING_SHORT"] or 0)
@@ -536,6 +536,7 @@ function Scoring:ParseItem(itemLink)
         local blockPct = ltxt:match("chance to block.- by ([%d%.]+)%%") or ltxt:match("^%+([%d%.]+)%% Block")
         if blockPct then percent.Block = math.max(percent.Block or 0, tonumber(blockPct) or 0) end
         local mp5 = ltxt:match("Restores (%d+) mana per 5 sec") or ltxt:match("Restores %+ ?(%d+) mana per 5 sec")
+            or ltxt:match("^%+(%d+) [Mm]ana .-5 [Ss]ec") or ltxt:match("^%+(%d+) Mana Regen")
         if mp5 then stats.MP5 = math.max(stats.MP5 or 0, tonumber(mp5) or 0) end
         local ap = ltxt:match("%+ ?(%d+) Attack Power")
         if ap then stats.AP = math.max(stats.AP or 0, tonumber(ap) or 0) end
@@ -575,6 +576,16 @@ function Scoring:ParseItem(itemLink)
     if (stats.Block or 0) >= 4 then stats.Block = stats.Block / 5.0 end
     for k, v in pairs(percent) do stats[k] = v end -- a percentage in the tooltip needs no conversion
 
+    local setId = WoWSimLab_Data and WoWSimLab_Data.itemSets and WoWSimLab_Data.itemSets[itemID]
+    -- The game writes some stats in words that are not known here, and the item would score too low. What the site lists
+    -- counts, as in the gear planner; the reading above is for items it does not have
+    local known = WoWSimLab.Catalog and WoWSimLab.Catalog:Known(itemID, name, slots)
+    if known then
+        stats, speed = {}, known.speed
+        for k, v in pairs(known.stats) do stats[k] = v end
+        setId = known.setId or setId
+    end
+
     local parsed = {
         id = itemID,
         link = itemLink,
@@ -600,7 +611,7 @@ function Scoring:ParseItem(itemLink)
         isUnique = isUnique,
         uniqueGroup = uniqueGroup,
         onlyClasses = onlyClasses,
-        setId = WoWSimLab_Data and WoWSimLab_Data.itemSets and WoWSimLab_Data.itemSets[itemID],
+        setId = setId,
         stats = stats,
     }
     parsedItemCache[itemLink] = parsed

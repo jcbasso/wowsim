@@ -18817,12 +18817,13 @@
       const later = (e) => Boolean(e.isOverlevel || e.isProfessionIneligible);
       const best = Math.max(0, ...list.filter(e => !later(e)).map(e => e.score));
       list.sort((a, b) => later(a) - later(b) || b.score - a.score || (b.item.ilvl || 0) - (a.item.ilvl || 0));
-      let rank = 0;
-      for (const e of list) { e.rank = later(e) ? 0 : ++rank; e.pct = later(e) ? 0 : best > 0 ? Math.round((e.score / best) * 100) : 100; }
-      if (twins) return list;
-      // Of unique items with the same name only the best one is shown, unless you search for them
-      const seen = new Set();
-      return list.filter(e => { const name = (e.item.name || '').toLowerCase().trim(), again = isUniqueItem(e.item) && seen.has(name); seen.add(name); return !again; });
+      // Of unique items with the same name only the best one is shown, unless you search for them; the others take no place of their own
+      const seen = new Set(), again = new Set(); let rank = 0;
+      for (const e of list) {
+        const name = (e.item.name || '').toLowerCase().trim(); if (isUniqueItem(e.item) && seen.has(name)) again.add(e); seen.add(name);
+        e.rank = later(e) ? 0 : again.has(e) ? rank + 1 : ++rank; e.pct = later(e) ? 0 : best > 0 ? Math.round((e.score / best) * 100) : 100;
+      }
+      return twins ? list : list.filter(e => !again.has(e));
     }
 
     function renderModalItems() {

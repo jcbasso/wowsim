@@ -307,6 +307,30 @@ function Catalog:Entry(item, slot, w, chosen, copy)
     return { parsed = Parsed(item, self:Version(item, w, slot, chosen)), location = "catalog", bag = item.id, slot = copy or 1 }
 end
 
+-- An item of the player as the planner sees it, so that both always give it the same score: { stats, speed, setId }. Without
+-- reading a whole slot for it. Nothing for an item the site does not list, or a random enchantment it does not know
+local known = {}
+function Catalog:Known(id, name, slots)
+    if known[id] == nil then
+        known[id] = byId[id] or false
+        local block = not known[id] and WoWSimLab_Items and slots[1] and WoWSimLab_Items.slots
+        for _, slot in ipairs(block and { slots[1], "mainhand", "offhand" } or {}) do
+            local text = block[LISTS[slot] or slot] or ""
+            local from = text:sub(1, #tostring(id) + 1) == id .. "|" and 1 or select(2, text:find("\n" .. id .. "|", 1, true))
+            if from then
+                if from > 1 then from = from - #tostring(id) end
+                known[id] = ReadItem(text:sub(from, (text:find("[\r\n]", from) or 0) - 1), 0)
+                break
+            end
+        end
+    end
+    local item = known[id]
+    if not item then return nil end
+    if not item.versions then return Parsed(item) end
+    local version = self:VersionByName(item, name)
+    for _, v in ipairs(version and item.versions or {}) do if v.id == version then return Parsed(item, v) end end
+end
+
 -- A planned set as a whole: total score, and the planner and the pieces it was made of. gear: { slot = item id }
 function Catalog:Total(gear, picked, setDef, level, without)
     local planner, set = WoWSimLab.Scoring:NewPlanner(setDef, level), {}
@@ -335,13 +359,19 @@ function Catalog:Rank(parsed, setDef, level, score)
     local list = ranked[key]
     if not list then
         list = { top = 0 }
-        local planner = S:NewPlanner(setDef, level)
+        local planner, unique = S:NewPlanner(setDef, level), {}
         for _, item in ipairs(self:Items(slot)) do
             if (item.is2H and true or false) == (parsed.is2H and true or false) and item.reqLvl <= level then
                 local can = self:Check(item, slot, level, setDef, me, { anySource = true, otherProfs = true })
                 if can and not can.prof and can.reqLvl <= level then
                     local points = planner.candidate(self:Entry(item, slot, w), slot).score
-                    if points > 0 then list[#list + 1] = { points, item.id } end
+                    local twin = item.unique and unique[item.name:lower()] -- unique items with one name share a place: the best one's
+                    if twin then
+                        if points > twin[1] then twin[1], twin[2] = points, item.id end
+                    elseif points > 0 then
+                        list[#list + 1] = { points, item.id }
+                        if item.unique then unique[item.name:lower()] = list[#list] end
+                    end
                     list.top = math.max(list.top, points)
                 end
             end
@@ -382,14 +412,15 @@ function Catalog:List(slot, level, setDef, opts)
     end)
     local seen, shown, rank = {}, {}, 0
     for _, e in ipairs(out) do
+        local name = e.item.name:lower()
+        local again = e.item.unique and seen[name] -- a weaker one with the name of a unique item takes no place of its own
         if e.bad then e.rank, e.pct = 0, 0
         else
-            rank = rank + 1
+            if not again then rank = rank + 1 end
             e.share = best > 0 and e.score / best or 1
-            e.rank, e.pct = rank, best > 0 and math.floor(e.score / best * 100 + 0.5) or 100
+            e.rank, e.pct = again and rank + 1 or rank, best > 0 and math.floor(e.score / best * 100 + 0.5) or 100
         end
-        local name = e.item.name:lower()
-        if opts.twins or not (e.item.unique and seen[name]) then shown[#shown + 1] = e end
+        if opts.twins or not again then shown[#shown + 1] = e end
         seen[name] = true
     end
     return shown

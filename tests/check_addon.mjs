@@ -497,6 +497,26 @@ export function tooltipProblems(show) {
       if (Math.abs(top - over) > 1) problems.push(`the icon of ${high[1].name} says +${top.toFixed(0)}%, it is ${over.toFixed(0)}% better than what is worn`);
       run('WORN[7], BAG = KEEP[1], KEEP[2]; S:InvalidateCaches()');
     }
+    { // The tooltip and the gear planner give an item the same score, also when the game words a stat in a way nobody knows
+      const [cloak, drape] = [find('Priestess Cloak'), find('Raincaster Drape')], bare = gameItem({ ...cloak, parsedStats: { ...cloak.parsedStats, MP5: 0 } }, false);
+      const gloves = find("Revelosh's Gloves"), whale = { ...gameItem({ ...gloves, parsedStats: {} }, false), name: "Revelosh's Gloves of the Whale" };
+      run(`ITEMS[${cloak.id}] = ${toLua(bare)}; ITEMS[${drape.id}] = ${toLua(gameItem(drape, false))}; ITEMS[${gloves.id}] = ${toLua(whale)}
+        KEEP = { WORN[15], BAG, ME.level }; ME.level = 55; WORN[15] = "item:${drape.id}::"; BAG = { "item:${cloak.id}::" }; S:InvalidateCaches()
+        RESTO = nil; for n, d in ipairs(S:GetFourSets()) do if d.specKey == "restoration" then RESTO = n end end`);
+      const at = (id) => run(`-- "::": a link of its own, so that nothing is remembered from the checks before
+        local r = S:EvaluateItem("item:${id}::", true).setResults[RESTO]; return r.score .. "," .. tostring(r.isBestOwned) .. "," .. (r.rivalName or "")`).split(',');
+      const planned = (id) => Number(run(`for _, e in ipairs(WoWSimLab.Catalog:List("back", 55, S:GetFourSets()[RESTO], { gear = {}, versions = {}, anySource = true, twins = true })) do if e.item.id == ${id} then return e.score end end`));
+      const [a, b] = [at(cloak.id), at(drape.id)];
+      if (a[1] !== 'true' || b[1] !== 'false' || b[2] !== 'Priestess Cloak') problems.push(`Priestess Cloak against the worn Raincaster Drape: ${a} and ${b}`);
+      for (const [i, r] of [[cloak, a], [drape, b]]) if (!(Math.abs(planned(i.id) - r[0]) <= 0.11)) problems.push(`${i.name} scores ${r[0]} in the tooltip and ${planned(i.id)} in the gear planner`);
+      const st = run(`local p = S:ParseItem("item:${gloves.id}::"); return (p.stats.Spi or 0) .. "/" .. (p.stats.Sta or 0)`); if (!/^[1-9]\d*\/[1-9]/.test(st)) problems.push(`Revelosh's Gloves of the Whale has ${st} Spirit and Stamina`);
+      run('WORN[15], BAG, ME.level = KEEP[1], KEEP[2], KEEP[3]; S:InvalidateCaches()');
+      // Ranks have no gaps
+      const ranks = run(`local o = {}; for _, e in ipairs(WoWSimLab.Catalog:List("back", 55, S:GetFourSets()[RESTO], { gear = {}, versions = {}, anySource = true })) do if not e.bad then o[#o + 1] = e.rank end end; return table.concat(o, ",")`).split(',').map(Number);
+      const gap = ranks.findIndex((r, i) => r !== i + 1); if (gap >= 0) problems.push(`the cloaks in the gear planner go from #${ranks[gap - 1]} to #${ranks[gap]}`);
+      const site = loadEngine().listItems({ characterClass: 'shaman', spec: 'restoration', race: 'tauren', level: 55, weapons: 'auto', professions: [], gear: {} }, 'back').filter(e => e.rank), twice = new Set(site.map(e => e.rank));
+      if (Math.max(...twice) !== twice.size) problems.push('the ranks on the site have gaps');
+    }
     { // The drop chance, by the creature that has it
       const text = plain(run('return tip(10330, false)')), l = loadEngine().dropLines(find('Scarlet Leggings'))[0];
       if (!l || !text.includes(`Drop chance: ${l.who} || ${l.text}`)) problems.push(`the tooltip of Scarlet Leggings has no drop chance: ${text}`);
