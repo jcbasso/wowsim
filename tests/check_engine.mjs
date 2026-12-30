@@ -986,6 +986,16 @@ want(row(right, 'Seal of Righteousness').hits_per_sim > 40, `Seal of Righteousne
       }
       none(problems, 'rules taken over from wowsims');
     }],
+    ['items nobody can get are never suggested', () => {
+      // Recipes without a source, Classic leftovers and content that is not out; the other Stormcloth pieces have patterns in Forever
+      const problems = [], gone = [10020, 13503, 15141, 14550, 12795, 250598, 22761, 20380, 288900], real = [10010, 10011, 10032, 10038, 10039, 250556, 9718];
+      const all = Object.values(catalog).flat(), lists = new Set();
+      for (const [cls, spec, race] of [['shaman', 'resto', 'tauren'], ['priest', 'holy', 'undead'], ['warrior', 'fury', 'orc'], ['rogue', 'combat', 'orc'], ['hunter', 'marksmanship', 'orc']]) for (const slot of Object.keys(catalog))
+        for (const i of engine.listItems({ characterClass: cls, spec, race, level: 60, otherProfs: true }, slot)) lists.add(i.id ?? i.item?.id);
+      for (const id of gone) { const i = all.find(x => x.id === id); if (lists.has(id) || (i && engine.scoreItem(i, i.slot, { characterClass: 'shaman', spec: 'resto', race: 'tauren', level: 60 }) > 0)) problems.push(`${i.name} (${id}) is suggested`); }
+      for (const id of real) if (!lists.has(id)) problems.push(`${all.find(x => x.id === id).name} (${id}) can be made, but is missing`);
+      none(problems, 'items nobody can get');
+    }],
     ['every combat stat and an off-hand weapon raise DPS', async () => {
       // Made-up trinkets with a lot of one stat, so that a stat the simulator ignores stands out. Two are worn, against a
       // boss 3 levels higher. Percentages stay within what real items have: the simulator reads crit and hit from 5 up as ratings.

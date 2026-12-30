@@ -15460,7 +15460,11 @@
       warlock: [5]              // Wand
     };
 
-    const UNAVAILABLE_ITEM_IDS = new Set([20522, 288900, 288926, 288927, 288928, 288929, 288930, 288931]);
+    // Items in the game files that no player can get. tools/reference/recipe_sources.py finds crafted ones and says when one of these gets a source.
+    const UNAVAILABLE_ITEM_IDS = new Set([20522, 288900, 288926, 288927, 288928, 288929, 288930, 288931,
+      10020, 13503, 249237, 250593, 250594, 250598, 260828, 260829, // recipe exists, nobody has found where to learn it
+      7925, 12764, 12769, 12772, 12795, 12802, 15141, 14550, // left over from Classic, never obtainable
+      20380, 20476, 20477, 20478, 20479, 20480, 20481, 22385, 22757, 22758, 22760, 22761]); // recipes of content that is not out yet
 
     function isRaceAllowedByMask(mask, raceKey, factionStr) {
       if (!mask || mask <= 0) return true;
