@@ -244,6 +244,7 @@ function Scoring:PlaceChanged()
 end
 
 function Scoring:GetConditions() return conditions end
+function Scoring:GetConditionKey() return ConditionKey(conditions) end
 
 local function Holds(x)
     if x.mobs then
@@ -1205,7 +1206,10 @@ function Scoring:ShareOfBest(parsed, setDef, level, score)
         bestCache[text] = list
     end
     local best = bestCache[text][math.max(1, math.min(60, level))] or 0
-    return best > 0 and math.min(1, score / best) or nil
+    local share = best > 0 and math.min(1, score / best) or nil
+    -- Near the top the exact list decides: the best item may need a profession this character does not have
+    if share and share >= 0.8 and WoWSimLab.Catalog then share = select(2, WoWSimLab.Catalog:Rank(parsed, setDef, level, score)) end
+    return share
 end
 
 -- The bags of the character's bank: Forever numbers them 6 to 14, older clients -1 and 5 to 10
@@ -1342,6 +1346,10 @@ function Scoring:GetTier(pct, share)
     return pct >= 15 and "good" or "normal"
 end
 
+-- The colours of an upgrade. Nothing else in the addon's marks and tooltips may use them: green never means "worse" or "the same"
+Scoring.TIER_COLOR = { bis = { 1, 0.55, 0.1 }, huge = { 0.745, 0.353, 1 }, good = { 0.22, 0.588, 1 }, normal = { 0.18, 0.8, 0.443 } }
+local NEUTRAL = { 0.886, 0.91, 0.941 } -- worth keeping, but no upgrade for the main spec
+
 -- isBound: this very copy is soulbound. The link cannot tell: it says "Binds when equipped" for a worn one too
 function Scoring:EvaluateItem(itemLink, isOwnedInBagOrBank, isBound)
     if not itemLink then return nil end
@@ -1404,6 +1412,8 @@ function Scoring:EvaluateItem(itemLink, isOwnedInBagOrBank, isBound)
         if isWornNow and ok and score > 0 and delta >= -0.05 then
             isBestOwnedForSet = true
         end
+        -- The highest score in its slot, but the set as a whole is better with something else
+        if not inPlan and not apart and delta < -0.05 then isBestOwnedForSet = false end
 
         local deltaPct = (baseline > 0) and ((delta / baseline) * 100) or (delta > 0 and 100 or 0)
         local isUpgrade = ok and score > 0 and (delta > 0.05) and (deltaPct >= (WoWSimLab_Data.upgradeThresholdPct or 0.5))
@@ -1440,6 +1450,7 @@ function Scoring:EvaluateItem(itemLink, isOwnedInBagOrBank, isBound)
         })
         local r = setResults[#setResults]
         if ok and score > 0 then
+            r.rankOf = parsed -- the tooltip looks up its place among all items (Catalog:Rank)
             r.share = self:ShareOfBest(parsed, setDef, evalLvl, score)
             -- The best you own, but something else is worn: the gain is over what is worn
             if isBestOwnedForSet and not isUpgrade and not isWornNow then
@@ -1469,19 +1480,19 @@ function Scoring:EvaluateItem(itemLink, isOwnedInBagOrBank, isBound)
         if isActiveUp then
             verdict = "EQUIP"
             verdictLabel = "Equip Upgrade"
-            verdictColor = { 0.2, 1.0, 0.5 }
+            verdictColor = self.TIER_COLOR[activeResult.tier]
             arrowType = "green"
         else
             verdict = "KEEP_SET"
             verdictLabel = "Upgrade for Off-Set"
-            verdictColor = { 0.3, 0.8, 1.0 }
+            verdictColor = NEUTRAL
             arrowType = "blue"
         end
     elseif #upgradeSetsLater > 0 then
         for _, u in ipairs(upgradeSetsLater) do table.insert(badgeSets, u.set) end
         verdict = "KEEP_LATER"
         verdictLabel = "Keep for Lvl " .. tostring(parsed.reqLvl)
-        verdictColor = { 0.4, 0.7, 1.0 }
+        verdictColor = NEUTRAL
         arrowType = "blue"
     elseif #keepSetsOwned > 0 then
         local used = false
@@ -1489,13 +1500,19 @@ function Scoring:EvaluateItem(itemLink, isOwnedInBagOrBank, isBound)
         for _, u in ipairs(keepSetsOwned) do if not (used and u.apart) then table.insert(badgeSets, u.set) end end
         verdict = "KEEP_SET"
         verdictLabel = #keepSetsOwned == 1 and keepSetsOwned[1].set.utility and "In Your Spirit Set" or "In Best Owned Set"
-        verdictColor = { 0.25, 0.9, 0.75 }
+        local forMain, names = false, {}
+        for _, u in ipairs(keepSetsOwned) do
+            forMain = forMain or u.idx == activeIdx
+            if not (used and u.apart) then names[#names + 1] = ((u.set.name or ""):gsub("^Sim: ", "")) end
+        end
+        if not forMain and #keepSetsOwned > 0 and verdictLabel == "In Best Owned Set" then verdictLabel = "Keep for " .. table.concat(names, ", ") end
+        verdictColor = NEUTRAL
         arrowType = activeResult and activeResult.isWornUpgrade and isOwnedInBagOrBank and "green" or nil -- waiting in the bags
     elseif moreSpirit then
         table.insert(badgeSets, moreSpirit)
         verdict = "KEEP_SET"
         verdictLabel = "More Spirit for Your Spirit Set"
-        verdictColor = { 0.25, 0.9, 0.75 }
+        verdictColor = NEUTRAL
     else
         local elsewhere = (not isOverlevel or isWithinLookahead) and self:WantedElsewhere(parsed, sets, isWithinLookahead and parsed.reqLvl or lvl, isOwnedInBagOrBank)
         if elsewhere then table.insert(badgeSets, elsewhere.set) end
@@ -1512,7 +1529,7 @@ function Scoring:EvaluateItem(itemLink, isOwnedInBagOrBank, isBound)
         if elsewhere then
             verdict = "KEEP_PLACE"
             verdictLabel = "Keep: Good " .. elsewhere.place
-            verdictColor = { 0.4, 0.7, 1.0 }
+            verdictColor = NEUTRAL
         elseif canDE and cfg.preferDEOverVendor and deVal > (vendorPrice * deMult) and (noSale or deVal >= ahVal) then
             verdict = "DE"
             verdictLabel = "Disenchant"
@@ -1535,7 +1552,7 @@ function Scoring:EvaluateItem(itemLink, isOwnedInBagOrBank, isBound)
     -- What the icon shows: the gain of the main spec, or else an arrow without a number for the spec that gains most
     local arrow
     if arrowType then
-        local from = activeResult and activeResult.tier and activeResult
+        local from = activeResult and activeResult.tier and not activeResult.set.utility and activeResult
         if not from then
             for _, r in ipairs(setResults) do
                 if r.isUpgrade and not r.set.utility and (not from or (r.pct or 1e6) > (from.pct or 1e6)) then from = r end

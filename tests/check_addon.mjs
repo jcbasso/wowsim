@@ -362,7 +362,7 @@ function bestProblems() {
 
 // The tooltip: the main spec with an arrow, the gain and the item it is compared with; every spec while Alt is held
 export function tooltipProblems(show) {
-  const problems = [], catalog = loadEngine().catalog, find = (name) => Object.values(catalog).flat().find(i => i.name === name), run = loadAddon();
+  const problems = [], catalog = loadEngine().catalog, find = (name) => Object.values(catalog).flat().find(i => i.name === name), run = loadAddon(true);
   const names = ['Scarlet Leggings', 'Hydra Leather Legs', 'Silksand Boots', 'Priestess Cloak', 'Stargazer Cloak', 'Savage Gladiator Chain', 'Legplates of The Five Thunders', 'The Rockpounder'], ids = Object.fromEntries(names.map(n => [n, find(n)?.id]));
   for (const n of names) if (!ids[n]) return [`${n} is not in the catalogue`];
   const items = Object.fromEntries(names.map(n => [ids[n], gameItem(find(n), false)]));
@@ -379,9 +379,9 @@ export function tooltipProblems(show) {
       FILL(t, {}); return table.concat(lines, "\\n") end`);
   const plain = (s) => s.replace(/\|T[^|]*ArrowUp[^|]*\|t/g, '▲').replace(/\|T[^|]*ArrowDown[^|]*\|t/g, '▼').replace(/\|T[^|]*\|t/g, '').replace(/\|c[0-9a-f]{8}|\|r/g, '');
   const tip = (name, alt = false) => plain(run(`return tip(${ids[name]}, ${alt})`)), needs = (what, text, ...all) => { if (show) console.log(`--- ${what}\n${text}`); for (const r of all) if (!r.test(text)) problems.push(`tooltip of ${what}: no ${r} in "${text.replace(/\n/g, ' / ')}"`); };
-  const specs = (t) => ['Enh DPS', 'Tank', 'Elem', 'Resto'].filter(n => new RegExp(`^ *${n}( +\\d+% of best)? \\|\\|`, 'm').test(t)).length;
+  const specs = (t) => ['Enh DPS', 'Tank', 'Elem', 'Resto'].filter(n => new RegExp(`^ *${n}( +#\\d+)?( +\\d+% of best)? \\|\\|`, 'm').test(t)).length;
   try {
-    const legs = tip('Hydra Leather Legs'); needs('Hydra Leather Legs', legs, /Enh DPS +48% of best \|\| 40\.9/, /WoWSimLab +level 53/, /Hold Alt/);
+    const legs = tip('Hydra Leather Legs'); needs('Hydra Leather Legs', legs, /Enh DPS +#\d+ +48% of best \|\| 40\.9/, /WoWSimLab +level 53/, /Hold Alt/);
     if (specs(legs) !== 1) problems.push(`${specs(legs)} specs shown without Alt`);
     const alt = tip('Hydra Leather Legs', true); needs('Hydra Leather Legs with Alt', alt, /Best you own/); if (specs(alt) !== 4) problems.push(`${specs(alt)} specs shown with Alt, not 4`);
     if (alt.indexOf('Enh DPS') > alt.indexOf('Resto')) problems.push('the main spec is not first');
@@ -415,14 +415,54 @@ export function tooltipProblems(show) {
       const raw = run(`return tip(${ids[name]}, true)`).split('\n'), blocks = raw.slice(raw.findIndex(l => l.includes('WoWSimLab|r')) + 1, raw.findIndex(l => l.startsWith('>>'))).join('\n').split(/\n \n/);
       if (blocks.filter(b => b.includes('WHITE8X8')).some(b => (b.match(/WHITE8X8:7:36|WHITE8X8/g) || []).length > 2)) problems.push(`${name}: two specs without a gap between them`);
       for (const b of blocks.filter(x => x.includes('WHITE8X8'))) {
-        const used = new Set([(b.match(/WHITE8X8:7:\d+:0:0:8:8:0:8:0:8:(\d+:\d+:\d+)/) || [])[1], (b.match(/Arrow(?:Up|Down)[^|]*:(\d+:\d+:\d+)\|t/) || [])[1], ...[...b.matchAll(/\|cff([0-9a-f]{6})(?=[+-]|\d+% of best)/g)].map(m => m[1].match(/../g).map(h => parseInt(h, 16)).join(':'))].filter(Boolean));
+        const used = new Set([(b.match(/WHITE8X8:7:\d+:0:0:8:8:0:8:0:8:(\d+:\d+:\d+)/) || [])[1], (b.match(/Arrow(?:Up|Down)[^|]*:(\d+:\d+:\d+)\|t/) || [])[1], ...[...b.matchAll(/\|cff([0-9a-f]{6})(?=[+-]|#\d+|\d+% of best)/g)].map(m => m[1].match(/../g).map(h => parseInt(h, 16)).join(':'))].filter(Boolean));
         if (used.size !== 1) problems.push(`${name}: a spec shows ${used.size} colours: ${plain(b)}`);
       }
     }
     run(`WORN[7] = "item:${ids['Scarlet Leggings']}"; S:InvalidateCaches()`);
     const bar = (name) => (run(`return tip(${ids[name]}, false)`).match(/WHITE8X8:7:\d+:0:0:8:8:0:8:0:8:(\d+:\d+:\d+)/) || [])[1];
-    for (const [name, want] of [['Scarlet Leggings', '46:204:113'], ['The Rockpounder', '56:150:255']]) if (bar(name) !== want) problems.push(`the bar of ${name} is ${bar(name)}, not ${want}`);
+    for (const [name, want] of [['Scarlet Leggings', '226:232:240'], ['The Rockpounder', '226:232:240']]) if (bar(name) !== want) problems.push(`the bar of ${name} is ${bar(name)}, not ${want}`);
     if (run(`local fill = FILL; FILL = function(t) t.GetName = function() return "ShoppingTooltip1" end; fill(t, {}) end; local out = tip(${ids['Scarlet Leggings']}, false); FILL = fill; return out`)) problems.push('the tooltips of equipped items beside the first one are filled too');
+    { // The colour says how an item compares with what you have: green, blue, violet and orange only for something better, by its percentage
+      const NAME = { '46:204:113': 'green', '56:150:255': 'blue', '190:90:255': 'violet', '255:140:26': 'orange', '226:232:240': 'white', '250:214:90': 'yellow', '239:68:68': 'red', '148:163:184': 'grey' }, seen = {};
+      const legs = catalog.legs.filter(i => i.reqLvl >= 30 && i.reqLvl <= 53 && !i.rand && LOC[i.invType]).filter((_, n) => n % 4 === 0), weapons = catalog.mainhand.filter(i => i.reqLvl >= 38 && i.reqLvl <= 53 && !i.rand && LOC[i.invType]).filter((_, n) => n % 12 === 0), all = [...legs, ...weapons];
+      run(`for id, it in pairs(${toLua(Object.fromEntries(all.map(i => [i.id, gameItem(i, false)])))}) do ITEMS[id] = it end; S:InvalidateCaches()`);
+      for (const i of all) {
+        const raw = run(`return tip(${i.id}, true)`), at = raw.split('\n');
+        for (const [n, l] of at.entries()) {
+          const main = (l.match(/\|cff([0-9a-f]{6})(?=#\d|\d+% of best)/) || [])[1]?.match(/../g).map(h => parseInt(h, 16)).join(':'); if (!main || !l.includes('WHITE8X8')) continue;
+          const next = plain(at[n + 1] || ''), pct = Number((next.match(/\(([+-]\d+)%\)/) || [])[1]), best = Number((plain(l).match(/(\d+)% of best/) || [])[1]), color = NAME[main], up = /^▲/.test(next), down = /^▼/.test(next);
+          const want = down ? (Number.isNaN(pct) || pct <= -51 ? ['grey'] : pct === -50 ? ['grey', 'red'] : pct <= -11 ? ['red'] : pct === -10 ? ['red', 'yellow'] : ['yellow']) : !up ? ['white', 'grey']
+            : best === 100 ? ['orange', 'violet', 'blue', 'green'] : Number.isNaN(pct) || pct > 40 ? ['violet'] : pct === 40 ? ['violet', 'blue'] : pct > 15 ? ['blue'] : pct === 15 ? ['blue', 'green'] : ['green'];
+          seen[color] = (seen[color] || 0) + 1;
+          if (!want.includes(color)) problems.push(`${i.name}: ${plain(l)} / ${next} is ${color}, not ${want.join(' or ')}`);
+        }
+        const verdict = at.find(l => l.startsWith('>>')); if (!verdict) problems.push(`${i.name}: no last line`);
+      }
+      if (show) console.log('colours seen:', seen);
+      for (const c of ['green', 'blue', 'violet', 'yellow', 'red', 'grey']) if (!seen[c]) problems.push(`no item was ${c}, so that colour was not checked`);
+      // Which upgrade colours the last lines use: only for the main spec's own upgrade
+      const odd = run(`local out = {}; for id in pairs(ITEMS) do local e = S:EvaluateItem("item:" .. id, true); local up = e and e.setResults[S:GetActiveSetIndex()].isUpgrade
+        if e and not up then for _, c in pairs(S.TIER_COLOR) do if c == e.verdictColor then out[#out + 1] = ITEMS[id].name end end end end; return table.concat(out, ", ")`);
+      if (odd) problems.push(`no upgrade, but the last line has the colour of one: ${odd}`);
+    }
+    { // The rank is the item's place in the site's own list: every source, without what needs a profession the character lacks
+      const engine = loadEngine(), professions = ['tailoring', 'leatherworking'], talents = HIT.shaman.join('-');
+      run(`ME.talents = ${toLua(HIT.shaman)}; WoWSimLab.Character:Reset(); function S:GetPlayerProfessions() return ${toLua(Object.fromEntries(professions.map(p => [p, 300])))} end; S:GetDB().noRaidBuffs = true; S:GetDB().zone = "none"; S:GetDB().enemy = "none"; S:InvalidateCaches()`);
+      let compared = 0;
+      for (const [spec, key] of [['enhancement', 'enhancement'], ['elemental', 'elemental'], ['resto', 'restoration']]) for (const slot of ['legs', 'back', 'head', 'feet', 'trinket1', 'ring1']) {
+        const page = engine.listItems({ characterClass: 'shaman', spec, race: 'tauren', level: 53, weapons: 'auto', talents, professions, otherProfs: true, gear: {} }, slot).filter(e => e.rank);
+        const picks = [0, 2, 11, 40, 101].map(n => page[n]).filter(e => e && e.score > 0 && !e.item.rand);
+        for (const e of picks) {
+          const got = run(`for _, d in ipairs(WoWSimLab_Data.defaultFourSets.SHAMAN) do if d.specKey == "${spec}" or d.specKey == "${key}" or (d.specKey or ""):find("^${spec}") then local item = WoWSimLab.Catalog:Find("${slot}", ${e.item.id})
+            local w = S:GetWeightsForSet(d, 53); local en = WoWSimLab.Catalog:Entry(item, "${slot}", w); return (WoWSimLab.Catalog:Rank(en.parsed, d, 53, S:NewPlanner(d, 53).candidate(en, "${slot}").score)) end end`);
+          const better = page.filter(x => x.score > e.score + 0.15 && x.item.id !== e.item.id).length + 1, close = page.filter(x => x.score >= e.score - 0.15).length;
+          compared++;
+          if (!(Number(got) >= better && Number(got) <= Math.max(close, e.rank))) problems.push(`${e.item.name} is #${e.rank} for ${spec} on the site, #${got} in the addon`);
+        }
+      }
+      if (compared < 30) problems.push(`only ${compared} ranks were compared`);
+    }
     run('WORN[7] = nil; S:InvalidateCaches()'); tip('Hydra Leather Legs');
     // Alt writes an open tooltip again
     run(`GameTooltip = TIP; for _, f in ipairs(FRAMES) do pcall(f, nil, "MODIFIER_STATE_CHANGED", "LALT", 1) end`); if (Number(run('return TIP.REFRESHED')) !== 1) problems.push('pressing Alt does not write the tooltip again');
@@ -496,7 +536,7 @@ export function iconProblems(show) {
     run(`local all = REWARDS; REWARDS = {}; QuestInfo_Display()`); marks('a reward without data', 'questButton[1]', /^(on-icon)?$/);
     run(`REWARDS = { "item:${ids['Scarlet Leggings']}" }; for _, f in ipairs(EVENTS.GET_ITEM_INFO_RECEIVED or {}) do f.script(f, "GET_ITEM_INFO_RECEIVED") end`); marks('a reward that arrives late', 'questButton[1]', /arrow:3896ff/);
     // Another main spec redraws the marks at once; what only another spec wants has an arrow but no percentage
-    run(`for i, d in ipairs(S:GetFourSets()) do if d.name == "Sim: Resto" then S:SetActiveSetIndex(i) end end`); marks('the same reward for Resto', 'questButton[1]', /^on-icon arrow:\w{6} ?$/);
+    run(`for i, d in ipairs(S:GetFourSets()) do if d.name == "Sim: Resto" then S:SetActiveSetIndex(i) end end`); marks('the same reward for Resto', 'questButton[1]', /^on-icon arrow:e2e8f0 ?$/);
     run('S:SetActiveSetIndex(1)'); marks('the same reward for Enhancement again', 'questButton[1]', /arrow:3896ff \+2\d%/);
     const tiers = [[5, 0.4, 'normal'], [15, 0.4, 'good'], [40, 0.4, 'huge'], ['nil', 0.4, 'huge'], [3, 1, 'bis']];
     for (const [pct, share, want] of tiers) { const got = run(`return S:GetTier(${pct}, ${share})`); if (got !== want) problems.push(`a gain of ${pct}% at ${share} of best is ${got}, not ${want}`); }

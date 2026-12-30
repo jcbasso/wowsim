@@ -274,6 +274,39 @@ end
 
 local function Round(x) return math.max(0, math.floor(x * 10 + 0.5) / 10) end
 
+-- The place of a score among all items of the game this character could wear there at a level: 1 is the best in slot.
+-- As on the site: every source counts, but not what needs a profession you do not have. Two-handers are ranked apart.
+-- Returns the place, and how close the score comes to the best (0 to 1).
+local ranked = {}
+function Catalog:Rank(parsed, setDef, level, score)
+    local slot = parsed.slots[1]
+    local w, S = WoWSimLab.Scoring:GetWeightsForSet(setDef, level), WoWSimLab.Scoring
+    local me, key = self:Me(), {}
+    for p in pairs(me.profs) do key[#key + 1] = p end
+    for k, v in pairs(w) do key[#key + 1] = k .. "=" .. tostring(v) end
+    table.sort(key)
+    key = table.concat({ slot, tostring(parsed.is2H and true or false), level, setDef.specKey or "", setDef.weaponSetup or "", S:GetConditionKey(), tostring(S:GetDB().primaryArmorOnly), table.concat(key, ",") }, "|")
+    local list = ranked[key]
+    if not list then
+        list = { top = 0 }
+        local planner = S:NewPlanner(setDef, level)
+        for _, item in ipairs(self:Items(slot)) do
+            if (item.is2H and true or false) == (parsed.is2H and true or false) and item.reqLvl <= level then
+                local can = self:Check(item, slot, level, setDef, me, { anySource = true, otherProfs = true })
+                if can and not can.prof and can.reqLvl <= level then
+                    local points = planner.candidate(self:Entry(item, slot, w), slot).score
+                    if points > 0 then list[#list + 1] = { points, item.id } end
+                    list.top = math.max(list.top, points)
+                end
+            end
+        end
+        ranked[key] = list
+    end
+    local rank = 1
+    for _, e in ipairs(list) do if e[1] > score + 0.05 and e[2] ~= parsed.id then rank = rank + 1 end end
+    return rank, rank == 1 and 1 or math.min(1, score / list.top)
+end
+
 -- Every item for a slot, best first: { item, version, score, rank, pct, reqLvl, later, prof, source }
 -- opts: gear, versions, anySource, otherProfs, twins (also weaker unique items with the same name)
 function Catalog:List(slot, level, setDef, opts)

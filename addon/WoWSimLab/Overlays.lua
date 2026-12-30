@@ -10,20 +10,16 @@ local GetItemLinkCompat = (C_Container and C_Container.GetContainerItemLink) or 
 local GetItemInfoCompat = (C_Item and C_Item.GetItemInfo) or GetItemInfo
 
 local ARROW_UP, ARROW_DOWN = "Interface\\AddOns\\WoWSimLab\\ArrowUp", "Interface\\AddOns\\WoWSimLab\\ArrowDown" -- white: coloured below
-local GREEN, RED, GREY = { 46, 204, 113 }, { 239, 68, 68 }, { 148, 163, 184 }
--- The size of an upgrade in the colours of item quality (Scoring:GetTier)
--- How good an item is, as a share of the best in the game: the same colours, down to white and grey
-local WHITE, YELLOW = { 226, 232, 240 }, { 250, 214, 90 }
-local function Grade(share)
-    share = share or 0
-    return share >= 0.995 and { 255, 140, 26 } or share >= 0.85 and { 190, 90, 255 } or share >= 0.65 and { 56, 150, 255 } or share >= 0.45 and GREEN or share >= 0.25 and WHITE or GREY
-end
--- What is worse: yellow = nearly as good, red = clearly worse, grey = not worth a look
+-- One rule for every mark: the colour says how the item compares with what you have.
+--   better: green up to 15%, blue up to 40%, violet above, orange = the best in the game (Scoring:GetTier)
+--   the same, worn or the best you own: white
+--   worse: yellow = less than 10%, red = less than 50%, grey = more
+local RED, GREY, WHITE, YELLOW = { 239, 68, 68 }, { 148, 163, 184 }, { 226, 232, 240 }, { 250, 214, 90 }
 local function Loss(delta, before)
     local pct = before > 0 and -delta / before or 1
     return pct < 0.1 and YELLOW or pct < 0.5 and RED or GREY
 end
-local TIER_COLOR = { bis = { 255, 140, 26 }, huge = { 190, 90, 255 }, good = { 56, 150, 255 }, normal = GREEN }
+local TIER_COLOR = { bis = { 255, 140, 26 }, huge = { 190, 90, 255 }, good = { 56, 150, 255 }, normal = { 46, 204, 113 } }
 
 local function FormatCopper(copper)
     if not copper or copper <= 0 then return "0c" end
@@ -118,7 +114,7 @@ local function ApplyEvaluationToButton(btn, itemLink, isBagOrBank, isBound)
 
     local a = eval.arrow
     if a then
-        local c = TIER_COLOR[a.tier]
+        local c = a.main and TIER_COLOR[a.tier] or WHITE -- only another spec wants it: no upgrade colour
         ov.arrow:SetVertexColor(c[1] / 255, c[2] / 255, c[3] / 255, 1)
         ov.shade:Show()
         ov.arrow:Show()
@@ -265,8 +261,8 @@ local function Gain(delta, before, c)
 end
 
 -- The lines of one spec: { left, right }, its colour, and whether the spec can use the item.
--- One colour says it all, on the bar, the share, the arrow and the panel: the size of an upgrade, how much worse
--- it is, or, when there is nothing to compare, how close it comes to the best in the game.
+-- One colour says it all, on the bar, the rank, the arrow and the panel: how it compares with what you have (see the top).
+-- How good it is in the whole game is what the rank and the length of the bar are for.
 function Overlays:DescribeSet(sr, itemLevel)
     local icon = sr.set.icon and ("|T" .. sr.set.icon .. ":14:14:0:0:64:64:4:60:4:60|t ") or ""
     local name = icon .. "|cff93c5fd" .. ((sr.set.name or ("Set " .. sr.idx)):gsub("^Sim: ", "")) .. "|r"
@@ -276,8 +272,9 @@ function Overlays:DescribeSet(sr, itemLevel)
     local function versus(item, place)
         return Paint(GREY, item and ("vs " .. item .. ((place == "bag" and " (bags)") or (place == "bank" and " (bank)") or "")) or "vs empty slot")
     end
-    local color, lines, note = Grade(sr.share), { true }, nil
+    local color, lines, note = WHITE, { true }, nil
     if sr.apart then
+        color = GREY
         note = Paint(GREY, sr.isBestOwned and "Your best, but a two-hander is better" or "Your set uses a two-hander")
     elseif sr.isUpgrade and not sr.isWorn then
         color = TIER_COLOR[sr.tier]
@@ -289,13 +286,16 @@ function Overlays:DescribeSet(sr, itemLevel)
             color = TIER_COLOR[sr.tier]
             lines[2] = { Gain(sr.wornGain, sr.wornScore, color), versus(sr.wornName) }
         end
-    elseif sr.delta < 0 then
+    elseif sr.delta < -0.05 then
         color = Loss(sr.delta, sr.baseline)
         lines[2] = { Gain(sr.delta, sr.baseline, color), versus(sr.rivalName, sr.rivalPlace) }
     else
-        lines[2] = { Paint(GREY, "Same"), versus(sr.rivalName, sr.rivalPlace) }
+        lines[2] = { Paint(WHITE, "Same"), versus(sr.rivalName, sr.rivalPlace) }
     end
-    lines[1] = { sr.share and (Bar(sr.share, color) .. name .. "  " .. Paint(color, string.format("%.0f%% of best", sr.share * 100))) or name, string.format("|cffffffff%.1f|r", sr.score) }
+    local rank, share = nil, sr.share
+    if WoWSimLab.Catalog and sr.rankOf then rank, share = WoWSimLab.Catalog:Rank(sr.rankOf, sr.set, sr.level, sr.score) end
+    local standing = (rank and ("#" .. rank) or "") .. (share and string.format("%s%.0f%% of best", rank and "  " or "", math.min(share * 100, rank and rank > 1 and 99 or 100)) or "")
+    lines[1] = { (share and Bar(share, color) or "") .. name .. (standing ~= "" and ("  " .. Paint(color, standing)) or ""), string.format("|cffffffff%.1f|r", sr.score) }
     if note then lines[#lines + 1] = { note, " " } end
     return lines, color, true
 end
@@ -411,13 +411,13 @@ function Overlays:FillTooltip(tooltip, tooltipData)
     if #others > 0 then
         local names = {}
         for _, sr in ipairs(others) do
-            names[#names + 1] = (sr.isUpgrade and Arrow(true, TIER_COLOR[sr.tier]) or "") .. ((sr.set.name or ""):gsub("^Sim: ", ""))
+            names[#names + 1] = (sr.isUpgrade and Arrow(true, WHITE) or "") .. ((sr.set.name or ""):gsub("^Sim: ", ""))
         end
         tooltip:AddLine("Also good for: " .. table.concat(names, ", "), 0.58, 0.77, 0.99)
     end
 
     for _, line in ipairs(WoWSimLab.Scoring:GetSituationalLines(eval.parsed.id)) do
-        if line.on then tooltip:AddLine(line.text .. " (counted here)", 0.18, 0.8, 0.44)
+        if line.on then tooltip:AddLine(line.text .. " (counted here)", 0.58, 0.77, 0.99)
         else tooltip:AddLine(line.text .. " (not counted here)", 0.55, 0.6, 0.68) end
     end
 
