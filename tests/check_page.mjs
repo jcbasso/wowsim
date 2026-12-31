@@ -596,6 +596,33 @@ const features = [
     none(wrong, `differences (${got.message})`); noErrors(p); await p.close();
     return `level ${c.level} ${c.class}`;
   }],
+  ['several characters: each keeps its own gear, talents, bags, builds and goal, and the button beside the name switches', async () => {
+    const c = JSON.parse(fs.readFileSync(new URL('./character.json', import.meta.url))), wrong = [];
+    const bags = [{ id: 15178, name: 'Potent Belt of the Owl' }], mage = { name: 'Testa Frost', class: 'mage', race: 'undead', faction: 'horde', level: 40, professions: [{ id: 'tailoring', skill: 200 }], gear: { head: 9915 }, enchants: {}, talents: [], bags: [], bank: [] };
+    for (const phone of [false, true]) {
+      const p = await visit(phone ? { width: 390, height: 844, mobile: true } : {}), need = (ok, message) => ok || wrong.push(`${phone ? 'phone' : 'computer'}: ${message}`), seen = (q) => p.run((q) => !!document.querySelector(q)?.checkVisibility(), q);
+      const load = async (d) => { await p.run((t) => { document.getElementById('armory-json-input').value = t; return applyArmoryJsonImport(); }, JSON.stringify(d)); await settle(p); };
+      const now = () => p.run(() => ({ name: importedCharacter?.name, cls: activeCharacterClass, spec: currentCharacterSpec, level: getCurrentPlayerLevel(), gear: JSON.stringify(currentGear), talents: talentPoints.flat().join(''), bags: (importedCharacter?.bags || []).length, builds: characterSavedBuilds.map(b => b.name).join(), goal: gearGoal().kind, rotation: currentRotation.length, sent: buildSimRequest().characterClass }));
+      const open = async () => { if (phone) { await p.run('wsToggleMobileSidebar(true)'); await sleep(400); } await p.click('#char-switch'); await sleep(250); };
+      const go = async (name) => { await open(); await p.run(`window.__old = true`); await p.run((n) => setTimeout(() => [...document.querySelectorAll('#char-menu [data-character]')].find(b => b.textContent.startsWith(n)).click(), 50), name); await sleep(700); await p.until(`!window.__old && typeof importedCharacter !== 'undefined' && importedCharacter && !isInitializing`, 20000); await settle(p); };
+      const same = (a, b, what) => { for (const k in a) if (a[k] !== b[k]) need(false, `${what}: ${k} is ${String(b[k]).slice(0, 120)}, not ${String(a[k]).slice(0, 120)}`); };
+      need(!await seen('#char-switch'), 'a switch without characters'); await load({ ...c, bags }); await goalCard(p); await p.click('[data-goal="dungeon"]'); await settle(p); const first = await now(); need(first.bags === 1 && first.goal === 'dungeon', `the first one is ${JSON.stringify(first).slice(0, 200)}`);
+      await load(mage); const second = await now(); need(await p.run(`document.getElementById('cfg-prof2').value`) === 'none', 'the second one has a profession of the first'); need(second.cls === 'mage' && second.level === 40 && !second.bags && !second.builds.includes(c.name), `the second one is ${JSON.stringify(second)}`);
+      await tab(p, 'talents'); await go(c.name); same(first, await now(), 'back to the first'); need(await seen('#view-talents'), 'another tab than before the switch');
+      if (!phone) { await p.run('clearAllGear()'); await settle(p); const bare = await now(); await go('Testa'); same(second, await now(), 'to the second'); await go(c.name); same(bare, await now(), 'changes of the first'); await go('Testa'); }
+      else await go('Testa');
+      // The same character from the armory: no second entry, and the bags from the addon stay
+      await load({ ...c, name: c.firstName }); let list = await p.run('characterList().map(x => x.name)'); need(list.length === 2, `importing a known one again gives ${list}`); const again = await now(); need(again.bags === 1 && again.gear === first.gear, 'importing again lost the bags or the gear'); need(again.rotation === first.rotation, `importing again leaves a rotation of ${again.rotation} steps, not ${first.rotation}`);
+      await goalCard(p); need(await p.run(`document.querySelectorAll('#char-others [data-character]').length`) === 1 && await seen('#btn-open-character'), 'the Character card does not list them');
+      if (!phone) { // A shared link is not taken for one of them
+        await p.run(async () => { const link = await setupLink(); location.hash = link.split('#')[1]; window.__old = true; location.reload(); }); await sleep(700); await p.until(`!window.__old && typeof characterList === 'function' && !isInitializing`, 20000); await settle(p); need(!await p.run('importedCharacter'), 'the link shows a character of yours');
+        await go('Testa'); same(second, await now(), 'from a link to the second'); await go(c.firstName); same(again, await now(), 'the first after a link'); await goalCard(p);
+      }
+      await p.click('#char-others .danger'); need(await p.run('characterList().length') === 2, 'removed without asking'); await p.click('#char-others .danger'); need(await p.run('characterList().length') === 1 && await p.run(`JSON.parse(localStorage.getItem('wowsim_characters_v1')).length`) === 1, 'not removed');
+      need(await p.run(`document.documentElement.scrollWidth <= document.documentElement.clientWidth`), 'wider than the page'); noErrors(p); await p.close();
+    }
+    none(wrong, 'problems');
+  }],
   ['armory import: random stats are the ones the character has, and count once', async () => {
     const { readPage, toPayload } = await import('../tools/armory_worker/worker.js'), page = JSON.parse(fs.readFileSync(new URL('./armory_page.json', import.meta.url)));
     const full = toPayload(readPage(`characterProfileInitialState = ${JSON.stringify({ character: page })};</script>`), ''), p = await visit({}), wrong = [];
@@ -801,7 +828,7 @@ const features = [
 ];
 
 // ---- LOOK AND USABILITY
-const DIALOGS = { consumables: `toggleBuildSubPanel('buffs'), openSettingsCard('consumables'), openConsumablePicker('food', 'Food', document.querySelector('[data-con="food"]'))`, spells: `toggleBuildSubPanel('rotation'), wsOpenSpellPicker(document.querySelector('.ws-spell-btn'), () => {}, false)`, items: `openPickerModal('head')`, enchants: `openEnchantPickerModal('head')`, weights: 'openWeightsModal()', 'patch notes': 'openPatchNotesModal()', SimLab: 'openSimLabDialog()', import: 'openArmoryImportModal()', character: `openArmoryImportModal('builds')`, compare: 'openCompareModal()', sweep: `openCompareModal('sweep')`, combinations: `openCompareModal('combos')`, drops: `openCompareModal('drops')`, share: 'openShareModal()' };
+const DIALOGS = { consumables: `toggleBuildSubPanel('buffs'), openSettingsCard('consumables'), openConsumablePicker('food', 'Food', document.querySelector('[data-con="food"]'))`, spells: `toggleBuildSubPanel('rotation'), wsOpenSpellPicker(document.querySelector('.ws-spell-btn'), () => {}, false)`, items: `openPickerModal('head')`, enchants: `openEnchantPickerModal('head')`, weights: 'openWeightsModal()', 'patch notes': 'openPatchNotesModal()', SimLab: 'openSimLabDialog()', import: 'openArmoryImportModal()', character: `openArmoryImportModal('builds')`, characters: `openCharacterMenu(document.getElementById('id-open'))`, compare: 'openCompareModal()', sweep: `openCompareModal('sweep')`, combinations: `openCompareModal('combos')`, drops: `openCompareModal('drops')`, share: 'openShareModal()' };
 const DIALOG_OPEN = `[...document.querySelectorAll('.modal-overlay.open, dialog[open], #armory-import-modal')].some(e => e.checkVisibility())`;
 async function inspect(width, height, mobile) {
   const found = {}, notClosing = [];

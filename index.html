@@ -4179,7 +4179,20 @@
     font-weight: 600;
   }
 
-  button.ws-brand-head { width: 100%; padding: 0 0 9px; border: 0; border-block-end: 1px solid rgba(148, 163, 184, 0.12); background: none; font: inherit; text-align: start; cursor: pointer; }
+  .id-row { display: flex; align-items: center; gap: 6px; border-block-end: 1px solid rgba(148, 163, 184, 0.12); padding-block-end: 9px; }
+  .char-switch { flex: none; width: 40px; height: 40px; border: 1px solid #334155; border-radius: 6px; background: #1a2233; color: #93c5fd; cursor: pointer; }
+  .char-switch:hover, .char-switch:focus-visible { border-color: #60a5fa; color: #fff; }
+  .char-switch[hidden] { display: none; }
+  .char-menu-top { display: flex; align-items: center; justify-content: space-between; }
+  #char-menu { gap: 6px; overflow-y: auto; }
+  @media (min-width: 701px) { #char-menu { width: 320px; } }
+  .char-others-title { font-size: 0.74rem; color: #a0aec0; margin-top: 4px; }
+  #char-others { display: grid; gap: 6px; }
+  #char-others:empty { display: none; }
+  .char-other { display: flex; gap: 6px; }
+  .char-other .con-row { flex: 1; min-width: 0; }
+  .con-row b { white-space: nowrap; }
+  button.ws-brand-head { flex: 1; min-width: 0; padding: 0; border: 0; background: none; font: inherit; text-align: start; cursor: pointer; }
   .id-caret { color: #94a3b8; font-size: 0.85rem; }
   button.ws-brand-head:hover .id-caret { color: #fff; }
 
@@ -5187,6 +5200,7 @@
       white-space: nowrap;
       min-width: 0;
     }
+    .ws-sidebar .id-row { padding-inline-end: 46px; }
     .ws-sidebar {
       position: fixed;
       inset-block: 0;
@@ -6131,6 +6145,7 @@
         <i class="fa-solid fa-xmark"></i>
       </button>
       <!-- Brand + Active Spec Identity -->
+      <div class="id-row">
       <button type="button" id="id-open" class="ws-brand-head" onclick="openCharacterSettings()" title="Level, class, race, spec and your character">
         <div class="ws-brand-emblem" id="brand-class-emblem" title="Active Class Emblem">
           <img id="brand-class-icon-img" src="https://wow.zamimg.com/images/wow/icons/large/classicon_shaman.jpg" alt="Class Emblem" onerror="this.onerror=null; this.src='https://wow.zamimg.com/images/wow/icons/large/spell_nature_bloodlust.jpg';" />
@@ -6141,6 +6156,8 @@
         </div>
         <i class="fa-solid fa-gear id-caret" aria-hidden="true"></i>
       </button>
+      <button type="button" id="char-switch" class="char-switch" onclick="openCharacterMenu(this)" title="Switch character" aria-label="Switch character" hidden><i class="fa-solid fa-users" aria-hidden="true"></i></button>
+      </div>
 
       <button id="btn-simulate" class="ws-sim-btn" onclick="runOneStopSimulate()" title="Simulate the fight you chose, then every other kind of fight for your role">
         <span id="btn-text"><i class="fa-solid fa-play ico" aria-hidden="true"></i>Simulate</span>
@@ -6826,12 +6843,13 @@
 </div>
 </div>
 <div class="ws-settings-col">
-<div class="ws-sec-block"><div class="ws-sec-heading"><span>Import, Builds and Weights</span></div>
-<button type="button" id="char-row-import" class="con-row" onclick="openArmoryImportModal()"><i class="fa-solid fa-file-import con-lead" aria-hidden="true"></i><span>Import<small>Your character from the armory, the addon or a link</small></span><b></b><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+<div class="ws-sec-block"><div class="ws-sec-heading"><span>Characters, Builds and Weights</span></div>
 <div id="char-card" class="char-card" hidden>
 <button type="button" id="btn-open-character" class="con-row" onclick="openArmoryImportModal('character')"><i class="fa-solid fa-user con-lead" aria-hidden="true"></i><span><strong id="imp-char-name">Character</strong><small>Overview, back to your imported gear, remove</small></span><b></b><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
 <button type="button" id="char-row-bags" class="con-row" onclick="openArmoryImportModal('inventory')"><i class="fa-solid fa-suitcase con-lead" aria-hidden="true"></i><span>Bags and Bank<small>What you own, and the best set from it</small></span><b></b><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
 </div>
+<div id="char-others"></div>
+<button type="button" id="char-row-import" class="con-row" onclick="openArmoryImportModal()"><i class="fa-solid fa-file-import con-lead" aria-hidden="true"></i><span>Import<small id="char-import-hint">Your character from the armory, the addon or a link</small></span><b></b><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
 <button type="button" id="char-row-builds" class="con-row" onclick="openArmoryImportModal('builds')"><i class="fa-solid fa-layer-group con-lead" aria-hidden="true"></i><span>Builds<small>Save and switch gear, talents and spec together</small></span><b></b><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
 <select id="char-saved-builds-select" class="ws-save-input" onchange="loadCharacterBuildById(this.value)" aria-label="Switch build" hidden></select>
 <button type="button" id="char-row-limits" class="con-row" onclick="openArmoryImportModal('limits')"><i class="fa-solid fa-sliders con-lead" aria-hidden="true"></i><span>Skills and Ranks<small>Profession skill, reputation and PvP rank</small></span><b></b><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
@@ -12635,7 +12653,9 @@
       const btn = document.getElementById('btn-optimize-rot');
       if (btn && !silentMode) btn.innerHTML = '<i class="fa-solid fa-hourglass-half ico" aria-hidden="true"></i>Testing rotations...';
 
-      const isStale = () => (expectedGen !== null && typeof levelChangeGen !== 'undefined' && expectedGen !== levelChangeGen);
+      // Also when an import or a click chose another class or spec meanwhile: what this finds would replace the rotation of that one
+      const searchedFor = activeCharacterClass + currentCharacterSpec;
+      const isStale = () => searchedFor !== activeCharacterClass + currentCharacterSpec || (expectedGen !== null && typeof levelChangeGen !== 'undefined' && expectedGen !== levelChangeGen);
       if (isStale()) return;
 
       const currentLvl = getCurrentPlayerLevel();
@@ -13440,6 +13460,7 @@
         if (_savedSettings && !_linkedSetup) putSettings(_savedSettings);
         applyLinkedSettings();
         openSettingsCard();
+        afterSwitch();
 
         // Initial simulation run (the chosen fight, then every goal)
         runOneStopSimulate();
@@ -30542,13 +30563,140 @@
       'Thorium Brotherhood'
     ];
 
+    // --- SEVERAL CHARACTERS ---
+    // Each has a setup of its own: gear, talents, bags, builds, goal and settings, as they are in the storage of this browser.
+    // The one you are looking at lives in the usual keys; the list keeps the setups of the others
+    const CHARACTERS_KEY = 'wowsim_characters_v1', CHARACTER_KEYS = () => [...SETUP_KEYS(), SAVED_BUILDS_STORAGE_KEY];
+    const NO_CHARACTER = 'own';
+    let characters = []; // { id, name, class, race, level, spec, setup: { key: text } or null }
+    const readJson = (text) => { try { return JSON.parse(text || 'null'); } catch (e) { return null; } };
+    const saveCharacters = () => localStorage.setItem(CHARACTERS_KEY, JSON.stringify(characters));
+    const newCharacterId = () => Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
+    // The armory sends "Cotto Earthshaker", the addon can send "Cotto"
+    function isSameCharacter(a, b) {
+      const parts = (c) => String(c.name || '').toLowerCase().split(/[\s-]+/).filter(Boolean), x = parts(a), y = parts(b);
+      return a.class === b.class && a.race === b.race && x[0] === y[0] && (x.length === 1 || y.length === 1 || x.join() === y.join());
+    }
+    const characterFacts = (c, spec) => ({ id: c.id, name: c.name, class: c.class, race: c.race, level: c.level, spec });
+    // The list as shown, with the one you are looking at as it is now
+    function characterList() {
+      const now = importedCharacter;
+      if (!now) return characters;
+      const facts = { ...characterFacts(now, activeCharacterClass === now.class ? currentCharacterSpec : (characters.find(c => c.id === now.id) || {}).spec), active: true };
+      return characters.some(c => c.id === now.id) ? characters.map(c => c.id === now.id ? { ...c, ...facts } : c) : [...characters, facts];
+    }
+    // Puts what you are looking at into the list. While a shared link is open, that is your own setup from before it. Throws if the browser is full
+    function keepCurrentCharacter() {
+      const wasStarting = isInitializing; isInitializing = false; saveUserSettings(); isInitializing = wasStarting;
+      saveImportedCharacterToStorage();
+      const own = readJson(localStorage.getItem(OWN_SETUP_KEY)), read = (k) => own && k in own ? own[k] : localStorage.getItem(k);
+      const setup = Object.fromEntries(CHARACTER_KEYS().map(k => [k, read(k)]).filter(([, v]) => typeof v === 'string'));
+      const config = readJson(setup[STORAGE_KEY]), c = readJson(setup[ARMORY_STORAGE_KEY])?.character;
+      if (!config) return;
+      const entry = c ? { ...characterFacts(c, config.characterClass === c.class ? config.spec : ''), id: c.id || newCharacterId(), setup }
+        : { id: NO_CHARACTER, name: 'Without a character', class: config.characterClass, race: config.race, level: config.level, spec: config.spec, setup };
+      const at = characters.findIndex(x => x.id === entry.id), before = characters;
+      characters = at < 0 ? [...characters, entry] : characters.map((x, i) => i === at ? entry : x);
+      try { saveCharacters(); } catch (e) { characters = before; throw new Error('Your browser has no room for another character. Remove one you no longer need first.'); }
+    }
+    function switchCharacter(id) {
+      const to = characters.find(c => c.id === id);
+      if (!to || importedCharacter?.id === id) return;
+      if (!to.setup) { backToOwnSetup(); return; } // only while a shared link is open
+      const keys = [...CHARACTER_KEYS(), CHARACTERS_KEY, OWN_SETUP_KEY], before = Object.fromEntries(keys.map(k => [k, localStorage.getItem(k)])), list = characters;
+      try {
+        keepCurrentCharacter();
+        isInitializing = true; // nothing may save the old one over it any more
+        characters = characters.map(c => c.id === id ? { ...c, setup: null } : c).filter(c => c.setup || c.id !== NO_CHARACTER);
+        for (const k of CHARACTER_KEYS()) localStorage.removeItem(k);
+        localStorage.removeItem(OWN_SETUP_KEY);
+        saveCharacters();
+        for (const [k, v] of Object.entries(to.setup)) localStorage.setItem(k, v);
+      } catch (e) {
+        for (const k of keys) localStorage.removeItem(k);
+        for (const k of keys) if (before[k] !== null) localStorage.setItem(k, before[k]);
+        characters = list; isInitializing = false;
+        showToastNotice(`Could not switch: ${e.message}`);
+        return;
+      }
+      const tab = ['gear', 'talents', 'rotation', 'buffs', 'results'].find(t => document.getElementById('btn-build-' + t)?.classList.contains('active'));
+      try { sessionStorage.setItem('wowsim_switched', JSON.stringify({ tab, name: to.name })); } catch (e) {}
+      location.reload();
+    }
+    // At the end of the start: the same tab as before the switch
+    function afterSwitch() {
+      const from = readJson(sessionStorage.getItem('wowsim_switched')); sessionStorage.removeItem('wowsim_switched');
+      if (!from) return;
+      if (from.tab) toggleBuildSubPanel(from.tab);
+      const toast = document.createElement('span'); toast.textContent = from.name === 'Without a character' ? 'Back to your setup without a character' : `Now showing ${from.name}`;
+      showToastNotice(toast.innerHTML);
+    }
+    function removeCharacter(id) {
+      characters = characters.filter(c => c.id !== id);
+      try { saveCharacters(); } catch (e) {}
+      renderCharacterList();
+    }
+    // Before an import changes anything: keeps the one you were looking at. Returns what is known about the one that comes, and its id
+    function makeRoomFor(comes) {
+      const own = localStorage.getItem(OWN_SETUP_KEY), now = importedCharacter;
+      if (now && isSameCharacter(now, comes)) { localStorage.removeItem(OWN_SETUP_KEY); return { id: now.id || newCharacterId(), before: now, suffixes: itemSuffixes }; }
+      if (now || own) { keepCurrentCharacter(); localStorage.removeItem(OWN_SETUP_KEY); }
+      const stored = characters.find(c => c.setup && c.id !== now?.id && isSameCharacter(c, comes));
+      if (now || stored) characterSavedBuilds = stored ? readJson(stored.setup[SAVED_BUILDS_STORAGE_KEY]) || [] : [];
+      if (stored) characterConstraints = { ...characterConstraints, ...readJson(stored.setup[ARMORY_STORAGE_KEY])?.constraints };
+      return { id: stored?.id || newCharacterId(), before: stored && readJson(stored.setup[ARMORY_STORAGE_KEY])?.character, suffixes: stored && readJson(stored.setup[STORAGE_KEY])?.suffixes };
+    }
+    const characterLine = (c) => { const cls = WOW_CLASSES[c.class] || {}; return `Level ${Number(c.level) || 1} ${((cls.specs || []).find(x => x.id === c.spec) || {}).name || ''} ${cls.name || ''}`.replace(/\s+/g, ' ').replace(/(\b\w+) \1$/, '$1'); };
+    function characterRow(c, pick) {
+      const row = document.createElement('button'), img = new Image(30, 30), text = document.createElement('span'), line = document.createElement('small');
+      row.type = 'button'; row.className = 'con-row' + (c.active ? ' active' : ''); row.dataset.character = c.id; if (c.active) row.setAttribute('aria-current', 'true');
+      img.src = `https://wow.zamimg.com/images/wow/icons/medium/classicon_${WOW_CLASSES[c.class] ? c.class : 'warrior'}.jpg`; img.alt = '';
+      text.textContent = c.name; line.textContent = characterLine(c); text.append(line); row.append(img, text);
+      if (c.active) { const b = document.createElement('b'); b.textContent = 'Shown now'; row.append(b); }
+      row.onclick = pick;
+      return row;
+    }
+    // The others, under Settings > Character, and whether there is anything to switch between
+    function renderCharacterList() {
+      const list = characterList();
+      document.getElementById('char-switch').hidden = !list.length;
+      document.getElementById('char-import-hint').textContent = list.length ? 'Another character, or this one again' : 'Your character from the armory, the addon or a link';
+      const others = list.filter(c => !c.active), title = document.createElement('div');
+      title.className = 'char-others-title'; title.textContent = 'Switch to';
+      document.getElementById('char-others').replaceChildren(...(others.length ? [title] : []), ...others.map(c => {
+        const both = document.createElement('div'), drop = document.createElement('button');
+        both.className = 'char-other'; drop.type = 'button'; drop.className = 'char-btn danger'; drop.innerHTML = '<i class="fa-solid fa-trash" aria-hidden="true"></i>'; drop.setAttribute('aria-label', `Remove ${c.name}`); drop.title = 'Remove, with its gear, bags and builds';
+        drop.onclick = () => { if (drop.dataset.sure) return removeCharacter(c.id); drop.dataset.sure = '1'; drop.textContent = 'Remove?'; setTimeout(() => { if (drop.isConnected && drop.dataset.sure) renderCharacterList(); }, 4000); };
+        both.append(characterRow(c, () => switchCharacter(c.id))); if (c.setup) both.append(drop);
+        return both;
+      }));
+    }
+    function openCharacterMenu(button) {
+      let box = document.getElementById('char-menu');
+      if (!box) {
+        box = document.createElement('dialog'); box.id = 'char-menu'; box.className = 'ws-pick-dialog'; box.setAttribute('aria-label', 'Switch character');
+        box.addEventListener('click', (e) => { if (e.target === box || e.target.closest('[aria-label="Close"]')) box.close(); });
+        document.body.appendChild(box);
+      }
+      const top = document.createElement('div'), more = document.createElement('button');
+      top.className = 'char-menu-top'; top.innerHTML = '<strong>Characters</strong><button type="button" class="ws-apl-icon-btn" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>';
+      more.type = 'button'; more.id = 'char-menu-import'; more.className = 'con-row'; more.innerHTML = '<i class="fa-solid fa-file-import con-lead" aria-hidden="true"></i><span>Import another character</span>';
+      more.onclick = () => { box.close(); wsToggleMobileSidebar(false); openArmoryImportModal(); };
+      const rows = characterList().map(c => characterRow(c, () => { box.close(); if (!c.active) switchCharacter(c.id); }));
+      box.replaceChildren(top, ...rows, more);
+      box.showModal(); placePicker(box, button, rows[0] || more);
+    }
+
     function loadImportedCharacterFromStorage() {
+      const others = readJson(localStorage.getItem(CHARACTERS_KEY));
+      if (Array.isArray(others)) characters = others.filter(c => c && c.id && WOW_CLASSES[c.class]);
       try {
         const raw = localStorage.getItem(ARMORY_STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && parsed.character) {
             importedCharacter = parsed.character;
+            if (!importedCharacter.id) importedCharacter.id = newCharacterId();
             if (parsed.constraints) {
               characterConstraints = Object.assign({ strictProf: true, strictRep: true, strictPvp: true, ownedOnly: false }, parsed.constraints);
             }
@@ -30559,6 +30707,7 @@
           const parsedBuilds = JSON.parse(rawBuilds);
           if (Array.isArray(parsedBuilds)) characterSavedBuilds = parsedBuilds.map(b => ({ ...b, name: String(b.name || '').replace(/\p{Extended_Pictographic}\uFE0F?\s*/gu, '') })); // older ones have emoji in their names
         }
+        if (importedCharacter) saveImportedCharacterToStorage(); // the id of one imported before there could be several
         renderImportedCharacter();
       } catch (e) {}
     }
@@ -31361,7 +31510,12 @@
         faction = String(faction).toLowerCase() === 'alliance' ? 'Alliance' : 'Horde';
       }
       // Apply Faction, Class, Race, Level, Professions to simulator UI
-      let talentsImported = false;
+      let talentsImported = false, known;
+      try { known = makeRoomFor({ name: charName, class: cls, race }); } catch (e) {
+        if (errEl) { errEl.style.display = 'block'; errEl.textContent = e.message; }
+        showToastNotice(e.message);
+        return;
+      }
       const unknownItems = [], importNotes = [];
       isInitializing = true;
       try {
@@ -31382,8 +31536,10 @@
         }
         const p1El = document.getElementById('cfg-prof1');
         const p2El = document.getElementById('cfg-prof2');
-        if (p1El && profs[0]) { p1El.value = profs[0].id; activeCharacterProfessions.prof1 = profs[0].id; }
-        if (p2El && profs[1]) { p2El.value = profs[1].id; activeCharacterProfessions.prof2 = profs[1].id; }
+        // Not those of the character before it
+        const none = Array.isArray(data.professions) || !known.before;
+        if (p1El && (profs[0] || none)) p1El.value = activeCharacterProfessions.prof1 = profs[0]?.id || 'none';
+        if (p2El && (profs[1] || none)) p2El.value = activeCharacterProfessions.prof2 = profs[1]?.id || 'none';
 
         // Reset ALL gear slots to 0 (empty stays empty!) and clear old BiS enchants before applying Armory gear
         const resolvedGear = {};
@@ -31425,8 +31581,8 @@
 
         // Random-stats items: use the versions this character owns
         const ownedSuffixes = readOwnedSuffixes(data);
-        const sameCharacter = importedCharacter && importedCharacter.name === charName, hasBags = bagItems.length || bankItems.length || ownedItemsList.length;
-        itemSuffixes = { ...(sameCharacter && !hasBags ? itemSuffixes : {}), ...ownedSuffixes };
+        const hasBags = bagItems.length || bankItems.length || ownedItemsList.length;
+        itemSuffixes = { ...(known.before && !hasBags ? known.suffixes : {}), ...ownedSuffixes };
         const guessed = [...new Set(Object.keys(currentGear).map(wornItem).filter(i => i && i.rand && !itemSuffixes[i.id]).map(i => i.name))];
         if (guessed.length) importNotes.push(`The import does not say which random stats these have, so the best ones for your spec are assumed. Please choose them on the item: ${guessed.join(', ')}`);
 
@@ -31469,7 +31625,10 @@
         isInitializing = false;
       }
 
+      // The armory does not know your bags and bank: those from the addon stay
+      const hadBags = !bagItems.length && !bankItems.length && !ownedItemsList.length && known.before || {};
       importedCharacter = {
+        id: known.id,
         name: charName,
         armoryUrl: data.armoryUrl || urlVal || '',
         level: lvl,
@@ -31479,17 +31638,19 @@
         pvpRank: pvpRank,
         professions: profs,
         reputations: reps,
-        bags: bagItems,
-        bank: bankItems,
-        ownedItems: ownedItemsList,
-        bankLastUpdated: data.bankLastUpdated || null,
+        bags: hadBags.bags || bagItems,
+        bank: hadBags.bank || bankItems,
+        ownedItems: hadBags.ownedItems || ownedItemsList,
+        bankLastUpdated: data.bankLastUpdated || hadBags.bankLastUpdated || null,
         armoryStats: resolvedArmoryStats,
         baselineGear: JSON.parse(JSON.stringify(currentGear)),
         baselineEnchants: JSON.parse(JSON.stringify(currentEnchants)), baselineSuffixes: { ...itemSuffixes },
         baselineTalents: JSON.parse(JSON.stringify(talentPoints)),
         baselineDps: null
       };
-      const hasInventory = (bagItems.length > 0 || bankItems.length > 0 || ownedItemsList.length > 0);
+      const hasInventory = Boolean((importedCharacter.bags || []).length || (importedCharacter.bank || []).length || (importedCharacter.ownedItems || []).length);
+      characters = characters.some(c => c.id === known.id) ? characters.map(c => c.id === known.id ? { ...characterFacts(importedCharacter, currentCharacterSpec), setup: null } : c) : [...characters, { ...characterFacts(importedCharacter, currentCharacterSpec), setup: null }];
+      try { saveCharacters(); } catch (e) {}
       characterConstraints = {
         strictProf: true,
         strictRep: true,
@@ -31506,6 +31667,8 @@
 
       if (typeof syncSpellRanksForLevel === 'function') syncSpellRanksForLevel(lvl);
       if (!talentsImported) autoOptimizeTalentsForLevel(true);
+      updateRotationForClass(activeCharacterClass); renderRotationUI(); // for the level, talents and weapons that came
+      renderGoal(); saveUserSettings();
       if (typeof renderGearSlots === 'function') renderGearSlots();
       if (typeof renderTalentTrees === 'function') renderTalentTrees();
       renderImportedCharacter();
@@ -31561,6 +31724,7 @@
 
       if (!importedCharacter) {
         importedCharacter = {
+          id: newCharacterId(),
           name: `My ${activeCharacterClass.charAt(0).toUpperCase() + activeCharacterClass.slice(1)}`,
           armoryUrl: '',
           level: getCurrentPlayerLevel(),
@@ -31971,6 +32135,7 @@
     }
 
     function clearImportedCharacter() {
+      if (importedCharacter) removeCharacter(importedCharacter.id);
       importedCharacter = null;
       itemSuffixes = {};
       saveImportedCharacterToStorage();
@@ -31983,7 +32148,7 @@
     // sidebar, the gain beside the result, limits with the gear filters, the rest in the character dialog.
     function renderImportedCharacter(currentDps, main) {
       const c = importedCharacter, el = (id) => document.getElementById(id);
-      renderIdentity();
+      renderIdentity(); renderCharacterList();
       for (const id of ['char-card', 'char-gear-limits', 'modal-owned-only-label', 'armory-tab-btn-character', 'armory-tab-btn-inventory', 'gear-action-revert']) if (el(id)) el(id).hidden = !c;
       const delta = el('imp-char-dps-delta');
       if (!c) { if (delta) delta.hidden = true; el('char-saved-builds-select').hidden = true; return; }
