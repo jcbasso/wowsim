@@ -21080,7 +21080,7 @@
       const BLEED_IDS = new Set([11574, 1943, 9827, 1079, 1328617]); // The whole cast misses a target that is immune to bleeds
       const PIERCING_TICK_IDS = new Set([2944, 10199, 5570]); // The DoTs whose ticks take the piercing bonus (EV-0092, EV-0142)
       let suppressRecord = false;
-      const rival = !reqBody.fastMode && reqBody.opponent?.classes?.length ? reqBody.opponent : null, killAt = []; // PvP: when your damage has used up the opponent's health, in each fight
+      const rival = (!reqBody.fastMode || reqBody.opponent?.always) && reqBody.opponent?.classes?.length ? reqBody.opponent : null, killAt = []; // Comparisons in fast mode skip the duel. PvP: when your damage has used up the opponent's health, in each fight
       let dealt = 0;
       let cooldownNames = []; // Abilities and items you can choose the times of
       const recordAction = (name, school, icon, dmg, isCast, isHit, isCrit, isMiss) => {
@@ -24267,7 +24267,7 @@
       const incoming = scen.incomingDps * DUNGEON_ENEMIES.dps(level) / DUNGEON_ENEMIES.dps(20); // written for level 20
       const r = await simulateCombatInBrowser({ ...req, level, duration, iterations: 50, target_level_offset: offset, incoming_dps: incoming, mob_type: 'none', areas: [],
         target_armor_override: { raid: '3731', pvp: String(opponent(gearGoal().vs, level).armor) }[scen.goal.kind] || 'auto', target_resistances: {}, target_bleed_immune: false,
-        opponent: scen.goal.kind === 'pvp' ? pvpOpponent(gearGoal().vs, level) : null,
+        opponent: scen.goal.kind === 'pvp' ? { ...pvpOpponent(gearGoal().vs, level), always: true } : null,
         enemies: count > 1 ? [{ count: count - 1, level: offset, from: 0, life: 0, gap: 0, swing: 2 }] : [] }, cat, encCat, buffCat);
       const t = r.tank, body = `${t.max_hp} health, ${t.total_armor} armor (${t.armor_dr_pct}% less physical damage)`;
       const done = (primary_metric, metric_value, score, details) => ({ id, name, category, primary_metric, metric_value, score, grade: gradeForScore(score), details });
@@ -24278,7 +24278,7 @@
       }
       if (category === 'tank') return done(`${t.ehp} EHP, ${t.tps} TPS`, t.ehp, t.tank_score, `${body}, ${t.total_avoidance_pct}% avoided or blocked, ${t.dtps} damage taken per second`);
       const usual = benchmarkFor('dps', level) * (1 + (count - 1) * 0.35);
-      return done(`${r.dps.avg} DPS`, r.dps.avg, scenarioScore(r.dps.avg / usual), scen.goal.kind === 'pvp' ? `You win ${Math.round(r.duel.win_pct)}% of the duels. ${body}` : count > 1 ? 'Damage to all enemies together' : 'Damage to one enemy');
+      return done(`${r.dps.avg} DPS`, r.dps.avg, scenarioScore(r.dps.avg / usual), scen.goal.kind === 'pvp' ? `${r.duel.heals ? `You survive ${Math.round(r.duel.open_pct)}%` : `You win ${Math.round(r.duel.win_pct)}%`} of the duels. ${body}` : count > 1 ? 'Damage to all enemies together' : 'Damage to one enemy');
     }
 
     async function simulateSuiteInBrowser(payload, cat, encCat, buffCat, onProgress, superseded) {
