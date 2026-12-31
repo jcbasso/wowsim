@@ -168,22 +168,33 @@ const features = [
   ['consumables: the useful ones first, the beaten ones on request, and no Wowhead button on the icons', async () => {
     const p = await visit({ width: 390, height: 844, mobile: true });
     await choose(p, 'cfg-level', 60); await settle(p); await tab(p, 'buffs');
-    const look = () => p.run(() => { const n = (id) => document.getElementById(id).children.length, c = judgeConsumables(60), all = Object.values(buffsCatalog).filter(b => CONSUMABLE_CATEGORIES.includes(b.category) && (!b.classes || b.classes.includes(activeCharacterClass)));
-      return { food: n('buffs-list-food'), potion: n('buffs-list-potion'), scroll: n('buffs-list-scrolls'), foods: all.filter(b => b.category === 'food').length, wh: document.querySelectorAll('.ws-consume-tile a, .ws-buff-tile a, .buff-item-card a').length, shownUseless: all.filter(b => !c.hidden.has(b.id) && c.worth[b.id].score <= 0).map(b => b.name), button: document.getElementById('buffs-list-food-more')?.innerText }; });
-    const few = await look();
-    must(few.food > 0 && few.food < few.foods / 3, `${few.food} of ${few.foods} foods show at first`); must(!few.wh, `${few.wh} Wowhead links are on the icons`); none(few.shownUseless, 'useless ones show');
-    must(few.button?.includes(`${few.foods - few.food} more`), `the button says "${few.button}"`);
+    await p.click('#set-card-consumables');
+    const open = async (slot) => { await p.click(`[data-con="${slot}"]`); await sleep(200); }, close = () => p.click('#con-picker [aria-label="Close"]');
+    const look = () => p.run(() => ({ food: document.querySelectorAll('#con-picker [data-id]:not([data-id=""])').length, foods: Object.values(buffsCatalog).filter(b => b.category === 'food' && (!b.classes || b.classes.includes(activeCharacterClass))).length,
+      wh: document.querySelectorAll('.con-row a, #con-picker a, .ws-buff-tile a').length, button: document.getElementById('con-picker-more').innerText, text: document.getElementById('con-picker').innerText }));
+    await p.run(`for (const b of Object.values(buffsCatalog)) if (b.category === 'food') delete activeBuffs[b.id]; renderBuffsView()`);
+    await open('food'); const few = await look();
+    must(few.food > 0 && few.food < few.foods / 3, `${few.food} of ${few.foods} foods show at first`); must(!few.wh, `${few.wh} Wowhead links are on the icons`);
+    must(few.button.includes(`${few.foods - few.food} more`), `the button says "${few.button}"`);
+    // Every slot that shows has something useful, the others wait behind the button, and none is lost
+    const rows = await p.run(() => { const c = judgeConsumables(60), slots = [...document.querySelectorAll('[data-con]')].map(e => e.dataset.con), all = Object.values(buffsCatalog).filter(b => CONSUMABLE_CATEGORIES.includes(b.category) && (!b.classes || b.classes.includes(activeCharacterClass)));
+      return { useless: slots.filter(s => conOptions(s).every(b => c.hidden.has(b.id) && !activeBuffs[b.id])), missing: [...new Set(all.filter(b => !c.hidden.has(b.id)).map(conSlot))].filter(s => !slots.includes(s)), homeless: (() => { const known = Object.values(CON_SECTIONS).flat().flatMap(([, x]) => x.map(y => y[0])); return [...new Set(Object.values(buffsCatalog).filter(b => CONSUMABLE_CATEGORIES.includes(b.category)).map(conSlot))].filter(s => !known.includes(s)); })() }; });
+    none(rows.useless, 'slots of no use show'); none(rows.missing, 'useful slots do not show'); none(rows.homeless, 'consumables without a slot');
     // Scrolls add up with everything else: the best one for each useful stat shows
     const scrolls = await p.run(() => { const c = judgeConsumables(60); return Object.values(buffsCatalog).filter(b => b.category === 'scroll' && !c.hidden.has(b.id)).map(b => b.name); });
     must(['Strength', 'Agility'].every(w => scrolls.filter(n => n.includes(w)).length === 1), `scrolls that show: ${scrolls}`);
-    await p.click('#buffs-list-food-more'); const all = await look(); must(all.food === all.foods && all.potion === few.potion, `after asking for more: ${all.food} of ${all.foods} foods`);
+    await p.click('#con-picker-more'); const all = await look(); must(all.food === all.foods, `after asking for more: ${all.food} of ${all.foods} foods`); await close();
     // What is chosen always shows, even when something better exists
-    await p.run(() => { window.weak = [...judgeConsumables(60).hidden].find(id => buffsCatalog[id].category === 'food' && (buffsCatalog[id].level || 1) <= 60); toggleBuff(window.weak); });
-    await p.click('#buffs-list-food-more'); const one = await look(); must(one.food === few.food + 1, `with a weaker food chosen ${one.food} show, not ${few.food + 1}`);
+    const weak = await p.run(() => { const id = [...judgeConsumables(60).hidden].find(id => buffsCatalog[id].category === 'food' && (buffsCatalog[id].level || 1) <= 60); toggleBuff(id); return { id, name: buffsCatalog[id].name }; });
+    must((await p.run(`document.querySelector('[data-con="food"]').innerText`)).includes(weak.name), 'the row does not name the chosen food');
+    await open('food'); const one = await look(); must(one.food === few.food + 1, `with a weaker food chosen ${one.food} show, not ${few.food + 1}`);
+    // Choosing another replaces it, and None clears the slot
+    const best = await p.run(`document.querySelector('#con-picker [data-id]:not([data-id=""])').dataset.id`); await p.click(`#con-picker [data-id="${best}"]`); must(await p.run(`Boolean(activeBuffs['${best}']) && !activeBuffs['${weak.id}'] && !document.getElementById('con-picker').open`), 'choosing a food did not replace the other');
+    await open('food'); await p.click('#con-picker [data-id=""]'); must(await p.run(`!Object.keys(activeBuffs).some(id => activeBuffs[id] && buffsCatalog[id]?.category === 'food')`), 'None leaves a food'); await open('food');
     // Every hidden food you could eat has one that shows and is at least as good in every stat, or gives nothing
     const wrong = await p.run(() => { const c = judgeConsumables(60); return [...c.hidden].filter(id => buffsCatalog[id].category === 'food' && c.worth[id].score > 0 && !Object.values(buffsCatalog).some(o => o.category === 'food' && !c.hidden.has(o.id) && (c.worth[o.id].score > 2 * c.worth[id].score || Object.keys(c.worth[id].parts).every(k => (c.worth[o.id].parts[k] || 0) >= c.worth[id].parts[k])))); });
     none(wrong, 'foods hidden without a better one');
-    await p.touch('#buffs-list-food .ws-consume-tile', 700); must(await p.run(`document.getElementById('tip-card').open && !document.getElementById('tip-card-wowhead').hidden`), 'holding a food does not offer Wowhead');
+    await p.touch('#con-picker [data-id]:not([data-id=""])', 700); must(await p.run(`document.getElementById('tip-card').open && !document.getElementById('tip-card-wowhead').hidden`), 'holding a food does not offer Wowhead');
     noErrors(p); await p.close();
   }],
   ['tooltips and item lists show the drop chance per kill', async () => {
@@ -365,6 +376,33 @@ const features = [
     must(await p.run(`situationalHtml(Object.values(catalog).flat().find(i => i.id === 19120))`).then(t => /\+28 Attack Power in forests and grassland \(counted\)/.test(t)), 'the item does not say what it gives in a forest');
     await choose(p, 'ws-enc-mobtype', 'beast'); await choose(p, 'ws-enc-zone', 'none'); must(await mob() === 'beast', 'a chosen enemy was lost with the zone');
     await choose(p, 'ws-enc-mobtype', 'none'); await settle(p); must(!/undead|beasts|areas/.test(await p.run(`document.getElementById('gear-conditions').innerText`)), 'the note stays without conditions');
+  }],
+  ['Settings has four cards, and goal and encounter are one fight', async () => {
+    const p = await visit({}); await warrior60(p); await tab(p, 'buffs');
+    const pressed = () => p.run(`document.querySelector('[data-goal][aria-pressed="true"]').dataset.goal`), preset = () => p.run(`document.getElementById('ws-enc-preset').value`), text = (id) => p.run(`document.getElementById('${id}').innerText`), seen = (id) => p.run(`document.getElementById('${id}').checkVisibility()`);
+    for (const c of ['character', 'encounter', 'consumables', 'buffs']) { await p.click('#set-card-' + c); must(await p.run(`[...document.querySelectorAll('.set-panel')].filter(e => e.checkVisibility()).map(e => e.id).join()`) === 'set-' + c, `the ${c} card shows something else`); }
+    await p.click('#set-buffs .ws-buff-tile'); must(/1 buff /.test(await text('set-card-buffs')), `the card says ${await text('set-card-buffs')}`);
+    await p.click('#set-card-encounter'); must(await seen('goal-bar') && await p.run(`document.getElementById('goal-home').contains(document.getElementById('goal-bar'))`), 'the goal is not part of the encounter');
+    // Choosing an encounter changes the goal, and the other way round
+    for (const [e, goal, kind] of [['pvp', 'pvp', 'PvP'], ['pack_3', 'dungeon', 'Dungeon'], ['raid_boss', 'raid', 'Raid'], ['st_static', 'world', 'World']]) { await choose(p, 'ws-enc-preset', e); await settle(p); must(await pressed() === goal && await preset() === e && (await text('set-card-encounter')).includes(kind), `the encounter ${e} goes with ${await pressed()}: ${await text('set-card-encounter')}`); }
+    must(await p.run(`gearGoal().fight`) === 'packs', 'the dungeon groups were forgotten');
+    await p.click('[data-goal="dungeon"]'); await settle(p); must(await preset() === 'pack_3', `dungeon groups are simulated as ${await preset()}`); await choose(p, 'ws-enc-fight', 'boss'); await settle(p); must(await preset() === 'dungeon_boss', `a dungeon boss is simulated as ${await preset()}`);
+    // A fight changed by hand says so everywhere, and one click brings the usual one back
+    await choose(p, 'ws-enc-target-lvl', '3'); await settle(p); must(await preset() === 'custom' && await pressed() === 'dungeon' && await seen('fight-custom') && /3 levels above/.test(await text('gear-conditions')), `after a change by hand: ${await preset()}, ${await text('gear-conditions')}`);
+    await p.click('#fight-custom button'); await settle(p); must(await preset() === 'dungeon_boss' && !await seen('fight-custom'), 'the usual fight did not come back');
+    // Resistances and bleeds reach the simulation
+    await choose(p, 'ws-enc-res-fire', 100); await p.click('#ws-enc-bleed'); await settle(p); must(await p.run(`(r => r.target_resistances.Fire === 100 && r.target_bleed_immune)(buildSimRequest())`) && await preset() === 'custom', 'resistances or bleed immunity did not arrive');
+    // Everything is still there after a reload
+    await p.run('location.reload()'); await sleep(1500); await p.until(`typeof isInitializing !== 'undefined' && !isInitializing`, 20000); await settle(p); await tab(p, 'buffs');
+    must(await preset() === 'custom' && await pressed() === 'dungeon' && await p.run(`document.getElementById('ws-enc-res-fire').value`) === '100' && await seen('set-encounter'), 'the fight is lost after a reload');
+    // Each card saves its own part
+    await p.run(`document.getElementById('ws-saved-enc-name').value = 'Fire dungeon'`); await p.click('[onclick^="wsSaveEncounterProfile"]'); await p.click('[data-goal="pvp"]'); await settle(p); await p.click('#ws-saved-encounters-list button'); await settle(p);
+    must(await pressed() === 'dungeon' && await p.run(`document.getElementById('ws-enc-res-fire').value`) === '100', 'a saved encounter does not come back');
+    await p.click('#set-card-consumables'); await p.click('#con-right .con-row'); await sleep(200); await p.click('#con-picker [data-id]:not([data-id=""])'); const eaten = await text('set-card-consumables');
+    await p.run(`document.getElementById('ws-saved-settings-name').value = 'Dinner'`); await p.click('[onclick^="wsSaveCurrentSettingsProfile"]'); await p.run(`applyBuffPreset('unbuffed')`); must(/None/.test(await text('set-card-consumables')) && /1 buff /.test(await text('set-card-buffs')), 'clearing the consumables does not leave the buffs alone');
+    await p.click('#ws-saved-settings-list button'); await settle(p); must(await text('set-card-consumables') === eaten && /1 buff /.test(await text('set-card-buffs')) && await pressed() === 'dungeon', `saved consumables came back as ${await text('set-card-consumables')}`);
+    await p.click('#set-card-buffs'); must(!/Dinner/.test(await text('ws-saved-settings-list')), 'saved consumables are listed under buffs');
+    noErrors(p); await p.close();
   }],
   ['one goal for everything: PvP, dungeon, raid or world sets the fight, the scores, the best gear and what is saved', async () => {
     const p = await visit({}); await choose(p, 'cfg-active-class', 'mage'); await choose(p, 'cfg-level', 60); await settle(p);
@@ -681,7 +719,7 @@ const features = [
   }],
   ['item swap: a second weapon set changes the result', async () => {
     const p = main; await warrior60(p); await autoBuild(p); const before = await dps(p);
-    await p.run(`toggleBuildSubPanel('buffs')`); await p.click('#ws-other-item-swap'); await p.run(`[...document.getElementById('swap-mainhand').options].find(o => o.value === '0').selected = true; onSettingChanged()`); await settle(p); const bare = await dps(p);
+    await p.run(`toggleBuildSubPanel('buffs')`); await p.click('#set-card-character'); await p.click('#ws-other-item-swap'); await p.run(`[...document.getElementById('swap-mainhand').options].find(o => o.value === '0').selected = true; onSettingChanged()`); await settle(p); const bare = await dps(p);
     must(bare < before * 0.97, `fighting the last 20% without a weapon changed ${before} DPS only to ${bare}`); await p.click('#ws-other-item-swap'); await settle(p); noErrors(p); return `${before} to ${bare}`;
   }],
   ['first visit: the tour shows once and can be skipped or finished', async () => {
@@ -708,7 +746,7 @@ const features = [
 ];
 
 // ---- LOOK AND USABILITY
-const DIALOGS = { spells: `toggleBuildSubPanel('rotation'), wsOpenSpellPicker(document.querySelector('.ws-spell-btn'), () => {}, false)`, items: `openPickerModal('head')`, enchants: `openEnchantPickerModal('head')`, weights: 'openWeightsModal()', 'patch notes': 'openPatchNotesModal()', SimLab: 'openSimLabDialog()', import: 'openArmoryImportModal()', compare: 'openCompareModal()', sweep: `openCompareModal('sweep')`, combinations: `openCompareModal('combos')`, drops: `openCompareModal('drops')`, share: 'openShareModal()' };
+const DIALOGS = { consumables: `toggleBuildSubPanel('buffs'), openSettingsCard('consumables'), openConsumablePicker('food', 'Food', document.querySelector('[data-con="food"]'))`, spells: `toggleBuildSubPanel('rotation'), wsOpenSpellPicker(document.querySelector('.ws-spell-btn'), () => {}, false)`, items: `openPickerModal('head')`, enchants: `openEnchantPickerModal('head')`, weights: 'openWeightsModal()', 'patch notes': 'openPatchNotesModal()', SimLab: 'openSimLabDialog()', import: 'openArmoryImportModal()', compare: 'openCompareModal()', sweep: `openCompareModal('sweep')`, combinations: `openCompareModal('combos')`, drops: `openCompareModal('drops')`, share: 'openShareModal()' };
 const DIALOG_OPEN = `[...document.querySelectorAll('.modal-overlay.open, dialog[open], #armory-import-modal')].some(e => e.checkVisibility())`;
 async function inspect(width, height, mobile) {
   const found = {}, notClosing = [];
@@ -720,7 +758,7 @@ async function inspect(width, height, mobile) {
     await p.screenshot(path.join(shots, `${size}-${where.replace(/ /g, '-')}.png`));
   };
   await choose(p, 'cfg-level', 60); await sleep(300); await p.run('runUnifiedAutoBiS()'); await settle(p);
-  for (const t of TABS) { await tab(p, t); await look(t); }
+  for (const t of TABS) { await tab(p, t); await look(t); if (t === 'buffs') for (const c of ['character', 'consumables', 'buffs', 'encounter']) { await p.click('#set-card-' + c); await look(`settings ${c}`); } }
   if (mobile) { await p.click('.ws-mobile-topbar .ws-mob-icon-btn'); await look('drawer'); await p.key('Escape'); await sleep(300); }
   for (const name in DIALOGS) {
     await p.run(DIALOGS[name]); await look(name);

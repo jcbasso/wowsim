@@ -230,6 +230,20 @@ if (!isMainThread && !isShared()) {
       more('opening with a two-hander', (await swap(big, 'opener')).avg, (await swap(dagger, 'opener')).avg);
       none(problems, 'settings without the right effect');
     }],
+  ['resistances and immunity to bleeds change the damage as in wowsims', async () => {
+    // Percent lost against 150 resistance to every school, and against a target immune to bleeds: wowsims 46742a71b, 1,500 fights each.
+    // Its Warriors and Cats go on casting bleeds that cannot land; ours leave them out, so only the damage lost to the bleeds is checked
+    const { cases, items } = json('tests/upstream_level60.json'), lab = loadEngine(items), problems = [], lost = {};
+    const wowsims = { 'Arcane Mage': 24.5, 'Fire Mage': 23.6, 'Frost Mage': 27.7, 'Destruction Warlock': 8.6, 'Affliction Warlock': 2.8, 'Shadow Priest': 19.7, 'Elemental Shaman': 22.4, 'Balance Druid': 20.5, 'Enhancement Shaman': 9.2, 'Fury Warrior': 0 };
+    const run = async (name, change) => { const c = cases.find(x => x.name === name), [id, steps] = Object.entries(lab.generateCandidateRotationsForLevel(c.characterClass, c.spec, 60))[0];
+      return lab.simulate({ ...base, characterClass: c.characterClass, characterRace: c.race, spec: c.spec, level: 60, talents: c.talents, gear: c.gear, enchants: c.enchants, duration: 180, iterations: 150, target_level_offset: 3, custom_rotation: steps, rotation_preset: id, ...change }); };
+    const all = Object.fromEntries(['Fire', 'Frost', 'Nature', 'Shadow', 'Arcane'].map(k => [k, 150]));
+    for (const name in wowsims) { const plain = (await run(name, {})).dps.avg; lost[name] = 100 * (1 - (await run(name, { target_resistances: all })).dps.avg / plain); if (Math.abs(lost[name] - wowsims[name]) > 5) problems.push(`${name} loses ${lost[name].toFixed(1)}% to resistances, ${wowsims[name]}% in wowsims`); }
+    const cat = await run('Feral Cat Druid', { target_bleed_immune: true }); if (cat.actions.some(a => /^(Rip|Rake)/.test(a.name) && Number(a.dps) > 0) || !cat.actions.some(a => /^Shred/.test(a.name) && Number(a.dps) > 50)) problems.push('a Cat still bleeds an immune target, or stops attacking it');
+    const arms = await run('Arms Warrior', { target_bleed_immune: true }); if (arms.actions.some(a => /^(Rend|Deep Wounds)/.test(a.name) && Number(a.dps) > 0)) problems.push('a Warrior still bleeds an immune target');
+    none(problems, 'differences');
+    return Object.entries(lost).map(([n, v]) => `${n} ${v.toFixed(0)}%`).join(', ');
+  }],
     ['set bonuses, idols and class mechanics that only show in the breakdown', async () => {
       // The same three pieces of Cadaverous Garb (+10 attack power for 3) with and without belonging to the set
       const problems = [], slots = ['chest', 'hands', 'waist', 'legs', 'feet', 'shoulders', 'head', 'wrist'];

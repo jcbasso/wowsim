@@ -1069,7 +1069,7 @@
     @media (hover: none) {
       .touch-hint { display: block; }
       .mouse-hint { display: none; }
-      .ws-slot-row, .picker-item-row, .talent-node, .ws-buff-tile, .ws-consume-tile, .buff-item-card { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+      .ws-slot-row, .picker-item-row, .talent-node, .ws-buff-tile, .con-row, .ws-spell-option { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
     }
 
     .wow-unified-tooltip table {
@@ -2564,41 +2564,6 @@
       gap: 10px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.06);
       padding-bottom: 8px;
-    }
-    .buffs-list-items {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .buff-item-card {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 10px;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: 6px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      user-select: none;
-    }
-    .buff-item-card:hover {
-      background: rgba(255, 255, 255, 0.07);
-      border-color: rgba(217, 119, 6, 0.4);
-    }
-    .buff-item-card.active {
-      background: linear-gradient(90deg, rgba(217, 119, 6, 0.22), rgba(0, 0, 0, 0.4));
-      border-color: var(--gold-bright);
-      box-shadow: 0 0 8px rgba(217, 119, 6, 0.25);
-    }
-    .buff-item-icon {
-      width: 28px;
-      height: 28px;
-      border-radius: 4px;
-      border: 1px solid rgba(217, 119, 6, 0.6);
-      flex-shrink: 0;
-      background-size: cover;
-      background-position: center;
     }
     .buff-stat-pill {
       display: inline-block;
@@ -4963,6 +4928,10 @@
     padding: 0 2px;
   }
   .ws-set-pill-del:hover { color: #f87171; }
+  .ws-set-pill.saved { padding: 0 4px 0 0; }
+  .ws-set-pill.saved button { min-height: 28px; padding: 4px 6px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+  .ws-set-pill.saved button:first-child { padding-left: 11px; }
+  .ws-save-form label { font-size: 0.72rem; color: #a0aec0; font-weight: 600; }
   .ws-save-form {
     display: flex;
     flex-direction: column;
@@ -5001,12 +4970,44 @@
   }
 
   /* --- WOWSIMS SETTINGS TAB (3-COLUMN + RIGHT RAIL) --- */
-  .ws-settings-layout {
-    display: grid;
-    grid-template-columns: minmax(225px, 0.95fr) minmax(260px, 1.15fr) minmax(270px, 1.15fr) 268px;
-    gap: 20px;
-    align-items: start;
-  }
+  .ws-settings-layout { display: grid; grid-template-columns: minmax(0, 1fr) 268px; gap: 20px; align-items: start; }
+  .set-cards { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .set-card { display: flex; flex-direction: column; gap: 5px; min-height: 90px; padding: 11px 13px; border: 1px solid rgba(148, 163, 184, 0.2); border-bottom-width: 3px; border-radius: 8px; background: rgba(15, 23, 42, 0.6); color: #cbd5e1; font: inherit; text-align: left; cursor: pointer; }
+  .set-card:hover { border-color: rgba(96, 165, 250, 0.55); }
+  .set-card[aria-selected="true"] { background: rgba(37, 99, 235, 0.16); border-bottom-color: #60a5fa; }
+  .set-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .set-card-title { font-size: 0.94rem; font-weight: 800; color: #f8fafc; }
+  .set-card-tag { font-size: 0.7rem; font-weight: 700; color: #fcd34d; white-space: nowrap; }
+  .set-card-line { font-size: 0.76rem; line-height: 1.35; overflow-wrap: anywhere; }
+  .set-card-line:empty, .set-card-icons:empty, .set-card-tag:empty { display: none; }
+  .set-card-icons { display: flex; align-items: center; gap: 4px; font-size: 0.72rem; font-weight: 700; }
+  .set-card-icons img { width: 22px; height: 22px; border-radius: 4px; border: 1px solid #334155; }
+  .set-panel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 24px; align-items: start; }
+  .set-panel[hidden], .ws-rail-card[hidden], .ws-sec-block[hidden] { display: none; }
+  .set-wide { grid-column: 1 / -1; }
+  .set-hint { margin: 0; font-size: 0.74rem; line-height: 1.4; color: #a0aec0; }
+  .set-hint:empty { display: none; }
+  .set-sub { margin: 10px 0 4px; font-size: 0.74rem; font-weight: 600; color: #a0aec0; }
+  .set-res { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 8px; }
+  .set-res input { width: 100%; }
+  .set-target { padding: 9px 10px 11px; border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 6px; }
+  .set-target-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; font-size: 0.8rem; font-weight: 700; color: #f1f5f9; }
+  .fight-custom { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; border: 1px solid rgba(245, 158, 11, 0.45); border-radius: 6px; font-size: 0.76rem; color: #fcd34d; }
+  .fight-custom[hidden] { display: none; }
+  .set-panel .goal-bar { margin: 0; }
+  .set-panel #goal-fight, .set-panel .goal-more { display: none; }
+  .con-list { display: grid; gap: 5px; }
+  .con-row { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 42px; padding: 4px 9px 4px 5px; border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 6px; background: #121826; color: #f1f5f9; font: inherit; font-size: 0.8rem; text-align: left; cursor: pointer; }
+  .con-row:hover, .con-row:focus-visible { border-color: #60a5fa; }
+  .con-row img { width: 30px; height: 30px; border-radius: 5px; border: 1px solid #334155; flex: none; }
+  .con-row > span { flex: 1; min-width: 0; font-weight: 600; }
+  .con-row small { display: block; font-size: 0.68rem; font-weight: 500; color: #a0aec0; }
+  .con-row b { flex: 0 1 auto; max-width: 48%; font-size: 0.72rem; color: #4ade80; text-align: right; }
+  .con-row > i { font-size: 0.66rem; color: #94a3b8; }
+  .con-row.empty > span { color: #a0aec0; font-weight: 500; }
+  .con-row.empty img { filter: grayscale(1); opacity: 0.45; }
+  .con-row.active { border-color: rgba(251, 191, 36, 0.55); }
+  .ws-pick-dialog .con-stat { color: #4ade80; }
   .ws-settings-col {
     display: flex;
     flex-direction: column;
@@ -5097,62 +5098,6 @@
     inline-size: 100%;
   }
 
-  /* WoWSims Icon-Grid for Consumables */
-  .ws-icon-grid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 7px;
-  }
-  .ws-consume-tile {
-    position: relative;
-    inline-size: 48px;
-    block-size: 48px;
-    border-radius: 6px;
-    border: 2px solid rgba(148, 163, 184, 0.24);
-    background-size: cover;
-    background-position: center;
-    cursor: pointer;
-    filter: grayscale(65%) brightness(0.62);
-    transition: filter 0.15s, border-color 0.15s, transform 0.1s, box-shadow 0.15s;
-  }
-  .ws-consume-tile:hover {
-    filter: grayscale(10%) brightness(0.95);
-    border-color: #93c5fd;
-    transform: translateY(-1px);
-  }
-  .ws-consume-tile.active {
-    filter: none;
-    border-color: #fbbf24;
-    box-shadow: 0 0 11px rgba(251, 191, 36, 0.45);
-  }
-  .ws-consume-tile.overlevel {
-    opacity: 0.35;
-    cursor: not-allowed;
-  }
-  .ws-consume-tile-badge {
-    position: absolute;
-    inset-block-start: -5px;
-    inset-inline-end: -5px;
-    background: #f59e0b;
-    color: #000;
-    font-size: 0.58rem;
-    font-weight: 900;
-    padding: 0 4px;
-    border-radius: 3px;
-    line-height: 1.35;
-  }
-  .ws-consume-tile-lvl {
-    position: absolute;
-    inset-block-end: 0;
-    inset-inline-start: 0;
-    inset-inline-end: 0;
-    background: rgba(0, 0, 0, 0.8);
-    color: #f87171;
-    font-size: 0.58rem;
-    font-weight: 800;
-    text-align: center;
-    line-height: 1.25;
-  }
   .ws-more-btn { display: block; width: 100%; margin-top: 8px; padding: 8px; border-radius: 6px; border: 1px dashed #334155; background: none; color: #94a3b8; font-family: inherit; font-size: 0.76rem; font-weight: 600; cursor: pointer; }
   .ws-more-btn:hover { border-color: #60a5fa; color: #fff; }
   .ws-more-btn[hidden] { display: none; }
@@ -5227,9 +5172,8 @@
 
   /* Responsive Breakpoints for WoWSims Workspace */
   @media (max-width: 1280px) {
-    .ws-settings-layout {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+    .ws-settings-layout { grid-template-columns: minmax(0, 1fr); }
+    .set-main { order: 0; }
   }
   @media (max-width: 1080px) {
     .ws-gear-layout {
@@ -5371,9 +5315,14 @@
       flex-direction: row;
       text-align: left;
     }
-    .ws-settings-layout {
-      grid-template-columns: minmax(0, 1fr);
-    }
+    .ws-settings-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .set-cards { display: flex; gap: 0; position: sticky; top: 98px; z-index: 5; margin: -10px -8px 0; background: #0b0f17; border-bottom: 1px solid #334155; }
+    .set-card { flex: 1 1 auto; min-height: 44px; min-width: 0; padding: 4px 5px; align-items: center; justify-content: center; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; }
+    .set-card-title { font-size: 0.76rem; text-align: center; }
+    .set-card-tag, .set-card-line, .set-card-icons { display: none; }
+    .set-card[aria-selected="true"] { background: rgba(37, 99, 235, 0.16); }
+    .set-panel { grid-template-columns: minmax(0, 1fr); }
+    .set-panel .goal-fields { display: grid; }
     .ws-content-body {
       padding: 10px 8px 28px;
     }
@@ -6009,9 +5958,9 @@
   .ws-spell-btn { display: inline-flex; align-items: center; gap: 8px; text-align: left; color: #f8fafc; font-weight: 700; }
   .ws-spell-btn.is-locked { color: #fbbf24; }
   .ws-spell-btn > i { font-size: 0.65rem; color: #94a3b8; }
-  #ws-spell-picker { position: fixed; margin: 0; padding: 12px; width: 480px; max-width: calc(100vw - 16px); max-height: min(520px, calc(100vh - 16px)); background: #0f1726; color: #e2e8f0; border: 1px solid #334155; border-radius: 10px; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.6); }
-  #ws-spell-picker[open] { display: flex; flex-direction: column; gap: 10px; }
-  #ws-spell-picker::backdrop { background: rgba(2, 6, 23, 0.45); }
+  .ws-pick-dialog { position: fixed; margin: 0; padding: 12px; width: 480px; max-width: calc(100vw - 16px); max-height: min(520px, calc(100vh - 16px)); background: #0f1726; color: #e2e8f0; border: 1px solid #334155; border-radius: 10px; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.6); }
+  .ws-pick-dialog[open] { display: flex; flex-direction: column; gap: 10px; }
+  .ws-pick-dialog::backdrop { background: rgba(2, 6, 23, 0.45); }
   .ws-spell-picker-top { display: flex; gap: 8px; align-items: center; }
   .ws-spell-picker-top input { flex: 1; min-width: 0; background: #131c2e; color: #f8fafc; border: 1px solid #334155; border-radius: 6px; padding: 8px 10px; font-size: 0.85rem; }
   .ws-spell-picker-top button { min-width: 36px; min-height: 36px; }
@@ -6112,7 +6061,7 @@
   @media (max-width: 700px) {
     .ws-apl-icon-btn, .ws-apl-plus-btn { min-width: 34px; min-height: 34px; }
     .ws-apl-sel, .ws-apl-num { min-height: 34px; }
-    #ws-spell-picker { left: 0; right: 0; bottom: 0; top: auto; width: 100%; max-width: none; max-height: 78vh; border-radius: 14px 14px 0 0; border-width: 1px 0 0; }
+    .ws-pick-dialog { left: 0; right: 0; bottom: 0; top: auto; width: 100%; max-width: none; max-height: 78vh; border-radius: 14px 14px 0 0; border-width: 1px 0 0; }
   }
   .ws-apl-plus-btn:hover {
     background: rgba(34, 197, 94, 0.14);
@@ -6464,7 +6413,6 @@
           <button id="btn-build-buffs" class="ws-nav-tab" onclick="toggleBuildSubPanel('buffs')">
             <i class="fa-solid fa-sliders" style="margin-right:5px;font-size:0.78rem;opacity:0.8;"></i><span>Settings</span>
             <span class="tab-pill-badge" id="drawer-active-consumes-badge">0</span>
-            <span id="header-buffs-summary" style="display: none;">0 Active</span>
           </button>
           <button id="btn-build-talents" class="ws-nav-tab" onclick="toggleBuildSubPanel('talents')">
             <i class="fa-solid fa-diagram-project" style="margin-right:5px;font-size:0.78rem;opacity:0.8;"></i><span>Talents</span>
@@ -6536,6 +6484,7 @@
           <button type="button" class="goal-build" onclick="runUnifiedAutoBiS()" title="Picks gear, enchants, talents, consumables and rotation for this goal"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>Build best gear</button>
         </div>
         <div class="goal-foot"><p id="gear-conditions" class="goal-note"></p>
+          <button type="button" id="goal-fight" class="ws-ref-btn" onclick="openSettingsCard('encounter'); toggleBuildSubPanel('buffs')"></button>
           <button type="button" id="goal-more" class="goal-more" aria-expanded="false" aria-label="Place, enemies and more" onclick="openGoalDetails()"><i class="fa-solid fa-sliders" aria-hidden="true"></i></button></div>
       </section>
 
@@ -6924,145 +6873,20 @@
         </div>
       </div>
 
-        <!-- TAB 2: WOWSIMS SETTINGS (ENCOUNTER, PLAYER, CONSUMABLES, RAID/CAMPFIRE BUFFS & SAVED SETTINGS) -->
+        <!-- TAB 2: SETTINGS. Four cards sum up what is chosen and open their group, like wowsims -->
         <div id="view-buffs" class="build-subpanel" style="display: none;">
           <div class="ws-settings-layout">
-
-            <!-- COLUMN 1: ENCOUNTER & PLAYER (FULL WOWSIMS FOREVER PARITY) -->
-            <div class="ws-settings-col">
-              <div class="ws-sec-block">
-                <div class="ws-sec-heading"><span>Encounter</span></div>
-                <div class="ws-sub-label">Timing</div>
-                <div class="ws-form-row-2">
-                  <div class="ws-form-field">
-                    <label for="cfg-duration">Duration</label>
-                    <select id="cfg-duration" onchange="onFightDurationChanged();">
-                      <option value="15">15s (Skirmish)</option>
-                      <option value="30" selected>30s (Standard)</option>
-                      <option value="45">45s (Mid Fight)</option>
-                      <option value="60">60s (Extended)</option>
-                      <option value="90">90s (Boss)</option>
-                      <option value="120">120s (Long)</option>
-                      <option value="180">180s (3-Min Raid)</option>
-                      <option value="300">300s (5-Min)</option>
-                    </select>
-                  </div>
-                  <div class="ws-form-field">
-                    <label for="ws-enc-dur-var">Duration +/- (s)</label>
-                    <input type="number" id="ws-enc-dur-var" class="ws-save-input" value="5" min="0" max="60" onchange="onSettingChanged()">
-                  </div>
-                </div>
-                <div class="ws-form-field">
-                  <label for="cfg-iterations">Iterations</label>
-                  <select id="cfg-iterations" onchange="updateSimCfgSummaryLabel(); onSettingChanged();">
-                    <option value="100">100 (Fast)</option>
-                    <option value="200" selected>200 (Balanced)</option>
-                    <option value="500">500 (Precise)</option>
-                    <option value="2000">2000 (Very precise)</option>
-                    <option value="within1">Until ±1% (95% sure)</option>
-                    <option value="within0.5">Until ±0.5% (95% sure)</option>
-                    <option value="within0.25">Until ±0.25% (95% sure)</option>
-                  </select>
-                </div>
-
-                <div class="ws-sub-label" style="margin-top:8px;">Targets</div>
-                <p style="margin:0 0 6px;font-size:0.72rem;color:#8b9bb3;">What you choose under "Gear for" at the top fills this in. Change it here for a special fight.</p>
-                <div class="ws-form-field">
-                  <label for="ws-enc-preset">Encounter</label>
-                  <select id="ws-enc-preset" onchange="wsOnEncounterPresetChanged()">
-                    <option value="st_static" selected>Default (1 Target • Patchwerk)</option>
-                    <option value="st_move">Default / Movement (1 Target)</option>
-                    <option value="cleave_2">Cleave (2 Targets)</option>
-                    <option value="pack_3">Dungeon Pack (3 Targets)</option>
-                    <option value="aoe_5">AoE Pack (5 Targets)</option>
-                    <option value="dungeon_boss">Dungeon Boss (+2 Lvl)</option>
-                    <option value="pvp">Another player</option>
-                    <option value="raid_boss">Raid Boss (+3 Lvl • High Armor)</option>
-                    <option value="adds">Raid Boss with adds that come and go</option>
-                    <option value="onyxia">Onyxia</option>
-                    <option value="umbrinoth">Umbrinoth (portal waves)</option>
-                  </select>
-                </div>
-                <div class="ws-form-row-2">
-                  <div class="ws-form-field">
-                    <label for="ws-enc-target-lvl">Target Level</label>
-                    <select id="ws-enc-target-lvl" onchange="onSettingChanged()">
-                      <option value="0" selected>Same Level (+0)</option>
-                      <option value="1">+1 Level</option>
-                      <option value="2">+2 Level</option>
-                      <option value="3">+3 Boss</option>
-                    </select>
-                  </div>
-                  <div class="ws-form-field">
-                    <label for="ws-enc-target-armor">Target Armor</label>
-                    <select id="ws-enc-target-armor" onchange="onSettingChanged()">
-                      <option value="auto" selected>Auto (Level-Scaled)</option>
-                      <option value="0">0 (Cloth / Caster)</option>
-                      <option value="1500">1,500 (Light)</option>
-                      <option value="2400">2,400 (Dungeon)</option>
-                      <option value="3731">3,731 (Raid Boss)</option>
-                    </select>
-                  </div>
-                </div>
-                <div class="ws-form-field">
-                  <label for="ws-enc-execute">Time Below 20% Health (% of the fight)</label>
-                  <input type="number" id="ws-enc-execute" class="ws-save-input" value="20" min="0" max="100" step="1" onchange="onSettingChanged()">
-                </div>
-                <div class="ws-sub-label" style="margin-top:8px;">Other Enemies</div>
-                <p style="margin:0 0 6px;font-size:0.72rem;color:#8b9bb3;">They stand next to the target, so area and cleave attacks hit them too.</p>
-                <div id="ws-enc-enemies"></div>
-                <button type="button" class="btn btn-secondary btn-sm" onclick="wsAddEnemy()">Add enemies</button>
-
-                <div class="ws-sub-label" style="margin-top:8px;">Conditions (WoW Forever)</div>
-                <p style="margin:0 0 6px;font-size:0.72rem;color:#8b9bb3;">Choose the place and the enemies at the top, under "Gear for". A few items also depend on these:</p>
-                <div class="ws-form-row-2">
-                  <div class="ws-form-field">
-                    <label for="ws-enc-tod">Time of Day</label>
-                    <select id="ws-enc-tod" onchange="onConditionsChanged()">
-                      <option value="none" selected>Not set</option>
-                      <option value="day">Day</option>
-                      <option value="night">Night</option>
-                    </select>
-                  </div>
-                  <div class="ws-form-field">
-                    <label for="ws-enc-season">Season</label>
-                    <select id="ws-enc-season" title="Only Bulwark of Lost Seasons depends on it. Not set counts as winter" onchange="onSettingChanged()">
-                      <option value="none" selected>Not set</option>
-                      <option value="spring">Spring</option>
-                      <option value="summer">Summer</option>
-                      <option value="autumn">Autumn</option>
-                      <option value="winter">Winter</option>
-                    </select>
-                  </div>
-                </div>
-                <label class="ws-check-row">
-                  <span>In or on Water</span>
-                  <input type="checkbox" id="ws-enc-water" onchange="onConditionsChanged()">
-                </label>
-
-                <div class="ws-sub-label" style="margin-top:8px;">Movement</div>
-                <p style="margin:0 0 6px;font-size:0.72rem;color:#8b9bb3;">How often you have to move, and how far. While moving you cannot cast, channel or auto-shoot. Instant spells and melee swings go on. 0 is standing still.</p>
-                <div class="ws-form-row-2">
-                  <div class="ws-form-field">
-                    <label for="ws-enc-move-int">Move Interval (s)</label>
-                    <input type="number" id="ws-enc-move-int" class="ws-save-input" value="0" min="0" max="120" step="1" onchange="onSettingChanged()">
-                  </div>
-                  <div class="ws-form-field">
-                    <label for="ws-enc-move-yds">Yards</label>
-                    <input type="number" id="ws-enc-move-yds" class="ws-save-input" value="5" min="0" max="40" step="1" onchange="onSettingChanged()">
-                  </div>
-                </div>
-                <div class="ws-form-field">
-                  <label for="ws-enc-distance">Distance From Target (yd)</label>
-                  <input type="number" id="ws-enc-distance" class="ws-save-input" value="" min="1" max="45" step="1" placeholder="Auto" onchange="onSettingChanged()">
-                </div>
-                <p style="margin:4px 0 0;font-size:0.72rem;color:#8b9bb3;">Where you stand at the pull. With a distance set, attacks and spells need to be in range. To walk during the fight, add a Move to your rotation.</p>
-              </div>
-
-              <div class="ws-sec-block">
-                <div class="ws-sec-heading"><span>Player</span></div>
-                <div class="ws-form-row-2">
-                  <div class="ws-form-field">
+            <div class="set-cards" role="tablist" aria-label="Settings">
+              <button type="button" role="tab" id="set-card-character" class="set-card" data-set="character" aria-controls="set-character" aria-selected="false" onclick="openSettingsCard('character')"><span class="set-card-top"><span class="set-card-title">Character</span><span class="set-card-tag"></span></span><span class="set-card-line"></span><span class="set-card-line"></span><span class="set-card-icons"></span></button>
+              <button type="button" role="tab" id="set-card-encounter" class="set-card" data-set="encounter" aria-controls="set-encounter" aria-selected="false" onclick="openSettingsCard('encounter')"><span class="set-card-top"><span class="set-card-title">Encounter</span><span class="set-card-tag"></span></span><span class="set-card-line"></span><span class="set-card-line"></span><span class="set-card-icons"></span></button>
+              <button type="button" role="tab" id="set-card-consumables" class="set-card" data-set="consumables" aria-controls="set-consumables" aria-selected="false" onclick="openSettingsCard('consumables')"><span class="set-card-top"><span class="set-card-title">Consumables</span><span class="set-card-tag"></span></span><span class="set-card-line"></span><span class="set-card-line"></span><span class="set-card-icons"></span></button>
+              <button type="button" role="tab" id="set-card-buffs" class="set-card" data-set="buffs" aria-controls="set-buffs" aria-selected="false" onclick="openSettingsCard('buffs')"><span class="set-card-top"><span class="set-card-title">Buffs &amp; Debuffs</span><span class="set-card-tag"></span></span><span class="set-card-line"></span><span class="set-card-line"></span><span class="set-card-icons"></span></button>
+            </div>
+            <div class="set-main">
+            <section id="set-character" class="set-panel" role="tabpanel" aria-labelledby="set-card-character" hidden>
+<div class="ws-settings-col">
+<div class="ws-sec-block"><div class="ws-sec-heading"><span>Player</span></div>
+<div class="ws-form-row-2"><div class="ws-form-field">
                     <label for="cfg-prof1">Profession 1</label>
                     <select id="cfg-prof1" onchange="onProfessionChanged()">
                       <option value="none">None</option>
@@ -7077,7 +6901,7 @@
                       <option value="skinning">Skinning</option>
                     </select>
                   </div>
-                  <div class="ws-form-field">
+<div class="ws-form-field">
                     <label for="cfg-prof2">Profession 2</label>
                     <select id="cfg-prof2" onchange="onProfessionChanged()">
                       <option value="none">None</option>
@@ -7091,76 +6915,88 @@
                       <option value="herbalism">Herbalism</option>
                       <option value="skinning">Skinning</option>
                     </select>
-                  </div>
-                </div>
-              </div>
-
-              <div class="ws-sec-block">
-                <div class="ws-sec-heading"><span>Active Bonus Stats</span></div>
-                <div id="buffs-active-summary-card" style="background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 6px; padding: 8px 10px;">
-                  <div id="buffs-summary-chips" style="display: flex; flex-wrap: wrap; gap: 5px; font-size: 0.74rem; font-weight: 600; color: #fef3c7;">
-                    <span style="color: #94a3b8; font-size: 0.72rem;">No consumables active (Unbuffed baseline).</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- COLUMN 2: CONSUMABLES & OTHER -->
-            <div class="ws-settings-col">
-              <div class="ws-sec-block">
-                <div class="ws-sec-heading">
-                  <span>Consumables</span>
-                  <div style="display:flex;gap:5px;align-items:center;">
-                    <button type="button" class="ws-ref-btn" style="border-color:rgba(245,158,11,0.5);color:#fbbf24;" onclick="autoOptimizeBiSConsumables(); onSettingChanged();"><i class="fa-solid fa-wand-magic-sparkles ico" aria-hidden="true"></i>BiS</button>
-                    <button type="button" id="ws-btn-buff-view-mode" class="ws-ref-btn" onclick="wsToggleBuffsViewMode()" title="Switch between compact WoWSims Icons and Detailed Cards"><i class="fa-solid fa-list ico" aria-hidden="true"></i>List</button>
-                  </div>
-                </div>
-
-                <div>
-                  <div class="ws-sub-label">Food &amp; Drink (Well Fed • 1 Active)</div>
-                  <div id="buffs-list-food" class="ws-icon-grid"></div>
-                </div>
-                <div>
-                  <div class="ws-sub-label">Elixirs &amp; Potions</div>
-                  <div id="buffs-list-potion" class="ws-icon-grid"></div>
-                </div>
-                <div>
-                  <div class="ws-sub-label">Scrolls &amp; Weapon Oils</div>
-                  <div id="buffs-list-scrolls" class="ws-icon-grid"></div>
-                </div>
-                <div>
-                  <div class="ws-sub-label">Explosives, Mana &amp; Combat Procs</div>
-                  <div id="ws-settings-misc-consumables" class="ws-icon-grid"></div>
-                </div>
-              </div>
-
-              <div class="ws-sec-block" id="ws-class-block">
-                <div class="ws-sec-heading"><span>Class Options</span></div>
-                <div id="ws-class-options" class="ws-tank-grid"></div>
-                <div id="ws-class-note" style="font-size: 0.72rem; color: #94a3b8;"></div>
-                <div class="ws-form-field" id="ws-cooldown-times"></div>
-              </div>
-              <div class="ws-sec-block">
-                <div class="ws-sec-heading"><span>Other</span></div>
-                <div class="ws-form-row-2">
-                  <div class="ws-form-field">
-                    <label for="ws-other-shield-rate" title="Lightning Shield discharges per minute. 0: only when you tank. When you level alone and enemies hit you, about 17.">Shield Procs / Min</label>
-                    <input type="number" id="ws-other-shield-rate" class="ws-save-input" value="0" step="0.5" min="0" max="60" onchange="onSettingChanged()">
-                  </div>
-                  <div class="ws-form-field">
+                  </div></div>
+<div class="ws-form-row-2"><div class="ws-form-field">
                     <label for="ws-other-input-delay">Input Delay (ms)</label>
                     <input type="number" id="ws-other-input-delay" class="ws-save-input" value="100" step="25" min="0" max="500" onchange="onSettingChanged()">
                   </div>
+<div class="ws-form-field">
+                    <label for="ws-other-shield-rate" title="Lightning Shield discharges per minute. 0: only when you tank. When you level alone and enemies hit you, about 17.">Shield Procs / Min</label>
+                    <input type="number" id="ws-other-shield-rate" class="ws-save-input" value="0" step="0.5" min="0" max="60" onchange="onSettingChanged()">
+                  </div></div>
+<label class="ws-check-row">
+                  <span>In Front of Target (Parry enabled)</span>
+                  <input type="checkbox" id="ws-other-in-front" onchange="onSettingChanged()">
+                </label>
+</div>
+<div class="ws-sec-block"><div class="ws-sec-heading"><span>Item Swap</span></div>
+<label class="ws-check-row">
+                  <span>Enable Item Swapping</span>
+                  <input type="checkbox" id="ws-other-item-swap" onchange="renderWeaponSwap(); onSettingChanged()">
+                </label>
+<div id="weapon-swap" style="display: none;">
+                  <div class="ws-form-field"><label for="swap-mainhand">Second main hand</label><select id="swap-mainhand" onchange="onSettingChanged()"></select></div>
+                  <div class="ws-form-field"><label for="swap-offhand">Second off hand</label><select id="swap-offhand" onchange="onSettingChanged()"></select></div>
+                  <div class="ws-form-field"><label for="swap-when">Use the second set</label><select id="swap-when" onchange="onSettingChanged()"><option value="execute">Below 20% health</option><option value="opener">First 10 seconds</option></select></div>
                 </div>
-                <div class="ws-form-field">
-                  <label for="ws-other-tank-role">Tank Assignment</label>
+</div>
+</div>
+<div class="ws-settings-col">
+<div class="ws-sec-block" id="ws-class-block"><div class="ws-sec-heading"><span>Class Options</span></div>
+<div id="ws-class-options" class="ws-tank-grid"></div>
+<div id="ws-class-note" class="set-hint"></div>
+<div class="ws-form-field" id="ws-cooldown-times"></div></div>
+</div>
+            </section>
+            <section id="set-encounter" class="set-panel" role="tabpanel" aria-labelledby="set-card-encounter" hidden>
+<div id="goal-home" class="set-wide"></div>
+<div class="ws-settings-col">
+<div class="ws-sec-block"><div class="ws-sec-heading"><span>Targets</span></div>
+<div class="ws-form-field"><label for="ws-enc-preset">Encounter</label>
+                  <select id="ws-enc-preset" onchange="chooseEncounter()">
+                    <optgroup label="World"><option value="st_static" selected>One enemy</option><option value="st_move">One enemy, you have to move</option></optgroup>
+                    <optgroup label="Dungeon"><option value="dungeon_boss">Dungeon boss</option><option value="cleave_2">Group of 2</option><option value="pack_3">Group of 3</option><option value="aoe_5">Group of 5</option></optgroup>
+                    <optgroup label="Raid"><option value="raid_boss">Raid boss</option><option value="adds">Raid boss with adds that come and go</option><option value="onyxia">Onyxia</option><option value="umbrinoth">Umbrinoth (portal waves)</option></optgroup>
+                    <optgroup label="PvP"><option value="pvp">Another player</option></optgroup>
+                    <option value="custom" hidden>Custom</option>
+                  </select></div>
+<div id="fight-custom" class="fight-custom" hidden><span>You changed this fight by hand.</span><button type="button" class="ws-ref-btn" onclick="applyGoalFight()"><i class="fa-solid fa-rotate-left ico" aria-hidden="true"></i>Usual fight</button></div>
+<p id="fight-targets" class="set-hint"></p>
+<div class="set-target"><div class="set-target-top">Target 1</div><div class="ws-form-row-2"><div class="ws-form-field">
+                    <label for="ws-enc-target-lvl">Target Level</label>
+                    <select id="ws-enc-target-lvl" onchange="onFightEdited()">
+                      <option value="0" selected>Same Level (+0)</option>
+                      <option value="1">+1 Level</option>
+                      <option value="2">+2 Level</option>
+                      <option value="3">+3 Boss</option>
+                    </select>
+                  </div>
+<div class="ws-form-field">
+                    <label for="ws-enc-target-armor">Target Armor</label>
+                    <select id="ws-enc-target-armor" onchange="onFightEdited()">
+                      <option value="auto" selected>Auto (Level-Scaled)</option>
+                      <option value="0">0 (Cloth / Caster)</option>
+                      <option value="1500">1,500 (Light)</option>
+                      <option value="2400">2,400 (Dungeon)</option>
+                      <option value="3731">3,731 (Raid Boss)</option>
+                    </select>
+                  </div></div>
+<div class="set-sub">Resistances</div><div class="set-res"><div class="ws-form-field"><label for="ws-enc-res-fire">Fire</label><input type="number" id="ws-enc-res-fire" min="0" max="500" value="0" onchange="onFightEdited()"></div><div class="ws-form-field"><label for="ws-enc-res-frost">Frost</label><input type="number" id="ws-enc-res-frost" min="0" max="500" value="0" onchange="onFightEdited()"></div><div class="ws-form-field"><label for="ws-enc-res-nature">Nature</label><input type="number" id="ws-enc-res-nature" min="0" max="500" value="0" onchange="onFightEdited()"></div><div class="ws-form-field"><label for="ws-enc-res-shadow">Shadow</label><input type="number" id="ws-enc-res-shadow" min="0" max="500" value="0" onchange="onFightEdited()"></div><div class="ws-form-field"><label for="ws-enc-res-arcane">Arcane</label><input type="number" id="ws-enc-res-arcane" min="0" max="500" value="0" onchange="onFightEdited()"></div></div>
+<label class="ws-check-row" for="ws-enc-bleed"><span>Immune to Bleeds</span><input type="checkbox" id="ws-enc-bleed" onchange="onFightEdited()"></label></div>
+<div id="ws-enc-enemies"></div>
+<button type="button" class="btn btn-secondary btn-sm" onclick="wsAddEnemy()"><i class="fa-solid fa-plus ico" aria-hidden="true"></i>New target</button>
+<p class="set-hint">More targets stand next to the first, so area and cleave attacks hit them too. They share its resistances and its immunity to bleeds.</p>
+</div>
+<div class="ws-sec-block"><div class="ws-sec-heading"><span>Tanking</span></div>
+<div class="ws-form-field">
+                  <label for="ws-other-tank-role">Who Tanks</label>
                   <select id="ws-other-tank-role" onchange="showTankSettings(); onSettingChanged()">
                     <option value="none" selected>Automatic (from spec)</option>
                     <option value="main_tank">Main Tank (is attacked)</option>
                     <option value="off_tank">Off Tank (not attacked)</option>
                   </select>
                 </div>
-                <div id="ws-tank-settings" style="display: none;">
+<div id="ws-tank-settings" style="display: none;">
                   <div class="ws-tank-grid">
                     <div class="ws-form-field"><label for="ws-tank-hit" title="Average damage of one hit before your armor. Empty: measured in raid and dungeon logs for your level.">Target Hits For</label><input type="number" id="ws-tank-hit" class="ws-save-input" min="0" max="60000" step="50" placeholder="Auto" onchange="onSettingChanged()"></div>
                     <div class="ws-form-field"><label for="ws-tank-swing" title="Seconds between two of its attacks. Empty: automatic.">Every (s)</label><input type="number" id="ws-tank-swing" class="ws-save-input" min="0.5" max="10" step="0.1" placeholder="Auto" onchange="onSettingChanged()"></div>
@@ -7172,89 +7008,147 @@
                     <div class="ws-form-field"><label for="ws-heal-window" title="Length of the worst moment shown in the results.">Burst Window (s)</label><input type="number" id="ws-heal-window" class="ws-save-input" min="1" max="30" step="1" value="6" onchange="onSettingChanged()"></div>
                   </div>
                 </div>
-                <label class="ws-check-row">
-                  <span>In Front of Target (Parry enabled)</span>
-                  <input type="checkbox" id="ws-other-in-front" onchange="onSettingChanged()">
-                </label>
-                <label class="ws-check-row">
-                  <span>Enable Item Swapping</span>
-                  <input type="checkbox" id="ws-other-item-swap" onchange="renderWeaponSwap(); onSettingChanged()">
-                </label>
-                <div id="weapon-swap" style="display: none;">
-                  <div class="ws-form-field"><label for="swap-mainhand">Second main hand</label><select id="swap-mainhand" onchange="onSettingChanged()"></select></div>
-                  <div class="ws-form-field"><label for="swap-offhand">Second off hand</label><select id="swap-offhand" onchange="onSettingChanged()"></select></div>
-                  <div class="ws-form-field"><label for="swap-when">Use the second set</label><select id="swap-when" onchange="onSettingChanged()"><option value="execute">Below 20% health</option><option value="opener">First 10 seconds</option></select></div>
+</div>
+</div>
+<div class="ws-settings-col">
+<div class="ws-sec-block"><div class="ws-sec-heading"><span>Timing</span></div>
+<div class="ws-form-row-2"><div class="ws-form-field">
+                    <label for="cfg-duration">Duration</label>
+                    <select id="cfg-duration" onchange="onFightDurationChanged();">
+                      <option value="15">15s (Skirmish)</option>
+                      <option value="30" selected>30s (Standard)</option>
+                      <option value="45">45s (Mid Fight)</option>
+                      <option value="60">60s (Extended)</option>
+                      <option value="90">90s (Boss)</option>
+                      <option value="120">120s (Long)</option>
+                      <option value="180">180s (3-Min Raid)</option>
+                      <option value="300">300s (5-Min)</option>
+                    </select>
+                  </div>
+<div class="ws-form-field">
+                    <label for="ws-enc-dur-var">Duration +/- (s)</label>
+                    <input type="number" id="ws-enc-dur-var" class="ws-save-input" value="5" min="0" max="60" onchange="onSettingChanged()">
+                  </div></div>
+<div class="ws-form-row-2"><div class="ws-form-field">
+                  <label for="ws-enc-execute" title="How much of the fight the target is below 20% health, in percent">Below 20% Health (%)</label>
+                  <input type="number" id="ws-enc-execute" class="ws-save-input" value="20" min="0" max="100" step="1" onchange="onSettingChanged()">
                 </div>
-              </div>
+<div class="ws-form-field">
+                  <label for="cfg-iterations">Iterations</label>
+                  <select id="cfg-iterations" onchange="updateSimCfgSummaryLabel(); onSettingChanged();">
+                    <option value="100">100 (Fast)</option>
+                    <option value="200" selected>200 (Balanced)</option>
+                    <option value="500">500 (Precise)</option>
+                    <option value="2000">2000 (Very precise)</option>
+                    <option value="within1">Until ±1% (95% sure)</option>
+                    <option value="within0.5">Until ±0.5% (95% sure)</option>
+                    <option value="within0.25">Until ±0.25% (95% sure)</option>
+                  </select>
+                </div></div>
+</div>
+<div class="ws-sec-block"><div class="ws-sec-heading"><span>Conditions</span></div>
+<div class="ws-form-row-2"><div class="ws-form-field">
+                    <label for="ws-enc-tod">Time of Day</label>
+                    <select id="ws-enc-tod" onchange="onConditionsChanged()">
+                      <option value="none" selected>Not set</option>
+                      <option value="day">Day</option>
+                      <option value="night">Night</option>
+                    </select>
+                  </div>
+<div class="ws-form-field">
+                    <label for="ws-enc-season">Season</label>
+                    <select id="ws-enc-season" title="Only Bulwark of Lost Seasons depends on it. Not set counts as winter" onchange="onSettingChanged()">
+                      <option value="none" selected>Not set</option>
+                      <option value="spring">Spring</option>
+                      <option value="summer">Summer</option>
+                      <option value="autumn">Autumn</option>
+                      <option value="winter">Winter</option>
+                    </select>
+                  </div></div>
+<label class="ws-check-row">
+                  <span>In or on Water</span>
+                  <input type="checkbox" id="ws-enc-water" onchange="onConditionsChanged()">
+                </label>
+<p class="set-hint">Only a few items depend on these.</p>
+</div>
+<div class="ws-sec-block"><div class="ws-sec-heading"><span>Movement</span></div>
+<div class="ws-form-row-2"><div class="ws-form-field">
+                    <label for="ws-enc-move-int">Move Interval (s)</label>
+                    <input type="number" id="ws-enc-move-int" class="ws-save-input" value="0" min="0" max="120" step="1" onchange="onFightEdited()">
+                  </div>
+<div class="ws-form-field">
+                    <label for="ws-enc-move-yds">Yards</label>
+                    <input type="number" id="ws-enc-move-yds" class="ws-save-input" value="5" min="0" max="40" step="1" onchange="onSettingChanged()">
+                  </div></div>
+<div class="ws-form-field">
+                  <label for="ws-enc-distance">Distance From Target (yd)</label>
+                  <input type="number" id="ws-enc-distance" class="ws-save-input" value="" min="1" max="45" step="1" placeholder="Auto" onchange="onSettingChanged()">
+                </div>
+<p class="set-hint">How often you have to move, and how far: 0 is standing still. While moving you cannot cast, channel or auto-shoot. With a distance set, attacks and spells need to be in range. To walk during the fight, add a Move to your rotation.</p>
+</div>
+</div>
+            </section>
+            <section id="set-consumables" class="set-panel" role="tabpanel" aria-labelledby="set-card-consumables" hidden>
+<div class="ws-settings-col" id="con-left"></div>
+<div class="ws-settings-col" id="con-right"></div>
+<button type="button" id="con-more" class="ws-more-btn set-wide" aria-expanded="false" onclick="conShowAll = !conShowAll; renderConsumables()"></button>
+            </section>
+            <section id="set-buffs" class="set-panel" role="tabpanel" aria-labelledby="set-card-buffs" hidden>
+<div class="ws-settings-col">
+<div class="ws-sec-block"><div class="ws-sec-heading"><span>Raid Buffs</span></div>
+<div id="buffs-list-class" class="ws-buff-grid"></div>
+</div>
+<div class="ws-sec-block"><div class="ws-sec-heading"><span>Campfire Buffs</span></div>
+<p class="set-hint">From a profession camp. They do not add to the raid buff that gives the same.</p>
+<div id="buffs-list-campfire" class="ws-buff-grid"></div>
+</div>
+</div>
+<div class="ws-settings-col">
+<div class="ws-sec-block"><div class="ws-sec-heading"><span>Party Buffs</span></div>
+<p class="set-hint">From others in your group.</p>
+<div id="ws-settings-party-buffs" class="ws-buff-grid"></div>
+</div>
+<div class="ws-sec-block"><div class="ws-sec-heading"><span>Debuffs</span></div>
+<p class="set-hint">From others, on the target.</p>
+<div id="ws-settings-debuffs" class="ws-buff-grid"></div>
+</div>
+</div>
+            </section>
             </div>
 
-            <!-- COLUMN 3: RAID BUFFS, PARTY BUFFS, CAMPFIRE BUFFS & TARGET DEBUFFS -->
-            <div class="ws-settings-col">
-              <div class="ws-sec-block">
-                <div class="ws-sec-heading"><span>Raid &amp; Class Buffs</span></div>
-                <div style="font-size:0.68rem;color:#94a3b8;margin-block-start:-4px;">Click any buff icon to toggle; middle-click or click WH to inspect on Wowhead Forever.</div>
-                <div id="buffs-list-class" class="ws-buff-grid"></div>
-              </div>
-
-              <div class="ws-sec-block">
-                <div class="ws-sec-heading"><span style="color:#60a5fa;">Party Buffs &amp; External Totems</span></div>
-                <div style="font-size:0.68rem;color:#94a3b8;margin-block-start:-4px;">Assumed provided by other party/raid members.</div>
-                <div id="ws-settings-party-buffs" class="ws-buff-grid"></div>
-              </div>
-
-              <div class="ws-sec-block">
-                <div class="ws-sec-heading"><span style="color:#fb923c;"><i class="fa-solid fa-fire ico" aria-hidden="true"></i>Campfire Buffs (Profession Camp)</span></div>
-                <div style="font-size:0.68rem;color:#94a3b8;margin-block-start:-4px;">Parallel to Raid Buffs • Do not stack with matching Class Buff.</div>
-                <div id="buffs-list-campfire" class="ws-buff-grid"></div>
-              </div>
-
-              <div class="ws-sec-block">
-                <div class="ws-sec-heading"><span style="color:#f87171;">Debuffs (On Target)</span></div>
-                <div style="font-size:0.68rem;color:#94a3b8;margin-block-start:-4px;">Armor shred, Judgement of Wisdom, and school vulnerability debuffs.</div>
-                <div id="ws-settings-debuffs" class="ws-buff-grid"></div>
+            <aside class="ws-right-rail" aria-label="Presets and saved settings">
+            <div class="ws-rail-card" data-for="consumables"><div class="ws-rail-title"><span>Preset Configurations</span></div><div class="ws-pill-list">
+<button type="button" class="ws-set-pill" onclick="autoOptimizeBiSConsumables(); onSettingChanged();"><i class="fa-solid fa-wand-magic-sparkles" style="color:#fbbf24;" aria-hidden="true"></i> Best for you</button>
+<button type="button" class="ws-set-pill" onclick="applyBuffPreset('unbuffed')"><i class="fa-solid fa-ban" style="color:#94a3b8;" aria-hidden="true"></i> None</button>
+<button type="button" class="ws-set-pill" onclick="applyBuffPreset('melee_twink')"><i class="fa-solid fa-khanda" style="color:#f87171;" aria-hidden="true"></i> Melee</button>
+<button type="button" class="ws-set-pill" onclick="applyBuffPreset('tank_warden')"><i class="fa-solid fa-shield-halved" style="color:#60a5fa;" aria-hidden="true"></i> Tank</button>
+<button type="button" class="ws-set-pill" onclick="applyBuffPreset('caster_resto')"><i class="fa-solid fa-heart-pulse" style="color:#4ade80;" aria-hidden="true"></i> Caster / healer</button>
+            </div></div>
+            <div class="ws-rail-card" data-for="buffs"><div class="ws-rail-title"><span>Preset Configurations</span></div><div class="ws-pill-list">
+<button type="button" class="ws-set-pill" onclick="wsApplyFullRaidWithDebuffs()"><i class="fa-solid fa-star" style="color:#fbbf24;" aria-hidden="true"></i> Full raid</button>
+<button type="button" class="ws-set-pill" onclick="applyBuffPreset('campfire')"><i class="fa-solid fa-fire" style="color:#fb923c;" aria-hidden="true"></i> Campfire</button>
+<button type="button" class="ws-set-pill" onclick="applyBuffPreset('no_buffs')"><i class="fa-solid fa-ban" style="color:#94a3b8;" aria-hidden="true"></i> None</button>
+            </div></div>
+            <div class="ws-rail-card" data-for="encounter">
+              <div class="ws-rail-title"><span>Saved Encounters</span></div>
+              <div class="ws-pill-list" id="ws-saved-encounters-list"></div>
+              <div class="ws-save-form">
+                <label for="ws-saved-enc-name">Name</label>
+                <input type="text" id="ws-saved-enc-name" class="ws-save-input" placeholder="e.g. 3-minute boss">
+                <button type="button" class="ws-save-btn" onclick="wsSaveEncounterProfile()">Save encounter</button>
               </div>
             </div>
-
-            <!-- COLUMN 4 (RIGHT RAIL): PRESETS, SAVED ENCOUNTERS & SAVED SETTINGS -->
-            <aside class="ws-right-rail" aria-label="Preset Configurations &amp; Saved Settings">
-              <div class="ws-rail-card">
-                <div class="ws-rail-title"><span>Preset Configurations</span></div>
-                <div class="ws-pill-list">
-                  <button type="button" class="ws-set-pill" onclick="autoOptimizeBiSConsumables(); onSettingChanged();"><i class="fa-solid fa-wand-magic-sparkles" style="color:#fbbf24;"></i> Spec BiS</button>
-                  <button type="button" class="ws-set-pill" onclick="applyBuffPreset('unbuffed')"><i class="fa-solid fa-ban" style="color:#94a3b8;"></i> Unbuffed</button>
-                  <button type="button" class="ws-set-pill" onclick="applyBuffPreset('melee_twink')"><i class="fa-solid fa-khanda" style="color:#f87171;"></i> Melee DPS</button>
-                  <button type="button" class="ws-set-pill" onclick="applyBuffPreset('tank_warden')"><i class="fa-solid fa-shield-halved" style="color:#60a5fa;"></i> Warden Tank</button>
-                  <button type="button" class="ws-set-pill" onclick="applyBuffPreset('caster_resto')"><i class="fa-solid fa-heart-pulse" style="color:#4ade80;"></i> Caster/Heal</button>
-                  <button type="button" class="ws-set-pill" onclick="applyBuffPreset('campfire')"><i class="fa-solid fa-fire" style="color:#fb923c;"></i> Campfire</button>
-                  <button type="button" class="ws-set-pill" onclick="wsApplyFullRaidWithDebuffs()"><i class="fa-solid fa-star" style="color:#fbbf24;"></i> Full Raid + Debuffs</button>
-                </div>
+            <div class="ws-rail-card" data-for="character consumables buffs">
+              <div class="ws-rail-title"><span id="ws-saved-settings-title">Saved Settings</span></div>
+              <div class="ws-pill-list" id="ws-saved-settings-list"></div>
+              <div class="ws-save-form">
+                <label for="ws-saved-settings-name">Name</label>
+                <input type="text" id="ws-saved-settings-name" class="ws-save-input" placeholder="e.g. Solo questing">
+                <button type="button" class="ws-save-btn" onclick="wsSaveCurrentSettingsProfile()">Save</button>
               </div>
-
-              <div class="ws-rail-card">
-                <div class="ws-rail-title">
-                  <span>Saved Encounters</span>
-                  <span style="font-size:0.64rem;color: #8b9bb3;font-weight:600;">Click to load</span>
-                </div>
-                <div class="ws-pill-list" id="ws-saved-encounters-list"></div>
-                <div class="ws-save-form">
-                  <label for="ws-saved-enc-name" style="font-size:0.66rem;color:#94a3b8;font-weight:600;">Encounter Name</label>
-                  <input type="text" id="ws-saved-enc-name" class="ws-save-input" placeholder="e.g. 3-Min Boss + Move">
-                  <button type="button" class="ws-save-btn" onclick="wsSaveEncounterProfile()">Save Encounter</button>
-                </div>
-              </div>
-
-              <div class="ws-rail-card">
-                <div class="ws-rail-title">
-                  <span>Saved Settings</span>
-                  <span style="font-size:0.64rem;color: #8b9bb3;font-weight:600;">Click to load</span>
-                </div>
-                <div class="ws-pill-list" id="ws-saved-settings-list"></div>
-                <div class="ws-save-form">
-                  <label for="ws-saved-settings-name" style="font-size:0.66rem;color:#94a3b8;font-weight:600;">Settings Name</label>
-                  <input type="text" id="ws-saved-settings-name" class="ws-save-input" placeholder="e.g. Solo Questing / Dungeon">
-                  <button type="button" class="ws-save-btn" onclick="wsSaveCurrentSettingsProfile()">Save Settings</button>
-                </div>
-              </div>
+            </div>
+            <div class="ws-rail-card" data-for="consumables buffs"><div class="ws-rail-title"><span>Consumables + Buffs Add</span></div>
+              <div id="buffs-summary-chips" class="ws-pill-list"></div></div>
             </aside>
           </div>
         </div>
@@ -13413,7 +13307,8 @@
           customRotation: currentRotation,
           statWeights: currentStatWeights,
           weightProfile: activeWeightProfile,
-          goal: Object.fromEntries(GOAL_FIELDS.map(id => [id, document.getElementById(id)?.value || '']))
+          goal: Object.fromEntries(GOAL_FIELDS.map(id => [id, document.getElementById(id)?.value || ''])),
+          settings: settingsNow()
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
       } catch (e) {
@@ -13544,6 +13439,7 @@
         }
         fillGoalFields(cfg.goal || {});
         applyGoalFight(true);
+        _savedSettings = cfg.settings || null;
         return true;
       } catch (e) {
         console.warn("Could not load settings from localStorage:", e);
@@ -13663,7 +13559,9 @@
         
         fillZoneMenu();
         renderGoal();
+        if (_savedSettings && !_linkedSetup) putSettings(_savedSettings);
         applyLinkedSettings();
+        openSettingsCard();
 
         // Initial simulation run (the chosen fight, then every goal)
         runOneStopSimulate();
@@ -13707,7 +13605,10 @@
     }
 
     function toggleBuildSubPanel(sub) {
-      document.getElementById('goal-bar').hidden = ['talents', 'rotation'].includes(sub); // they do not depend on it
+      const bar = document.getElementById('goal-bar'), home = document.getElementById('goal-home');
+      bar.hidden = ['talents', 'rotation'].includes(sub); // they do not depend on it
+      if (sub === 'buffs') home.append(bar); // there it is part of the encounter
+      else if (home.contains(bar)) document.querySelector('.ws-content-body').before(bar);
       const activeSub = (!sub || sub === 'none') ? 'gear' : sub;
       const tabs = ['gear', 'talents', 'rotation', 'buffs', 'results'];
       tabs.forEach(t => {
@@ -13771,6 +13672,7 @@
     }
 
     async function onFightDurationChanged() {
+      renderSettingsCards(); renderGearConditions();
       if (document.getElementById('ws-enc-preset')?.value === 'umbrinoth') { wsEnemies = wsPresetEnemies('umbrinoth'); wsRenderEnemies(); } // His portals open at shares of the fight
       const dur = getCurrentFightDuration();
       updateSimCfgSummaryLabel();
@@ -15017,6 +14919,7 @@
       // Update all .cur-lvl-label across UI
       document.querySelectorAll('.cur-lvl-label').forEach(el => el.innerText = lvl);
 
+      matchFightToLevel();
       // Dynamically upgrade spell ranks, talents, gear, and APL rotation for the new level
       syncSpellRanksForLevel(lvl);
       if (!isInitializing) {
@@ -15448,6 +15351,8 @@
     }
     // Levels of the enemies above yours
     const goalLevels = (g) => g.kind === 'raid' ? 3 : g.kind === 'dungeon' && g.fight === 'boss' ? 2 : 0;
+    // The same in the simulated fight, when you changed it by hand
+    const fightLevels = () => document.getElementById('ws-enc-preset')?.value === 'custom' ? Number(document.getElementById('ws-enc-target-lvl').value) : goalLevels(gearGoal());
     // Measured in this simulator with the reference gear at levels 22, 32, 42, 52 and 60, in 30 second fights against an enemy of the same level:
     // power: how many points of the main stat (attack, spell or healing power) equal the whole output. hp, armor: of that character.
     // int: worth of a point of Intellect in the main stat. short: Spirit and mana per 5 sec at level 60. dungeon: Intellect, Spirit and
@@ -16517,7 +16422,7 @@
 
     // The most hit (%) gear can add before it does nothing, after talents. white: what hit above that is still worth to auto attacks.
     function getGearHitLimit(level, specKey) {
-      const offset = goalLevels(gearGoal(level));
+      const offset = document.getElementById('ws-enc-preset')?.value === 'custom' ? fightLevels() : goalLevels(gearGoal(level));
       const caster = ['balance', 'elemental', 'shadow', 'arcane', 'fire', 'frost', 'affliction', 'demonology', 'destruction'].includes(specKey);
       const talents = TALENT_EFFECTS[activeCharacterClass] || {}, spells = [];
       let hit = activeCharacterRace === 'dwarf' ? 1 : 0;
@@ -20226,6 +20131,7 @@
       if (typeof saveUserSettings === 'function') {
         saveUserSettings();
       }
+      renderSettingsCards();
       scheduleResultRefresh();
     }
 
@@ -21022,11 +20928,23 @@
       const takenAt = (key) => ((SPELL_RANK_TABLE[key].ranks.filter(x => x.minLvl <= level).pop() || {}).taken || 0);
       const elementsPct = takenAt('curse_of_the_elements') / 100, crusaderFlat = takenAt('seal_of_the_crusader');
       const coeFireMult = reqDebuffs.curse_elements ? 1 + elementsPct : 1.0;
-      // Spell Piercing beyond the target's resistance (none here) comes back as bonus damage on direct hits
+      // Resistance left after Spell Piercing takes away R / (R + 8 x level + 19) of a direct hit, and a tenth of that share of
+      // a tick. Piercing beyond the resistance comes back as bonus damage on direct hits. Under 1% it gives nothing
       const spellPen = Math.max(0, (gearStats.SpellPen || 0) - tv('arcaneSubtlety', 1)); // Arcane Subtlety lowers the target's resistances
-      const pierceShare = spellPen / (spellPen + 8 * level + 19);
-      const pierceMult = 1 + (pierceShare < 0.01 ? 0 : pierceShare); // A share under 1% gives nothing
-      const binaryHit = spellPen / 600; // Spells that also slow, root or interrupt miss 1/6% less per point (upstream evidence note EV-0301)
+      const resistShare = {}, cursedShare = {}, pierceBonus = {};
+      let resistCursed = Boolean(reqDebuffs.curse_elements); // Curse of the Elements also lowers resistances, by 7.5 per percent: 75 at rank 4
+      for (const school of ['Fire', 'Frost', 'Nature', 'Shadow', 'Arcane']) {
+        const has = Math.max(0, Number((reqBody.target_resistances || {})[school]) || 0), part = (r) => Math.abs(r) / (Math.abs(r) + 8 * level + 19);
+        const left = has - spellPen, cursed = Math.max(0, has - elementsPct * 750) - spellPen;
+        resistShare[school] = left > 0 ? part(left) : 0;
+        cursedShare[school] = cursed > 0 ? part(cursed) : 0;
+        pierceBonus[school] = 1 + (left < 0 && part(left) >= 0.01 ? part(left) : 0);
+      }
+      const pierceMult = (school) => pierceBonus[school] || 1;
+      const targetResists = (school) => (resistCursed ? cursedShare : resistShare)[school] || 0;
+      const resistKept = (school, tick) => 1 - targetResists(school) * (tick ? 0.1 : 1);
+      const bleedImmune = reqBody.target_bleed_immune === true;
+      const binaryHit = spellPen / 600; // Spells that also slow, root or interrupt miss 1/6% less per point (upstream evidence note EV-0301). They hit in full or are resisted
       const giftArthasBonus = reqDebuffs.gift_arthas ? 8 : 0;
       const moveInterval = Math.max(0, Number(reqBody.movement_interval) || 0);
       // Yards at 7 a second, faster with boot enchants (4% and 8%) and for Night Elves
@@ -21180,6 +21098,7 @@
         11581, 10202, 13021, 10216, 27801, 14317, 14305 // Area spells and traps
       ]);
       const BINARY_SPELL_IDS = new Set([8045, 8056, 120, 10181, 17877, 11713, 11668, 18807, 5570, 1326079, 1312002, 412758, 1309595]);
+      const BLEED_IDS = new Set([11574, 1943, 9827, 1079, 1328617]); // The whole cast misses a target that is immune to bleeds
       const PIERCING_TICK_IDS = new Set([2944, 10199, 5570]); // The DoTs whose ticks take the piercing bonus (EV-0092, EV-0142)
       let suppressRecord = false;
       let cooldownNames = []; // Abilities and items you can choose the times of
@@ -21238,9 +21157,9 @@
         aplSteps = (generateDynamicRotationForLevel(charClass, reqBody.spec || currentCharacterSpec || 'enhancement', level) || []).filter(s => s && s.enabled !== false);
       }
 
-      // Automatically bypass any abilities requiring higher player level
+      // Automatically bypass any abilities requiring higher player level, and bleeds that cannot land
       aplSteps = aplSteps.filter(s => {
-        if (!s || IMBUE_SPELLS[s.spellId]) return false;
+        if (!s || IMBUE_SPELLS[s.spellId] || bleedImmune && BLEED_IDS.has(Number(s.spellId))) return false;
         if (s.actionType === 'wait' || s.actionType === 'move') return true;
         if (s.actionType === 'sequence') return (s.spells || []).length > 0 && s.spells.every(id => getSpellDisplayInfo(id, level)?.isUnlocked);
         if (typeof getSpellDisplayInfo === 'function') {
@@ -21745,7 +21664,7 @@
         const itemDamageMult = (school) => (schoolPct[school] || 1) * (school === 'Physical' ? (up('deathWish') ? 1 + tv('deathWish') / 100 : 1)
           : (school !== 'Holy' && t <= elementsUntil ? 1 + elementsPct : 1) * (up('powerInfusion') ? POWER_INFUSION.mult : 1));
         const itemDot = (p) => { // Damage over time. A new proc restarts it
-          activeDots[p.key] = { until: t + p.dur + 0.001, nextTick: t + p.every, interval: p.every, tickDmg: p.tick * (p.pet ? (p.school === 'Physical' ? 1 - curArmorDR : 1) : itemDamageMult(p.school)), name: p.name, school: p.school, icon: p.icon, canCrit: false, plain: true };
+          activeDots[p.key] = { until: t + p.dur + 0.001, nextTick: t + p.every, interval: p.every, tickDmg: p.tick * (p.pet ? (p.school === 'Physical' ? 1 - curArmorDR : resistKept(p.school, true)) : itemDamageMult(p.school) * resistKept(p.school, true)), name: p.name, school: p.school, icon: p.icon, canCrit: false, plain: true };
           recordAction(p.name, p.school, p.icon, 0, true, false, false, false);
         };
         const itemHit = (p) => {
@@ -21753,7 +21672,7 @@
           const physical = p.school === 'Physical';
           const crit = Math.random() < (physical ? critChance + itemMeleeCrit() : spellCritChance + itemSpellCrit());
           const dmg = (p.dmg * (1 + (Math.random() - 0.5) * p.vary) + (p.sp ? p.sp * ((SCHOOL_SP[p.school] || 0) + itemStat('SP') + itemStat(p.school + 'SP')) : 0)) * itemDamageMult(p.school)
-            * (physical ? 1 - curArmorDR : p.school === 'Holy' ? 1 : pierceMult) * (crit ? (physical ? 2 : 1.5) : 1);
+            * (physical ? 1 - curArmorDR : p.school === 'Holy' ? 1 : pierceMult(p.school) * resistKept(p.school)) * (crit ? (physical ? 2 : 1.5) : 1);
           iterDamage += dmg;
           recordAction(p.name, p.school, p.icon, dmg, false, true, crit, false);
         };
@@ -21841,13 +21760,14 @@
           return key && up(key) ? has(buffUntil[key] - t + 0.001, typeof st[key] === 'number' ? st[key] : 1) : { left: 0, stacks: 0 };
         };
         let elementsUntil = reqDebuffs.curse_elements ? Infinity : -1;
+        resistCursed = Boolean(reqDebuffs.curse_elements);
         let crusaderTaken = reqDebuffs.judgement_crusader ? crusaderFlat : 0;
         let faerieUntil = reqDebuffs.minor_armor ? Infinity : -1;
         let stance = level >= 30 && !isTankStance && charClass === 'warrior' && reqBody.spec === 'fury' ? 'berserker' : 'battle';
 
         // Damage multiplier for a school right now: passive talents x buffs x the target's debuffs
-        const schoolMult = (school) => {
-          let m = schoolPct[school] || 1;
+        const schoolMult = (school, tick = false) => {
+          let m = (schoolPct[school] || 1) * resistKept(school, tick);
           if (school === 'Physical') {
             if (up('deathWish')) m *= 1 + tv('deathWish') / 100;
           } else {
@@ -21898,7 +21818,7 @@
           else if (school !== 'Holy') {
             const mine = scorchStacks;
             scorchStacks = 0;
-            dmg *= schoolMult(school) / (t <= elementsUntil ? 1 + elementsPct : 1);
+            dmg *= schoolMult(school) / (t <= elementsUntil ? 1 + elementsPct : 1) * (1 - (resistShare[school] || 0)) / resistKept(school); // The curse is on the first target only
             scorchStacks = mine;
           } else dmg *= schoolMult(school);
           const crit = physical || always ? Math.random() < critNow : spellCrits(critNow);
@@ -22014,7 +21934,7 @@
           if (Math.random() < (school === 'Physical' ? missChance + petDodge : spellMissChance)) { recordAction(name, school, icon, 0, isCast, false, false, true); return; }
           const crit = Math.random() < (school === 'Physical' && from.swingCrit !== undefined ? from.swingCrit : from.crit);
           if (white && !crit && Math.random() < 0.10 + lvlDiff * 0.10) mult *= (glanceMin + glanceMax) / 2;
-          let dmg = raw * mult * (school === 'Physical' ? 1.0 - curArmorDR : 1.0) * (up('bestialWrath') && from === pet ? 1.5 : 1.0) * (crit ? (school === 'Physical' ? 2.0 : 1.5) : 1.0);
+          let dmg = raw * mult * (school === 'Physical' ? 1.0 - curArmorDR : resistKept(school)) * (up('bestialWrath') && from === pet ? 1.5 : 1.0) * (crit ? (school === 'Physical' ? 2.0 : 1.5) : 1.0);
           if (school !== 'Physical' && t <= elementsUntil) dmg *= 1 + elementsPct;
           iterDamage += dmg;
           recordAction(name, school, icon, dmg, isCast, true, crit, false);
@@ -22354,6 +22274,7 @@
           const rampedTick = (d, at) => (d.ramp ? d.tickDmg + d.ramp.base * (Math.min(2, Math.max(0, Math.ceil((at - d.ramp.from) / d.ramp.third - 1e-6) - 1)) - 1) / 2 : d.tickDmg);
           if (hasPendingDot || nextDotTick <= t || others().length) for (const dKey in activeDots) {
             const d = activeDots[dKey];
+            if (bleedImmune && d.school === 'Physical') { delete activeDots[dKey]; continue; }
             if (d.enemy && !others().includes(d.enemy)) { delete activeDots[dKey]; continue; } // It died with its DoT
             if (d.nextTick > 0 && t >= d.nextTick && t <= d.until) {
               if (d.area) others().forEach((e, n) => {
@@ -22361,7 +22282,7 @@
                 if (hit && hit.crit && d.school === 'Fire' && charClass === 'mage') ignite(hit.dmg);
               });
               if (d.waves && Math.random() < spellMissChance - itemStat('Hit') / 100) { recordAction(d.name, d.school, d.icon, 0, false, false, false, true); d.nextTick += d.interval; if (d.nextTick > d.until) d.nextTick = -1; continue; }
-              let tickDmg = rampedTick(d, d.nextTick) * (d.plain ? 1.0 : schoolMult(d.school)) + crusaderTaken * (d.holySp || 0);
+              let tickDmg = rampedTick(d, d.nextTick) * (d.plain ? 1.0 : schoolMult(d.school, !PIERCING_TICK_IDS.has(Number(dKey)))) + crusaderTaken * (d.holySp || 0);
               let isCrit = false;
               if (d.canCrit) {
                 isCrit = d.waves ? spellCrits(spellCritChance + itemSpellCrit() + (d.crit || 0)) : Math.random() < (d.school === 'Physical' ? critChance : spellCritChance + (d.area ? itemSpellCrit() : 0)) + (d.crit || 0);
@@ -23079,10 +23000,11 @@
               const hitRoll = Math.random();
               const handStrike = HUNTER_STRIKES.has(sid), atRange = charClass === 'hunter' && !handStrike;
               const physicalMiss = Math.max(0, (handStrike ? hunterMelee.miss : missChance) - sInfo.hit);
-              const spellMissed = isWeaponHit ? hitRoll < physicalMiss + (NO_DODGE_IDS.has(sid) ? 0 : handStrike ? hunterMelee.dodge : dodgeChance)
-                : SPELL_HIT_ROLL_IDS.has(sid) && hitRoll < spellMissChance - sInfo.hit - itemStat('Hit') / 100 - (BINARY_SPELL_IDS.has(sid) ? binaryHit : 0);
+              const spellMissed = bleedImmune && BLEED_IDS.has(sid) ? true : isWeaponHit ? hitRoll < physicalMiss + (NO_DODGE_IDS.has(sid) ? 0 : handStrike ? hunterMelee.dodge : dodgeChance)
+                : SPELL_HIT_ROLL_IDS.has(sid) && hitRoll < spellMissChance - sInfo.hit - itemStat('Hit') / 100 - (BINARY_SPELL_IDS.has(sid) ? binaryHit : 0)
+                || BINARY_SPELL_IDS.has(sid) && targetResists(sInfo.school) > 0 && Math.random() < targetResists(sInfo.school);
               if (isWeaponHit && spellMissed) {
-                if (charClass === 'warrior' && hitRoll >= physicalMiss) overpowerAvailableUntil = t + 5.0;
+                if (charClass === 'warrior' && hitRoll >= physicalMiss && !(bleedImmune && BLEED_IDS.has(sid))) overpowerAvailableUntil = t + 5.0;
                 rage += rageCost * 0.8; // A missed or dodged attack gives back 80% of its rage or energy
                 energy += energyCost * 0.8;
               }
@@ -23110,7 +23032,7 @@
               if (sid === 17877 && Math.random() < tv('shadowAndFlame', 1) / 100) shards += 1;
               const startDot = (tickDmg, dur = rData.dur) => {
                 activeDots[sid] = {
-                  until: t + sInfo.duration(dur) + 0.001, nextTick: t + rData.tickEvery, interval: rData.tickEvery, tickDmg: tickDmg * sInfo.dotMult * (PIERCING_TICK_IDS.has(sid) ? pierceMult : 1),
+                  until: t + sInfo.duration(dur) + 0.001, nextTick: t + rData.tickEvery, interval: rData.tickEvery, tickDmg: tickDmg * sInfo.dotMult * (PIERCING_TICK_IDS.has(sid) ? pierceMult(sInfo.school) : 1),
                   name: sInfo.name, school: sInfo.school, icon: sInfo.icon, canCrit: Boolean(rData.tickCrit), crit: sInfo.crit, critBonus: sInfo.critBonus
                 };
               };
@@ -23135,7 +23057,7 @@
                 if (spellMissed) return;
                 let dmg = (rollHit(rData) + sInfo.dmgFlat + schoolSP * ((rData.sp || 0) + extraSpCoef) + (sid === 11581 ? curAP : sid === 14317 ? rangedAP : 0) * (rData.ap || 0)) * mult * sInfo.dmgMult * schoolMult(sInfo.school);
                 if (sInfo.school === 'Holy') dmg += crusaderTaken * (rData.sp || 0);
-                else dmg *= sInfo.school === 'Physical' ? armorMult : pierceMult; // Thunder Clap: a spell's hit and crit, but armor counts
+                else dmg *= sInfo.school === 'Physical' ? armorMult : pierceMult(sInfo.school) / (BINARY_SPELL_IDS.has(sid) ? resistKept(sInfo.school) : 1); // Thunder Clap: a spell's hit and crit, but armor counts
                 let critNow = spellCritChance + itemSpellCrit() + sInfo.crit + bonusCrit + (innerFocused ? 0.25 : 0);
                 if (charClass === 'mage') {
                   if (sInfo.school === 'Fire') critNow += st.combustionStacks * 0.10;
@@ -23447,7 +23369,7 @@
                 for (let k = 0; k < missiles; k++) {
                   if (Math.random() < spellMissChance - sInfo.hit - itemStat('Hit') / 100) { recordAction(sInfo.name, sInfo.school, sInfo.icon, 0, k === 0, false, false, true); continue; }
                   const crit = spellCrits(spellCritChance + itemSpellCrit() + sInfo.crit);
-                  const dmg = (rollHit(rData) + schoolSP * rData.sp) * sInfo.dmgMult * schoolMult('Arcane') * pierceMult * (crit ? 1.5 + 0.5 * sInfo.critBonus : 1.0);
+                  const dmg = (rollHit(rData) + schoolSP * rData.sp) * sInfo.dmgMult * schoolMult('Arcane') * pierceMult('Arcane') * (crit ? 1.5 + 0.5 * sInfo.critBonus : 1.0);
                   iterDamage += dmg;
                   recordAction(sInfo.name, sInfo.school, sInfo.icon, dmg, k === 0, true, crit, false);
                   rollItemProcs('s', 1.5, ''); // Each missile is a spell of its own for item effects (EV-0229)
@@ -23494,7 +23416,7 @@
                 dealSpell();
                 if (!spellMissed && rankOf('demonicBrand') > 0) st.brand = tv('demonicBrand', 1);
               } else if (sid === 1311680) { // Curse of the Elements
-                if (!spellMissed) elementsUntil = t + 300;
+                if (!spellMissed) { elementsUntil = t + 300; resistCursed = true; }
                 castNoDamage();
               } else if (sid === 603) { // Bane of Doom
                 startDot(spellTick());
@@ -23510,7 +23432,7 @@
                   const trance = () => { if (Math.random() < tv('nightfall') / 100) st.nightfall = true; };
                   const tickOf = (raw, d) => {
                     const crit = Math.random() < spellCritChance + d.crit;
-                    const dmg = raw * schoolMult('Shadow') * (crit ? 1.5 + 0.5 * d.critBonus : 1.0);
+                    const dmg = raw * schoolMult('Shadow', true) * (crit ? 1.5 + 0.5 * d.critBonus : 1.0);
                     iterDamage += dmg;
                     return [dmg, crit];
                   };
@@ -23550,7 +23472,7 @@
               } else if (sid === 18807) { // Mind Flay (3s channel, shown as one cast)
                 let mfDmg = 0;
                 for (let tick = 0; tick < 3; tick++) {
-                  mfDmg += spellTick() * sInfo.dotMult * pierceMult * schoolMult('Shadow') * Math.pow(1 + tv('improvedMindFlay') / 100, tick)
+                  mfDmg += spellTick() * sInfo.dotMult * pierceMult('Shadow') * schoolMult('Shadow') / resistKept('Shadow') * Math.pow(1 + tv('improvedMindFlay') / 100, tick)
                     * (rData.tickCrit && (tick === 0 && hasRevelation ? spellCrits(spellCritChance + sInfo.crit) : Math.random() < spellCritChance + sInfo.crit) ? 1.5 + 0.5 * sInfo.critBonus : 1.0);
                 }
                 if (!spellMissed) {
@@ -24413,6 +24335,8 @@
         weapon_swap: wsEncCfg.weapon_swap || null,
         target_level_offset: wsEncCfg.target_level_offset || 0,
         target_armor_override: wsEncCfg.target_armor_override || 'auto',
+        target_resistances: wsEncCfg.target_resistances || {},
+        target_bleed_immune: wsEncCfg.target_bleed_immune === true,
         distance: wsEncCfg.distance || 0,
         movement_interval: wsEncCfg.movement_interval || 0,
         movement_yards: wsEncCfg.movement_yards || 5,
@@ -24564,13 +24488,31 @@
     const OWN_SETUP_KEY = 'wowsim_before_link_v1', SETUP_KEYS = () => [STORAGE_KEY, 'twinksim_active_buffs', 'ws_class_options_v1', 'twinksim_active_faction', 'twinksim_active_race', ARMORY_STORAGE_KEY];
     // Everything on the Settings tab that has no storage of its own
     const setupFields = () => [...document.querySelectorAll('#goal-bar input, #goal-bar select, #view-buffs input, #view-buffs select')].filter(e => /^(ws-(enc|other|tank|heal)-|swap-)/.test(e.id) && !/name|preset$/.test(e.id) && e.type !== 'file');
+    const settingsNow = () => ({
+      fields: Object.fromEntries([...setupFields(), document.getElementById('ws-enc-preset')].map(e => [e.id, e.type === 'checkbox' ? e.checked : e.value])),
+      enemies: wsEnemies, party: wsActivePartyBuffs, debuffs: wsActiveDebuffs, misc: wsActiveMiscCons
+    });
+    let _savedSettings = null;
+    // Fills the tab from settingsNow(), from this browser or a link. Parts that are missing stay as they are
+    function putSettings(setup) {
+      const put = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined && /^(INPUT|SELECT)$/.test(el.tagName)) { if (el.type === 'checkbox') el.checked = v === true; else el.value = v; } };
+      const number = (v, or) => v === 'auto' ? v : Number.isFinite(Number(v)) ? Number(v) : or;
+      const fields = { ...setup.fields };
+      if (GOAL_FIELDS.some(id => id in fields)) { fields['ws-enc-zone'] = OLD_ZONES[fields['ws-enc-zone']] || fields['ws-enc-zone']; fillGoalFields(fields); }
+      for (const [id, v] of Object.entries(fields)) if (/^(ws-(enc|other|tank|heal)-|swap-)/.test(id)) put(id, v);
+      if (setup.enemies) wsEnemies = setup.enemies.slice(0, 12).map(e => Object.fromEntries(Object.entries(WS_ENEMY).map(([k, v]) => [k, number(e[k], v)])));
+      if (setup.party) wsActivePartyBuffs = { ...setup.party };
+      if (setup.debuffs) wsActiveDebuffs = { ...setup.debuffs };
+      if (setup.misc) wsActiveMiscCons = { ...setup.misc };
+      matchEncounter(); renderGoal(); wsRenderEnemies(); renderWeaponSwap(); renderClassOptions(); renderBuffsView(); showTankSettings();
+      for (const id of ['swap-mainhand', 'swap-offhand']) put(id, fields[id]);
+    }
     async function setupLink() {
       saveUserSettings();
       const setup = {
-        v: 1, config: JSON.parse(localStorage.getItem(STORAGE_KEY)), buffs: activeBuffs, options: { options: classOptions, times: cooldownTimes },
-        fields: Object.fromEntries([...setupFields(), document.getElementById('ws-enc-preset')].filter(Boolean).map(e => [e.id, e.type === 'checkbox' ? e.checked : e.value])),
-        enemies: wsEnemies, party: wsActivePartyBuffs, debuffs: wsActiveDebuffs, misc: wsActiveMiscCons, apl: wsAplState
+        v: 1, config: JSON.parse(localStorage.getItem(STORAGE_KEY)), buffs: activeBuffs, options: { options: classOptions, times: cooldownTimes }, ...settingsNow(), apl: wsAplState
       };
+      delete setup.config.settings; // the same, once is enough
       // Only the versions of random-stat items that are worn
       setup.config.suffixes = Object.fromEntries(Object.entries(itemSuffixes).filter(([id]) => Object.values(currentGear).includes(Number(id))));
       const packed = new Uint8Array(await new Response(new Blob([JSON.stringify(setup)]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
@@ -24611,15 +24553,7 @@
     function applyLinkedSettings() {
       const setup = _linkedSetup; _linkedSetup = null;
       if (!setup) return;
-      const put = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined && /^(INPUT|SELECT)$/.test(el.tagName)) { if (el.type === 'checkbox') el.checked = v === true; else el.value = v; } };
-      const number = (v, or) => v === 'auto' ? v : Number.isFinite(Number(v)) ? Number(v) : or;
-      const linked = { ...setup.fields }; linked['ws-enc-zone'] = OLD_ZONES[linked['ws-enc-zone']] || linked['ws-enc-zone'];
-      fillGoalFields(linked);
-      for (const [id, v] of Object.entries(linked)) if (/^(ws-(enc|other|tank|heal)-|swap-)/.test(id)) put(id, v);
-      wsEnemies = (setup.enemies || []).slice(0, 12).map(e => Object.fromEntries(Object.entries(WS_ENEMY).map(([k, v]) => [k, number(e[k], v)])));
-      wsActivePartyBuffs = setup.party || {}; wsActiveDebuffs = setup.debuffs || {}; wsActiveMiscCons = setup.misc || {};
-      renderGoal(); wsRenderEnemies(); wsRenderExtendedSettingsGrids(); renderWeaponSwap(); renderClassOptions(); renderBuffsView();
-      for (const id of ['swap-mainhand', 'swap-offhand']) put(id, (setup.fields || {})[id]);
+      putSettings({ enemies: [], party: {}, debuffs: {}, misc: {}, ...setup });
       if (setup.config.rotationPreset) activeRotationPresetKey = setup.config.rotationPreset;
       if (Array.isArray(setup.config.customRotation) && setup.config.customRotation.length) currentRotation = withSavedImbue(setup.config.customRotation, setup.config);
       if (setup.apl && Array.isArray(setup.apl.priorityList) && Array.isArray(setup.apl.groups)) { wsAplState = setup.apl; wsRenderAplEditor(); }
@@ -26033,24 +25967,7 @@
       return { worth, hidden };
     }
 
-    const wsBuffsExpanded = new Set(); // the lists that show everything
-    function showMoreButton(list, hiddenCount) {
-      let button = document.getElementById(list.id + '-more');
-      if (!button) {
-        button = document.createElement('button');
-        button.type = 'button';
-        button.id = list.id + '-more';
-        button.className = 'ws-more-btn';
-        button.onclick = () => { if (!wsBuffsExpanded.delete(list.id)) wsBuffsExpanded.add(list.id); renderBuffsView(); };
-        list.after(button);
-      }
-      const open = wsBuffsExpanded.has(list.id);
-      button.hidden = !hiddenCount;
-      button.setAttribute('aria-expanded', String(open));
-      button.innerHTML = open ? '<i class="fa-solid fa-chevron-up ico" aria-hidden="true"></i>Show less'
-        : `<i class="fa-solid fa-chevron-down ico" aria-hidden="true"></i>Show ${hiddenCount} more (weaker or not usable)`;
-    }
-
+    const escapeHtml = (t) => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
     function autoOptimizeBiSConsumables() {
       const currentLvl = getCurrentTwinkLevel();
       const { role, usesMana } = consumableContext();
@@ -26168,8 +26085,13 @@
       }
     }
 
+    const isConsumable = (id) => CONSUMABLE_CATEGORIES.includes(buffsCatalog[id]?.category);
+    // Each preset fills its own card and leaves the other one alone
     function applyBuffPreset(preset) {
-      activeBuffs = {};
+      const buffsOnly = ['campfire', 'full_raid', 'no_buffs'].includes(preset);
+      activeBuffs = Object.fromEntries(Object.entries(activeBuffs).filter(([id, on]) => on && isConsumable(id) === buffsOnly));
+      if (preset === 'no_buffs') { wsActivePartyBuffs = {}; wsActiveDebuffs = {}; }
+      if (preset === 'unbuffed') wsActiveMiscCons = {};
       const addBestFood = (weights) => {
         const lvl = getCurrentTwinkLevel();
         const value = (f) => Object.entries(f.stats || {}).reduce((sum, [k, v]) => sum + v * (weights[k] || 0), 0);
@@ -26177,8 +26099,8 @@
           .sort((x, y) => value(y) - value(x))[0];
         if (best && value(best) > 0) activeBuffs[best.id] = true;
       };
-      if (preset === 'unbuffed') {
-        showToastNotice('Consumables cleared (Unbuffed baseline).');
+      if (preset === 'unbuffed' || preset === 'no_buffs') {
+        showToastNotice(preset === 'unbuffed' ? 'Consumables cleared.' : 'Buffs and debuffs cleared.');
       } else if (preset === 'melee_twink') {
         addBestFood({ Str: 2, Agi: 1.5, AP: 1 });
         activeBuffs['elixir_giant_growth'] = true;
@@ -26219,16 +26141,11 @@
         activeBuffs['camp_faction_banner'] = true;
         showToastNotice('<i class="fa-solid fa-campground ico" aria-hidden="true"></i>Applied Full Campfire Buffs (+All Stats, +10 Str, +15 AP, +10 Sta, +5 Int, +10 Spi, +2% Crit, +6 MP5)!');
       } else if (preset === 'full_raid') {
-        addBestFood({ Str: 2, Agi: 1.5, AP: 1 });
-        activeBuffs['elixir_giant_growth'] = true;
-        activeBuffs['elixir_lesser_agility'] = true;
-        activeBuffs['scroll_str_2'] = true;
-        activeBuffs['scroll_agi_2'] = true;
         activeBuffs['buff_fortitude'] = true;
         activeBuffs['buff_intellect'] = true;
         activeBuffs['buff_motw'] = true;
         activeBuffs['buff_battle_shout'] = true;
-        showToastNotice('<i class="fa-solid fa-wand-magic-sparkles ico" aria-hidden="true"></i>Applied Full Raid Buffed Setup (+AP, Fort, MotW, AI & Consumes)!');
+        showToastNotice('<i class="fa-solid fa-wand-magic-sparkles ico" aria-hidden="true"></i>Applied full raid buffs.');
       }
       saveActiveBuffs();
     }
@@ -26272,17 +26189,7 @@
     }
 
     function updateBuffsHeaderSummary() {
-      const count = Object.keys(activeBuffs).filter(k => activeBuffs[k]).length;
-      const el = document.getElementById('header-buffs-summary');
-      if (el) {
-        if (count === 0) {
-          el.innerText = '0 Active';
-          el.style.color = '#94a3b8';
-        } else {
-          el.innerText = `${count} Active`;
-          el.style.color = 'var(--gold-bright)';
-        }
-      }
+      document.getElementById('drawer-active-consumes-badge').textContent = Object.keys(activeBuffs).filter(k => activeBuffs[k] && buffsCatalog[k]).length;
     }
 
     function renderBuffsView() {
@@ -26294,7 +26201,7 @@
 
       if (statKeys.length === 0) {
         if (summaryContainer) {
-          summaryContainer.innerHTML = '<span style="color: #94a3b8; font-size: 0.76rem;">No consumables active (Unbuffed baseline). Select food and potions below to enhance your twink stats.</span>';
+          summaryContainer.innerHTML = '<span style="color: #a0aec0; font-size: 0.76rem;">Nothing yet.</span>';
         }
       } else {
         let chipsHtml = '';
@@ -26306,206 +26213,192 @@
           else if (sk === 'Int') label = 'Intellect';
           else if (sk === 'Spi') label = 'Spirit';
           else if (sk === 'SP') label = 'Spell Power';
-          chipsHtml += `<span class="buff-stat-pill">+${totals[sk]} ${label}</span>`;
+          chipsHtml += `<span class="buff-stat-pill">${totals[sk] < 0 ? '' : '+'}${totals[sk]} ${label}</span>`;
         });
         if (summaryContainer) {
           summaryContainer.innerHTML = chipsHtml;
         }
       }
 
-      const categories = {
-        'food': document.getElementById('buffs-list-food'),
-        'potion': document.getElementById('buffs-list-potion'),
-        'scroll': document.getElementById('buffs-list-scrolls'),
-        'oil': document.getElementById('buffs-list-scrolls'),
-        'class': document.getElementById('buffs-list-class'),
-        'campfire': document.getElementById('buffs-list-campfire')
-      };
-
-      Object.values(categories).forEach(c => { if (c) c.innerHTML = ''; });
-
+      renderConsumables();
       const currentLvl = getCurrentTwinkLevel();
-      const cSpec = currentCharacterSpec || 'enhancement';
+      for (const cat of ['class', 'campfire']) {
+        const host = document.getElementById('buffs-list-' + cat);
+        host.replaceChildren(...Object.values(buffsCatalog || {}).filter(b => b.category === cat && (!b.classes || b.classes.includes(activeCharacterClass))).map(buff => {
+          const tile = document.createElement('div'), isActive = !!activeBuffs[buff.id], reqLvl = buff.level || 1, isOver = reqLvl > currentLvl, stats = buffStatText(buff, currentLvl);
+          tile.className = `ws-buff-tile${cat === 'campfire' ? ' campfire' : ''}${isActive ? ' active' : ''}`;
+          if (isOver) tile.style.opacity = '0.4';
+          tile.onclick = () => { if (isOver) showToastNotice(`${buff.name} needs level ${reqLvl}.`); else toggleBuff(buff.id); };
+          tipFor(tile, buff, { statStrs: stats, isOver });
+          tile.innerHTML = `<div class="ws-buff-tile-ico" style="background-image:url('${getIconUrl(buff.icon)}');"></div><div class="ws-buff-tile-txt"><div class="ws-buff-tile-name">${(buff.name || '').replace(/\s*\([^)]*\)\s*/g, '').trim()}</div><div class="ws-buff-tile-stat">${stats || (reqLvl > 1 ? 'Level ' + reqLvl : '')}</div></div>`;
+          return tile;
+        }));
+      }
+      wsRenderExtendedSettingsGrids();
+      renderSettingsCards();
+    }
+    const buffStatText = (b, level) => b.pctAllStats ? `+${b.pctAllStats}% All Stats` : Object.entries(getBuffStats(b, level)).map(([k, v]) => `${v < 0 ? '' : '+'}${v} ${k}`).join(', ');
+    function tipFor(el, item, opts = {}) {
+      const whUrl = opts.whUrl || getWowheadBuffUrl(item);
+      el.onmousedown = (e) => { if (e.button === 1) { e.preventDefault(); e.stopPropagation(); window.open(whUrl, '_blank'); } };
+      el.onmouseenter = (e) => showSettingsItemTooltip(e, item, { ...opts, whUrl });
+      el.onmousemove = (e) => moveUnifiedTooltip(e);
+      el.onmouseleave = () => hideUnifiedTooltip();
+    }
 
-      // Pre-calculate Food BiS Scores and Rankings for current spec/weights
-      const foodItems = Object.values(buffsCatalog || {}).filter(b => b.category === 'food');
-      const rankedFoods = foodItems.map(food => {
-        const sc = calculateFoodItemScore(food, currentLvl, currentStatWeights);
-        return { ...food, foodScore: sc, isEligible: (food.level || 1) <= currentLvl };
-      }).sort((a, b) => b.foodScore - a.foodScore);
-
-      const foodRankMap = {};
-      let eligibleRankCounter = 1;
-      rankedFoods.forEach(f => {
-        if (f.isEligible) {
-          foodRankMap[f.id] = { rank: eligibleRankCounter++, score: f.foodScore };
-        } else {
-          foodRankMap[f.id] = { rank: 99, score: f.foodScore, overLevel: true };
-        }
-      });
-
-      // Group buffs by category for rendering
-      const itemsByCategory = {};
-      Object.values(buffsCatalog || {}).forEach(buff => {
-        const cat = buff.category || 'potion';
-        if (!itemsByCategory[cat]) itemsByCategory[cat] = [];
-        itemsByCategory[cat].push(buff);
-      });
-
-      // The best first. What has something better, or is of no use, shows only on request
-      const { worth, hidden } = judgeConsumables(currentLvl);
-      Object.keys(activeBuffs).forEach(id => { if (activeBuffs[id]) hidden.delete(id); });
-      const hiddenInList = new Map();
-      CONSUMABLE_CATEGORIES.forEach(cat => (itemsByCategory[cat] || []).sort((a, b) => hidden.has(a.id) - hidden.has(b.id) || worth[b.id].score - worth[a.id].score));
-
-      Object.keys(itemsByCategory).forEach(catKey => {
-        const targetContainer = categories[catKey] || categories['potion'];
-        if (!targetContainer) return;
-
-        itemsByCategory[catKey].forEach(buff => {
-          if (buff.classes && !buff.classes.includes(activeCharacterClass)) return;
-          if (hidden.has(buff.id)) {
-            hiddenInList.set(targetContainer, (hiddenInList.get(targetContainer) || 0) + 1);
-            if (!wsBuffsExpanded.has(targetContainer.id)) return;
+    // --- CONSUMABLES: one row per slot. Of a slot only one can be active ---
+    const CON_SECTIONS = {
+      left: [['Potions and Explosives', ['major_mana_pot', 'demonic_rune', 'dynamite', 'dragonbreath_chili']],
+        ['Flask and Elixirs', [['flask', 'Flask'], ['29/0', 'Strength'], ['elixir_juju_power', 'Juju Power'], ['29/1', 'Agility'], ['290/0', 'Battle elixir'], ['99/0', 'Attack power'], ['elixir_juju_might', 'Juju Might'],
+          ['13/126', 'Spell damage'], ['13/4', 'Fire damage'], ['13/16', 'Frost damage'], ['13/32', 'Shadow damage'], ['13/8', 'Nature damage'], ['13/2', 'Holy damage'], ['135/126', 'Healing'], ['29/3', 'Intellect'], ['29/4', 'Spirit'],
+          ['85/0', 'Mana regeneration'], ['elixir_mageblood', 'Mageblood'], ['674/1', 'Armor'], ['34/0', 'Health'], ['161/0', 'Health regeneration'], ['Zanza', 'Blasted Lands']]]],
+      right: [['Food and Drink', [['food', 'Food'], ['Rum', 'Alcohol']]],
+        ['Scrolls', [['scroll 29/0', 'Strength'], ['scroll 29/1', 'Agility'], ['scroll 29/2', 'Stamina'], ['scroll 29/3', 'Intellect'], ['scroll 29/4', 'Spirit'], ['scroll 674/1', 'Protection'], ['Familiar', 'Familiar']]],
+        ['Weapon', [['oil', 'Oil or stone'], ['weapon_imbue', 'Imbue scroll']]]]
+    };
+    const conSlot = (b) => b.category === 'food' ? 'food' : b.group || b.id;
+    const conOptions = (slot) => Object.values(buffsCatalog || {}).filter(b => CONSUMABLE_CATEGORIES.includes(b.category) && conSlot(b) === slot && (!b.classes || b.classes.includes(activeCharacterClass)));
+    let conShowAll = false;
+    function renderConsumables() {
+      const level = getCurrentTwinkLevel(), judged = judgeConsumables(level);
+      let left = 0;
+      const row = (key, slot, icon, item, label, stat, click) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = `con-row${item ? ' active' : ' empty'}`; b.dataset[key] = slot;
+        b.innerHTML = `<img src="${getIconUrl(icon)}" alt="" width="30" height="30"><span>${item ? `<small>${label}</small>${item.name}` : label}</span>${stat ? `<b>${stat}</b>` : ''}${key === 'con' ? '<i class="fa-solid fa-chevron-down" aria-hidden="true"></i>' : ''}`;
+        b.onclick = () => click(b);
+        return b;
+      };
+      for (const side in CON_SECTIONS) document.getElementById('con-' + side).replaceChildren(...CON_SECTIONS[side].map(([title, slots]) => {
+        const rows = slots.map(entry => {
+          if (typeof entry === 'string') { // on or off, used during the fight
+            const d = WS_MISC_CONS_DEF.find(x => x.id === entry), on = Boolean(wsActiveMiscCons[entry]);
+            const b = row('misc', entry, d.icon, on && { name: d.name }, on ? 'Used in the fight' : d.name, on ? d.shortStat : '', () => { wsActiveMiscCons[entry] = !on; renderBuffsView(); onSettingChanged(); document.querySelector(`[data-misc="${entry}"]`)?.focus(); });
+            b.setAttribute('aria-pressed', String(on));
+            tipFor(b, d, { statStrs: d.shortStat });
+            return b;
           }
-          const isActive = !!activeBuffs[buff.id];
-          const statStrs = buff.pctAllStats
-            ? `+${buff.pctAllStats}% All Stats`
-            : Object.entries(getBuffStats(buff, currentLvl)).map(([k, v]) => `+${v} ${k}`).join(', ');
-          const reqLvl = buff.level || 1;
-          const isOver = reqLvl > currentLvl;
-          const iconUrl = `https://wow.zamimg.com/images/wow/icons/medium/${buff.icon || 'inv_misc_questionmark'}.jpg`;
-          const whUrl = getWowheadBuffUrl(buff);
+          const [slot, label] = entry, options = conOptions(slot), chosen = options.find(b => activeBuffs[b.id]);
+          if (!options.length) return null;
+          if (!chosen && options.every(b => judged.hidden.has(b.id))) { left++; if (!conShowAll) return null; }
+          const b = row('con', slot, (chosen || options[0]).icon, chosen, label, chosen ? buffStatText(chosen, level) : '', (el) => openConsumablePicker(slot, label, el));
+          b.setAttribute('aria-haspopup', 'dialog');
+          if (chosen) tipFor(b, chosen, { statStrs: buffStatText(chosen, level) });
+          return b;
+        }).filter(Boolean);
+        const box = document.createElement('div'), list = document.createElement('div');
+        box.className = 'ws-sec-block'; box.innerHTML = `<div class="ws-sec-heading"><span>${title}</span></div>`; box.hidden = !rows.length;
+        list.className = 'con-list'; list.append(...rows); box.append(list);
+        return box;
+      }));
+      const more = document.getElementById('con-more');
+      more.hidden = !left; more.setAttribute('aria-expanded', String(conShowAll));
+      more.innerHTML = conShowAll ? '<i class="fa-solid fa-chevron-up ico" aria-hidden="true"></i>Show less' : `<i class="fa-solid fa-chevron-down ico" aria-hidden="true"></i>Show ${left} more ${left === 1 ? 'slot' : 'slots'} (of no use to you)`;
+    }
+    // The best first. What has something better, or is of no use, shows only on request
+    function openConsumablePicker(slot, label, button) {
+      let box = document.getElementById('con-picker');
+      if (!box) {
+        box = document.createElement('dialog');
+        box.id = 'con-picker'; box.className = 'ws-pick-dialog';
+        box.innerHTML = '<div class="ws-spell-picker-top"><input type="search" placeholder="Search" aria-label="Search" autocomplete="off"><button type="button" class="ws-apl-icon-btn" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div><div class="ws-spell-grid" tabindex="-1" autofocus></div><button type="button" class="ws-more-btn" id="con-picker-more"></button>';
+        document.body.appendChild(box);
+        box.addEventListener('click', (e) => { if (e.target === box || e.target.closest('[aria-label="Close"]')) box.close(); });
+        box.addEventListener('close', () => hideUnifiedTooltip());
+      }
+      const level = getCurrentTwinkLevel(), { worth, hidden } = judgeConsumables(level), grid = box.querySelector('.ws-spell-grid'), search = box.querySelector('input'), more = box.querySelector('.ws-more-btn');
+      const weak = (b) => hidden.has(b.id) && !activeBuffs[b.id];
+      const all = conOptions(slot).sort((a, b) => weak(a) - weak(b) || worth[b.id].score - worth[a.id].score || (a.level || 1) - (b.level || 1)), beaten = all.filter(weak).length;
+      let open = beaten === all.length;
+      const pick = (id) => {
+        box.close();
+        const was = all.find(b => activeBuffs[b.id]);
+        if (id ? !activeBuffs[id] : was) toggleBuff(id || was.id);
+        document.querySelector(`[data-con="${slot}"]`)?.focus();
+      };
+      const show = () => {
+        const q = search.value.trim().toLowerCase(), found = all.filter(b => q ? b.name.toLowerCase().includes(q) : open || !weak(b));
+        const option = (b, icon, name, stat) => {
+          const el = document.createElement('button'), locked = b && (b.level || 1) > level, on = b ? activeBuffs[b.id] : !all.some(x => activeBuffs[x.id]);
+          el.type = 'button'; el.className = `ws-spell-option${on ? ' active' : ''}${locked ? ' is-locked' : ''}`; el.dataset.id = b ? b.id : '';
+          if (on) el.setAttribute('aria-current', 'true');
+          el.innerHTML = `${icon ? `<img src="${getIconUrl(icon)}" alt="" width="36" height="36">` : ''}<span>${name}${locked ? `<small>Level ${b.level}</small>` : stat ? `<small class="con-stat">${stat}</small>` : ''}</span>`;
+          el.onclick = () => { if (locked) showToastNotice(`${name} needs level ${b.level}.`); else pick(b && b.id); };
+          if (b) tipFor(el, b, { statStrs: stat, isOver: locked, isBiS: b === all[0] && !weak(b) });
+          return el;
+        };
+        grid.replaceChildren(...(q ? [] : [option(null, '', 'None', '')]), ...found.map(b => option(b, b.icon, b.name, buffStatText(b, level))));
+        more.hidden = !beaten || Boolean(q) || beaten === all.length;
+        more.textContent = open ? 'Show less' : `Show ${beaten} more (weaker or not usable)`;
+      };
+      more.onclick = () => { open = !open; show(); };
+      box.setAttribute('aria-label', label);
+      search.parentElement.hidden = false; search.value = ''; search.placeholder = `Search: ${label}`; search.oninput = show;
+      show();
+      box.showModal();
+      placePicker(box, button, innerWidth > 700 ? search : grid);
+    }
 
-          // Compact WoWSims Icon-Grid Mode (default)
-          if (wsBuffsViewMode === 'icons') {
-            if (catKey === 'class' || catKey === 'campfire') {
-              const tile = document.createElement('div');
-              tile.className = `ws-buff-tile${catKey === 'campfire' ? ' campfire' : ''}${isActive ? ' active' : ''}`;
-              if (isOver) tile.style.opacity = '0.4';
-              tile.onclick = () => {
-                if (isOver) { alert(`Requires character level ${reqLvl}. (Current: ${currentLvl})`); return; }
-                toggleBuff(buff.id);
-              };
-              tile.onmousedown = (e) => {
-                if (e.button === 1) { e.preventDefault(); e.stopPropagation(); window.open(whUrl, '_blank'); }
-              };
-              tile.onmouseenter = (e) => showSettingsItemTooltip(e, buff, { whUrl, statStrs, isOver });
-              tile.onmousemove = (e) => moveUnifiedTooltip(e);
-              tile.onmouseleave = () => hideUnifiedTooltip();
-              const shortName = (buff.name || '').replace(/\s*\([^)]*\)\s*/g, '').trim();
-              tile.innerHTML = `
-                <div class="ws-buff-tile-ico" style="background-image:url('${iconUrl}');"></div>
-                <div class="ws-buff-tile-txt">
-                  <div class="ws-buff-tile-name">${shortName}</div>
-                  <div class="ws-buff-tile-stat">${statStrs || (reqLvl > 1 ? 'Req L' + reqLvl : '')}</div>
-                </div>
-              `;
-              targetContainer.appendChild(tile);
-              return;
-            } else {
-              const tile = document.createElement('div');
-              tile.className = `ws-consume-tile${isActive ? ' active' : ''}${isOver ? ' overlevel' : ''}`;
-              tile.style.backgroundImage = `url('${iconUrl}')`;
-              const rData = buff.category === 'food' ? foodRankMap[buff.id] : null;
-              tile.onclick = () => {
-                if (isOver) { alert(`Requires character level ${reqLvl}. (Current: ${currentLvl})`); return; }
-                toggleBuff(buff.id);
-              };
-              tile.onmousedown = (e) => {
-                if (e.button === 1) { e.preventDefault(); e.stopPropagation(); window.open(whUrl, '_blank'); }
-              };
-              tile.onmouseenter = (e) => showSettingsItemTooltip(e, buff, { whUrl, statStrs, isOver, isBiS: Boolean(rData && rData.rank === 1 && !isOver) });
-              tile.onmousemove = (e) => moveUnifiedTooltip(e);
-              tile.onmouseleave = () => hideUnifiedTooltip();
-              let badges = '';
-              if (rData && rData.rank === 1 && !isOver) {
-                badges += `<span class="ws-consume-tile-badge">BiS</span>`;
-              }
-              if (isOver) {
-                badges += `<span class="ws-consume-tile-lvl">L${reqLvl}</span>`;
-              }
-              tile.innerHTML = badges;
-              targetContainer.appendChild(tile);
-              return;
-            }
-          }
-
-          // Classic Detailed List Mode
-          let rankBadge = '';
-          if (buff.category === 'food') {
-            const rData = foodRankMap[buff.id];
-            if (rData && !isOver) {
-              if (rData.rank === 1) {
-                rankBadge = `<span style="background: linear-gradient(135deg, #f59e0b, #d97706); color: #000; font-size: 0.65rem; padding: 2px 7px; border-radius: 4px; font-weight: 800; margin-left: 6px; box-shadow: 0 0 6px rgba(245, 158, 11, 0.4);"><i class="fa-solid fa-star ico" aria-hidden="true"></i>#1 BiS Food (${rData.score} pts)</span>`;
-              } else if (rData.rank === 2) {
-                rankBadge = `<span style="background: rgba(148, 163, 184, 0.2); border: 1px solid #94a3b8; color: #cbd5e1; font-size: 0.65rem; padding: 1px 6px; border-radius: 3px; font-weight: 700; margin-left: 6px;">#2 (${rData.score} pts)</span>`;
-              } else if (rData.rank === 3) {
-                rankBadge = `<span style="background: rgba(180, 83, 9, 0.2); border: 1px solid #b45309; color: #f59e0b; font-size: 0.65rem; padding: 1px 6px; border-radius: 3px; font-weight: 700; margin-left: 6px;">#3 (${rData.score} pts)</span>`;
-              } else {
-                rankBadge = `<span style="background: rgba(255, 255, 255, 0.05); color: #94a3b8; font-size: 0.63rem; padding: 1px 5px; border-radius: 3px; margin-left: 6px;">#${rData.rank} (${rData.score} pts)</span>`;
-              }
-            }
-          }
-
-          const card = document.createElement('div');
-          card.className = `buff-item-card ${isActive ? 'active' : ''} ${isOver ? 'disabled' : ''}`;
-          card.style.opacity = isOver ? '0.4' : '1';
-          card.onclick = () => {
-            if (isOver) {
-              alert(`Requires character level ${reqLvl}. (Current: ${currentLvl})`);
-              return;
-            }
-            toggleBuff(buff.id);
-          };
-
-          card.innerHTML = `
-            <input type="${buff.category === 'food' ? 'radio' : 'checkbox'}" ${isActive ? 'checked' : ''} style="cursor: pointer; flex-shrink: 0;" onclick="event.stopPropagation(); toggleBuff('${buff.id}')" />
-            <div class="buff-item-icon" style="background-image: url('${iconUrl}'); flex-shrink: 0;"></div>
-            <div style="flex: 1; min-width: 0;">
-              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px 8px;">
-                <span style="font-weight: 700; font-size: 0.78rem; color: ${isActive ? 'var(--gold-bright)' : '#f1f5f9'};">${buff.name}${rankBadge}</span>
-                <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; max-width: 100%;">
-                  <span style="font-size: 0.7rem; font-weight: 700; color: #4ade80; word-break: break-word;">${statStrs}</span>
-                </div>
-              </div>
-              <div style="font-size: 0.68rem; color: #94a3b8; margin-top: 2px;">
-                ${buff.desc} ${reqLvl > 1 ? `<span style="color:#f59e0b; margin-left:4px;">(Req Lvl ${reqLvl})</span>` : ''}
-              </div>
-            </div>
-          `;
-
-          card.onmousedown = (e) => { if (e.button === 1) { e.preventDefault(); window.open(whUrl, '_blank'); } };
-          card.onmouseenter = (e) => showSettingsItemTooltip(e, buff, { whUrl, statStrs, isOver });
-          card.onmousemove = (e) => moveUnifiedTooltip(e);
-          card.onmouseleave = () => hideUnifiedTooltip();
-          targetContainer.appendChild(card);
-        });
-      });
-      new Set([categories.food, categories.potion, categories.scroll]).forEach(list => { if (list) showMoreButton(list, hiddenInList.get(list) || 0); });
+    // --- THE SETTINGS CARDS ---
+    const SETTINGS_CARDS = { character: 'Character', encounter: 'Encounter', consumables: 'Consumables', buffs: 'Buffs & Debuffs' };
+    let settingsCard = 'encounter';
+    try { const c = localStorage.getItem('wowsim_settings_card_v1'); if (Object.hasOwn(SETTINGS_CARDS, c)) settingsCard = c; } catch (e) {}
+    function openSettingsCard(card = settingsCard) {
+      settingsCard = card;
+      try { localStorage.setItem('wowsim_settings_card_v1', card); } catch (e) {}
+      for (const k in SETTINGS_CARDS) {
+        const b = document.getElementById('set-card-' + k), on = k === card;
+        b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1;
+        document.getElementById('set-' + k).hidden = !on;
+      }
+      for (const r of document.querySelectorAll('.ws-settings-layout [data-for].ws-rail-card')) r.hidden = !r.dataset.for.split(' ').includes(card);
+      document.getElementById('ws-saved-settings-title').textContent = 'Saved ' + SETTINGS_CARDS[card];
+      wsRenderSavedSettings();
+      renderSettingsCards();
+    }
+    // Arrow keys move between the cards, as in any row of tabs
+    document.querySelector('.set-cards')?.addEventListener('keydown', (e) => {
+      const all = Object.keys(SETTINGS_CARDS), step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (!step) return;
+      e.preventDefault();
+      openSettingsCard(all[(all.indexOf(settingsCard) + step + all.length) % all.length]);
+      document.getElementById('set-card-' + settingsCard).focus();
+    });
+    const clock = (sec) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+    const targetCount = () => 1 + wsEnemies.reduce((n, e) => n + e.count, 0);
+    function renderSettingsCards() {
+      if (!document.getElementById('set-card-character') || isInitializing && !buffsCatalog) return;
+      const v = (id) => document.getElementById(id), chosen = (id) => v(id).selectedOptions[0]?.text || '';
+      const fill = (k, lines, icons = [], tag = '') => {
+        const card = v('set-card-' + k), show = icons.length > 8 ? 7 : 8;
+        card.querySelectorAll('.set-card-line').forEach((el, n) => { el.textContent = lines[n] || ''; });
+        card.querySelector('.set-card-tag').textContent = tag;
+        const html = icons.slice(0, show).map(i => `<img src="${getIconUrl(i)}" alt="" width="22" height="22">`).join('') + (icons.length > show ? `<span>+${icons.length - show}</span>` : '');
+        const host = card.querySelector('.set-card-icons'); if (host.innerHTML !== html) host.innerHTML = html;
+      };
+      const on = (cats) => Object.values(buffsCatalog || {}).filter(b => activeBuffs[b.id] && cats.includes(b.category)), of = (defs, state) => defs.filter(d => state[d.id]);
+      const jobs = ['cfg-prof1', 'cfg-prof2'].filter(id => v(id).value !== 'none').map(chosen), race = String(activeCharacterRace || '').replace('_', ' ').replace(/\b\w/g, c => c.toUpperCase());
+      const own = (CLASS_OPTIONS[activeCharacterClass] || []).map(o => [o.label, v('ws-class-' + o.key)]).filter(([, el]) => el && el.value !== '').map(([l, el]) => `${l}: ${el.selectedOptions ? el.selectedOptions[0]?.text : el.value}`);
+      fill('character', [`${race} · ${jobs.join(', ') || 'No professions'}`, [...own, v('ws-other-item-swap').checked ? 'Swaps weapons' : ''].filter(Boolean).join(' · ')]);
+      const n = targetCount(), off = Number(v('ws-enc-target-lvl').value), mob = v('ws-enc-mobtype'), place = v('ws-enc-zone'), more = Number(v('ws-enc-dur-var').value);
+      fill('encounter', [`${clock(getCurrentFightDuration())}${more ? ` ±${more}s` : ''} · ${n} ${n === 1 ? 'target' : 'targets'}`,
+        [chosen('ws-enc-preset'), place.value !== 'none' ? chosen('ws-enc-zone') : '', mob.value !== 'none' ? chosen('ws-enc-mobtype') : '', `level ${getCurrentPlayerLevel() + off}`].filter(Boolean).join(' · ')], [], chosenGoal());
+      const eaten = on(CONSUMABLE_CATEGORIES), used = of(WS_MISC_CONS_DEF, wsActiveMiscCons), nCon = eaten.length + used.length;
+      fill('consumables', [nCon ? `${nCon} selected` : 'None'], [...eaten, ...used].map(b => b.icon));
+      const buffs = [...on(['class', 'campfire']), ...of(WS_PARTY_BUFFS_DEF, wsActivePartyBuffs)], bad = of(WS_DEBUFFS_DEF, wsActiveDebuffs);
+      fill('buffs', [buffs.length + bad.length ? `${buffs.length} ${buffs.length === 1 ? 'buff' : 'buffs'} · ${bad.length} ${bad.length === 1 ? 'debuff' : 'debuffs'}` : 'None'], [...buffs, ...bad].map(b => b.icon));
+      v('drawer-active-consumes-badge').textContent = nCon + buffs.length + bad.length;
+      v('fight-targets').textContent = `${n} ${n === 1 ? 'target' : 'targets'}, level ${getCurrentPlayerLevel() + off}${v('ws-enc-target-armor').value === 'auto' ? '' : `, ${chosen('ws-enc-target-armor').replace(/ \(.*/, '')} armor`}`;
+      const fight = v('goal-fight'), text = `<i class="fa-solid fa-hourglass-half ico" aria-hidden="true"></i>${chosen('ws-enc-preset')}, ${clock(getCurrentFightDuration())}`;
+      if (fight.innerHTML !== text) fight.innerHTML = text;
+      fight.title = 'The fight that is simulated. Click to change it';
     }
 
     // =========================================================================
     // WOWSIMS WORKSPACE: LIVE STATS SIDEBAR, REFERENCE DPS, SAVED SETS & SETTINGS
     // =========================================================================
-    let wsBuffsViewMode = 'icons';
     let wsReferenceMetric = null; // { value, unit }
     let wsLastPrimaryMetric = { value: 0, unit: 'DPS' };
-
-    function wsToggleBuffsViewMode() {
-      wsBuffsViewMode = (wsBuffsViewMode === 'icons') ? 'list' : 'icons';
-      const btn = document.getElementById('ws-btn-buff-view-mode');
-      if (btn) btn.innerHTML = (wsBuffsViewMode === 'icons') ? '<i class="fa-solid fa-list ico" aria-hidden="true"></i>List' : '<i class="fa-solid fa-table-cells ico" aria-hidden="true"></i>Icons';
-      ['buffs-list-food', 'buffs-list-potion', 'buffs-list-scrolls'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.className = (wsBuffsViewMode === 'icons') ? 'ws-icon-grid' : 'buffs-list-items';
-      });
-      ['buffs-list-class', 'buffs-list-campfire'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.className = (wsBuffsViewMode === 'icons') ? 'ws-buff-grid' : 'buffs-list-items';
-      });
-      renderBuffsView();
-    }
 
     function wsSyncSidebarStats(st, primaryVal, primaryUnit) {
       wsLastPrimaryMetric = { value: primaryVal || 0, unit: primaryUnit || 'DPS' };
@@ -26649,68 +26542,53 @@
       try { localStorage.setItem('ws_saved_settings_v1', JSON.stringify(list)); } catch {}
     }
 
+    // What belongs to a card. Entries from before there were cards hold several parts and show on each of them
+    const CARD_FIELDS = { character: /^(ws-other-(shield-rate|input-delay|in-front|item-swap)|swap-)/, encounter: /^ws-(enc|tank|heal|other-tank)-/ };
+    const fieldsOf = (card) => Object.fromEntries(Object.entries(settingsNow().fields).filter(([id]) => CARD_FIELDS[card].test(id)));
+    const buffsOf = (consumables) => Object.fromEntries(Object.entries(activeBuffs).filter(([id, on]) => on && isConsumable(id) === consumables));
+    function settingsOfCard(card) {
+      if (card === 'character') return { fields: fieldsOf(card), profs: ['cfg-prof1', 'cfg-prof2'].map(id => document.getElementById(id).value), class_options: { options: classOptions, times: cooldownTimes } };
+      if (card === 'consumables') return { buffs: buffsOf(true), misc: wsActiveMiscCons };
+      return { buffs: buffsOf(false), party: wsActivePartyBuffs, debuffs: wsActiveDebuffs };
+    }
     function wsRenderSavedSettings() {
-      const host = document.getElementById('ws-saved-settings-list');
-      if (!host) return;
-      const list = wsGetSavedSettingsProfiles();
-      host.innerHTML = '';
-      if (list.length === 0) {
-        host.innerHTML = '<span style="font-size:0.7rem;color: #8b9bb3;">No custom settings saved yet.</span>';
-        return;
-      }
-      list.forEach((entry, idx) => {
-        const pill = document.createElement('span');
-        pill.className = 'ws-set-pill';
-        pill.style.borderColor = 'rgba(251, 191, 36, 0.45)';
-        pill.title = `${entry.duration}s • ${entry.iterations} iters • ${Object.values(entry.buffs || {}).filter(Boolean).length} buffs`;
-        pill.innerHTML = `<span>${entry.name}</span><span class="ws-set-pill-del" title="Delete settings profile">×</span>`;
-        pill.onclick = (e) => {
-          if (e.target.classList.contains('ws-set-pill-del')) {
-            e.stopPropagation();
-            const next = wsGetSavedSettingsProfiles().filter((_, i) => i !== idx);
-            wsSetSavedSettingsProfiles(next);
-            wsRenderSavedSettings();
-            return;
-          }
-          wsLoadSettingsProfile(entry);
-        };
-        host.appendChild(pill);
-      });
+      const host = document.getElementById('ws-saved-settings-list'), list = wsGetSavedSettingsProfiles().filter(x => !x.card || x.card === settingsCard);
+      host.replaceChildren(...list.map(entry => savedPill(entry.name, () => wsLoadSettingsProfile(entry), () => {
+        wsSetSavedSettingsProfiles(wsGetSavedSettingsProfiles().filter(x => !(x.name === entry.name && x.card === entry.card)));
+        wsRenderSavedSettings();
+      })));
+      if (!list.length) host.innerHTML = '<span class="set-hint">Nothing saved yet.</span>';
     }
-
+    function savedPill(name, load, remove) {
+      const pill = document.createElement('span'), use = document.createElement('button'), del = document.createElement('button');
+      pill.className = 'ws-set-pill saved';
+      use.type = del.type = 'button';
+      use.textContent = name; use.onclick = load;
+      del.innerHTML = '<i class="fa-solid fa-xmark" aria-hidden="true"></i>'; del.className = 'ws-set-pill-del'; del.setAttribute('aria-label', `Delete ${name}`); del.onclick = remove;
+      pill.append(use, del);
+      return pill;
+    }
     function wsSaveCurrentSettingsProfile() {
-      const inp = document.getElementById('ws-saved-settings-name');
-      const name = (inp ? inp.value : '').trim() || `Settings (${getCurrentFightDuration()}s)`;
-      const list = wsGetSavedSettingsProfiles().filter(x => x.name.toLowerCase() !== name.toLowerCase());
-      list.push({
-        name,
-        duration: document.getElementById('cfg-duration')?.value || '30',
-        iterations: document.getElementById('cfg-iterations')?.value || '200',
-        buffs: JSON.parse(JSON.stringify(activeBuffs || {})),
-        class_options: JSON.parse(JSON.stringify({ options: classOptions, times: cooldownTimes }))
-      });
-      wsSetSavedSettingsProfiles(list);
-      if (inp) inp.value = '';
+      const inp = document.getElementById('ws-saved-settings-name'), list = wsGetSavedSettingsProfiles(), mine = list.filter(x => x.card === settingsCard);
+      const name = inp.value.trim() || `${SETTINGS_CARDS[settingsCard]} ${mine.length + 1}`;
+      wsSetSavedSettingsProfiles([...list.filter(x => !(x.card === settingsCard && x.name.toLowerCase() === name.toLowerCase())), JSON.parse(JSON.stringify({ name, card: settingsCard, ...settingsOfCard(settingsCard) }))]);
+      inp.value = '';
       wsRenderSavedSettings();
-      if (typeof showToast === 'function') showToast(`<i class="fa-solid fa-floppy-disk ico" aria-hidden="true"></i>Saved Settings: <strong>${name}</strong>`);
+      showToastNotice(`Saved: ${escapeHtml(name)}`);
     }
-
-    function wsLoadSettingsProfile(entry) {
-      if (!entry) return;
-      const dEl = document.getElementById('cfg-duration');
-      if (dEl && entry.duration) dEl.value = entry.duration;
-      const iEl = document.getElementById('cfg-iterations');
-      if (iEl && entry.iterations) iEl.value = entry.iterations;
-      activeBuffs = JSON.parse(JSON.stringify(entry.buffs || {}));
-      if (entry.class_options) {
-        ({ options: classOptions = {}, times: cooldownTimes = {} } = JSON.parse(JSON.stringify(entry.class_options)));
-        renderClassOptions();
-        saveClassOptions();
-      }
+    function wsLoadSettingsProfile(saved) {
+      const entry = JSON.parse(JSON.stringify(saved));
+      if (entry.duration) document.getElementById('cfg-duration').value = entry.duration;
+      if (entry.iterations) document.getElementById('cfg-iterations').value = entry.iterations;
+      if (entry.buffs) activeBuffs = entry.card ? { ...buffsOf(entry.card !== 'consumables'), ...entry.buffs } : entry.buffs;
+      if (entry.class_options) ({ options: classOptions = {}, times: cooldownTimes = {} } = entry.class_options);
+      if (entry.profs) { entry.profs.forEach((p, n) => { document.getElementById('cfg-prof' + (n + 1)).value = p; }); onProfessionChanged(); }
+      putSettings({ fields: entry.fields || {}, party: entry.party, debuffs: entry.debuffs, misc: entry.misc });
+      if (entry.class_options) saveClassOptions();
       updateSimCfgSummaryLabel();
-      renderBuffsView();
+      saveActiveBuffs();
       onSettingChanged();
-      if (typeof showToast === 'function') showToast(`<i class="fa-solid fa-gear ico" aria-hidden="true"></i>Loaded Settings: <strong>${entry.name}</strong>`);
+      showToastNotice(`Loaded: ${escapeHtml(entry.name)}`);
     }
 
     // =========================================================================
@@ -28319,11 +28197,21 @@
       return `<select aria-label="${label}" class="ws-apl-sel" title="${savesMana ? 'Auto casts the highest rank, and cheaper ones when your mana would not last the fight' : 'Highest follows your level'}" onchange="${onPick}"><option value="0">${auto}</option>${ranks.map(r => `<option value="${r.rank}" ${Number(rank) === r.rank ? 'selected' : ''}>Rank ${r.rank}${cost(r)}</option>`).join('')}</select>`;
     }
 
+    // Under the button; phones get a sheet at the bottom
+    function placePicker(box, button, focus) {
+      if (innerWidth > 700) {
+        const at = button.getBoundingClientRect(), h = box.offsetHeight;
+        box.style.left = Math.max(8, Math.min(at.left, innerWidth - box.offsetWidth - 8)) + 'px';
+        box.style.top = Math.max(8, at.bottom + 4 + h > innerHeight - 8 ? Math.min(innerHeight - h - 8, at.top - h - 4) : at.bottom + 4) + 'px';
+      } else box.style.left = box.style.top = '';
+      focus.focus();
+    }
     function wsOpenSpellPicker(button, onPick, beforePull) {
       let box = document.getElementById('ws-spell-picker');
       if (!box) {
         box = document.createElement('dialog');
         box.id = 'ws-spell-picker';
+        box.className = 'ws-pick-dialog';
         box.setAttribute('aria-label', 'Choose a spell');
         box.innerHTML = '<div class="ws-spell-picker-top"><input type="search" placeholder="Search spells" aria-label="Search spells" autocomplete="off"><button type="button" class="ws-apl-icon-btn" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div><div class="ws-spell-grid" tabindex="-1" autofocus></div>';
         document.body.appendChild(box);
@@ -28346,15 +28234,7 @@
       };
       show();
       box.showModal();
-      if (innerWidth > 700) { // Under the button; phones get a sheet at the bottom
-        const at = button.getBoundingClientRect(), h = box.offsetHeight;
-        box.style.left = Math.max(8, Math.min(at.left, innerWidth - box.offsetWidth - 8)) + 'px';
-        box.style.top = Math.max(8, at.bottom + 4 + h > innerHeight - 8 ? Math.min(innerHeight - h - 8, at.top - h - 4) : at.bottom + 4) + 'px';
-        search.focus();
-      } else {
-        box.style.left = box.style.top = '';
-        grid.focus(); // Not the search field: the keyboard would cover the icons
-      }
+      placePicker(box, button, innerWidth > 700 ? search : grid); // On a phone not the search field: the keyboard would cover the icons
       grid.querySelector('.active')?.scrollIntoView({ block: 'nearest' });
     }
 
@@ -29000,7 +28880,7 @@
     let wsActiveDebuffs = {};
     let wsActiveMiscCons = {};
 
-    function wsRenderToggleGrid(hostId, defs, stateObj, mode = 'buff') {
+    function wsRenderToggleGrid(hostId, defs, stateObj) {
       const host = document.getElementById(hostId);
       if (!host) return;
       host.innerHTML = '';
@@ -29011,23 +28891,7 @@
           ? `https://www.wowhead.com/classic/item=${item.itemId}`
           : `https://www.wowhead.com/classic/search?q=${encodeURIComponent(item.name)}`;
 
-        if (mode === 'icon') {
-          const tile = document.createElement('div');
-          tile.className = `ws-consume-tile${active ? ' active' : ''}`;
-          tile.style.backgroundImage = `url('${iconUrl}')`;
-          tile.onclick = () => {
-            stateObj[item.id] = !stateObj[item.id];
-            wsRenderToggleGrid(hostId, defs, stateObj, mode);
-            if (typeof onSettingChanged === 'function') onSettingChanged();
-          };
-          tile.onmousedown = (e) => {
-            if (e.button === 1) { e.preventDefault(); e.stopPropagation(); window.open(whUrl, '_blank'); }
-          };
-          tile.onmouseenter = (e) => showSettingsItemTooltip(e, item, { whUrl, statStrs: item.shortStat });
-          tile.onmousemove = (e) => moveUnifiedTooltip(e);
-          tile.onmouseleave = () => hideUnifiedTooltip();
-          host.appendChild(tile);
-        } else {
+        {
           const tile = document.createElement('div');
           tile.className = `ws-buff-tile${active ? ' active' : ''}`;
           tile.dataset.buff = item.id;
@@ -29041,7 +28905,7 @@
           if (item.max) tile.title = `Click again for more, up to ${item.max}`;
           tile.onclick = () => {
             stateObj[item.id] = item.max ? (count + 1) % (item.max + 1) : !stateObj[item.id];
-            wsRenderToggleGrid(hostId, defs, stateObj, mode);
+            wsRenderToggleGrid(hostId, defs, stateObj); renderSettingsCards();
             if (typeof onSettingChanged === 'function') onSettingChanged();
           };
           tile.onmousedown = (e) => {
@@ -29056,9 +28920,8 @@
     }
 
     function wsRenderExtendedSettingsGrids() {
-      wsRenderToggleGrid('ws-settings-party-buffs', WS_PARTY_BUFFS_DEF, wsActivePartyBuffs, 'buff');
-      wsRenderToggleGrid('ws-settings-debuffs', WS_DEBUFFS_DEF, wsActiveDebuffs, 'buff');
-      wsRenderToggleGrid('ws-settings-misc-consumables', WS_MISC_CONS_DEF, wsActiveMiscCons, 'icon');
+      wsRenderToggleGrid('ws-settings-party-buffs', WS_PARTY_BUFFS_DEF, wsActivePartyBuffs);
+      wsRenderToggleGrid('ws-settings-debuffs', WS_DEBUFFS_DEF, wsActiveDebuffs);
       wsRenderSavedEncounters();
     }
 
@@ -29212,6 +29075,7 @@
     }
     // A rotation the page picked itself is picked again for the new number of enemies; one you changed stays
     async function wsEnemiesChanged() {
+      matchEncounter(); renderGearConditions(); renderSettingsCards();
       const picked = rotationPresets[activeRotationPresetKey];
       if (String(activeRotationPresetKey).startsWith('dynamic_lvl_') && JSON.stringify(picked) === JSON.stringify(currentRotation)) await autoOptimizeRotationForCurrentGear(true);
       onSettingChanged();
@@ -29220,23 +29084,69 @@
       return wsEnemies.map(e => ({ count: e.count, level: e.level, ...(e.armor === 'auto' ? {} : { armor: e.armor }), from: e.from, life: e.life, gap: e.gap, ...(e.hit === 'auto' ? {} : { hit: e.hit }), swing: e.swing }));
     }
 
+    // The kind of content each encounter belongs to. Goal and encounter are two views of one fight: choosing one sets the other
+    const ENCOUNTER_GOALS = { st_static: ['world'], st_move: ['world'], dungeon_boss: ['dungeon', 'boss'], cleave_2: ['dungeon', 'packs'], pack_3: ['dungeon', 'packs'], aoe_5: ['dungeon', 'packs'],
+      raid_boss: ['raid'], adds: ['raid'], onyxia: ['raid'], umbrinoth: ['raid'], pvp: ['pvp'] };
+    const chosenGoal = () => ({ world: 'World', dungeon: 'Dungeon', raid: 'Raid', pvp: 'PvP' })[gearGoal().kind];
+    // The target of an encounter as the fields show it. A hit before armor is from tank logs (wowsims' EV-0294 and EV-0317)
+    const RESISTANCES = ['Fire', 'Frost', 'Nature', 'Shadow', 'Arcane'];
+    function encounterTarget(p) {
+      const boss = ENCOUNTER_GOALS[p][0] === 'raid';
+      return { ...Object.fromEntries(RESISTANCES.map(k => ['ws-enc-res-' + k.toLowerCase(), '0'])), 'ws-enc-target-lvl': boss ? '3' : p === 'dungeon_boss' ? '2' : '0', 'ws-enc-target-armor': boss && p !== 'umbrinoth' ? '3731' : p === 'pvp' && gearGoal().vs === 'casters' ? '0' : 'auto',
+        'ws-tank-hit': String({ onyxia: 6940, umbrinoth: 5954 }[p] || ''), 'ws-tank-swing': String({ onyxia: 2.5, umbrinoth: 2 }[p] || '') };
+    }
+    const isEncounter = (p) => !document.getElementById('ws-enc-bleed').checked && Object.entries(encounterTarget(p)).every(([id, v]) => id.startsWith('ws-tank') || document.getElementById(id).value === v)
+      && JSON.stringify(wsEnemies) === JSON.stringify(wsPresetEnemies(p)) && (p !== 'st_move' || Number(document.getElementById('ws-enc-move-int').value) > 0);
+    // The menu says which encounter the fields are, or Custom when they are none of this goal
+    function matchEncounter() {
+      const menu = document.getElementById('ws-enc-preset'), g = gearGoal();
+      const ofGoal = Object.keys(ENCOUNTER_GOALS).filter(p => ENCOUNTER_GOALS[p][0] === g.kind && (!ENCOUNTER_GOALS[p][1] || ENCOUNTER_GOALS[p][1] === g.fight));
+      menu.value = [...ofGoal.filter(p => p === menu.value), ...ofGoal].find(isEncounter) || 'custom';
+      document.getElementById('fight-custom').hidden = menu.value !== 'custom';
+    }
+    // The target or the other enemies were changed by hand
+    function onFightEdited() {
+      matchEncounter();
+      renderGearConditions();
+      renderGearSlots();
+      onSettingChanged();
+    }
     function wsOnEncounterPresetChanged(quiet) {
-      const p = document.getElementById('ws-enc-preset')?.value || 'st_static';
-      const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
-      const boss = ['raid_boss', 'adds', 'onyxia', 'umbrinoth'].includes(p);
-      set('ws-enc-move-int', p === 'st_move' ? 10 : 0);
-      set('ws-enc-target-lvl', boss ? '3' : p === 'dungeon_boss' ? '2' : '0');
-      set('ws-enc-target-armor', boss && p !== 'umbrinoth' ? '3731' : p === 'pvp' && gearGoal().vs === 'casters' ? '0' : 'auto');
-      // One hit before armor, from tank logs (wowsims' EV-0294 and EV-0317)
-      set('ws-tank-hit', { onyxia: 6940, umbrinoth: 5954 }[p] || '');
-      set('ws-tank-swing', { onyxia: 2.5, umbrinoth: 2 }[p] || '');
+      const p = document.getElementById('ws-enc-preset').value;
+      if (p === 'custom') return;
+      const set = (id, v) => { document.getElementById(id).value = v; };
+      for (const [id, v] of Object.entries(encounterTarget(p))) set(id, v);
+      document.getElementById('ws-enc-bleed').checked = false;
+      if (p === 'st_move') set('ws-enc-move-int', 10);
+      else if (document.getElementById('ws-enc-move-int').value === '10') set('ws-enc-move-int', 0);
       if (p === 'onyxia') set('ws-enc-mobtype', 'dragonkin');
       if (p === 'umbrinoth') set('ws-enc-mobtype', 'demon');
       wsEnemies = wsPresetEnemies(p);
       wsRenderEnemies();
+      matchEncounter();
       if (quiet) return;
       renderGearSlots();
       wsEnemiesChanged();
+    }
+    // The encounter tells what the gear is for
+    function goalFromPreset() {
+      const p = document.getElementById('ws-enc-preset').value, [kind, fight] = ENCOUNTER_GOALS[p] || [], g = gearGoal();
+      if (!kind || (kind === g.kind && g.own && (!fight || fight === g.fight))) return false;
+      const other = kind !== g.kind;
+      document.getElementById('ws-enc-goal').value = kind;
+      if (fight) document.getElementById('ws-enc-fight').value = fight;
+      goalChanged();
+      return other;
+    }
+    function chooseEncounter() {
+      const p = document.getElementById('ws-enc-preset').value;
+      if (goalFromPreset()) { document.getElementById('cfg-duration').value = goalFight()[1]; updateSimCfgSummaryLabel(); }
+      document.getElementById('ws-enc-preset').value = p;
+      if (p === 'onyxia') { document.getElementById('ws-enc-zone').value = '2159'; _zoneCreatures = 'dragonkin'; }
+      wsOnEncounterPresetChanged();
+      syncModelWeightsToCurrentStatWeights();
+      renderGoal();
+      renderScenariosCards();
     }
 
     // The creatures most of a dungeon or raid consists of, where one kind clearly leads. No game file says it: from knowing the places
@@ -29276,27 +29186,38 @@
       _zoneCreatures = ZONE_CREATURES[document.getElementById('ws-enc-zone').value] || 'none';
       renderGoal();
     }
-    // The fight that belongs to the goal. Without a chosen goal the fight stays as it is
+    // The usual encounter of the goal and its seconds
+    function goalFight(g = gearGoal()) {
+      return g.kind === 'raid' ? [document.getElementById('ws-enc-zone').value === '2159' ? 'onyxia' : 'raid_boss', '180'] : g.kind === 'pvp' ? ['pvp', '30']
+        : g.kind === 'world' ? ['st_static', '30'] : g.fight === 'packs' ? ['pack_3', '30'] : ['dungeon_boss', '60'];
+    }
     function applyGoalFight(quiet) {
-      const g = gearGoal();
-      if (!g.own) return;
-      const [preset, seconds] = g.kind === 'raid' ? [document.getElementById('ws-enc-zone').value === '2159' ? 'onyxia' : 'raid_boss', 180] : g.kind === 'pvp' ? ['pvp', 30]
-        : g.kind === 'world' ? ['st_static', 30] : g.fight === 'packs' ? ['pack_3', 30] : ['dungeon_boss', 60];
+      const [preset, seconds] = goalFight();
       document.getElementById('ws-enc-preset').value = preset;
-      if (!quiet) { document.getElementById('cfg-duration').value = String(seconds); onFightDurationChanged(); }
+      if (!quiet) { document.getElementById('cfg-duration').value = seconds; onFightDurationChanged(); }
       wsOnEncounterPresetChanged(quiet);
+      if (!quiet) renderGoal();
+    }
+    // Without a goal of your own it follows the level, and so does the enemy
+    function matchFightToLevel() {
+      const g = gearGoal(), preset = document.getElementById('ws-enc-preset').value;
+      if (!g.own && preset !== 'custom' && ENCOUNTER_GOALS[preset][0] !== g.kind) applyGoalFight(true);
+    }
+    // The places and enemies that go with the goal
+    function goalChanged() {
+      fillZoneMenu();
+      const mobs = document.getElementById('ws-enc-mobtype'), usual = ZONE_CREATURES[document.getElementById('ws-enc-zone').value] || 'none';
+      if (gearGoal().kind === 'pvp') mobs.value = 'none';
+      else if (mobs.value === _zoneCreatures) mobs.value = usual;
+      _zoneCreatures = usual;
     }
     // Any part of the goal: { kind, fight, vs, prio }
     function setGoal(part) {
       const before = gearGoal();
       for (const [key, id] of [['kind', 'ws-enc-goal'], ['fight', 'ws-enc-fight'], ['vs', 'ws-enc-vs'], ['prio', 'ws-enc-prio']]) if (part[key]) document.getElementById(id).value = part[key];
       if (!document.getElementById('ws-enc-goal').value) document.getElementById('ws-enc-goal').value = before.kind;
-      fillZoneMenu();
-      const kind = gearGoal().kind, mobs = document.getElementById('ws-enc-mobtype'), usual = ZONE_CREATURES[document.getElementById('ws-enc-zone').value] || 'none';
-      if (kind === 'pvp') mobs.value = 'none';
-      else if (mobs.value === _zoneCreatures) mobs.value = usual;
-      _zoneCreatures = usual;
-      applyGoalFight();
+      goalChanged();
+      if (part.kind || part.fight || part.vs) applyGoalFight();
       syncModelWeightsToCurrentStatWeights();
       renderGoal();
       renderScenariosCards();
@@ -29313,7 +29234,7 @@
       const menu = document.getElementById('ws-enc-mobtype'), usual = ZONE_CREATURES[document.getElementById('ws-enc-zone').value] || 'none';
       if (usual !== 'none' || menu.value === _zoneCreatures) menu.value = usual;
       _zoneCreatures = usual;
-      if (gearGoal().kind === 'raid') applyGoalFight();
+      if (gearGoal().kind === 'raid' && (goalFight()[0] === 'onyxia') !== (document.getElementById('ws-enc-preset').value === 'onyxia')) applyGoalFight();
       onConditionsChanged();
     }
     function activeConditions() {
@@ -29340,21 +29261,24 @@
       document.getElementById('goal-more').setAttribute('aria-expanded', String(open));
     }
     function renderGoal() {
-      const g = gearGoal(), bar = document.getElementById('goal-bar');
+      const bar = document.getElementById('goal-bar');
       if (!bar) return;
+      matchFightToLevel();
+      const g = gearGoal();
       for (const b of bar.querySelectorAll('[data-goal]')) b.setAttribute('aria-pressed', String(b.dataset.goal === g.kind));
       for (const f of bar.querySelectorAll('[data-for]')) f.hidden = !f.dataset.for.split(' ').includes(g.kind);
       document.getElementById('goal-zone-label').textContent = { dungeon: 'Which dungeon', raid: 'Which raid' }[g.kind] || 'Where';
       renderGearConditions();
+      renderSettingsCards();
     }
     // One sentence that says what counts now
     function renderGearConditions() {
       const box = document.getElementById('gear-conditions');
       if (!box) return;
       const g = gearGoal(), { mob, areas } = activeConditions(), life = { damage: 'damage first', balanced: 'damage and staying alive', survive: 'staying alive first' }[g.prio];
-      const what = { world: 'single enemies of your level', raid: 'raid bosses, 3 levels above you', pvp: `players of your level (${life})` }[g.kind] || (g.fight === 'packs' ? 'groups of three enemies in dungeons' : 'dungeon bosses, 2 levels above you');
-      const extra = [areas.length ? 'in ' + areas.map(a => AREA_NAMES[a]).filter(Boolean).join(', ') : '', mob !== 'none' ? 'fighting ' + CREATURE_NAMES[mob] : ''].filter(Boolean);
-      box.textContent = `Gear is scored for ${what}${extra.length ? ', ' + extra.join(', ') : ''}.${userCustomizedStatWeights ? ' You set your own stat weights, so those count instead of the goal.' : g.own ? '' : ' Chosen from your level. Tap a goal to set up the fight as well.'}`;
+      const what = { world: 'single enemies of your level', raid: 'raid bosses', pvp: `players of your level (${life})` }[g.kind] || (g.fight === 'packs' ? 'groups of enemies in dungeons' : 'dungeon bosses');
+      const above = fightLevels(), extra = [g.kind !== 'pvp' && above ? `${above} ${above === 1 ? 'level' : 'levels'} above you` : '', areas.length ? 'in ' + areas.map(a => AREA_NAMES[a]).filter(Boolean).join(', ') : '', mob !== 'none' ? 'fighting ' + CREATURE_NAMES[mob] : ''].filter(Boolean);
+      box.textContent = `Gear is scored for ${what}${extra.length ? ', ' + extra.join(', ') : ''}.${userCustomizedStatWeights ? ' You set your own stat weights, so those count instead of the goal.' : g.own ? '' : ' Chosen from your level.'}`;
     }
     function wsGetActiveAreas() {
       const areas = [...zoneAreas(document.getElementById('ws-enc-zone')?.value)], tod = document.getElementById('ws-enc-tod')?.value, season = document.getElementById('ws-enc-season')?.value;
@@ -29398,6 +29322,8 @@
         } : null,
         target_level_offset: Number(document.getElementById('ws-enc-target-lvl')?.value || 0),
         target_armor_override: document.getElementById('ws-enc-target-armor')?.value || 'auto',
+        target_resistances: Object.fromEntries(RESISTANCES.map(k => [k, Math.max(0, Number(document.getElementById('ws-enc-res-' + k.toLowerCase())?.value) || 0)])),
+        target_bleed_immune: document.getElementById('ws-enc-bleed')?.checked === true,
         distance: Number(document.getElementById('ws-enc-distance')?.value) || 0,
         movement_interval: Number(document.getElementById('ws-enc-move-int')?.value || 0),
         movement_yards: Number(document.getElementById('ws-enc-move-yds')?.value || 5),
@@ -29413,10 +29339,9 @@
       if (typeof applyBuffPreset === 'function') applyBuffPreset('full_raid');
       wsActiveDebuffs = { major_armor: true, minor_armor: true, curse_recklessness: true, curse_elements: true, judgement_wisdom: true, gift_arthas: true };
       wsActivePartyBuffs = { mana_spring_ext: true, grace_of_air_ext: true, strength_of_earth_ext: true, devotion_aura: true };
-      wsActiveMiscCons = { dragonbreath_chili: true, major_mana_pot: true };
-      wsRenderExtendedSettingsGrids();
+      renderBuffsView();
       if (typeof onSettingChanged === 'function') onSettingChanged();
-      if (typeof showToast === 'function') showToast('<i class="fa-solid fa-star ico" aria-hidden="true"></i>Applied <strong>Full Raid + Target Debuffs</strong>');
+      if (typeof showToast === 'function') showToast('<i class="fa-solid fa-star ico" aria-hidden="true"></i>Applied <strong>raid buffs and debuffs</strong>');
     }
 
     function wsGetSavedEncounters() {
@@ -29424,64 +29349,29 @@
       catch (e) { return []; }
     }
     function wsRenderSavedEncounters() {
-      const host = document.getElementById('ws-saved-encounters-list');
-      if (!host) return;
-      const list = wsGetSavedEncounters();
-      if (!list.length) {
-        host.innerHTML = '<span style="font-size:0.72rem;color: #8b9bb3;">No saved encounters yet.</span>';
-        return;
-      }
-      host.innerHTML = '';
-      list.forEach((enc, idx) => {
-        const chip = document.createElement('button');
-        chip.type = 'button';
-        chip.className = 'ws-set-pill';
-        chip.innerHTML = `${enc.name} <span style="opacity:0.65;margin-left:4px;">×</span>`;
-        chip.onclick = (e) => {
-          if (e.target.textContent === '×') {
-            list.splice(idx, 1);
-            localStorage.setItem('wowsim_saved_encounters_v1', JSON.stringify(list));
-            wsRenderSavedEncounters();
-            return;
-          }
-          const setV = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined) el.value = v; };
-          setV('cfg-duration', enc.duration);
-          setV('ws-enc-preset', enc.preset);
-          setV('ws-enc-execute', enc.executePct ?? 20);
-          for (const id of WS_TANK_FIELDS) setV(id, enc.tank?.[id] ?? document.getElementById(id)?.defaultValue);
-          wsEnemies = enc.enemies ? enc.enemies.map(e => ({ ...WS_ENEMY, ...e })) : wsPresetEnemies(enc.preset);
-          wsRenderEnemies();
-          setV('ws-enc-target-lvl', enc.targetLvl);
-          setV('ws-enc-target-armor', enc.targetArmor);
-          setV('ws-enc-move-int', enc.moveInt);
-          setV('ws-enc-move-yds', enc.moveYds);
-          setV('ws-enc-distance', enc.distance ?? '');
-          wsEnemiesChanged();
-        };
-        host.appendChild(chip);
-      });
+      const host = document.getElementById('ws-saved-encounters-list'), list = wsGetSavedEncounters();
+      host.replaceChildren(...list.map(enc => savedPill(enc.name, () => {
+        document.getElementById('cfg-duration').value = enc.duration;
+        // Saved before the goal belonged to the fight: the preset tells it
+        const was = enc.fields ? null : { 'ws-enc-preset': enc.preset, 'ws-enc-execute': enc.executePct ?? 20, 'ws-enc-target-lvl': enc.targetLvl, 'ws-enc-target-armor': enc.targetArmor, 'ws-enc-move-int': enc.moveInt, 'ws-enc-move-yds': enc.moveYds, 'ws-enc-distance': enc.distance ?? '', ...enc.tank };
+        if (was) { document.getElementById('ws-enc-preset').value = enc.preset; goalFromPreset(); }
+        putSettings({ fields: enc.fields || was, enemies: enc.enemies || wsPresetEnemies(enc.preset) });
+        updateSimCfgSummaryLabel();
+        syncModelWeightsToCurrentStatWeights();
+        renderScenariosCards();
+        renderGearSlots();
+        wsEnemiesChanged();
+        showToastNotice(`Loaded: ${escapeHtml(enc.name)}`);
+      }, () => { localStorage.setItem('wowsim_saved_encounters_v1', JSON.stringify(list.filter(x => x !== enc))); wsRenderSavedEncounters(); })));
+      if (!list.length) host.innerHTML = '<span class="set-hint">Nothing saved yet.</span>';
     }
     function wsSaveEncounterProfile() {
-      const inp = document.getElementById('ws-saved-enc-name');
-      const name = (inp && inp.value.trim()) || `Encounter ${document.getElementById('cfg-duration')?.value || 30}s`;
-      const list = wsGetSavedEncounters().filter(e => e.name !== name);
-      list.unshift({
-        name,
-        duration: document.getElementById('cfg-duration')?.value || '30',
-        preset: document.getElementById('ws-enc-preset')?.value || 'st_static',
-        targetLvl: document.getElementById('ws-enc-target-lvl')?.value || '0',
-        enemies: wsEnemies,
-        executePct: document.getElementById('ws-enc-execute')?.value || '20',
-        tank: Object.fromEntries(WS_TANK_FIELDS.map(id => [id, document.getElementById(id)?.value ?? ''])),
-        targetArmor: document.getElementById('ws-enc-target-armor')?.value || 'auto',
-        moveInt: document.getElementById('ws-enc-move-int')?.value || '0',
-        moveYds: document.getElementById('ws-enc-move-yds')?.value || '5',
-        distance: document.getElementById('ws-enc-distance')?.value || ''
-      });
-      localStorage.setItem('wowsim_saved_encounters_v1', JSON.stringify(list.slice(0, 10)));
-      if (inp) inp.value = '';
+      const inp = document.getElementById('ws-saved-enc-name'), name = inp.value.trim() || `${document.getElementById('ws-enc-preset').selectedOptions[0].text}, ${clock(getCurrentFightDuration())}`;
+      const entry = { name, duration: document.getElementById('cfg-duration').value, fields: { ...fieldsOf('encounter'), 'ws-enc-goal': gearGoal().kind }, enemies: wsEnemies };
+      localStorage.setItem('wowsim_saved_encounters_v1', JSON.stringify([entry, ...wsGetSavedEncounters().filter(e => e.name !== name)].slice(0, 10)));
+      inp.value = '';
       wsRenderSavedEncounters();
-      if (typeof showToast === 'function') showToast(`<i class="fa-solid fa-floppy-disk ico" aria-hidden="true"></i>Saved Encounter: <strong>${name}</strong>`);
+      showToastNotice(`Saved: ${escapeHtml(name)}`);
     }
 
     function wsToggleMobileSidebar(forceState) {
