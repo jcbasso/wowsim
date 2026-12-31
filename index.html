@@ -29089,10 +29089,10 @@
       raid_boss: ['raid'], adds: ['raid'], onyxia: ['raid'], umbrinoth: ['raid'], pvp: ['pvp'] };
     const chosenGoal = () => ({ world: 'World', dungeon: 'Dungeon', raid: 'Raid', pvp: 'PvP' })[gearGoal().kind];
     // The target of an encounter as the fields show it. A hit before armor is from tank logs (wowsims' EV-0294 and EV-0317)
-    const RESISTANCES = ['Fire', 'Frost', 'Nature', 'Shadow', 'Arcane'];
+    const RESISTANCES = { Fire: 'ws-enc-res-fire', Frost: 'ws-enc-res-frost', Nature: 'ws-enc-res-nature', Shadow: 'ws-enc-res-shadow', Arcane: 'ws-enc-res-arcane' };
     function encounterTarget(p) {
       const boss = ENCOUNTER_GOALS[p][0] === 'raid';
-      return { ...Object.fromEntries(RESISTANCES.map(k => ['ws-enc-res-' + k.toLowerCase(), '0'])), 'ws-enc-target-lvl': boss ? '3' : p === 'dungeon_boss' ? '2' : '0', 'ws-enc-target-armor': boss && p !== 'umbrinoth' ? '3731' : p === 'pvp' && gearGoal().vs === 'casters' ? '0' : 'auto',
+      return { ...Object.fromEntries(Object.values(RESISTANCES).map(id => [id, '0'])), 'ws-enc-target-lvl': boss ? '3' : p === 'dungeon_boss' ? '2' : '0', 'ws-enc-target-armor': boss && p !== 'umbrinoth' ? '3731' : p === 'pvp' && gearGoal().vs === 'casters' ? '0' : 'auto',
         'ws-tank-hit': String({ onyxia: 6940, umbrinoth: 5954 }[p] || ''), 'ws-tank-swing': String({ onyxia: 2.5, umbrinoth: 2 }[p] || '') };
     }
     const isEncounter = (p) => !document.getElementById('ws-enc-bleed').checked && Object.entries(encounterTarget(p)).every(([id, v]) => id.startsWith('ws-tank') || document.getElementById(id).value === v)
@@ -29322,7 +29322,7 @@
         } : null,
         target_level_offset: Number(document.getElementById('ws-enc-target-lvl')?.value || 0),
         target_armor_override: document.getElementById('ws-enc-target-armor')?.value || 'auto',
-        target_resistances: Object.fromEntries(RESISTANCES.map(k => [k, Math.max(0, Number(document.getElementById('ws-enc-res-' + k.toLowerCase())?.value) || 0)])),
+        target_resistances: Object.fromEntries(Object.entries(RESISTANCES).map(([k, id]) => [k, Math.max(0, Number(document.getElementById(id)?.value) || 0)])),
         target_bleed_immune: document.getElementById('ws-enc-bleed')?.checked === true,
         distance: Number(document.getElementById('ws-enc-distance')?.value) || 0,
         movement_interval: Number(document.getElementById('ws-enc-move-int')?.value || 0),
