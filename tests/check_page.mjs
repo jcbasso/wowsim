@@ -480,6 +480,23 @@ const features = [
     none(wrong, `differences (${got.message})`); noErrors(p); await p.close();
     return `level ${c.level} ${c.class}`;
   }],
+  ['armory import: random stats are the ones the character has, and count once', async () => {
+    const { readPage, toPayload } = await import('../tools/armory_worker/worker.js'), page = JSON.parse(fs.readFileSync(new URL('./armory_page.json', import.meta.url)));
+    const full = toPayload(readPage(`characterProfileInitialState = ${JSON.stringify({ character: page })};</script>`), ''), p = await visit({}), wrong = [];
+    const load = async (d) => {
+      await p.run((d) => { importedCharacter = null; window.__toast = ''; const show = showToastNotice; window.showToastNotice = (t, ...a) => { window.__toast += t; return show(t, ...a); }; openArmoryImportModal('import'); document.getElementById('armory-json-input').value = JSON.stringify(d); }, d);
+      await p.run('applyArmoryJsonImport()'); await settle(p);
+      return p.run(() => { const at = (id) => +document.getElementById(id).innerText.replace(/,/g, ''), v = {}; for (const slot in currentGear) { const i = (catalog[getCatalogSlotName(slot)] || []).find(x => x.id === currentGear[slot]); if (i && i.rand) v[slot] = getRandomSuffixes(i).find(x => x.id === itemSuffixes[i.id])?.name || ''; }
+        return { versions: v, shown: document.querySelector('#pd-slot-back .random-stats-menu, #ws-slot-back .random-stats-menu')?.selectedOptions[0].text, toast: window.__toast, str: at('ws-sb-str'), agi: at('ws-sb-agi'), sta: at('ws-sb-sta'), int: at('ws-sb-int'), spi: at('ws-sb-spi') }; });
+    };
+    const totals = (got, what) => { for (const k of ['str', 'agi', 'sta', 'int', 'spi']) if (got[k] !== full.armoryStats[k]) wrong.push(`${what}: ${k} ${got[k]}, armory ${full.armoryStats[k]}`); };
+    const got = await load(full), want = { back: 'of Healing', hands: 'of Healing', head: 'of Healing', ring1: 'of the Prophet', waist: 'of Healing', offhand: 'of Healing' };
+    for (const slot in want) if (got.versions[slot] !== want[slot]) wrong.push(`${slot} is "${got.versions[slot]}", not "${want[slot]}"`);
+    if (/random stats/.test(got.toast)) wrong.push('asks for random stats it was told'); totals(got, 'with names');
+    // An answer without names, as the service gave before: say so instead of passing off a guess
+    const old = await load({ ...full, items: undefined }); if (!/random stats.*Mighty Cloak/.test(old.toast)) wrong.push(`without names it only says: ${old.toast}`); totals(old, 'without names');
+    none(wrong, 'differences'); noErrors(p); await p.close();
+  }],
   ['armory without gear: asks again, and keeps the current setup if it stays empty', async () => {
     const c = JSON.parse(fs.readFileSync(new URL('./character.json', import.meta.url))), p = await visit({});
     const load = (empties) => p.run(async (d, empties) => {

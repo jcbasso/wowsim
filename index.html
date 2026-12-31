@@ -15722,7 +15722,7 @@
     function readOwnedSuffixes(data) {
       const byId = {}, out = {};
       for (const list of Object.values(catalog || {})) if (Array.isArray(list)) for (const it of list) if (it.rand) byId[it.id] = it;
-      const owned = [...(data.ownedItems || []).filter(o => o && o.location === 'equipped'), ...Object.values(data.gear || {}), ...(data.bags || []), ...(data.bank || []), ...(data.ownedItems || [])];
+      const owned = [...(data.ownedItems || []).filter(o => o && o.location === 'equipped'), ...Object.values(data.items || {}), ...Object.values(data.gear || {}), ...(data.bags || []), ...(data.bank || []), ...(data.ownedItems || [])];
       for (const o of owned) {
         const item = o && typeof o === 'object' && byId[Number(o.id)], id = item && !out[item.id] && suffixFromName(item, o.name);
         if (id) out[item.id] = id;
@@ -20847,6 +20847,12 @@
             for (const k in baseGearSt) {
               if (it.parsedStats[k]) baseGearSt[k] += it.parsedStats[k];
             }
+          }
+          // The armory's totals include the random stats too. Not known which: those that count for the item above
+          if (it && it.rand) {
+            const known = (impCharRef.baselineSuffixes || {})[it.id];
+            const suf = (known && getRandomSuffixes(it).find(x => x.id === known)) || getBestRandomSuffixForItem(it, simWeights, sl === 'offhand');
+            for (const k in baseGearSt) baseGearSt[k] += (suf && suf.stats[k]) || 0;
           }
         }
         const impEnc = impCharRef.baselineEnchants || {};
@@ -32366,6 +32372,8 @@
         const ownedSuffixes = readOwnedSuffixes(data);
         const sameCharacter = importedCharacter && importedCharacter.name === charName, hasBags = bagItems.length || bankItems.length || ownedItemsList.length;
         itemSuffixes = { ...(sameCharacter && !hasBags ? itemSuffixes : {}), ...ownedSuffixes };
+        const guessed = [...new Set(Object.keys(currentGear).map(wornItem).filter(i => i && i.rand && !itemSuffixes[i.id]).map(i => i.name))];
+        if (guessed.length) importNotes.push(`The import does not say which random stats these have, so the best ones for your spec are assumed. Please choose them on the item: ${guessed.join(', ')}`);
 
         // Reset enchants so unenchanted Armory items don't inherit old BiS enchants,
         // and ignore non-enchant internal IDs (like #14) not found in enchantsCatalog!

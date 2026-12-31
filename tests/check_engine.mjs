@@ -147,6 +147,19 @@ if (!isMainThread && !isShared()) {
       const s = (await best({ ...rotation('shaman', 'resto', c.level), characterRace: c.race, talents, gear: { ...c.gear, offhand: c.wornOffhand }, iterations: 2 })).stats, a = c.armoryStats;
       none([['str', s.str, 0], ['agi', s.agi, 0], ['sta', s.sta, 0], ['int', s.int, 0], ['spi', s.spi, 0], ['armor', s.armor, 0], ['health', s.maxHP, 5], ['mana', s.maxMana, 5]].filter(([k, v, slack]) => Math.abs(v - a[k]) > slack).map(([k, v]) => `${k}: ${v}, armory ${a[k]}`), 'stats differ');
     }],
+    ['the armory service passes on full item names, the off-hand and lasting enchants', async () => {
+      // tools/armory_worker/worker.js on a saved armory page; the page checks import what it answers
+      const { default: worker } = await import('../tools/armory_worker/worker.js'), c = json('tests/armory_page.json'), real = globalThis.fetch, wrong = [];
+      c.gear.head.enchantments = [{ enchantment_id: 1665, enchantment_slot: { id: 8 } }, { enchantment_id: 2543, enchantment_slot: { id: 0 } }];
+      const ask = async (query, page) => { globalThis.fetch = async () => page; try { const r = await worker.fetch(new Request('https://service/character?' + query)); return { status: r.status, ...await r.json() }; } finally { globalThis.fetch = real; } };
+      const got = await ask('region=us&name=Cotto&surname=Earthshaker', new Response(`<script>var characterProfileInitialState = ${JSON.stringify({ character: c })};</script><script></script>`));
+      if (got.items?.back?.name !== 'Mighty Cloak of Healing') wrong.push(`the cloak is called ${got.items?.back?.name}`);
+      if (got.gear?.offhand !== 10362 || Object.keys(got.gear || {}).length !== 17) wrong.push(`gear ${JSON.stringify(got.gear)}`);
+      if (JSON.stringify(got.enchants) !== '{"head":2543}') wrong.push(`enchants ${JSON.stringify(got.enchants)}`);
+      if (got.level !== 56 || got.class !== 'shaman' || got.race !== 'tauren' || got.armoryStats?.int !== 184 || got.talents?.length !== 16 || got.professions?.map(p => p.id).join() !== 'tailoring,leatherworking') wrong.push(`the rest: ${JSON.stringify({ ...got, gear: 0, items: 0 }).slice(0, 300)}`);
+      for (const [query, page, status] of [['name=cotto', null, 400], ['region=../x&name=a&surname=b', null, 400], ['name=a&surname=b', new Response('', { status: 500 }), 502], ['name=a&surname=b', new Response('<html></html>'), 502]]) { const r = await ask(query, page); if (r.status !== status || !r.error) wrong.push(`${query}: ${JSON.stringify(r)}`); }
+      none(wrong, 'answers are wrong');
+    }],
     ['class stats at every level follow the game', async () => {
       // Points per 1% crit and base mana from the game's PlayerExpectedStat table, attributes from Classic's
       const want = { mage: [20, { int: 48, mana: 371, intPerCrit: 16.86 }], hunter: [30, { agi: 64, mana: 775, agiPerCrit: 23.98 }], rogue: [20, { agiPerCrit: 8.1 }], warrior: [10, { agiPerCrit: 5.2 }], paladin: [60, { mana: 1512, agiPerCrit: 19.76, intPerCrit: 59.88 }], shaman: [51, { str: 74, agi: 45, int: 73, mana: 1289 }] };
