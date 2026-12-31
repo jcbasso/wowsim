@@ -118,6 +118,27 @@ if (!isMainThread && !isShared()) {
       none(done.flatMap(d => d.problems), 'bad runs');
       return `${done.reduce((n, d) => n + d.runs, 0)} runs`;
     }],
+    ['the goal decides gear: PvP adds health and armor, less hit is wanted below raids, short fights need no mana, raids score as before', async () => {
+      const problems = [], by = Object.fromEntries(Object.values(engine.catalog).flat().map(i => [i.id, i]));
+      const probe = (who, goal, stats, level = 60) => engine.scoreItem({ id: -1, slot: 'trinket', invType: 12, itemClass: 4, summary: '', reqLvl: 1, parsedStats: stats }, 'trinket1', { ...who, level, goal });
+      const sum = (gear, stat) => Object.values(gear).reduce((n, id) => n + (by[id]?.parsedStats?.[stat] || 0), 0);
+      for (const cls in engine.WOW_CLASSES) for (const { id: spec, role } of engine.WOW_CLASSES[cls].specs) for (const level of [30, 60]) {
+        const who = { characterClass: cls, spec, race: Object.keys(engine.WOW_RACES).find(r => engine.CLASS_RACES[cls].includes(r)), level }, name = `${cls} ${spec} ${level}`;
+        const usual = engine.buildSet(who), same = engine.buildSet({ ...who, goal: { kind: level === 60 ? 'raid' : 'world' } });
+        if (JSON.stringify(usual) !== JSON.stringify(same)) problems.push(`${name}: the usual goal builds another set`);
+        if (role === 'tank') continue;
+        const pvp = (x) => ({ kind: 'pvp', ...x }), sta = (prio) => probe(who, pvp({ prio }), { Sta: 10 }, level);
+        if (!(sta('damage') > 0 && sta('balanced') > sta('damage') && sta('survive') > sta('balanced'))) problems.push(`${name}: Stamina is worth ${sta('damage')}, ${sta('balanced')}, ${sta('survive')}`);
+        const armor = (vs) => probe(who, pvp({ vs }), { BonusArmor: 100 }, level);
+        if (!(armor('melee') > armor('anyone') && armor('anyone') > armor('casters'))) problems.push(`${name}: armor is worth ${armor('melee')}, ${armor('anyone')}, ${armor('casters')}`);
+        const tough = engine.buildSet({ ...who, goal: pvp({ prio: 'survive' }) });
+        if (!(sum(tough, 'Sta') > sum(usual, 'Sta'))) problems.push(`${name}: the set to stay alive has ${sum(tough, 'Sta')} Stamina, the usual one ${sum(usual, 'Sta')}`);
+      }
+      const mage = { characterClass: 'mage', spec: 'fire', race: 'gnome' };
+      if (!(probe(mage, { kind: 'pvp' }, { MP5: 10 }) < probe(mage, { kind: 'raid' }, { MP5: 10 }))) problems.push('mana counts in PvP as in raids');
+      const hit = (goal) => sum(engine.buildSet({ ...mage, goal }), 'Hit'); if (!(hit({ kind: 'pvp' }) < hit({ kind: 'raid' }))) problems.push(`hit: ${hit({ kind: 'pvp' })} for PvP, ${hit({ kind: 'raid' })} for raids`);
+      none(problems, 'problems');
+    }],
     ['every scenario works for every class', async () => {
       const problems = []; let n = 0;
       const scenarios = Array.isArray(engine.scenarios) ? engine.scenarios : engine.scenarios.scenarios || Object.values(engine.scenarios);

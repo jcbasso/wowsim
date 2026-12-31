@@ -76,7 +76,7 @@ node tests/run.mjs --live   # wait for GitHub Pages to publish the last commit, 
 
 This needs Node 22 or newer and Chrome or Edge, and no packages. It covers:
 
-- **Data and simulator** (`check_engine.mjs`): the game data, all 29 specs at seven levels with every rotation, and every scenario for every class.
+- **Data and simulator** (`check_engine.mjs`): the game data, all 29 specs at seven levels with every rotation, and every goal for every class.
 - **wowsims** (`compare_upstream.mjs`): level 60 DPS against their engine, see below. `wowsims_reference.json` records their colours and which of their features exist here.
 - **Gear** (`compare_gear.mjs`): whether item swaps change DPS as much as in wowsims, see below.
 - **Levelling** (`compare_levels.mjs`): the same at levels 22 to 52, see below.

@@ -16,7 +16,7 @@ const site = at > 0 ? { url: process.argv[at + 1], close() {} } : await serve();
 const shots = path.join(ROOT, 'tests', 'report', at > 0 ? 'live' : 'local');
 const reference = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests', 'wowsims_reference.json'), 'utf8'));
 const TABS = ['gear', 'buffs', 'talents', 'rotation', 'results'];
-const BUDGET = { 'page load': 10, 'one simulation with 12 scenarios': 15, 'Auto-Build BiS': 25 }; // seconds
+const BUDGET = { 'page load': 10, 'one simulation with every goal': 15, 'Auto-Build BiS': 25 }; // seconds
 let browser; // each worker has its own
 
 const IDLE = `!(window.__soon && window.__soon.size) && !document.getElementById('btn-simulate').disabled && /simulate/i.test(document.getElementById('btn-text').innerText)`;
@@ -60,10 +60,10 @@ async function classes(names) {
       const after = await precise(p);
       must(now.gear >= (level >= 20 ? 12 : 6), `Auto-Build equipped only ${now.gear} items`);
       must(!now.over.length, `Auto-Build equipped items above level ${level} in ${now.over}`);
-      must(now.scenarios === 12, `${now.scenarios} of 12 scenarios have a result`);
+      const goals = await p.run('getAllScenariosMerged().length'); must(goals >= 3 && now.scenarios === goals, `${now.scenarios} of ${goals} goals have a result`);
       const profile = await p.run('activeWeightProfile'); must(name === 'shaman' || profile === `${name}_${specs[name][0]}`, `Auto-Build scored gear with the weights of ${profile}`);
       must(!now.bad, `a scenario result contains ${now.bad}`);
-      for (const target of name === 'warrior' ? await p.run(`[...document.getElementById('cfg-bis-target').options].map(o => o.value)`) : []) { await choose(p, 'cfg-bis-target', target); await settle(p); }
+      for (const goal of name === 'warrior' ? ['world', 'dungeon', 'raid', 'pvp'] : []) { await p.click(`[data-goal="${goal}"]`); await settle(p); await autoBuild(p); must(await p.run('gearGoal().kind') === goal, `the goal ${goal} did not stay`); }
       must(now.spent === Math.max(0, level - 9), `${now.spent} talent points spent at level ${level}`);
       must(after >= before * 0.97, `Auto-Build lowered the result (${before} to ${after})`);
     } catch (e) { problems.push(`${name} at level ${level}: ${e.message}`); }
@@ -353,18 +353,41 @@ const features = [
     noErrors(p); await p.close(); return `${shown.length} casts before the pull`;
   }],
   ['zones and creatures: every zone can be chosen, a dungeon fills in its creatures, and gear scores follow', async () => {
-    const p = main; await tab(p, 'buffs');
+    const p = main; await tab(p, 'gear'); const goal = async (k) => { await p.click(`[data-goal="${k}"]`); await settle(p); }; await goal('world');
     const mob = () => p.run(`document.getElementById('ws-enc-mobtype').value`), score = (id, slot) => p.run(`calculateItemScore(Object.values(catalog).flat().find(i => i.id === ${id}), 60, { slotContext: '${slot}', ignoreSourceFilters: true }).score`);
-    must(await p.run(`document.querySelectorAll('#ws-enc-zone option').length`) > 90, 'zones are missing');
+    let places = 0; for (const k of ['dungeon', 'raid', 'pvp', 'world']) { await goal(k); places += await p.run(`document.querySelectorAll('#ws-enc-zone option').length`); } must(places > 110, `only ${places} places`);
     await choose(p, 'ws-enc-zone', 'none'); await choose(p, 'ws-enc-mobtype', 'none'); const before = await score(19120, 'trinket1');
     await choose(p, 'ws-enc-zone', '331'); must(await score(19120, 'trinket1') > before, 'Rune of the Guard Captain is not better in Ashenvale'); must(await mob() === 'none', 'Ashenvale filled in creatures');
-    await choose(p, 'ws-enc-zone', '2017'); must(await mob() === 'undead', 'Stratholme did not fill in undead');
-    must(/haunted areas.*fighting undead/.test(await p.run(`document.getElementById('gear-conditions').textContent`)) && !await p.run(`document.getElementById('gear-conditions').hidden`), 'the gear tab does not say what gear is scored for');
+    await goal('dungeon'); await choose(p, 'ws-enc-zone', '2017'); must(await mob() === 'undead', 'Stratholme did not fill in undead');
+    must(/dungeon bosses.*haunted areas.*fighting undead/.test(await p.run(`document.getElementById('gear-conditions').innerText`)), 'the gear tab does not say what gear is scored for');
     const sent = await p.run(`(({ areas, mob_type }) => ({ areas, mob_type }))(buildSimRequest())`); must(sent.mob_type === 'undead' && sent.areas.includes('haunted'), `the simulation got ${JSON.stringify(sent)}`);
-    await choose(p, 'ws-enc-zone', '331'); must(await mob() === 'none', 'the undead of Stratholme stayed in Ashenvale');
+    await goal('world'); await choose(p, 'ws-enc-zone', '331'); must(await mob() === 'none', 'the undead of Stratholme stayed in Ashenvale');
     must(await p.run(`situationalHtml(Object.values(catalog).flat().find(i => i.id === 19120))`).then(t => /\+28 Attack Power in forests and grassland \(counted\)/.test(t)), 'the item does not say what it gives in a forest');
     await choose(p, 'ws-enc-mobtype', 'beast'); await choose(p, 'ws-enc-zone', 'none'); must(await mob() === 'beast', 'a chosen enemy was lost with the zone');
-    await choose(p, 'ws-enc-mobtype', 'none'); await settle(p); must(await p.run(`document.getElementById('gear-conditions').hidden`), 'the note stays without conditions');
+    await choose(p, 'ws-enc-mobtype', 'none'); await settle(p); must(!/undead|beasts|areas/.test(await p.run(`document.getElementById('gear-conditions').innerText`)), 'the note stays without conditions');
+  }],
+  ['one goal for everything: PvP, dungeon, raid or world sets the fight, the scores, the best gear and what is saved', async () => {
+    const p = await visit({}); await choose(p, 'cfg-active-class', 'mage'); await choose(p, 'cfg-level', 60); await settle(p);
+    const now = () => p.run(`(({ target_level_offset, enemies, duration }) => ({ off: target_level_offset, more: enemies.length, duration }))(buildSimRequest())`), sta = () => p.run(`getEffectiveStatWeights(60).Sta || 0`), shown = (id) => p.run(`document.getElementById('${id}').checkVisibility()`);
+    const pressed = () => p.run(`[...document.querySelectorAll('[data-goal][aria-pressed="true"]')].map(b => b.dataset.goal).join()`);
+    must(await pressed() === 'raid', `level 60 starts with ${await pressed()}`); const raidSta = await sta(), gear = await p.run('JSON.stringify(currentGear)');
+    await p.click('[data-goal="pvp"]'); await settle(p); let f = await now();
+    must(await pressed() === 'pvp' && f.off === 0 && f.duration === 30, `PvP simulates ${JSON.stringify(f)}`); must(await sta() > raidSta + 0.5, 'Stamina is not worth more in PvP');
+    must(await shown('ws-enc-vs') && await shown('ws-enc-prio') && !await shown('ws-enc-mobtype') && !await shown('ws-enc-fight'), 'PvP shows the wrong choices');
+    must(await p.run('JSON.stringify(currentGear)') === gear, 'choosing a goal changed the gear');
+    const tags = () => p.run(`[...document.querySelectorAll('.ws-slot-bis-tag')].map(e => e.textContent)`), top = (t) => t.filter(x => x === 'Top Pick').length; const raidTags = await tags(); must(raidTags.some(t => /^#\d+, \d+% of best$/.test(t)), `raid gear is still all top picks for PvP: ${raidTags.join(' / ')}`);
+    const balanced = await sta(); await choose(p, 'ws-enc-prio', 'survive'); await settle(p); must(await sta() > balanced * 2, 'staying alive does not raise Stamina');
+    const health = () => p.run(`Object.values(currentGear).reduce((n, id) => n + (Object.values(catalog).flat().find(i => i.id === id)?.parsedStats?.Sta || 0), 0)`), was = await health();
+    await p.click('.goal-build'); await settle(p); must(await health() > was, `the PvP set has ${await health()} Stamina, the raid set ${was}`); must(await pressed() === 'pvp', 'building gear lost the goal'); must(top(await tags()) > top(raidTags), `the PvP set has ${top(await tags())} top picks, raid gear had ${top(raidTags)}`);
+    await p.run('location.reload()'); await sleep(1500); await p.until(`typeof isInitializing !== 'undefined' && !isInitializing`, 20000); await settle(p); f = await now();
+    must(await pressed() === 'pvp' && await p.run(`document.getElementById('ws-enc-prio').value`) === 'survive' && await sta() > balanced * 2, 'the goal is lost after a reload');
+    await p.click('[data-goal="dungeon"]'); await settle(p); f = await now(); must(f.off === 2 && !f.more && f.duration === 60, `a dungeon boss is ${JSON.stringify(f)}`);
+    await choose(p, 'ws-enc-fight', 'packs'); await settle(p); f = await now(); must(f.off === 0 && f.more === 1, `a dungeon group is ${JSON.stringify(f)}`);
+    await p.click('[data-goal="raid"]'); await settle(p); f = await now(); must(f.off === 3 && f.duration === 180, `a raid boss is ${JSON.stringify(f)}`);
+    await choose(p, 'ws-enc-zone', '2159'); await settle(p); must(await p.run(`document.getElementById('ws-enc-preset').value`) === 'onyxia', "Onyxia's Lair is not her fight");
+    await tab(p, 'results'); await p.click('#ws-rtab-scenarios'); await sleep(300); must(await p.run(`document.querySelectorAll('#scenarios-grid-container .sc-row').length`) === 5, 'a damage dealer does not see five goals');
+    await p.click('#scen-card-damage_pvp summary'); await sleep(200); await p.click('#scen-card-damage_pvp .scenario-link-btn'); await settle(p); must(await pressed() === 'pvp' && /Your goal/.test(await p.run(`document.getElementById('scen-card-damage_pvp').textContent`)), 'the goal was not taken from the results');
+    noErrors(p); await p.close();
   }],
   ['several enemies: presets fill them in, each can be changed, and the picked rotation uses area spells', async () => {
     const p = main; await tab(p, 'buffs');
@@ -670,7 +693,7 @@ const features = [
     must(await p.run(`document.body.innerText.includes('Check Set')`), 'the saved set is gone');
   }],
   ...[['warrior', 60], ['mage', 60], ['rogue', 19], ['paladin', 60], ['priest', 60], ['hunter', 35], ['shaman', 60], ['warlock', 60], ['druid', 45]]
-    .map(([name, level]) => [`every ${name} spec at level ${level}: switch, Auto-Build, 12 scenarios`, () => classes([[name, level]])]),
+    .map(([name, level]) => [`every ${name} spec at level ${level}: switch, Auto-Build, every goal`, () => classes([[name, level]])]),
   ['same features as wowsims, as recorded', async () => {
     const p = main; const lost = [];
     for (const f of [...reference.features, ...reference.onlyHere]) if (f.here && !await p.run((s) => !!document.querySelector(s), f.here)) lost.push(`${f.wowsims || f.name} (${f.here})`);
@@ -748,7 +771,7 @@ const fresh = (checks) => checks.map(([name, check]) => [name, async () => {
 }]);
 const speed = Object.entries({
   'page load': async () => { const p = await browser.page(); const t = performance.now(); await p.open(site.url); await p.close(); return performance.now() - t; },
-  'one simulation with 12 scenarios': async () => { const t = performance.now(); await main.run('runOneStopSimulate()'); await settle(main); return performance.now() - t; },
+  'one simulation with every goal': async () => { const t = performance.now(); await main.run('runOneStopSimulate()'); await settle(main); return performance.now() - t; },
   'Auto-Build BiS': async () => { const t = performance.now(); await autoBuild(main); return performance.now() - t; }
 }).map(([name, measure]) => [`${name} within ${BUDGET[name]} s`, async () => { const s = await measure() / 1000; must(s <= BUDGET[name], `took ${s.toFixed(1)} s`); return s.toFixed(1) + ' s'; }]);
 

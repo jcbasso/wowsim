@@ -1586,7 +1586,30 @@
     .picker-name.rare { color: var(--quality-rare); }
     .picker-name.epic { color: var(--quality-epic); }
 
-    .gear-conditions { margin: 0 0 8px; padding: 6px 10px; border: 1px solid rgba(46, 204, 113, 0.4); border-radius: 6px; font-size: 0.76rem; color: #cbd5e1; }
+    .goal-bar { margin: 12px 22px 0; padding: 10px 14px; border: 1px solid rgba(245, 158, 11, 0.4); border-radius: 8px; background: rgba(15, 23, 42, 0.75); }
+    .goal-bar[hidden] { display: none; }
+    .goal-top { display: flex; align-items: center; gap: 12px; }
+    .goal-q { font-weight: 700; font-size: 0.86rem; color: #fef3c7; white-space: nowrap; }
+    .goal-kinds { display: flex; gap: 6px; flex: 1; max-width: 520px; }
+    .goal-kinds button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 4px 6px; border: 1px solid rgba(148, 163, 184, 0.3); border-radius: 6px; background: #0f172a; color: #cbd5e1; font: 600 0.8rem inherit; font-family: inherit; cursor: pointer; }
+    .goal-kinds button:hover { border-color: #f59e0b; }
+    .goal-kinds button[aria-pressed="true"] { border-color: #f59e0b; background: rgba(245, 158, 11, 0.18); color: #fef3c7; }
+    .goal-fields { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin-top: 10px; }
+    .goal-field { display: flex; flex-direction: column; gap: 3px; flex: 1 1 150px; min-width: 0; max-width: 240px; }
+    .goal-field[hidden] { display: none; }
+    .goal-field label { font-size: 0.72rem; color: #a0aec0; }
+    .goal-field select { width: 100%; min-height: 36px; padding: 4px 8px; border: 1px solid rgba(148, 163, 184, 0.3); border-radius: 6px; background: #0b0f17; color: #f8fafc; font-size: 0.82rem; }
+    .goal-build { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 36px; padding: 4px 14px; border: 1px solid #f59e0b; border-radius: 6px; background: #f59e0b; color: #111827; font-family: inherit; font-weight: 700; font-size: 0.82rem; cursor: pointer; }
+    .goal-note { margin: 8px 0 0; font-size: 0.76rem; line-height: 1.4; color: #cbd5e1; }
+    @media (max-width: 900px) {
+      .goal-bar { margin: 8px 8px 0; padding: 8px 10px; }
+      .goal-q { display: none; }
+      .goal-kinds button { min-height: 40px; font-size: 0.76rem; gap: 5px; }
+      .goal-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .goal-field { max-width: none; }
+      .goal-field select, .goal-build { min-height: 40px; }
+      .goal-build { align-self: end; padding: 4px 8px; }
+    }
     .situational { display: block; font-size: 0.72rem; color: #8b9bb3; }
     .situational.on { color: #2ecc71; }
     .picker-sub {
@@ -3086,6 +3109,7 @@
   .grade-pill.lg{font-size:1.25rem;padding:3px 18px;min-width:52px}
   .grade-pill .gp-sub{font-weight:600;font-size:.68em;opacity:.8}
   .gp-s-plus{--gp:#c084fc}.gp-s{--gp:#34d399}.gp-a{--gp:#38bdf8}.gp-b{--gp:#fbbf24}.gp-c{--gp:#fb923c}.gp-d,.gp-f{--gp:#f87171}.gp-none{--gp:#64748b}
+  .goal-mine{margin-left:6px;padding:1px 7px;border-radius:9px;background:rgba(245,158,11,.2);color:#fde68a;font-size:.66rem;font-weight:700}
   .scenario-cards-grid{display:flex !important;flex-direction:column;gap:6px !important}
   .sc-row{border:1px solid #2b3240;background:#12151c;border-radius:8px;transition:border-color .15s}
   .sc-row:hover{border-color:#475569}
@@ -4855,6 +4879,7 @@
     border-radius: 4px;
     white-space: nowrap;
   }
+  .ws-slot-bis-tag.lower { color: #cbd5e1; border-color: rgba(148, 163, 184, 0.35); background: rgba(148, 163, 184, 0.1); }
   .ws-slot-clear-btn {
     background: transparent;
     border: 1px solid rgba(239, 68, 68, 0.28);
@@ -6304,27 +6329,7 @@
         </button>
       </div>
 
-      <!-- Encounter / BiS Target + Primary Simulate Button -->
-      <div class="ws-id-field">
-        <label for="cfg-bis-target">Encounter / BiS Target</label>
-        <select id="cfg-bis-target" onchange="runUnifiedAutoBiS()">
-          <option value="all" selected>All-Around Active Spec BiS</option>
-          <option value="pve_dungeon_tank">Tank: Dungeon Boss (Main Tank)</option>
-          <option value="pve_aoe_tank_pack">Tank: AoE 4-Mob Pack Tanking</option>
-          <option value="pve_single_target">PvE: Single Target DPS</option>
-          <option value="aoe_dungeon_trash">PvE: AoE Dungeon Cleave (4 Mobs)</option>
-          <option value="pve_dungeon_boss">PvE: Dungeon Boss (+3 Lvl Hit Cap)</option>
-          <option value="pve_raid_boss">PvE: 90s Raid / World Boss</option>
-          <option value="pvp_melee_brawler">PvP: 1v1 vs Warrior / Rogue</option>
-          <option value="pvp_caster_duel">PvP: 1v1 vs Mage / Warlock</option>
-          <option value="pvp_flag_runner">WSG: Flag Runner &amp; Survival</option>
-          <option value="pvp_burst_skirmish">WSG: 10s Midfield Burst</option>
-          <option value="pve_dungeon_healing">Heal: Sustained Dungeon (MP5)</option>
-          <option value="pvp_arena_healing">Heal: PvP Focus Fire Triage</option>
-        </select>
-      </div>
-
-      <button id="btn-simulate" class="ws-sim-btn" onclick="runOneStopSimulate()" title="Run Single-Target Simulation and 12-Scenario Benchmark Suite">
+      <button id="btn-simulate" class="ws-sim-btn" onclick="runOneStopSimulate()" title="Simulate the fight you chose, then every other kind of fight for your role">
         <span id="btn-text"><i class="fa-solid fa-play ico" aria-hidden="true"></i>Simulate</span>
         <div id="btn-sim-progress" style="position: absolute; bottom: 0; left: 0; height: 3px; background: #ffffff; width: 0%; display: none; transition: width 0.06s ease; box-shadow: 0 0 8px #ffffff;"></div>
       </button>
@@ -6490,6 +6495,45 @@
         </div>
       </nav>
 
+      <!-- WHAT THE GEAR IS FOR: the one place that decides scores, Auto-Build and the simulated fight -->
+      <section id="goal-bar" class="goal-bar" aria-label="What is this gear for?">
+        <input type="hidden" id="ws-enc-goal" value="">
+        <div class="goal-top">
+          <span class="goal-q">Gear for</span>
+          <div class="goal-kinds" role="group" aria-label="Gear for">
+            <button type="button" data-goal="world" onclick="setGoal({ kind: 'world' })"><i class="fa-solid fa-compass" aria-hidden="true"></i><span>World</span></button>
+            <button type="button" data-goal="dungeon" onclick="setGoal({ kind: 'dungeon' })"><i class="fa-solid fa-dungeon" aria-hidden="true"></i><span>Dungeon</span></button>
+            <button type="button" data-goal="raid" onclick="setGoal({ kind: 'raid' })"><i class="fa-solid fa-dragon" aria-hidden="true"></i><span>Raid</span></button>
+            <button type="button" data-goal="pvp" onclick="setGoal({ kind: 'pvp' })"><i class="fa-solid fa-flag" aria-hidden="true"></i><span>PvP</span></button>
+          </div>
+        </div>
+        <div class="goal-fields">
+          <div class="goal-field"><label for="ws-enc-zone" id="goal-zone-label">Where</label>
+            <select id="ws-enc-zone" onchange="onZoneChanged()"></select></div>
+          <div class="goal-field" data-for="dungeon"><label for="ws-enc-fight">Fight</label>
+            <select id="ws-enc-fight" onchange="setGoal({ fight: this.value })"><option value="boss" selected>Bosses</option><option value="packs">Groups of enemies</option></select></div>
+          <div class="goal-field" data-for="world dungeon raid"><label for="ws-enc-mobtype">Enemies</label>
+            <select id="ws-enc-mobtype" onchange="onConditionsChanged()">
+              <option value="none" selected>Anything</option>
+              <option value="beast">Beast</option>
+              <option value="demon">Demon</option>
+              <option value="dragonkin">Dragonkin</option>
+              <option value="elemental">Elemental</option>
+              <option value="giant">Giant</option>
+              <option value="humanoid">Humanoid</option>
+              <option value="mechanical">Mechanical</option>
+              <option value="undead">Undead</option>
+            </select></div>
+          <div class="goal-field" data-for="pvp"><label for="ws-enc-vs">Against</label>
+            <select id="ws-enc-vs" onchange="setGoal({ vs: this.value })"><option value="anyone" selected>Anyone</option><option value="melee">Melee and hunters</option><option value="casters">Casters</option></select></div>
+          <div class="goal-field" data-for="pvp"><label for="ws-enc-prio">Priority</label>
+            <select id="ws-enc-prio" onchange="setGoal({ prio: this.value })"><option value="damage">Kill fast</option><option value="balanced" selected>Balanced</option><option value="survive">Stay alive, carry the flag</option></select></div>
+          <button type="button" class="goal-build" onclick="runUnifiedAutoBiS()" title="Picks gear, enchants, talents, consumables and rotation for this goal"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>Build best gear</button>
+        </div>
+        <p id="gear-conditions" class="goal-note"></p>
+      </section>
+
+
       <div class="ws-content-body">
 
         <!-- TAB 1: WOWSIMS GEAR ("SET") WINDOW -->
@@ -6497,7 +6541,6 @@
           <div class="ws-gear-layout">
             <!-- LEFT/CENTER: 2-COLUMN WOWSIMS EQUIPMENT CANVAS (+ LIST / ROADMAP MODES) -->
             <div class="ws-gear-canvas">
-              <div id="gear-conditions" class="gear-conditions" hidden></div>
               <div class="touch-hint" style="margin-bottom: 8px;">Tap an item to change it, hold it to see its details.</div>
               <div class="ws-gear-toolbar">
                 <div class="gear-subview-switcher" title="Switch between Gear Set and Next-Level Upgrade Roadmap">
@@ -6917,6 +6960,7 @@
                 </div>
 
                 <div class="ws-sub-label" style="margin-top:8px;">Targets</div>
+                <p style="margin:0 0 6px;font-size:0.72rem;color:#8b9bb3;">What you choose under "Gear for" at the top fills this in. Change it here for a special fight.</p>
                 <div class="ws-form-field">
                   <label for="ws-enc-preset">Encounter</label>
                   <select id="ws-enc-preset" onchange="wsOnEncounterPresetChanged()">
@@ -6925,6 +6969,8 @@
                     <option value="cleave_2">Cleave (2 Targets)</option>
                     <option value="pack_3">Dungeon Pack (3 Targets)</option>
                     <option value="aoe_5">AoE Pack (5 Targets)</option>
+                    <option value="dungeon_boss">Dungeon Boss (+2 Lvl)</option>
+                    <option value="pvp">Another player</option>
                     <option value="raid_boss">Raid Boss (+3 Lvl • High Armor)</option>
                     <option value="adds">Raid Boss with adds that come and go</option>
                     <option value="onyxia">Onyxia</option>
@@ -6962,27 +7008,7 @@
                 <button type="button" class="btn btn-secondary btn-sm" onclick="wsAddEnemy()">Add enemies</button>
 
                 <div class="ws-sub-label" style="margin-top:8px;">Conditions (WoW Forever)</div>
-                <p style="margin:0 0 6px;font-size:0.72rem;color:#8b9bb3;">Some items and sets are better in some places or against some creatures. The simulation, gear scores and Auto-Build count that for what you choose here. A dungeon or raid also fills in its usual creatures.</p>
-                <div class="ws-form-row-2">
-                  <div class="ws-form-field">
-                    <label for="ws-enc-zone">Zone</label>
-                    <select id="ws-enc-zone" onchange="onZoneChanged()"></select>
-                  </div>
-                  <div class="ws-form-field">
-                    <label for="ws-enc-mobtype">Mob Type</label>
-                    <select id="ws-enc-mobtype" onchange="onConditionsChanged()">
-                      <option value="none" selected>None</option>
-                      <option value="beast">Beast</option>
-                      <option value="demon">Demon</option>
-                      <option value="dragonkin">Dragonkin</option>
-                      <option value="elemental">Elemental</option>
-                      <option value="giant">Giant</option>
-                      <option value="humanoid">Humanoid</option>
-                      <option value="mechanical">Mechanical</option>
-                      <option value="undead">Undead</option>
-                    </select>
-                  </div>
-                </div>
+                <p style="margin:0 0 6px;font-size:0.72rem;color:#8b9bb3;">Choose the place and the enemies at the top, under "Gear for". A few items also depend on these:</p>
                 <div class="ws-form-row-2">
                   <div class="ws-form-field">
                     <label for="ws-enc-tod">Time of Day</label>
@@ -7244,7 +7270,7 @@
                 <button type="button" id="ws-rtab-timeline" class="ws-res-subtab" onclick="wsSwitchResultsSubTab('timeline')">Timeline</button>
                 <button type="button" id="ws-rtab-movement" class="ws-res-subtab" onclick="wsSwitchResultsSubTab('movement')">Movement</button>
                 <button type="button" id="ws-rtab-log" class="ws-res-subtab" onclick="wsSwitchResultsSubTab('log')">Log</button>
-                <button type="button" id="ws-rtab-scenarios" class="ws-res-subtab" onclick="wsSwitchResultsSubTab('scenarios')"><i class="fa-solid fa-globe ico" aria-hidden="true"></i>12-Scenarios</button>
+                <button type="button" id="ws-rtab-scenarios" class="ws-res-subtab" onclick="wsSwitchResultsSubTab('scenarios')"><i class="fa-solid fa-globe ico" aria-hidden="true"></i>All goals</button>
                 <button type="button" id="ws-rtab-attributes" class="ws-res-subtab" onclick="wsSwitchResultsSubTab('attributes')"><i class="fa-solid fa-user ico" aria-hidden="true"></i>Attributes</button>
               </div>
             </div>
@@ -7488,57 +7514,11 @@
               <div class="ws-log-box" id="ws-combat-log-container" style="padding:0;"></div>
             </div>
 
-      <!-- ANALYSIS PANE 1: 12 SCENARIOS & 8-AXIS RADAR -->
+      <!-- THE SAME GEAR IN EVERY KIND OF FIGHT FOR THE ROLE -->
       <div id="view-scenarios" class="cockpit-pane" style="display: none;">
         <div class="panel">
-          <!-- RADAR + SCENARIO CONTROLS COMPACT ROW -->
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(310px, 100%), 1fr)); gap: 14px; margin-bottom: 14px; align-items: center;">
-            <div class="radar-container-card" style="padding: 10px;">
-              <div style="display: flex; justify-content: space-between; width: 100%; margin-bottom: 4px; font-size: 0.74rem;">
-                <span style="font-weight: 700; color: var(--gold-bright);">8-Axis Balance Radar</span>
-                <span style="color: #94a3b8; font-size: 0.68rem;">0 - 100 Scale</span>
-              </div>
-              <canvas id="scenarios-radar-canvas" width="300" height="195" style="max-width: 100%;"></canvas>
-            </div>
-
-            <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 10px; height: 100%;">
-              <div>
-                <h2 style="font-size: 1rem; margin-bottom: 4px;"><span><i class="fa-solid fa-globe" aria-hidden="true"></i></span> Multi-Environment Benchmark Matrix</h2>
-                <div style="font-size: 0.75rem; color: var(--text-muted); line-height: 1.4;">
-                  Simultaneously evaluates your build across Dungeon Tanking, PvE Single-Target, AoE Pulls, +3 Level Bosses, 1v1 Duels, WSG Flag Running, and Healing.
-                </div>
-              </div>
-
-              <div>
-                <div style="font-size: 0.7rem; font-weight: 700; color: #94a3b8; text-transform: uppercase; margin-bottom: 6px;">Filter Environment Category:</div>
-                <div class="chips-row" style="margin: 0;">
-                  <span class="chip active" id="filter-sc-all" onclick="filterScenariosView('all')">All (<span id="sc-count-all">12</span>)</span>
-                  <span class="chip" id="filter-sc-pve_tank" onclick="filterScenariosView('pve_tank')" style="border-color: rgba(56, 189, 248, 0.45); color: #38bdf8;"><i class="fa-solid fa-shield-halved ico" aria-hidden="true"></i>Tanking (<span id="sc-count-tank">2</span>)</span>
-                  <span class="chip" id="filter-sc-pve_dps" onclick="filterScenariosView('pve_dps')"><i class="fa-solid fa-hand-fist ico" aria-hidden="true"></i>PvE DPS (<span id="sc-count-pve">4</span>)</span>
-                  <span class="chip" id="filter-sc-pvp_dps" onclick="filterScenariosView('pvp_dps')"><i class="fa-solid fa-flag ico" aria-hidden="true"></i>PvP & WSG (<span id="sc-count-pvp">4</span>)</span>
-                  <span class="chip" id="filter-sc-healing" onclick="filterScenariosView('healing')"><i class="fa-solid fa-heart-pulse ico" aria-hidden="true"></i>Healing (<span id="sc-count-heal">2</span>)</span>
-                  <span class="chip" id="filter-sc-custom" onclick="filterScenariosView('custom')" style="display: none;"><i class="fa-solid fa-screwdriver-wrench ico" aria-hidden="true"></i>Custom (<span id="sc-count-custom">0</span>)</span>
-                </div>
-              </div>
-
-              <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; border-top: 1px solid rgba(255,255,255,0.07); padding-top: 8px;">
-                <div style="display: flex; gap: 6px;">
-                  <button class="chip" onclick="toggleAllScenariosSelection(true)">Select All</button>
-                  <button class="chip" onclick="toggleAllScenariosSelection(false)">Deselect All</button>
-                </div>
-                <div style="display: flex; gap: 6px;">
-                  <button class="chip" onclick="openCustomScenarioModal()">+ Custom Scenario</button>
-                  <button class="chip" onclick="exportScenariosJson()">Export JSON</button>
-                  <label class="chip" style="margin: 0; cursor: pointer;">
-                    Import JSON
-                    <input type="file" id="scenarios-import-input" accept=".json" style="display: none;" onchange="importScenariosJson(event)">
-                  </label>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- SCENARIO CARDS GRID -->
+          <h2 style="font-size: 1rem; margin-bottom: 4px;">Your gear for every goal</h2>
+          <p style="margin: 0 0 12px; font-size: 0.78rem; color: #cbd5e1; line-height: 1.45;">The gear you wear, simulated in each kind of fight your role meets. The grades compare with a typical character of your level. "Set as my goal" changes what gear is scored and built for.</p>
           <div class="scenario-cards-grid" id="scenarios-grid-container"></div>
         </div>
       </div>
@@ -7929,99 +7909,6 @@
     </div>
   </div>
 
-  <!-- CUSTOM SCENARIO BUILDER MODAL -->
-  <div class="modal-overlay" id="custom-scenario-modal" onclick="closeCustomScenarioModal(event)">
-    <div class="modal-box" onclick="event.stopPropagation()" style="max-width: 660px;">
-      <div class="modal-header">
-        <h3 style="color: var(--gold-bright); display: flex; align-items: center; gap: 8px;">
-          <span><i class="fa-solid fa-gear" aria-hidden="true"></i></span> Custom Scenario Builder & Lab
-        </h3>
-        <button class="modal-close" aria-label="Close" onclick="closeCustomScenarioModal()"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
-      </div>
-
-      <div style="padding: 16px 20px;">
-        <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 14px;">
-          Define custom combat or healing environments to test your Twink build. All custom scenarios persist and can be exported as JSON.
-        </div>
-
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;">
-          <div>
-            <label style="font-size: 0.74rem; color: var(--gold-bright); font-weight: 700; display: block; margin-bottom: 4px;">Scenario Name</label>
-            <input type="text" id="csc-name" class="modal-input" placeholder="e.g. Dragon Boss / 5-Man Cleave" style="width: 100%;">
-          </div>
-          <div>
-            <label style="font-size: 0.74rem; color: var(--gold-bright); font-weight: 700; display: block; margin-bottom: 4px;">Category</label>
-            <select id="csc-category" class="toolbar-select" style="width: 100%;">
-              <option value="pve_dps">PvE Combat (DPS)</option>
-              <option value="pvp_dps">PvP Combat / Arena</option>
-              <option value="pve_healing">PvE Healing / Triage</option>
-              <option value="pvp_healing">PvP Emergency Healing</option>
-            </select>
-          </div>
-          <div>
-            <label style="font-size: 0.74rem; color: var(--gold-bright); font-weight: 700; display: block; margin-bottom: 4px;">Target Count</label>
-            <input type="number" id="csc-targets" class="modal-input" value="1" min="1" max="10" style="width: 100%;">
-          </div>
-          <div>
-            <label style="font-size: 0.74rem; color: var(--gold-bright); font-weight: 700; display: block; margin-bottom: 4px;">Target Level Offset (vs Twink)</label>
-            <select id="csc-level-offset" class="toolbar-select" style="width: 100%;">
-              <option value="-2">-2 (Weaker Trash)</option>
-              <option value="0" selected>0 (Equal Level Mob / Player)</option>
-              <option value="1">+1 (Elite Mob)</option>
-              <option value="2">+2 (Dungeon Boss / Raid Mob)</option>
-              <option value="3">+3 (Skull / Dungeon Boss Glancing)</option>
-            </select>
-          </div>
-          <div>
-            <label style="font-size: 0.74rem; color: var(--gold-bright); font-weight: 700; display: block; margin-bottom: 4px;">Duration (Seconds)</label>
-            <input type="number" id="csc-duration" class="modal-input" value="30" min="5" max="180" style="width: 100%;">
-          </div>
-          <div>
-            <label style="font-size: 0.74rem; color: var(--gold-bright); font-weight: 700; display: block; margin-bottom: 4px;">Incoming DPS Pressure</label>
-            <input type="number" id="csc-incoming" class="modal-input" value="35" min="0" max="300" style="width: 100%;">
-          </div>
-          <div>
-            <label style="font-size: 0.74rem; color: var(--gold-bright); font-weight: 700; display: block; margin-bottom: 4px;">Stat Profile for BiS Auto-Optimization</label>
-            <select id="csc-stat-profile" class="toolbar-select" style="width: 100%;">
-              <option value="enhancement">Standard Melee DPS</option>
-              <option value="aoe_cleave">AoE Cleave & Fire SP</option>
-              <option value="pve_boss_hit">Boss Hit & Glancing Cap</option>
-              <option value="pve_raid_sustain">90s Raid Mana Sustain (MP5)</option>
-              <option value="pvp_burst">PvP 10s Instant Burst</option>
-              <option value="pvp_anti_caster">Anti-Caster Burst & Health</option>
-              <option value="pvp_anti_melee">Anti-Melee Armor & Mitigation</option>
-              <option value="pvp_flag_runner">WSG Flag Runner Survivability</option>
-              <option value="resto">PvE Dungeon Healing</option>
-              <option value="resto_pvp">PvP Emergency Healing</option>
-            </select>
-          </div>
-          <div>
-            <label style="font-size: 0.74rem; color: var(--gold-bright); font-weight: 700; display: block; margin-bottom: 4px;">Weight in Composite Score (0.1 - 3.0)</label>
-            <input type="number" id="csc-weight" class="modal-input" value="1.0" step="0.1" min="0.1" max="3.0" style="width: 100%;">
-          </div>
-        </div>
-
-        <div style="margin-bottom: 14px;">
-          <label style="font-size: 0.74rem; color: var(--gold-bright); font-weight: 700; display: block; margin-bottom: 4px;">Description</label>
-          <input type="text" id="csc-desc" class="modal-input" placeholder="Brief note explaining what this scenario tests..." style="width: 100%;">
-        </div>
-
-        <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 12px;">
-          <span style="font-size: 0.74rem; color: #a0aec0;">Saved custom scenarios appear in your suite instantly.</span>
-          <button class="btn btn-primary btn-sm" onclick="saveCustomScenarioFromModal()">
-            <span><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i></span> Save Custom Scenario
-          </button>
-        </div>
-
-        <!-- LIST OF EXISTING CUSTOM SCENARIOS -->
-        <div id="custom-scenarios-list-container" style="margin-top: 16px; border-top: 1px solid var(--border-color); padding-top: 12px;">
-          <!-- Dynamically populated custom scenarios with delete button -->
-        </div>
-
-      </div>
-    </div>
-  </div>
-
   <!-- SINGLE UNIFIED AUTHENTIC WOW CLASSIC TOOLTIP -->
   <div class="wow-unified-tooltip" id="unified-tooltip"></div>
   <!-- The same details on a touch screen: a card with a button to close it -->
@@ -8044,9 +7931,7 @@
     let allTalentsByClass = {};
     let enchantsCatalog = [];
     let scenariosData = [];
-    let customScenariosList = [];
     let suiteResultsData = null;
-    let activeScenarioCategoryFilter = 'all';
     // One point per level from 10, up to 51. Each rank of the Legacy perk Talented starts them a level earlier.
     // An imported character's own number counts at its level when it is higher still.
     function talentPointsAtLevel(lvl) {
@@ -13521,7 +13406,8 @@
           rotationPreset: activeRotationPresetKey,
           customRotation: currentRotation,
           statWeights: currentStatWeights,
-          weightProfile: activeWeightProfile
+          weightProfile: activeWeightProfile,
+          goal: Object.fromEntries(GOAL_FIELDS.map(id => [id, document.getElementById(id)?.value || '']))
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
       } catch (e) {
@@ -13650,6 +13536,8 @@
         if (cfg.weightProfile) {
           activeWeightProfile = cfg.weightProfile;
         }
+        fillGoalFields(cfg.goal || {});
+        applyGoalFight(true);
         return true;
       } catch (e) {
         console.warn("Could not load settings from localStorage:", e);
@@ -13707,14 +13595,13 @@
         if (scData) {
           scenariosData = scData;
         }
-        loadCustomScenarios();
         if (buffData) {
           buffsCatalog = buffData;
         }
         loadActiveBuffs();
 
         try {
-          const cachedSuite = sessionStorage.getItem('twinksim_suite_results');
+          const cachedSuite = sessionStorage.getItem('wowsim_goal_results_v1');
           if (cachedSuite) {
             suiteResultsData = JSON.parse(cachedSuite);
           }
@@ -13768,9 +13655,11 @@
         updateAllInOneView();
         switchCockpitRightTab('single');
         
+        fillZoneMenu();
+        renderGoal();
         applyLinkedSettings();
 
-        // Initial simulation run (both single-target and 10-scenario suite)
+        // Initial simulation run (the chosen fight, then every goal)
         runOneStopSimulate();
       } catch (err) {
         console.error("Initialization error:", err);
@@ -13812,6 +13701,7 @@
     }
 
     function toggleBuildSubPanel(sub) {
+      document.getElementById('goal-bar').hidden = ['talents', 'rotation'].includes(sub); // they do not depend on it
       const activeSub = (!sub || sub === 'none') ? 'gear' : sub;
       const tabs = ['gear', 'talents', 'rotation', 'buffs', 'results'];
       tabs.forEach(t => {
@@ -14220,18 +14110,9 @@
     }
 
     async function runUnifiedAutoBiS() {
-      const sel = document.getElementById('cfg-bis-target');
-      const targetVal = sel ? sel.value : 'all';
-      if (!targetVal || targetVal === 'all') {
-        const cSpec = currentCharacterSpec || 'enhancement';
-        const styleSelect = document.getElementById('cfg-weapon-style');
-        if (styleSelect && activeCharacterClass === 'shaman') {
-          styleSelect.value = (cSpec === 'tank' || cSpec === 'resto') ? 'onehand_shield' : 'auto';
-        }
-        await runSimDrivenCoOptimizer();
-      } else {
-        optimizeForScenario(targetVal);
-      }
+      const styleSelect = document.getElementById('cfg-weapon-style');
+      if (styleSelect && activeCharacterClass === 'shaman') styleSelect.value = ['tank', 'resto'].includes(currentCharacterSpec) ? 'onehand_shield' : 'auto';
+      await runSimDrivenCoOptimizer();
     }
 
     async function runOneStopSimulate(expectedGen = null) {
@@ -14262,7 +14143,7 @@
         });
         if (isStale()) return;
 
-        // Step 2: Run 12-scenario suite simulation (50% to 100%)
+        // Step 2: Then every goal of the role (50% to 100%)
         updateProgress(50, 'Scenarios');
         await runAllScenariosSuite((done, total, scenName) => {
           const p = Math.round(50 + (done / total) * 50);
@@ -15017,13 +14898,6 @@
         }
       }
 
-      const bisTargetSel = document.getElementById('cfg-bis-target');
-      if (bisTargetSel && buildBiSOnSwitch) {
-        if (specKey === 'tank' || specKey === 'protection' || specKey === 'warden' || specKey === 'feral_tank') bisTargetSel.value = 'pve_dungeon_tank';
-        else if (specKey === 'resto' || specKey === 'holy' || specKey === 'discipline') bisTargetSel.value = 'pve_dungeon_healing';
-        else bisTargetSel.value = 'all';
-      }
-
       if (buildBiSOnSwitch && !isInitializing && !keepImported) {
         autoEquipLevelingBiS();
         autoEnchantAllSlots();
@@ -15149,6 +15023,8 @@
         renderRotationUI();
       }
 
+      fillZoneMenu();
+      renderGoal();
       updateTalentHeader();
       renderTalentTrees();
       validateAndSanitizeEquippedGear();
@@ -15251,39 +15127,6 @@
           MP5: 1.5,
           Int: 0.8
         }
-      },
-      // Scenario-Specific BiS Tuning Profiles
-      aoe_cleave: {
-        name: "AoE Cleave & Fire Totems",
-        weights: { dps: 8.0, speed: 1.5, FireSP: 1.0, SP: 0.7, Int: 1.6, Crit: 10.0, Str: 1.6, Agi: 1.4, Sta: 0.8, AP: 0.9, MP5: 1.5 }
-      },
-      pve_boss_hit: {
-        name: "Dungeon Boss Glancing Cap",
-        weights: { dps: 9.0, speed: 1.8, Hit: 20.0, Crit: 14.0, Str: 1.8, Agi: 1.6, Int: 1.4, MP5: 2.0, Sta: 0.8, AP: 1.0 }
-      },
-      pve_raid_sustain: {
-        name: "90s Raid Mana Endurance",
-        weights: { dps: 8.5, speed: 1.6, MP5: 4.5, Int: 1.8, Hit: 14.0, Crit: 10.0, Str: 1.6, Agi: 1.4, Sta: 1.0, SP: 0.45, AP: 1.0 }
-      },
-      pvp_anti_caster: {
-        name: "Anti-Caster Burst & Health",
-        weights: { dps: 9.0, speed: 2.0, Sta: 2.2, Int: 1.65, Str: 2.0, Agi: 1.8, Crit: 14.0, AP: 1.0, SP: 0.5, FireSP: 0.5 }
-      },
-      pvp_anti_melee: {
-        name: "Anti-Melee Armor & Mitigation",
-        weights: { dps: 8.0, Armor: 0.15, Sta: 2.8, Dodge: 3.5, Def: 2.5, Str: 2.0, Agi: 2.0, Int: 1.4, Crit: 10.0 }
-      },
-      pvp_flag_runner: {
-        name: "WSG Flag Runner Survivability",
-        weights: { Sta: 4.0, Armor: 0.20, Dodge: 3.0, Def: 2.0, Agi: 1.5, speed: 3.0, Str: 1.0, Int: 1.2 }
-      },
-      pvp_burst: {
-        name: "PvP 10s Instant Burst",
-        weights: { dps: 10.0, speed: 2.5, Crit: 16.0, AP: 1.2, Str: 2.2, Agi: 2.0, Int: 1.65, Sta: 1.4, SP: 0.45 }
-      },
-      resto_pvp: {
-        name: "PvP Focus Fire Emergency Healing",
-        weights: { Sta: 2.5, Healing: 1.0, SP: 0.8, Armor: 0.08, MP5: 2.0, Crit: 1.0, Int: 0.8 }
       },
       // Warrior
       warrior_arms: {
@@ -15502,9 +15345,6 @@
       const clsUpper = (classKey || 'shaman').toUpperCase();
       const pKey = (profileKey || '').toLowerCase();
       const sKey = (specKey || '').toLowerCase();
-      // Special non-model scenario profiles keep their custom weights
-      const customScenarioProfiles = new Set(['aoe_cleave', 'pve_boss_hit', 'pve_raid_sustain', 'pvp_anti_caster', 'pvp_anti_melee', 'pvp_flag_runner', 'pvp_burst', 'resto_pvp']);
-      if (customScenarioProfiles.has(pKey)) return null;
       if (clsUpper === 'SHAMAN') {
         if (pKey === 'shaman_tank' || pKey === 'tank' || sKey === 'warden' || sKey === 'tank' || sKey === 'shaman_tank') return 'SHAMAN_TANK_CUSTOM';
         if (pKey === 'resto' || sKey === 'resto' || sKey === 'restoration') return 'restoration';
@@ -15594,6 +15434,68 @@
       return out;
     }
 
+    // --- WHAT THE GEAR IS FOR ---
+    // The goal: kind world, dungeon, raid or pvp. Until you choose one it is raids at level 60 and the open world below
+    function gearGoal(level = getCurrentPlayerLevel()) {
+      const v = (id) => document.getElementById(id)?.value || '', own = v('ws-enc-goal');
+      return { kind: own || (level >= 60 ? 'raid' : 'world'), own: Boolean(own), fight: v('ws-enc-fight') || 'boss', vs: v('ws-enc-vs') || 'anyone', prio: v('ws-enc-prio') || 'balanced' };
+    }
+    // Levels of the enemies above yours
+    const goalLevels = (g) => g.kind === 'raid' ? 3 : g.kind === 'dungeon' && g.fight === 'boss' ? 2 : 0;
+    // Measured in this simulator with the reference gear at levels 22, 32, 42, 52 and 60, in 30 second fights against an enemy of the same level:
+    // power: how many points of the main stat (attack, spell or healing power) equal the whole output. hp, armor: of that character.
+    // int: worth of a point of Intellect in the main stat. short: Spirit and mana per 5 sec at level 60. dungeon: Intellect, Spirit and
+    // mana per 5 sec at level 60 in 60 seconds against an enemy two levels higher.
+    const GOAL_LEVELS = [22, 32, 42, 52, 60];
+    const GOAL_VALUES = {
+      druid_balance: { power: [214, 282, 465, 681, 797], hp: [1036, 1066, 1936, 2686, 4608], armor: [468, 401, 3097, 3092, 4965], int: [0.05, 0.05, 0.19, 0.2, 0.2], short: [0, 0], dungeon: [0.12, 0.08, 0.19] },
+      druid_feral: { power: [733, 1054, 1461, 2261, 2613], hp: [1291, 1771, 2296, 3496, 4143], armor: [820, 899, 1186, 1486, 1541], int: [0.01, 0.01, 0.58, 0.77, 0], short: [0, 0], dungeon: [0.61, 0, 0] },
+      druid_resto: { power: [551, 754, 1273, 1852, 2143], hp: [916, 1051, 1696, 2971, 4683], armor: [414, 542, 684, 732, 1113], int: [0.69, 3.48, 0.16, 0.17, 5.74], short: [0.13, 2.21], dungeon: [2.97, 2.41, 5.19] },
+      hunter_beastmastery: { power: [839, 1371, 2140, 3098, 3616], hp: [1068, 1828, 2498, 3428, 4292], armor: [835, 1028, 1742, 2210, 2179], int: [0.02, 0.03, 0.05, 0.05, 1.07], short: [0, 0], dungeon: [3.01, 0.79, 2.69] },
+      hunter_marksmanship: { power: [824, 1269, 1598, 2310, 2655], hp: [1083, 1408, 2483, 3428, 4292], armor: [819, 865, 1901, 2201, 2179], int: [0.03, 1.05, 1.1, 1.07, 1.1], short: [0, 0], dungeon: [4.74, 0.12, 1.21] },
+      mage_arcane: { power: [240, 448, 621, 939, 1166], hp: [770, 1002, 1633, 2340, 3220], armor: [347, 375, 485, 565, 655], int: [0.07, 1.45, 0.72, 0.69, 0.75], short: [0, 0], dungeon: [1.55, 0.09, 0.18] },
+      mage_fire: { power: [219, 391, 552, 834, 1032], hp: [800, 1167, 1558, 2355, 3220], armor: [326, 487, 522, 556, 655], int: [0.08, 0.19, 0, 0, 0.18], short: [0.04, 0.56], dungeon: [0.24, 0.04, 0.06] },
+      mage_frost: { power: [239, 387, 541, 881, 975], hp: [755, 867, 1618, 2355, 3220], armor: [348, 375, 500, 686, 882], int: [0.12, 0.12, 0.11, 0.12, 0.14], short: [0, 0.05], dungeon: [0.13, 0, 0] },
+      paladin_holy: { power: [456, 646, 1010, 1527, 2298], hp: [902, 1222, 2022, 2692, 3996], armor: [406, 1231, 926, 2811, 1664], int: [2.79, 3.28, 3.63, 3.29, 4.13], short: [0, 1.56], dungeon: [2.16, 0, 1.61] },
+      paladin_retribution: { power: [1060, 1219, 2030, 3100, 3424], hp: [1322, 1612, 2562, 3292, 3831], armor: [886, 1338, 2543, 3187, 3815], int: [0.03, 0.76, 1.23, 1.46, 1.3], short: [0, 0], dungeon: [4.2, 2.27, 8.2] },
+      priest_discipline: { power: [516, 835, 1333, 1969, 2786], hp: [776, 1003, 1344, 2691, 3802], armor: [310, 361, 504, 549, 743], int: [1.76, 1.79, 0.15, 0.19, 0.44], short: [0, 0.71], dungeon: [4.69, 0.4, 3.57] },
+      priest_holy: { power: [514, 868, 1192, 1986, 2805], hp: [776, 868, 1344, 2811, 4177], armor: [310, 359, 534, 544, 733], int: [1.94, 1.84, 0.45, 0.19, 1.53], short: [0, 2.29], dungeon: [4.3, 0.28, 3.27] },
+      priest_shadow: { power: [260, 392, 604, 1070, 1320], hp: [1046, 1363, 1884, 3681, 4147], armor: [322, 375, 498, 613, 742], int: [0.07, 0.07, 0.07, 0.17, 0.18], short: [0, 0], dungeon: [0.19, 0, 0] },
+      rogue_combat: { power: [585, 902, 1170, 2037, 1950], hp: [1105, 1620, 2020, 3320, 4888], armor: [828, 952, 1235, 1492, 1964], int: [0, 0, 0, 0, 0], short: [0, 0], dungeon: [0, 0, 0] },
+      shaman_elemental: { power: [225, 370, 549, 857, 1023], hp: [915, 1200, 2295, 2825, 4180], armor: [1009, 925, 2318, 2758, 4670], int: [0.05, 0.05, 0.13, 0.12, 0.16], short: [0, 0], dungeon: [0.15, 0, 0] },
+      shaman_enhancement: { power: [1177, 1200, 1953, 3028, 3673], hp: [1155, 1695, 2385, 3800, 4990], armor: [898, 984, 1483, 1868, 2439], int: [1.24, 1.14, 1.68, 2.59, 2.15], short: [0, 0], dungeon: [2.39, 0, 0] },
+      shaman_resto: { power: [468, 698, 1170, 1623, 2509], hp: [851, 1229, 2032, 3329, 3932], armor: [393, 514, 703, 829, 1628], int: [1.5, 3.55, 0.89, 1.55, 1.29], short: [0, 0.44], dungeon: [3.97, 0.22, 3.05] },
+      warlock_affliction: { power: [213, 302, 411, 605, 802], hp: [1228, 1638, 2543, 3988, 4509], armor: [337, 489, 516, 640, 751], int: [0.04, 0.06, 0.07, 0.08, 0.12], short: [0, 0], dungeon: [0.19, 0, 0.16] },
+      warlock_demonology: { power: [218, 327, 476, 670, 893], hp: [1138, 1323, 2468, 3688, 4104], armor: [343, 436, 515, 640, 749], int: [0.08, 0.08, 0.11, 0.13, 0.09], short: [0, 0], dungeon: [0.65, 0.4, 1.45] },
+      warlock_destruction: { power: [210, 322, 417, 622, 837], hp: [1228, 1563, 1673, 3463, 4419], armor: [337, 488, 532, 646, 754], int: [0.01, 0.06, 0.14, 1.5, 1.85], short: [0, 0.47], dungeon: [0.91, 0.1, 0.33] },
+      warrior_arms: { power: [678, 1191, 1648, 2151, 2150], hp: [1699, 2659, 2985, 3845, 5324], armor: [1147, 1520, 2924, 3236, 4183], int: [0, 0, 0, 0, 0], short: [0, 0], dungeon: [0, 0, 0] },
+      warrior_fury: { power: [630, 1181, 1355, 1863, 1612], hp: [1399, 2509, 2970, 4100, 5129], armor: [1106, 1528, 2924, 3125, 4183], int: [0, 0, 0, 0, 0], short: [0, 0], dungeon: [0, 0, 0] }
+    };
+    const GOAL_SAME_AS = { assassination: 'combat', subtlety: 'combat', survival: 'marksmanship', survivalmelee: 'marksmanship', restoration: 'resto' };
+    // How much staying alive counts next to damage or healing. A choice, not a measurement: at 1, one percent more health is as good as one percent more damage
+    const PVP_LIFE = { damage: 0.25, balanced: 0.5, survive: 2 }, PVP_PHYSICAL = { anyone: 0.5, melee: 1, casters: 0 };
+    function goalWeights(w, cls, spec, level, goal) {
+      const row = GOAL_VALUES[`${cls}_${GOAL_SAME_AS[spec] || spec}`];
+      if (!row || goal.kind === 'raid' || (goal.kind !== 'pvp' && level < 60)) return w;
+      const at = (list) => {
+        if (level <= 22) return list[0];
+        const k = Math.min(3, GOAL_LEVELS.findLastIndex(l => l <= level)), share = (level - GOAL_LEVELS[k]) / (GOAL_LEVELS[k + 1] - GOAL_LEVELS[k]);
+        return list[k] + (list[k + 1] - list[k]) * Math.min(1, share);
+      };
+      const out = { ...w };
+      // Mana that lasts longer than the fight is worth nothing
+      [out.Int, out.Spi, out.MP5] = goal.kind === 'dungeon' ? row.dungeon : [at(row.int), ...row.short];
+      if (goal.kind === 'pvp') {
+        const life = at(row.power) * PVP_LIFE[goal.prio], physical = PVP_PHYSICAL[goal.vs];
+        out.Sta = life * 10 / at(row.hp);
+        out.HP = life / at(row.hp);
+        out.Armor = out.BonusArmor = life * physical / (at(row.armor) + 400 + 85 * level);
+        out.Dodge = out.Parry = life * physical * 0.01;
+        out.Def = life * physical * 0.0014; // 0.04% each to be missed, to dodge and to parry, and fewer critical hits
+      }
+      return out;
+    }
+
     function getEffectiveStatWeights(currentLevel, setupOverride = null) {
       if (userCustomizedStatWeights) return currentStatWeights;
       const lvl = currentLevel || getCurrentPlayerLevel();
@@ -15611,7 +15513,7 @@
       if (isShieldSetup) {
         brackets = specTbl.setups.shield.brackets;
       }
-      const priority = specTbl.priorities && document.getElementById('cfg-tank-priority')?.value;
+      const goal = gearGoal(lvl), priority = specTbl.priorities && (goal.kind === 'pvp' ? (goal.prio === 'damage' ? 'threat' : 'survival') : document.getElementById('cfg-tank-priority')?.value);
       if (priority && specTbl.priorities[priority]) brackets = specTbl.priorities[priority].brackets;
       let chosen = brackets[brackets.length - 1];
       for (const b of brackets) {
@@ -15620,7 +15522,8 @@
           break;
         }
       }
-      return convertForeverBracketToWeights(chosen, clsUpper, specModelKey, isShieldSetup) || currentStatWeights;
+      const weights = convertForeverBracketToWeights(chosen, clsUpper, specModelKey, isShieldSetup);
+      return weights ? goalWeights(weights, clsKey, specModelKey, lvl, goal) : currentStatWeights;
     }
 
     function syncModelWeightsToCurrentStatWeights() {
@@ -16608,7 +16511,7 @@
 
     // The most hit (%) gear can add before it does nothing, after talents. white: what hit above that is still worth to auto attacks.
     function getGearHitLimit(level, specKey) {
-      const offset = level >= 60 ? 3 : 0; // raid bosses, else enemies of the same level
+      const offset = goalLevels(gearGoal(level));
       const caster = ['balance', 'elemental', 'shadow', 'arcane', 'fire', 'frost', 'affliction', 'demonology', 'destruction'].includes(specKey);
       const talents = TALENT_EFFECTS[activeCharacterClass] || {}, spells = [];
       let hit = activeCharacterRace === 'dwarf' ? 1 : 0;
@@ -16618,12 +16521,12 @@
         for (const [kind, , values] of tal.auras || []) if (kind === (caster ? 'spellHit' : 'meleeHit') && !(tal.equip && tal.equip[2] === 4194304)) hit += values[Math.min(rank, values.length) - 1];
         for (const [kind, values, abilities] of tal.mods || []) if (caster && kind === 'hit' && abilities.length > 1) spells.push(values[Math.min(rank, values.length) - 1]);
       }
-      return { cap: Math.max(0, (caster ? (offset ? 17 : 4) : 5 + offset) - hit - Math.max(0, ...spells)), white: { fury: 0.5, assassination: 0.9, combat: 0.9, subtlety: 0.9 }[specKey] || 0 };
+      return { cap: Math.max(0, (caster ? (offset === 3 ? 17 : 4 + offset) : 5 + offset) - hit - Math.max(0, ...spells)), white: { fury: 0.5, assassination: 0.9, combat: 0.9, subtlety: 0.9 }[specKey] || 0 };
     }
 
     // Mana (per 5 sec) from gear that this character can use, or Infinity
     function getGearManaLimit(level, specKey) {
-      const limit = level >= 60 ? MANA_LIMITS[specKey] : null;
+      const limit = level >= 60 && gearGoal(level).kind === 'raid' ? MANA_LIMITS[specKey] : null;
       if (!limit) return null;
       const worth = (st) => (st.MP5 || 0) + (st.Int || 0) * limit.int + (st.Spi || 0) * limit.spi;
       let buffs = 0;
@@ -18047,8 +17950,10 @@
         } else {
           const bisTag = document.createElement('span');
           bisTag.className = 'ws-slot-bis-tag';
-          bisTag.innerHTML = '<i class="fa-solid fa-star ico" aria-hidden="true"></i>Top Pick';
-          bisTag.title = 'No higher-scoring upgrade found in current lookahead window';
+          const { rank, pct } = wornRank(slot);
+          if (rank === 1) bisTag.innerHTML = '<i class="fa-solid fa-star ico" aria-hidden="true"></i>Top Pick';
+          else { bisTag.classList.add('lower'); bisTag.textContent = rank ? `#${rank}, ${pct}% of best` : 'Not usable'; }
+          bisTag.title = rank === 1 ? 'The best item for your goal from the sources you ticked' : 'Its place for your goal among the sources you ticked. Tap the item to see the better ones';
           rightMeta.appendChild(bisTag);
         }
         bottomRow.appendChild(rightMeta);
@@ -18213,7 +18118,7 @@
       const equippedId = currentGear[slot] || 0;
       const companionSlot = (slot === 'ring2') ? 'ring1' : (slot === 'trinket2') ? 'trinket1' : null;
       const companionId = companionSlot ? (currentGear[companionSlot] || 0) : 0;
-      const cacheKey = `${slot}|${baseLvl}|${maxTargetLvl}|${equippedId}|${companionId}|${weaponStyle}|${allowBoP}|${primaryArmorOnly}|${allowOtherProfs}|${activeCharacterClass}|${currentCharacterSpec}|${activeWeightProfile}`;
+      const cacheKey = `${slot}|${baseLvl}|${maxTargetLvl}|${equippedId}|${companionId}|${weaponStyle}|${allowBoP}|${primaryArmorOnly}|${allowOtherProfs}|${activeCharacterClass}|${currentCharacterSpec}|${activeWeightProfile}|${JSON.stringify([gearGoal(), activeConditions()])}`;
       if (_upgradeChainCache[cacheKey]) return _upgradeChainCache[cacheKey];
 
       const mhId = currentGear['mainhand'] || 0;
@@ -18824,6 +18729,14 @@
         e.rank = later(e) ? 0 : again.has(e) ? rank + 1 : ++rank; e.pct = later(e) ? 0 : best > 0 ? Math.round((e.score / best) * 100) : 100;
       }
       return twins ? list : list.filter(e => !again.has(e));
+    }
+
+    // The place of the worn item in the list of its slot. What you wear in the other ring or trinket slot takes no place
+    function wornRank(slot) {
+      const other = { ring1: 'ring2', ring2: 'ring1', trinket1: 'trinket2', trinket2: 'trinket1' }[slot], id = currentGear[slot];
+      const list = listItemsForSlot(slot, getCurrentPlayerLevel(), { twins: true }).filter(e => e.rank && (e.item.id === id || e.item.id !== currentGear[other]));
+      const worn = list.find(e => e.item.id === id);
+      return worn ? { rank: 1 + new Set(list.filter(e => e.score > worn.score + 0.05).map(e => e.rank)).size, pct: Math.round(100 * worn.score / Math.max(worn.score, list[0].score, 0.01)) } : { rank: 0, pct: 0 };
     }
 
     function renderModalItems() {
@@ -24401,156 +24314,20 @@
     const gradeForScore = (score) => score >= 92 ? 'S+' : (score >= 84 ? 'S' : (score >= 72 ? 'A' : (score >= 60 ? 'B' : 'C')));
 
     async function simulateSingleScenarioInBrowser(scen, req, cat, encCat, buffCat) {
-      const s_id = scen.id;
-      const category = scen.category || "pve_dps";
-      const dur = scen.duration || 30;
-      const targetCount = scen.targetCount || 1;
-      const lvlOffset = scen.targetLevelOffset || 0;
-      const charLvl = req.level || getCurrentPlayerLevel();
-      const targetLvl = charLvl + lvlOffset;
-
-      // One simulated fight feeds every scenario, so gear, talents and buffs always count
-      const simRes = await simulateCombatInBrowser({
-        ...req,
-        level: charLvl,
-        duration: dur,
-        iterations: 50,
-        target_level_offset: lvlOffset,
-        incoming_dps: category === 'pve_tank' ? scen.incomingDps * DUNGEON_ENEMIES.dps(charLvl) / DUNGEON_ENEMIES.dps(20) : scen.incomingDps // written for level 20
-      }, cat, encCat, buffCat);
-
-      if (s_id !== "pvp_flag_runner" && (category === "pve_dps" || category === "pvp_burst" || category === "pvp_dps")) {
-        let dpsVal = (simRes && simRes.dps && typeof simRes.dps.avg === 'number') ? simRes.dps.avg : 40.0;
-        let score = 50;
-        let metricText = dpsVal + " DPS";
-        let label = dur + "s Encounter Output";
-        let tip = "Optimized attack power and spell rotation maximize DPS.";
-
-        if (s_id === "pvp_burst_skirmish") {
-          let totBurst = Math.round(dpsVal * dur);
-          score = scenarioScore(dpsVal / benchmarkFor('dps', charLvl));
-          metricText = totBurst + " Dmg (" + dur + "s)";
-          label = "Burst Damage Window";
-          tip = "Critical Strike and weapon swing damage maximize kill pressure.";
-        } else if (s_id === "aoe_dungeon_trash") {
-          let cleaveDps = Math.round(dpsVal * (1.0 + (targetCount - 1) * 0.35) * 10) / 10;
-          score = scenarioScore(cleaveDps / (benchmarkFor('dps', charLvl) * (1 + (targetCount - 1) * 0.35)));
-          metricText = cleaveDps + " Cleave DPS";
-          label = "Cleave Across " + targetCount + " Targets";
-          tip = (activeCharacterClass === 'shaman') 
-            ? "Fire Nova Totem and Spell Power dramatically amplify AoE clear speeds."
-            : "Multi-target abilities, cleave damage, and attack power amplify AoE clear speeds.";
-        } else if (s_id === "pve_dungeon_boss") {
-          score = scenarioScore(dpsVal / benchmarkFor('dps', charLvl));
-          metricText = dpsVal + " DPS";
-          label = "Boss DPS (+3 Lvls Glancing)";
-          tip = "Hit Rating mitigates glancing blow penalties against level +3 bosses.";
-        } else if (s_id === "pve_raid_boss") {
-          score = scenarioScore(dpsVal / benchmarkFor('dps', charLvl));
-          metricText = dpsVal + " DPS";
-          label = "90s Raid Endurance DPS";
-          tip = "MP5 and mana efficiency sustain your rotation over 90 seconds.";
-        } else {
-          score = scenarioScore(dpsVal / benchmarkFor('dps', charLvl));
-        }
-
-        let grade = gradeForScore(score);
-        return {
-          id: s_id,
-          name: scen.name,
-          badge: scen.badge || "Combat",
-          category: category,
-          primary_metric: metricText,
-          metric_value: dpsVal,
-          score: score,
-          grade: grade,
-          detail_label: label,
-          details: "Avg DPS: " + dpsVal + " • Fight Length: " + dur + "s • Targets: " + targetCount,
-          tip: tip
-        };
+      const { id, name, category, duration, targetCount: count, targetLevelOffset: offset } = scen, level = req.level || getCurrentPlayerLevel();
+      const incoming = scen.incomingDps * DUNGEON_ENEMIES.dps(level) / DUNGEON_ENEMIES.dps(20); // written for level 20
+      const r = await simulateCombatInBrowser({ ...req, level, duration, iterations: 50, target_level_offset: offset, incoming_dps: incoming, mob_type: 'none', areas: [],
+        enemies: count > 1 ? [{ count: count - 1, level: offset, from: 0, life: 0, gap: 0, swing: 2 }] : [] }, cat, encCat, buffCat);
+      const t = r.tank, body = `${t.max_hp} health, ${t.total_armor} armor (${t.armor_dr_pct}% less physical damage)`;
+      const done = (primary_metric, metric_value, score, details) => ({ id, name, category, primary_metric, metric_value, score, grade: gradeForScore(score), details });
+      if (category === 'healing') {
+        const h = r.healing;
+        return done(`${h.primary_hps} HPS`, h.primary_hps, scenarioScore(h.primary_hps / healingBenchmark((req.characterClass || activeCharacterClass || '').toLowerCase(), req.spec, level, duration)),
+          `${h.primary_spell}: about ${h.avg_heal} per cast, ${h.casts_to_oom} casts until your mana is gone. ${scen.goal.kind === 'pvp' ? body : ''}`);
       }
-
-      if (category === "pve_healing" || category === "pvp_healing" || category === "healing") {
-        const h = simRes.healing;
-        const incoming = (scen.incomingDps || 85) * (category === 'pve_healing' ? DUNGEON_ENEMIES.dps(charLvl) / DUNGEON_ENEMIES.dps(20) : Math.max(1, benchmarkFor('hps', charLvl) / benchmarkFor('hps', 20))); // scenario damage is written for level 20
-        const hps = h.primary_hps;
-        let score = scenarioScore(hps / healingBenchmark((req.characterClass || activeCharacterClass || '').toLowerCase(), req.spec, charLvl, dur));
-        let grade = gradeForScore(score);
-
-        return {
-          id: s_id,
-          name: scen.name,
-          badge: scen.badge || "Healing",
-          category: category,
-          primary_metric: hps + " HPS",
-          metric_value: hps,
-          score: score,
-          grade: grade,
-          detail_label: "Party Triage & Sustain",
-          details: h.primary_spell + ": ~" + h.avg_heal + " heal/cast • " + h.casts_to_oom + " casts to OOM • covers " + Math.min(999, Math.round(hps / incoming * 100)) + "% of incoming damage",
-          tip: "Stacking MP5 and +Healing increases party survival during high-damage encounters."
-        };
-      }
-
-      if (category === "pve_tank") {
-        const t = simRes.tank;
-        let score = t.tank_score;
-        let grade = gradeForScore(score);
-
-        return {
-          id: s_id,
-          name: scen.name,
-          badge: scen.badge || "Tank",
-          category: category,
-          primary_metric: t.ehp + " EHP • " + t.tps + " TPS",
-          metric_value: t.ehp,
-          score: score,
-          grade: grade,
-          detail_label: "Main Tank EHP & Threat",
-          details: t.max_hp + " HP • " + t.total_armor + " Armor (" + t.armor_dr_pct + "% DR) • " + t.total_avoidance_pct + "% avoid/block • " + t.dtps + " DTPS • " + t.ttd + "s Unhealed TTD",
-          tip: (activeCharacterClass === 'shaman')
-            ? "Equipping a high-Armor Shield + Stamina gear and Rockbiter Weapon maximizes EHP and Boss Threat."
-            : "Equipping a high-Armor Shield + Stamina gear and high-threat abilities maximizes EHP and Boss Threat."
-        };
-      }
-
-      if (s_id === "pvp_flag_runner") {
-        const t = simRes.tank;
-        const armorDr = t.armor_dr_pct / 100;
-        const cls = req.characterClass || activeCharacterClass;
-        const travelForm = (cls === 'shaman' && charLvl >= 20) || (cls === 'druid' && charLvl >= 30);
-        const speedPct = travelForm ? 140 : 100;
-        const transitTime = travelForm ? 10.2 : 14.3;
-        const dmgTaken = t.dtps * targetCount * transitTime;
-        const survRate = Math.max(0, Math.min(99, Math.round((1 - dmgTaken / Math.max(1, t.max_hp)) * 100)));
-        let score = Math.min(100, Math.round((survRate * 0.7) + (armorDr * 50) + (travelForm ? 15 : 0)));
-        let grade = gradeForScore(score);
-
-        return {
-          id: s_id,
-          name: scen.name,
-          badge: scen.badge || "Flag Runner",
-          category: category,
-          primary_metric: survRate + "% Escape Rate",
-          metric_value: survRate,
-          score: score,
-          grade: grade,
-          detail_label: "Flag Transit Survival",
-          details: t.max_hp + " HP • " + t.total_armor + " Armor (" + Math.round(armorDr * 100) + "% DR) • " + transitTime.toFixed(1) + "s cross time (" + speedPct + "% speed)",
-          tip: "High Armor + Stamina ensures surviving physical ranged fire across the midfield."
-        };
-      }
-
-      return {
-        id: s_id,
-        name: scen.name,
-        badge: scen.badge || "Scenario",
-        category: category,
-        score: 60,
-        grade: "B",
-        primary_metric: "--",
-        details: "Scenario executed"
-      };
+      if (category === 'tank') return done(`${t.ehp} EHP, ${t.tps} TPS`, t.ehp, t.tank_score, `${body}, ${t.total_avoidance_pct}% avoided or blocked, ${t.dtps} damage taken per second`);
+      const usual = benchmarkFor('dps', level) * (1 + (count - 1) * 0.35);
+      return done(`${r.dps.avg} DPS`, r.dps.avg, scenarioScore(r.dps.avg / usual), scen.goal.kind === 'pvp' ? body : count > 1 ? 'Damage to all enemies together' : 'Damage to one enemy');
     }
 
     async function simulateSuiteInBrowser(payload, cat, encCat, buffCat, onProgress, superseded) {
@@ -24571,7 +24348,7 @@
 
       // The grade is for the character's own job: a healer is not marked down for tanking badly
       const role = getActiveCharacterRoleMode();
-      const ownJob = results.filter(r => role === 'healer' ? /healing/.test(r.category) : role === 'tank' ? /tank/.test(r.category) : /dps|burst/.test(r.category));
+      const ownJob = results.filter(r => r.category === (role === 'healer' ? 'healing' : role === 'tank' ? 'tank' : 'damage'));
       const graded = ownJob.length ? ownJob : results;
       const avgScore = graded.length > 0 ? Math.round(graded.reduce((n, r) => n + (r.score || 0), 0) / graded.length) : 0;
       const grade = avgScore >= 92 ? "S+" : (avgScore >= 84 ? "S" : (avgScore >= 72 ? "A" : (avgScore >= 60 ? "B" : "C")));
@@ -24580,27 +24357,6 @@
       let best = sorted[0] || null;
       let weakest = sorted[sorted.length - 1] || null;
 
-      let radar = {
-        pve_dps: 60,
-        pve_tank: 60,
-        pve_healing: 60,
-        pvp_dps: 60,
-        pvp_flag: 60
-      };
-      results.forEach(r => {
-        if (r.id === "pve_dungeon_boss" || r.id === "aoe_dungeon_trash" || r.id === "pve_raid_boss") {
-          radar.pve_dps = r.score;
-        } else if (r.id === "pve_main_tank" || r.id === "pve_aoe_tank_pack") {
-          radar.pve_tank = r.score;
-        } else if (r.category && r.category.includes("healing")) {
-          radar.pve_healing = r.score;
-        } else if (r.id === "pvp_burst_skirmish") {
-          radar.pvp_dps = r.score;
-        } else if (r.id === "pvp_flag_runner") {
-          radar.pvp_flag = r.score;
-        }
-      });
-
       return {
         status: "success",
         composite_score: avgScore,
@@ -24608,7 +24364,6 @@
         best_scenario: best ? { name: best.name, metric: best.primary_metric, score: best.score } : null,
         weakest_scenario: weakest ? { name: weakest.name, metric: weakest.primary_metric, score: weakest.score } : null,
         scenarios_run: results.length,
-        radar: radar,
         results: results
       };
     }
@@ -24802,7 +24557,7 @@
     const PLANNER_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
     const OWN_SETUP_KEY = 'wowsim_before_link_v1', SETUP_KEYS = () => [STORAGE_KEY, 'twinksim_active_buffs', 'ws_class_options_v1', 'twinksim_active_faction', 'twinksim_active_race', ARMORY_STORAGE_KEY];
     // Everything on the Settings tab that has no storage of its own
-    const setupFields = () => [...document.querySelectorAll('#view-buffs input, #view-buffs select')].filter(e => /^(ws-(enc|other|tank|heal)-|swap-)/.test(e.id) && !/name|preset$/.test(e.id) && e.type !== 'file');
+    const setupFields = () => [...document.querySelectorAll('#goal-bar input, #goal-bar select, #view-buffs input, #view-buffs select')].filter(e => /^(ws-(enc|other|tank|heal)-|swap-)/.test(e.id) && !/name|preset$/.test(e.id) && e.type !== 'file');
     async function setupLink() {
       saveUserSettings();
       const setup = {
@@ -24852,10 +24607,12 @@
       if (!setup) return;
       const put = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined && /^(INPUT|SELECT)$/.test(el.tagName)) { if (el.type === 'checkbox') el.checked = v === true; else el.value = v; } };
       const number = (v, or) => v === 'auto' ? v : Number.isFinite(Number(v)) ? Number(v) : or;
-      for (const [id, v] of Object.entries(setup.fields || {})) if (/^(ws-(enc|other|tank|heal)-|swap-)/.test(id)) put(id, id === 'ws-enc-zone' ? OLD_ZONES[v] || v : v);
+      const linked = { ...setup.fields }; linked['ws-enc-zone'] = OLD_ZONES[linked['ws-enc-zone']] || linked['ws-enc-zone'];
+      fillGoalFields(linked);
+      for (const [id, v] of Object.entries(linked)) if (/^(ws-(enc|other|tank|heal)-|swap-)/.test(id)) put(id, v);
       wsEnemies = (setup.enemies || []).slice(0, 12).map(e => Object.fromEntries(Object.entries(WS_ENEMY).map(([k, v]) => [k, number(e[k], v)])));
       wsActivePartyBuffs = setup.party || {}; wsActiveDebuffs = setup.debuffs || {}; wsActiveMiscCons = setup.misc || {};
-      wsRenderEnemies(); wsRenderExtendedSettingsGrids(); renderWeaponSwap(); renderClassOptions(); renderBuffsView();
+      renderGoal(); wsRenderEnemies(); wsRenderExtendedSettingsGrids(); renderWeaponSwap(); renderClassOptions(); renderBuffsView();
       for (const id of ['swap-mainhand', 'swap-offhand']) put(id, (setup.fields || {})[id]);
       if (setup.config.rotationPreset) activeRotationPresetKey = setup.config.rotationPreset;
       if (Array.isArray(setup.config.customRotation) && setup.config.customRotation.length) currentRotation = withSavedImbue(setup.config.customRotation, setup.config);
@@ -25344,7 +25101,8 @@
     const TOUR_KEY = 'wowsim_tour_seen_v1';
     const TOUR = [
       ['#cfg-active-class, .ws-mobile-topbar .ws-mob-icon-btn', 'Start with your character', 'Choose class, race and level here, or press Import to load your real character from the armory.'],
-      ['.ws-quick-icon-btn.gold', 'Get the best gear for your level', 'BiS picks gear, enchants, talents and rotation for the level you chose.'],
+      ['.goal-kinds', 'Say what the gear is for', 'World, dungeon, raid or PvP. Gear scores, the best gear and the simulated fight all follow it.'],
+      ['.goal-build', 'Get the best gear for your goal', 'This picks gear, enchants, talents and rotation for the level you chose.'],
       ['#btn-simulate, .ws-mob-icon-btn.primary', 'Simulate', 'Runs the fight a few hundred times. Changing gear or talents updates the result by itself.'],
       ['#btn-gear-subview-roadmap', 'Plan your upgrades', 'The roadmap lists which items to get next and at what level.'],
       ['#btn-open-compare, #btn-gear-actions', 'Compare', 'Find out which item or stat really helps your character most.']
@@ -25808,12 +25566,7 @@
       });
     }
 
-    function showRaidHealing() {
-      document.getElementById('ws-enc-target-lvl').value = '3';
-      document.getElementById('cfg-duration').value = '180';
-      onFightDurationChanged();
-      onSettingChanged();
-    }
+    function showRaidHealing() { setGoal({ kind: 'raid' }); }
 
     // The heals behind a healer's HPS, at the top of the results
     function renderHealMix(h) {
@@ -25952,68 +25705,14 @@
     /* ==========================================================================
        SCENARIOS LAB JAVASCRIPT (ENHANCED & ROBUST)
        ========================================================================== */
-    function loadCustomScenarios() {
-      try {
-        const stored = localStorage.getItem('twinksim_custom_scenarios');
-        if (stored) {
-          customScenariosList = JSON.parse(stored);
-        } else {
-          customScenariosList = [];
-        }
-      } catch (e) {
-        console.warn('Failed to load custom scenarios:', e);
-        customScenariosList = [];
-      }
-    }
 
-    function saveCustomScenariosToStorage() {
-      try {
-        localStorage.setItem('twinksim_custom_scenarios', JSON.stringify(customScenariosList));
-      } catch (e) {
-        console.error('Failed to save custom scenarios:', e);
-      }
-    }
 
-    function getScenarioEnabledMap() {
-      try {
-        const stored = localStorage.getItem('twinksim_scenarios_enabled_map');
-        return stored ? JSON.parse(stored) : {};
-      } catch (e) {
-        return {};
-      }
-    }
 
-    function saveScenarioEnabledMap(map) {
-      try {
-        localStorage.setItem('twinksim_scenarios_enabled_map', JSON.stringify(map));
-      } catch (e) {}
-    }
 
+    // The kinds of fight the active role meets
     function getAllScenariosMerged() {
-      const enabledMap = getScenarioEnabledMap();
-      const all = [];
-
-      (scenariosData || []).forEach(scen => {
-        const copy = { ...scen, is_custom: false };
-        if (enabledMap[scen.id] !== undefined) {
-          copy.enabled = enabledMap[scen.id];
-        } else if (copy.enabled === undefined) {
-          copy.enabled = true;
-        }
-        all.push(copy);
-      });
-
-      (customScenariosList || []).forEach(scen => {
-        const copy = { ...scen, is_custom: true };
-        if (enabledMap[scen.id] !== undefined) {
-          copy.enabled = enabledMap[scen.id];
-        } else if (copy.enabled === undefined) {
-          copy.enabled = true;
-        }
-        all.push(copy);
-      });
-
-      return all;
+      const role = getActiveCharacterRoleMode(), own = role === 'tank' || role === 'healer' ? role : 'damage';
+      return (scenariosData || []).filter(s => s.role === own);
     }
 
     
@@ -26027,396 +25726,56 @@
       return getCurrentPlayerLevel();
     }
 
-    function _oldGetCurrentTwinkLevel() {
-      const el = document.getElementById('cfg-level');
-      return el ? (getCurrentPlayerLevel()) : 19;
-    }
 
-    function filterScenariosView(cat) {
-      activeScenarioCategoryFilter = cat;
-      document.querySelectorAll('.scen-cat-btn, [id^="filter-sc-"]').forEach(btn => {
-        if (btn.getAttribute('data-cat') === cat || btn.id === 'filter-sc-' + cat) {
-          btn.classList.add('active');
-        } else {
-          btn.classList.remove('active');
-        }
-      });
-      renderScenariosCards();
-    }
 
-    function toggleAllScenariosSelection(select) {
-      const enabledMap = getScenarioEnabledMap();
-      const all = getAllScenariosMerged();
-      all.forEach(s => {
-        enabledMap[s.id] = select;
-      });
-      saveScenarioEnabledMap(enabledMap);
-      renderScenariosCards();
-      updateScenariosCountBadge();
-    }
 
-    function toggleScenarioEnabled(scenarioId, isChecked) {
-      const enabledMap = getScenarioEnabledMap();
-      enabledMap[scenarioId] = isChecked;
-      saveScenarioEnabledMap(enabledMap);
-      updateScenariosCountBadge();
-      const card = document.getElementById('scen-card-' + scenarioId);
-      if (card) {
-        if (isChecked) card.classList.remove('disabled');
-        else card.classList.add('disabled');
-      }
-    }
 
-    function updateScenariosCountBadge() {
-      const all = getAllScenariosMerged();
-      const activeCount = all.filter(s => s.enabled).length;
-      const badge = document.getElementById('scenarios-count-badge');
-      if (badge) {
-        badge.innerText = `${activeCount}/${all.length} Active`;
-      }
-      const allFilterBtn = document.getElementById('filter-sc-all');
-      if (allFilterBtn) {
-        allFilterBtn.innerText = `All (${all.length})`;
-      }
-    }
 
     function gradePillClass(g) {
       return 'gp-' + String(g || '').toLowerCase().replace('+', '-plus');
     }
 
     function renderScenariosView() {
-      updateScenariosCountBadge();
       renderScenariosScorecard();
       renderScenariosCards();
     }
 
     function renderScenariosScorecard() {
-      const scoreVal = document.getElementById('suite-composite-score') || document.getElementById('composite-score-val');
-      const gradeVal = document.getElementById('suite-composite-grade') || document.getElementById('composite-grade-val');
-      const bestText = document.getElementById('suite-best-text');
-      const weakText = document.getElementById('suite-weak-text');
-      const descVal = document.getElementById('composite-desc');
-      const statSummary = document.getElementById('scenarios-stat-summary');
-
-      if (!suiteResultsData) {
-        if (scoreVal) scoreVal.innerText = '--';
-        if (gradeVal) {
-          gradeVal.innerText = '--';
-          gradeVal.className = 'grade-pill lg gp-none';
-        }
-        if (bestText) bestText.innerText = 'Simulate suite to evaluate';
-        if (weakText) weakText.innerText = 'Simulate suite to evaluate';
-        if (descVal) descVal.innerText = 'Click "Run All Scenarios (Suite)" above to benchmark your twink setup across all active PvE, Tanking, PvP & Healing encounters.';
-        if (statSummary) {
-          statSummary.innerHTML = `
-            <div class="stat-box"><span class="stat-lbl">Scenarios Ready</span><span class="stat-num">${getAllScenariosMerged().length}</span></div>
-            <div class="stat-box"><span class="stat-lbl">Avg Execution</span><span class="stat-num">~75ms</span></div>
-            <div class="stat-box"><span class="stat-lbl">Engine</span><span class="stat-num" style="font-size:12px; color:#4ade80;">wowsimcli Multi-target</span></div>
-          `;
-        }
-        drawEmptyRadar();
-        return;
-      }
-
-      const score = Math.round(suiteResultsData.composite_score || 0);
-      const grade = suiteResultsData.composite_grade || 'B';
-
-      if (scoreVal) scoreVal.innerText = score;
-      if (gradeVal) {
-        gradeVal.innerText = grade;
-        gradeVal.className = 'grade-pill lg ' + gradePillClass(grade);
-      }
-      const wsGradeEl = document.getElementById('ws-rkpi-grade');
-      const wsGradeSubEl = document.getElementById('ws-rkpi-grade-sub');
-      if (wsGradeEl) wsGradeEl.textContent = grade;
-      if (wsGradeSubEl) wsGradeSubEl.textContent = `${score}/100 avg`;
-
-      if (bestText && suiteResultsData.best_scenario) {
-        bestText.innerText = `${suiteResultsData.best_scenario.name} (${suiteResultsData.best_scenario.metric || suiteResultsData.best_scenario.score + ' pts'})`;
-      }
-      if (weakText && suiteResultsData.weakest_scenario) {
-        weakText.innerText = `${suiteResultsData.weakest_scenario.name} (${suiteResultsData.weakest_scenario.metric || suiteResultsData.weakest_scenario.score + ' pts'})`;
-      }
-
-      let summaryText = `Evaluated across ${suiteResultsData.scenarios_run || getAllScenariosMerged().length} scenarios with an execution time of ${Math.round(suiteResultsData.execution_time_ms || 0)}ms.`;
-      if (score >= 90) summaryText += ' Outstanding build! Dominates across PvE, Dungeon Tanking, Cleave, and PvP arenas.';
-      else if (score >= 80) summaryText += ' Strong competitive build with solid balance between DPS burst and survivability.';
-      else if (score >= 70) summaryText += ' Solid mid-tier setup. Consider specializing gear for specific encounters below.';
-      else summaryText += ' Noticeable weaknesses in specific environments. Check individual cards below for optimization tips.';
-
-      if (descVal) descVal.innerText = summaryText;
-
-      if (statSummary) {
-        const topDps = Math.round(suiteResultsData.top_dps || 0);
-        const topHps = Math.round(suiteResultsData.top_hps || 0);
-        const surv = Math.round(suiteResultsData.avg_survival_rate || 95);
-        statSummary.innerHTML = `
-          <div class="stat-box"><span class="stat-lbl">Top Burst DPS</span><span class="stat-num" style="color:#f59e0b;">${topDps}</span></div>
-          <div class="stat-box"><span class="stat-lbl">Peak HPS</span><span class="stat-num" style="color:#22c55e;">${topHps}</span></div>
-          <div class="stat-box"><span class="stat-lbl">Avg Survival</span><span class="stat-num" style="color:#38bdf8;">${surv}%</span></div>
-          <div class="stat-box"><span class="stat-lbl">Bench Time</span><span class="stat-num" style="font-size:13px; color:#a78bfa;">${Math.round(suiteResultsData.execution_time_ms || 0)}ms</span></div>
-        `;
-      }
-
-      if (suiteResultsData.radar) {
-        drawScenariosRadar(suiteResultsData.radar);
-      } else {
-        drawEmptyRadar();
-      }
+      const score = suiteResultsData ? Math.round(suiteResultsData.composite_score || 0) : null, grade = suiteResultsData ? suiteResultsData.composite_grade || 'B' : '--';
+      const put = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; return el; };
+      put('suite-composite-score', score ?? '--');
+      const pill = put('suite-composite-grade', grade);
+      if (pill) pill.className = 'grade-pill lg ' + (score === null ? 'gp-none' : gradePillClass(grade));
+      put('ws-rkpi-grade', grade);
+      if (score !== null) put('ws-rkpi-grade-sub', `${score}/100 avg`);
     }
 
-    function drawEmptyRadar() {
-      const canvas = document.getElementById('scenarios-radar-canvas');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
-      const w = canvas.width;
-      const h = canvas.height;
-      ctx.clearRect(0, 0, w, h);
 
-      ctx.fillStyle = 'rgba(255,255,255,0.02)';
-      ctx.fillRect(0, 0, w, h);
-
-      const cx = w / 2;
-      const cy = h / 2;
-      const radius = Math.min(cx, cy) - 36;
-      const dimensions = ['Single DPS', 'AoE Cleave', 'Raid/Boss', 'Tank Mitig.', 'PvP Anti-Caster', 'PvP Anti-Melee', 'WSG Survival', 'Healing Sustain'];
-      const numPoints = dimensions.length;
-
-      for (let level = 1; level <= 4; level++) {
-        const r = (radius / 4) * level;
-        ctx.beginPath();
-        for (let i = 0; i < numPoints; i++) {
-          const angle = (i * 2 * Math.PI / numPoints) - (Math.PI / 2);
-          const x = cx + r * Math.cos(angle);
-          const y = cy + r * Math.sin(angle);
-          if (i === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        }
-        ctx.closePath();
-        ctx.strokeStyle = level === 4 ? 'rgba(217, 119, 6, 0.4)' : 'rgba(255, 255, 255, 0.08)';
-        ctx.lineWidth = 1;
-        ctx.stroke();
-      }
-
-      ctx.font = '10px Roboto, sans-serif';
-      ctx.fillStyle = '#64748b';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-
-      for (let i = 0; i < numPoints; i++) {
-        const angle = (i * 2 * Math.PI / numPoints) - (Math.PI / 2);
-        const x = cx + radius * Math.cos(angle);
-        const y = cy + radius * Math.sin(angle);
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.lineTo(x, y);
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
-        ctx.stroke();
-
-        const lx = cx + (radius + 18) * Math.cos(angle);
-        const ly = cy + (radius + 18) * Math.sin(angle);
-        ctx.fillText(dimensions[i], lx, ly);
-      }
-
-      ctx.fillStyle = '#475569';
-      ctx.font = 'italic 11px Roboto, sans-serif';
-      ctx.fillText('(Run suite to map radar)', cx, cy);
-    }
-
-    function drawScenariosRadar(radarData) {
-      const canvas = document.getElementById('scenarios-radar-canvas');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
-      const w = canvas.width;
-      const h = canvas.height;
-      ctx.clearRect(0, 0, w, h);
-
-      const cx = w / 2;
-      const cy = h / 2;
-      const radius = Math.min(cx, cy) - 38;
-
-      const radarLabels = {
-        single_dps: 'Single DPS',
-        aoe_cleave: 'AoE Cleave',
-        raid_boss: 'Raid/Boss',
-        tank_mitigation: 'Tank Mitig.',
-        pvp_caster: 'PvP Anti-Caster',
-        pvp_melee: 'PvP Anti-Melee',
-        wsg_survival: 'WSG Survival',
-        healing_sustain: 'Healing Sustain'
-      };
-
-      const keys = Object.keys(radarData);
-      const numPoints = keys.length;
-      if (numPoints < 3) return;
-
-      for (let level = 1; level <= 4; level++) {
-        const r = (radius / 4) * level;
-        ctx.beginPath();
-        for (let i = 0; i < numPoints; i++) {
-          const angle = (i * 2 * Math.PI / numPoints) - (Math.PI / 2);
-          const x = cx + r * Math.cos(angle);
-          const y = cy + r * Math.sin(angle);
-          if (i === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        }
-        ctx.closePath();
-        ctx.strokeStyle = level === 4 ? 'rgba(217, 119, 6, 0.5)' : 'rgba(255, 255, 255, 0.1)';
-        ctx.lineWidth = 1;
-        ctx.stroke();
-      }
-
-      ctx.font = '10px Roboto, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-
-      for (let i = 0; i < numPoints; i++) {
-        const angle = (i * 2 * Math.PI / numPoints) - (Math.PI / 2);
-        const x = cx + radius * Math.cos(angle);
-        const y = cy + radius * Math.sin(angle);
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.lineTo(x, y);
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
-        ctx.stroke();
-
-        const lx = cx + (radius + 20) * Math.cos(angle);
-        const ly = cy + (radius + 20) * Math.sin(angle);
-        ctx.fillStyle = '#cbd5e1';
-        ctx.fillText(radarLabels[keys[i]] || keys[i], lx, ly);
-      }
-
-      ctx.beginPath();
-      for (let i = 0; i < numPoints; i++) {
-        const key = keys[i];
-        const val = Math.max(5, Math.min(100, radarData[key] || 0));
-        const r = (radius * val) / 100;
-        const angle = (i * 2 * Math.PI / numPoints) - (Math.PI / 2);
-        const x = cx + r * Math.cos(angle);
-        const y = cy + r * Math.sin(angle);
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.closePath();
-
-      const grad = ctx.createRadialGradient(cx, cy, 10, cx, cy, radius);
-      grad.addColorStop(0, 'rgba(245, 158, 11, 0.55)');
-      grad.addColorStop(1, 'rgba(217, 119, 6, 0.18)');
-      ctx.fillStyle = grad;
-      ctx.fill();
-
-      ctx.strokeStyle = '#fbbf24';
-      ctx.lineWidth = 2.5;
-      ctx.stroke();
-
-      for (let i = 0; i < numPoints; i++) {
-        const key = keys[i];
-        const val = Math.max(5, Math.min(100, radarData[key] || 0));
-        const r = (radius * val) / 100;
-        const angle = (i * 2 * Math.PI / numPoints) - (Math.PI / 2);
-        const x = cx + r * Math.cos(angle);
-        const y = cy + r * Math.sin(angle);
-
-        ctx.beginPath();
-        ctx.arc(x, y, 4, 0, 2 * Math.PI);
-        ctx.fillStyle = '#fef3c7';
-        ctx.fill();
-        ctx.strokeStyle = '#d97706';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-      }
-    }
 
     function renderScenariosCards() {
-      const container = document.getElementById('scenarios-grid-container') || document.getElementById('scenarios-grid');
+      const container = document.getElementById('scenarios-grid-container');
       if (!container) return;
-
-      const currentLvl = getCurrentTwinkLevel();
-      const all = getAllScenariosMerged();
-      const filtered = all.filter(s => {
-        if (activeScenarioCategoryFilter === 'all') return true;
-        if (activeScenarioCategoryFilter === 'custom') return s.is_custom;
-        if (activeScenarioCategoryFilter === 'healing') {
-          return s.category === 'pve_healing' || s.category === 'pvp_healing' || s.category === 'healing';
-        }
-        return s.category === activeScenarioCategoryFilter;
-      });
-
-      if (filtered.length === 0) {
-        container.innerHTML = `
-          <div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #8b9bb3; background: rgba(0,0,0,0.2); border-radius: 8px;">
-            No scenarios match the selected category filter. Click "All" or create a new custom scenario.
-          </div>
-        `;
-        return;
-      }
-
-      const resultsMap = {};
-      if (suiteResultsData && suiteResultsData.results) {
-        if (Array.isArray(suiteResultsData.results)) {
-          suiteResultsData.results.forEach(r => {
-            if (r && r.id) resultsMap[r.id] = r;
-          });
-        } else {
-          Object.assign(resultsMap, suiteResultsData.results);
-        }
-      }
-
-      let html = '';
-      const catIcon = { pve_tank: '<i class="fa-solid fa-shield-halved ico" aria-hidden="true"></i>', pve_dps: '<i class="fa-solid fa-hand-fist ico" aria-hidden="true"></i>', pvp_dps: '<i class="fa-solid fa-flag ico" aria-hidden="true"></i>', pvp_healing: '<i class="fa-solid fa-heart-pulse ico" aria-hidden="true"></i>', pve_healing: '<i class="fa-solid fa-heart-pulse ico" aria-hidden="true"></i>', healing: '<i class="fa-solid fa-heart-pulse ico" aria-hidden="true"></i>' };
-      filtered.forEach(scen => {
-        const res = resultsMap[scen.id] || scen.last_result || null;
-        const isEnabled = scen.enabled !== false;
-
-        let pill = '<span class="grade-pill gp-none">--</span>';
-        let metric = '<span style="color: #8b9bb3;font-weight:600;font-size:.74rem;">not run</span>';
-        let stats = '';
-        if (res) {
-          const grade = res.grade || 'B';
-          pill = '<span class="grade-pill ' + gradePillClass(grade) + '">' + grade + '</span>';
-          metric = res.primary_metric || res.metric_value || (res.dps ? res.dps.toFixed(1) + ' DPS' : '0.0');
-          stats = res.secondary_metric || res.details || '';
-          if (!stats) {
-            if (res.survival_rate !== undefined) stats += '<i class="fa-solid fa-shield-halved ico" aria-hidden="true"></i>' + Math.round(res.survival_rate) + '% survival  ';
-            if (res.score !== undefined) stats += '<i class="fa-solid fa-star ico" aria-hidden="true"></i>' + Math.round(res.score) + ' pts';
-          }
-        }
-
-        const tip = (res && (res.tactical_note || res.tip)) || scen.notes || '';
-        const dur = scen.duration || scen.duration_s || 30;
-        const targets = scen.targetCount || scen.targets || 1;
-        const mobLvl = scen.targetLevelOffset !== undefined ? (currentLvl + scen.targetLevelOffset) : (scen.mob_level || currentLvl);
-        const icon = catIcon[scen.category] || '<i class="fa-solid fa-hand-fist" aria-hidden="true"></i>';
-        const subtitle = scen.badge ? scen.badge + ' · ' : '';
-
-        html += `
-          <details class="sc-row ${isEnabled ? '' : 'off'}" id="scen-card-${scen.id}">
+      const results = Object.fromEntries((suiteResultsData?.results || []).map(r => [r.id, r])), now = gearGoal(), lvl = getCurrentPlayerLevel();
+      container.innerHTML = getAllScenariosMerged().map(scen => {
+        const res = results[scen.id], g = scen.goal, chosen = g.kind === now.kind && ['fight', 'vs', 'prio'].every(k => !g[k] || g[k] === now[k]);
+        return `
+          <details class="sc-row" id="scen-card-${scen.id}">
             <summary>
-              <input type="checkbox" class="scen-checkbox" ${isEnabled ? 'checked' : ''} onclick="event.stopPropagation()" onchange="toggleScenarioEnabled('${scen.id}', this.checked)" title="Include in the overall grade" />
-              <div style="min-width:0;">
-                <div class="sc-name">${icon}${scen.name}</div>
-                <div class="sc-sub">${subtitle}<i class="fa-solid fa-stopwatch ico" aria-hidden="true"></i>${dur}s · <i class="fa-solid fa-crosshairs ico" aria-hidden="true"></i>${targets} · Lvl ${mobLvl}</div>
-              </div>
-              <div class="sc-metric">${metric}</div>
-              ${pill}
               <span class="sc-chev"><i class="fa-solid fa-play" aria-hidden="true"></i></span>
+              <div style="min-width:0;">
+                <div class="sc-name">${scen.name}${chosen ? ' <span class="goal-mine">Your goal</span>' : ''}</div>
+                <div class="sc-sub">${scen.duration} s, ${scen.targetCount} ${scen.goal.kind === 'pvp' ? 'player' : scen.targetCount > 1 ? 'enemies' : 'enemy'} of level ${lvl + scen.targetLevelOffset}</div>
+              </div>
+              <div class="sc-metric">${res ? res.primary_metric : '<span style="color:#8b9bb3;font-weight:600;font-size:.74rem;">not run</span>'}</div>
+              <span class="grade-pill ${res ? gradePillClass(res.grade) : 'gp-none'}">${res ? res.grade : '--'}</span>
             </summary>
             <div class="sc-body">
-              ${scen.description ? '<div>' + scen.description + '</div>' : ''}
-              ${stats ? '<div class="sc-stats">' + stats + '</div>' : ''}
-              ${tip ? '<div class="sc-tip"><i class="fa-solid fa-lightbulb ico" aria-hidden="true"></i>' + tip + '</div>' : ''}
-              <div class="sc-actions">
-                <button class="scenario-link-btn" onclick="const s=document.getElementById('cfg-bis-target'); if(s) s.value='${scen.id}'; optimizeForScenario('${scen.id}');" title="Auto-equip the best gear, enchants and consumables for this scenario"><i class="fa-solid fa-crosshairs ico" aria-hidden="true"></i>Optimize gear for this</button>
-                ${scen.is_custom ? '<button class="btn-card-action" style="flex:0 0 32px; padding:0; color:#ef4444; border-color:#ef4444;" onclick="deleteCustomScenario(\'' + scen.id + '\')" title="Delete custom scenario"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>' : ''}
-              </div>
+              <div>${scen.description}</div>
+              ${res ? `<div class="sc-stats">${res.details}</div>` : ''}
+              ${chosen ? '' : `<div class="sc-actions"><button type="button" class="scenario-link-btn" onclick="setGoal(getAllScenariosMerged().find(s => s.id === '${scen.id}').goal)">Set as my goal</button></div>`}
             </div>
-          </details>
-        `;
-      });
-
-      container.innerHTML = html;
+          </details>`;
+      }).join('');
     }
 
     function runAllScenariosSuite(onProgress) { return (_suiteNewest = runScenariosOnce(onProgress)); }
@@ -26430,16 +25789,8 @@
 
       try {
         const all = getAllScenariosMerged();
-        const activeScenarios = all.filter(s => s.enabled !== false);
+        const activeScenarios = all;
 
-        if (activeScenarios.length === 0) {
-          alert('No scenarios are currently selected! Please select at least 1 scenario to simulate.');
-          if (runBtn) {
-            runBtn.innerHTML = '<i class="fa-solid fa-bolt ico" aria-hidden="true"></i>Run All Scenarios (Suite)';
-            runBtn.disabled = false;
-          }
-          return;
-        }
 
         const currentLvl = getCurrentPlayerLevel();
         const payload = {
@@ -26462,7 +25813,7 @@
 
         suiteResultsData = data;
         try {
-          sessionStorage.setItem('twinksim_suite_results', JSON.stringify(data));
+          sessionStorage.setItem('wowsim_goal_results_v1', JSON.stringify(data));
         } catch (e) {}
 
         renderScenariosScorecard();
@@ -26478,167 +25829,7 @@
       }
     }
 
-    async function runSingleScenario(scenarioId) {
-      const all = getAllScenariosMerged();
-      const target = all.find(s => s.id === scenarioId);
-      if (!target) return;
 
-      const card = document.getElementById('scen-card-' + scenarioId);
-      if (card) {
-        card.style.opacity = '0.6';
-      }
-
-      const currentLvl = getCurrentPlayerLevel();
-      const payload = {
-        characterClass: activeCharacterClass,
-        spec: currentCharacterSpec,
-        gear: currentGear || {},
-        enchants: currentEnchants || {},
-        level: currentLvl,
-        buffs: activeBuffs || {},
-        talents: (typeof getSerializedTalents === 'function') ? getSerializedTalents() : "-05203-",
-        custom_rotation: (typeof currentRotation !== 'undefined') ? currentRotation : [],
-        rotation_preset: (typeof activeRotationPresetKey !== 'undefined') ? activeRotationPresetKey : 'burst',
-        scenarios: [target]
-      };
-
-      const res = await simulateSingleScenarioInBrowser(target, payload, catalog, enchantsCatalog, buffsCatalog);
-
-      if (res) {
-        if (!suiteResultsData) {
-          suiteResultsData = { results: [] };
-        }
-        if (!Array.isArray(suiteResultsData.results)) {
-          suiteResultsData.results = [];
-        }
-        const existingIdx = suiteResultsData.results.findIndex(r => r.id === scenarioId);
-        if (existingIdx >= 0) {
-          suiteResultsData.results[existingIdx] = res;
-        } else {
-          suiteResultsData.results.push(res);
-        }
-        renderScenariosScorecard();
-        renderScenariosCards();
-      }
-
-      if (card) {
-        card.style.opacity = '1';
-      }
-    }
-
-    function optimizeForScenario(scenarioId) {
-      const all = getAllScenariosMerged();
-      let scen = all.find(s => s.id === scenarioId);
-
-      // Fallback map if scenarioId is a short alias
-      if (!scen) {
-        const aliasMap = {
-          'pve_single': 'pve_single_mob',
-          'pve_aoe': 'pve_aoe_pack',
-          'pve_boss': 'pve_dungeon_boss',
-          'pve_tank': 'pve_dungeon_tank',
-          'pvp_caster': 'pvp_duel_caster',
-          'pvp_melee': 'pvp_duel_melee',
-          'pvp_flag': 'pvp_flag_runner',
-          'resto_heal': 'pve_dungeon_healing'
-        };
-        if (aliasMap[scenarioId]) {
-          scenarioId = aliasMap[scenarioId];
-          scen = all.find(s => s.id === scenarioId);
-        }
-      }
-
-      if (!scen) {
-        // Still allow optimizing by profile key directly
-        if (defaultStatWeightProfiles[scenarioId]) {
-          selectWeightProfile(scenarioId);
-          autoOptimizeFullBiS();
-        }
-        return;
-      }
-
-      let targetProfileKey = 'enhancement';
-      let targetWeights = null;
-
-      if (scen.stat_weights) {
-        targetWeights = { ...scen.stat_weights };
-        targetProfileKey = 'custom';
-      } else if (scen.statWeightProfile && defaultStatWeightProfiles[scen.statWeightProfile]) {
-        targetProfileKey = scen.statWeightProfile;
-        targetWeights = { ...defaultStatWeightProfiles[scen.statWeightProfile].weights };
-      } else if (defaultStatWeightProfiles[scenarioId]) {
-        targetProfileKey = scenarioId;
-        targetWeights = { ...defaultStatWeightProfiles[scenarioId].weights };
-      } else if (scen.category === 'pve_tank') {
-        targetProfileKey = 'shaman_tank';
-        targetWeights = { ...defaultStatWeightProfiles['shaman_tank'].weights };
-      } else if (scen.category === 'pve_healing' || scen.category === 'pvp_healing') {
-        targetProfileKey = 'resto_pvp';
-        targetWeights = { ...defaultStatWeightProfiles['resto_pvp'].weights };
-      } else if (scen.category === 'pvp_dps') {
-        targetProfileKey = 'pvp_burst';
-        targetWeights = { ...defaultStatWeightProfiles['pvp_burst'].weights };
-      } else {
-        targetWeights = { ...defaultStatWeightProfiles['enhancement'].weights };
-      }
-
-      // The scenario profiles above are written for Shamans. Every other class keeps the weights of its own spec.
-      const isShaman = activeCharacterClass === 'shaman', specKey = `${activeCharacterClass}_${currentCharacterSpec}`;
-      if (!isShaman && defaultStatWeightProfiles[specKey]) {
-        targetProfileKey = specKey;
-        targetWeights = { ...defaultStatWeightProfiles[specKey].weights };
-      }
-
-      // CRITICAL FIX: Update currentStatWeights and activeWeightProfile (used by calculateItemScore & calculateEnchantScore)
-      activeWeightProfile = targetProfileKey;
-      currentStatWeights = { ...targetWeights };
-
-      // Update Stat Weight Profile UI buttons if visible
-      document.querySelectorAll('.weight-profile-btn').forEach(btn => btn.classList.remove('active'));
-      const profBtn = document.getElementById(`prof-btn-${targetProfileKey}`);
-      if (profBtn) profBtn.classList.add('active');
-      if (typeof renderStatWeightSliders === 'function') {
-        renderStatWeightSliders();
-      }
-
-      // Configure Weapon Style & Imbue & Talents for the target Scenario
-      const wepStyleEl = document.getElementById('cfg-weapon-style');
-      const talSelect = document.getElementById('tal-strategy-select');
-
-      if (!isShaman) {
-        if (wepStyleEl) wepStyleEl.value = currentCharacterSpec === 'protection' ? 'onehand_shield' : 'auto';
-      } else if (scen.category === 'pve_tank' || targetProfileKey === 'shaman_tank') {
-        if (wepStyleEl) wepStyleEl.value = 'onehand_shield';
-        if (talSelect) talSelect.value = 'shaman_tank';
-        if (typeof applyRotationPreset === 'function') applyRotationPreset('tank_threat');
-      } else if (scenarioId === 'pvp_flag_runner' || scenarioId === 'pvp_duel_melee' || scen.category === 'pve_healing' || scen.category === 'pvp_healing') {
-        if (wepStyleEl) wepStyleEl.value = 'onehand_shield';
-        if (talSelect) {
-          talSelect.value = (scen.category === 'pve_healing' || scen.category === 'pvp_healing') ? 'resto' : 'flag_carrier';
-        }
-        if (typeof applyRotationPreset === 'function') {
-          applyRotationPreset((scen.category === 'pve_healing' || scen.category === 'pvp_healing') ? 'heal_sustain' : 'kiting');
-        }
-      } else {
-        if (wepStyleEl) wepStyleEl.value = 'auto';
-        if (talSelect) {
-          talSelect.value = (scen.category === 'pvp_dps') ? 'pvp_hybrid' : 'melee_dps';
-        }
-      }
-
-      if (typeof autoOptimizeTalentsForLevel === 'function') {
-        autoOptimizeTalentsForLevel(true); // preserve scenario weights!
-      }
-
-      const bisTargetSel = document.getElementById('cfg-bis-target');
-      if (bisTargetSel) bisTargetSel.value = scenarioId;
-
-      autoOptimizeFullBiS();
-      if (typeof autoOptimizeBiSConsumables === 'function') {
-        autoOptimizeBiSConsumables();
-      }
-      showToastNotice(`<i class="fa-solid fa-crosshairs ico" aria-hidden="true"></i>Auto-Built BiS for Scenario: ${scen.name}!`);
-    }
 
     function showToastNotice(msg) {
       let toast = document.getElementById('twink-toast-notice');
@@ -26658,157 +25849,12 @@
     }
 
     /* Custom Scenario Modal Handlers */
-    function openCustomScenarioModal() {
-      const modal = document.getElementById('custom-scenario-modal');
-      if (modal) {
-        modal.classList.add('open');
-        renderCustomScenariosList();
-      }
-    }
 
-    function closeCustomScenarioModal(e) {
-      if (e && e.target && e.target !== e.currentTarget && !e.target.classList.contains('modal-close')) {
-        return;
-      }
-      const modal = document.getElementById('custom-scenario-modal');
-      if (modal) {
-        modal.classList.remove('open');
-      }
-    }
 
-    function renderCustomScenariosList() {
-      const container = document.getElementById('custom-scenarios-list-container');
-      if (!container) return;
 
-      if (customScenariosList.length === 0) {
-        container.innerHTML = '<div style="text-align:center; color: #8b9bb3; font-size:0.75rem; padding:8px;">No custom scenarios created yet.</div>';
-        return;
-      }
 
-      let html = '<div style="font-size:0.75rem; font-weight:bold; color:var(--gold-bright); margin-bottom:8px;">Your Custom Scenarios:</div>';
-      customScenariosList.forEach(s => {
-        html += `
-          <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(0,0,0,0.25); border:1px solid rgba(255,255,255,0.06); padding:6px 10px; border-radius:4px; margin-bottom:6px;">
-            <div>
-              <strong style="color:#fef3c7; font-size:0.8rem;">${s.name}</strong>
-              <span style="color:#94a3b8; font-size:0.72rem; margin-left:8px;">${s.duration || 30}s • ${s.targetCount || 1} target(s) • offset ${s.targetLevelOffset || 0}</span>
-            </div>
-            <button class="btn btn-secondary btn-sm" style="color:#ef4444; border-color:#ef4444; padding:2px 8px; font-size:0.7rem;" onclick="deleteCustomScenario('${s.id}')">Delete</button>
-          </div>
-        `;
-      });
-      container.innerHTML = html;
-    }
 
-    function saveCustomScenarioFromModal() {
-      const nameInput = document.getElementById('csc-name');
-      const catInput = document.getElementById('csc-category');
-      const targetsInput = document.getElementById('csc-targets');
-      const offsetInput = document.getElementById('csc-level-offset');
-      const durInput = document.getElementById('csc-duration');
-      const incomingInput = document.getElementById('csc-incoming');
-      const profileInput = document.getElementById('csc-stat-profile');
-      const weightInput = document.getElementById('csc-weight');
-      const descInput = document.getElementById('csc-desc');
 
-      const name = nameInput ? nameInput.value.trim() : '';
-      if (!name) {
-        alert('Please enter a scenario name.');
-        return;
-      }
-
-      const id = 'custom_' + Date.now().toString(36) + '_' + Math.random().toString(36).substr(2, 4);
-      const newScen = {
-        id: id,
-        name: name,
-        category: catInput ? catInput.value : 'pve_dps',
-        badge: 'Custom',
-        icon: 'ability_warrior_battleshout',
-        description: descInput ? descInput.value.trim() : 'User custom combat simulation scenario.',
-        targetCount: parseInt(targetsInput ? targetsInput.value : '1', 10) || 1,
-        targetLevelOffset: parseInt(offsetInput ? offsetInput.value : '0', 10) || 0,
-        duration: parseInt(durInput ? durInput.value : '30', 10) || 30,
-        incomingDps: parseInt(incomingInput ? incomingInput.value : '35', 10) || 35,
-        statWeightProfile: profileInput ? profileInput.value : 'enhancement',
-        weightInScore: parseFloat(weightInput ? weightInput.value : '1.0') || 1.0,
-        enabled: true,
-        is_custom: true
-      };
-
-      customScenariosList.push(newScen);
-      saveCustomScenariosToStorage();
-
-      if (nameInput) nameInput.value = '';
-      if (descInput) descInput.value = '';
-
-      renderCustomScenariosList();
-      renderScenariosCards();
-      updateScenariosCountBadge();
-      closeCustomScenarioModal();
-      showToastNotice(`Custom scenario "${name}" created!`);
-    }
-
-    function deleteCustomScenario(scenarioId) {
-      if (!confirm('Are you sure you want to delete this custom scenario?')) return;
-      customScenariosList = customScenariosList.filter(s => s.id !== scenarioId);
-      saveCustomScenariosToStorage();
-      renderCustomScenariosList();
-      renderScenariosCards();
-      updateScenariosCountBadge();
-    }
-
-    function exportScenariosJson() {
-      const all = getAllScenariosMerged();
-      const jsonStr = JSON.stringify(all, null, 2);
-      const blob = new Blob([jsonStr], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `twinksim_scenarios_${Date.now()}.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    }
-
-    function importScenariosJson(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        try {
-          const imported = JSON.parse(e.target.result);
-          if (!Array.isArray(imported)) {
-            alert('Invalid JSON format: expected an array of scenarios.');
-            return;
-          }
-
-          let addedCount = 0;
-          imported.forEach(scen => {
-            if (scen.id && scen.name) {
-              const existingIdx = customScenariosList.findIndex(c => c.id === scen.id);
-              scen.is_custom = true;
-              if (existingIdx >= 0) {
-                customScenariosList[existingIdx] = scen;
-              } else {
-                customScenariosList.push(scen);
-              }
-              addedCount++;
-            }
-          });
-
-          saveCustomScenariosToStorage();
-          renderScenariosCards();
-          updateScenariosCountBadge();
-          alert(`Successfully imported ${addedCount} scenario(s)!`);
-        } catch (err) {
-          alert('Failed to parse scenario JSON file: ' + err.message);
-        }
-      };
-      reader.readAsText(file);
-      event.target.value = '';
-    }
 
 
     
@@ -26937,14 +25983,8 @@
       const cDef = WOW_CLASSES[activeCharacterClass] || WOW_CLASSES.shaman;
       const specObj = (cDef.specs || []).find(s => s.id === (currentCharacterSpec || 'enhancement'));
       let role = specObj ? specObj.role : 'melee';
-      // Also inspect BiS Target dropdown so scenario-specific consumables are chosen
-      const bisTargetEl = document.getElementById('cfg-bis-target');
-      const bisTarget = bisTargetEl ? bisTargetEl.value : 'current_spec';
-      if (bisTarget === 'pve_dungeon_tank' || bisTarget === 'pve_aoe_tank_pack' || bisTarget === 'pvp_flag_runner' || activeWeightProfile === 'shaman_tank') {
-        role = 'tank';
-      } else if (bisTarget === 'pve_dungeon_healing' || bisTarget === 'pvp_arena_healer' || bisTarget === 'resto_heal') {
-        role = 'healer';
-      }
+      const goal = gearGoal();
+      if (activeWeightProfile === 'shaman_tank' || (goal.kind === 'pvp' && goal.prio === 'survive')) role = 'tank';
       return { role, usesMana: ['shaman', 'paladin', 'druid', 'mage', 'priest', 'warlock', 'hunter'].includes(activeCharacterClass) };
     }
     function usableConsumable(b, level, role) {
@@ -30168,21 +29208,22 @@
       return wsEnemies.map(e => ({ count: e.count, level: e.level, ...(e.armor === 'auto' ? {} : { armor: e.armor }), from: e.from, life: e.life, gap: e.gap, ...(e.hit === 'auto' ? {} : { hit: e.hit }), swing: e.swing }));
     }
 
-    function wsOnEncounterPresetChanged() {
+    function wsOnEncounterPresetChanged(quiet) {
       const p = document.getElementById('ws-enc-preset')?.value || 'st_static';
       const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
       const boss = ['raid_boss', 'adds', 'onyxia', 'umbrinoth'].includes(p);
       set('ws-enc-move-int', p === 'st_move' ? 10 : 0);
-      set('ws-enc-target-lvl', boss ? '3' : '0');
-      set('ws-enc-target-armor', boss && p !== 'umbrinoth' ? '3731' : 'auto');
+      set('ws-enc-target-lvl', boss ? '3' : p === 'dungeon_boss' ? '2' : '0');
+      set('ws-enc-target-armor', boss && p !== 'umbrinoth' ? '3731' : p === 'pvp' && gearGoal().vs === 'casters' ? '0' : 'auto');
       // One hit before armor, from tank logs (wowsims' EV-0294 and EV-0317)
       set('ws-tank-hit', { onyxia: 6940, umbrinoth: 5954 }[p] || '');
       set('ws-tank-swing', { onyxia: 2.5, umbrinoth: 2 }[p] || '');
       if (p === 'onyxia') set('ws-enc-mobtype', 'dragonkin');
       if (p === 'umbrinoth') set('ws-enc-mobtype', 'demon');
-      renderGearSlots();
       wsEnemies = wsPresetEnemies(p);
       wsRenderEnemies();
+      if (quiet) return;
+      renderGearSlots();
       wsEnemiesChanged();
     }
 
@@ -30192,12 +29233,62 @@
     const AREA_NAMES = { forest: 'forests and grassland', mountain: 'mountains', snow: 'snow', desert: 'deserts', swamp: 'swamps', wasteland: 'wasteland', haunted: 'haunted areas', cavern: 'caves', volcanic: 'volcanic areas', city: 'cities and strongholds', day: 'the day', night: 'the night', water: 'water' };
     const CREATURE_NAMES = { beast: 'beasts', demon: 'demons', dragonkin: 'dragonkin', elemental: 'elementals', giant: 'giants', humanoid: 'humanoids', mechanical: 'mechanicals', undead: 'undead' };
     const OLD_ZONES = { tanaris: 440, zf: 1176, st: 1477, brd: 1584, mc: 2717, strat: 2017, scholo: 2057 }; // in links shared before every zone was listed
+    // The places of the chosen kind of content
     function fillZoneMenu() {
-      const menu = document.getElementById('ws-enc-zone'), group = (label, rows) => { const g = document.createElement('optgroup'); g.label = label; g.append(...rows.map(([v, t]) => new Option(t, v))); menu.append(g); };
-      const of = (kind) => Object.entries(ZONES).filter(([, z]) => z[2] === kind && !z[3]).map(([id, z]) => [id, z[0]]).sort((a, b) => a[1].localeCompare(b[1]));
-      menu.replaceChildren(new Option('Not set', 'none'));
-      group('Kind of place', Object.keys(AREA_NAMES).slice(0, 10).map(a => [a, AREA_NAMES[a][0].toUpperCase() + AREA_NAMES[a].slice(1)]));
-      group('Zones', of(0)); group('Dungeons', of(1)); group('Raids', of(2)); group('Battlegrounds', of(3));
+      const menu = document.getElementById('ws-enc-zone'), was = menu.value, { kind } = gearGoal();
+      const group = (label, rows) => { const g = document.createElement('optgroup'); g.label = label; g.append(...rows.map(([v, t]) => new Option(t, v))); menu.append(g); };
+      const of = (type) => Object.entries(ZONES).filter(([, z]) => z[2] === type && !z[3]).map(([id, z]) => [id, z[0]]).sort((a, b) => a[1].localeCompare(b[1]));
+      menu.replaceChildren(new Option({ dungeon: 'Any dungeon', raid: 'Any raid' }[kind] || 'Anywhere', 'none'));
+      if (kind === 'dungeon') group('Dungeons', of(1));
+      else if (kind === 'raid') group('Raids', of(2));
+      else {
+        if (kind === 'pvp') group('Battlegrounds', of(3));
+        group('Zones', of(0));
+        group('Kind of place', Object.keys(AREA_NAMES).slice(0, 10).map(a => [a, AREA_NAMES[a][0].toUpperCase() + AREA_NAMES[a].slice(1)]));
+      }
+      menu.value = was;
+      if (menu.selectedIndex < 0) menu.value = 'none';
+    }
+    const GOAL_FIELDS = ['ws-enc-goal', 'ws-enc-fight', 'ws-enc-vs', 'ws-enc-prio', 'ws-enc-zone', 'ws-enc-mobtype'];
+    // From a saved setup or a link. Before there were goals only the place was known: it tells which kind it is
+    function fillGoalFields(values) {
+      const zone = ZONES[values['ws-enc-zone']], kinds = ['world', 'dungeon', 'raid', 'pvp'];
+      const kind = kinds.includes(values['ws-enc-goal']) ? values['ws-enc-goal'] : zone && zone[2] ? kinds[zone[2]] : '';
+      for (const id of GOAL_FIELDS) {
+        const el = document.getElementById(id);
+        if (id === 'ws-enc-zone') fillZoneMenu();
+        const old = el.value;
+        el.value = id === 'ws-enc-goal' ? kind : values[id] || old;
+        if (id !== 'ws-enc-goal' && el.selectedIndex < 0) el.value = old;
+      }
+      _zoneCreatures = ZONE_CREATURES[document.getElementById('ws-enc-zone').value] || 'none';
+      renderGoal();
+    }
+    // The fight that belongs to the goal. Without a chosen goal the fight stays as it is
+    function applyGoalFight(quiet) {
+      const g = gearGoal();
+      if (!g.own) return;
+      const [preset, seconds] = g.kind === 'raid' ? [document.getElementById('ws-enc-zone').value === '2159' ? 'onyxia' : 'raid_boss', 180] : g.kind === 'pvp' ? ['pvp', 30]
+        : g.kind === 'world' ? ['st_static', 30] : g.fight === 'packs' ? ['pack_3', 30] : ['dungeon_boss', 60];
+      document.getElementById('ws-enc-preset').value = preset;
+      if (!quiet) { document.getElementById('cfg-duration').value = String(seconds); onFightDurationChanged(); }
+      wsOnEncounterPresetChanged(quiet);
+    }
+    // Any part of the goal: { kind, fight, vs, prio }
+    function setGoal(part) {
+      const before = gearGoal();
+      for (const [key, id] of [['kind', 'ws-enc-goal'], ['fight', 'ws-enc-fight'], ['vs', 'ws-enc-vs'], ['prio', 'ws-enc-prio']]) if (part[key]) document.getElementById(id).value = part[key];
+      if (!document.getElementById('ws-enc-goal').value) document.getElementById('ws-enc-goal').value = before.kind;
+      fillZoneMenu();
+      const kind = gearGoal().kind, mobs = document.getElementById('ws-enc-mobtype'), usual = ZONE_CREATURES[document.getElementById('ws-enc-zone').value] || 'none';
+      if (kind === 'pvp') mobs.value = 'none';
+      else if (mobs.value === _zoneCreatures) mobs.value = usual;
+      _zoneCreatures = usual;
+      applyGoalFight();
+      syncModelWeightsToCurrentStatWeights();
+      renderGoal();
+      renderScenariosCards();
+      onConditionsChanged();
     }
     const zoneAreas = (id) => ZONES[id]?.[1] || (AREA_NAMES[id] ? [id] : []);
     // Gear scores count the place and the creatures as well
@@ -30210,6 +29301,7 @@
       const menu = document.getElementById('ws-enc-mobtype'), usual = ZONE_CREATURES[document.getElementById('ws-enc-zone').value] || 'none';
       if (usual !== 'none' || menu.value === _zoneCreatures) menu.value = usual;
       _zoneCreatures = usual;
+      if (gearGoal().kind === 'raid') applyGoalFight();
       onConditionsChanged();
     }
     function activeConditions() {
@@ -30230,12 +29322,22 @@
         text: `${Object.entries(x.stats).map(([k, v]) => `+${v}${percent.includes(k) ? '%' : ''} ${label[k] || k}`).join(', ')} ${x.mobs ? 'against ' + x.mobs.map(m => CREATURE_NAMES[m]).join(' and ') : (['day', 'night'].includes(x.area) ? 'during ' : 'in ') + AREA_NAMES[x.area]}` }));
     }
     const situationalHtml = (item) => situationalLines(item).map(x => `<span class="situational${x.on ? ' on' : ''}">${x.text}${x.on ? ' (counted)' : ' (not counted here)'}</span>`).join('');
+    function renderGoal() {
+      const g = gearGoal(), bar = document.getElementById('goal-bar');
+      if (!bar) return;
+      for (const b of bar.querySelectorAll('[data-goal]')) b.setAttribute('aria-pressed', String(b.dataset.goal === g.kind));
+      for (const f of bar.querySelectorAll('[data-for]')) f.hidden = !f.dataset.for.split(' ').includes(g.kind);
+      document.getElementById('goal-zone-label').textContent = { dungeon: 'Which dungeon', raid: 'Which raid' }[g.kind] || 'Where';
+      renderGearConditions();
+    }
+    // One sentence that says what counts now
     function renderGearConditions() {
-      const box = document.getElementById('gear-conditions'), { mob, areas } = activeConditions();
+      const box = document.getElementById('gear-conditions');
       if (!box) return;
-      const parts = [areas.length ? areas.map(a => AREA_NAMES[a]).filter(Boolean).join(', ') : '', mob !== 'none' ? 'fighting ' + CREATURE_NAMES[mob] : ''].filter(Boolean);
-      box.hidden = !parts.length;
-      box.textContent = parts.length ? `Gear is scored for: ${parts.join('; ')}. Change it under Settings, Conditions.` : '';
+      const g = gearGoal(), { mob, areas } = activeConditions(), life = { damage: 'damage first', balanced: 'damage and staying alive', survive: 'staying alive first' }[g.prio];
+      const what = { world: 'single enemies of your level', raid: 'raid bosses, 3 levels above you', pvp: `players of your level (${life})` }[g.kind] || (g.fight === 'packs' ? 'groups of three enemies in dungeons' : 'dungeon bosses, 2 levels above you');
+      const extra = [areas.length ? 'in ' + areas.map(a => AREA_NAMES[a]).filter(Boolean).join(', ') : '', mob !== 'none' ? 'fighting ' + CREATURE_NAMES[mob] : ''].filter(Boolean);
+      box.textContent = `Gear is scored for ${what}${extra.length ? ', ' + extra.join(', ') : ''}.${userCustomizedStatWeights ? ' You set your own stat weights, so those count instead of the goal.' : g.own ? '' : ' Chosen from your level. Tap a goal to set up the fight as well.'}`;
     }
     function wsGetActiveAreas() {
       const areas = [...zoneAreas(document.getElementById('ws-enc-zone')?.value)], tod = document.getElementById('ws-enc-tod')?.value, season = document.getElementById('ws-enc-season')?.value;

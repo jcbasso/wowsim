@@ -43,16 +43,17 @@ export function loadEngine(extraItems = []) {
   const plain = vm.constants?.DONT_CONTEXTIFY, context = plain ? vm.createContext(plain) : vm.createContext(fakePage());
   if (plain) { const page = fakePage(); page.window = page.self = context; Object.assign(context, page); }
   vm.runInContext(code + `
+;const goalFields = (goal = {}) => ({ 'ws-enc-goal': { value: goal.kind || '' }, 'ws-enc-fight': { value: goal.fight || 'boss' }, 'ws-enc-vs': { value: goal.vs || 'anyone' }, 'ws-enc-prio': { value: goal.prio || 'balanced' } });
 ;globalThis.__engine = { getSpellDisplayInfo, simulateCombatInBrowser, simulateSingleScenarioInBrowser, generateCandidateRotationsForLevel, ALL_CLASS_ROTATIONS, WOW_CLASSES, CLASS_RACES, TALENT_EFFECTS,
   classBaseStats: getClassBaseStats,
   isUniqueItem, haveSecondCopyOfItem, UNAVAILABLE_ITEM_IDS, applyDropRates, dropShort, dropLines, dropSourceName,
   getRandomSuffixes, isRaceAllowedByMask, canClassUseWeaponSubclass, getMinWeaponWieldLevel, resolveForeverModelSpecKey, WOW_RACES, WOW_CLASS_IDS, WOWHEAD_PLANNER, WOWHEAD_ENV, WOWHEAD_SLOTS, PLANNER_ALPHABET, writePlanner, readPlanner,
   // The item list of the page for one slot. sources: the ticked gear sources; any: all of them
-  listItems: ({ characterClass, spec, race, level = 60, weapons = 'auto', priority = 'balanced', zone = 'none', mob = 'none', talents = '', gear = {}, professions = [], otherProfs = false, sources, versions = {} }, slot, items, buffRows) => {
+  listItems: ({ characterClass, spec, race, level = 60, weapons = 'auto', priority = 'balanced', zone = 'none', mob = 'none', goal, talents = '', gear = {}, professions = [], otherProfs = false, sources, versions = {} }, slot, items, buffRows) => {
     activeCharacterClass = characterClass; currentCharacterSpec = spec; activeCharacterRace = race; activeWeightProfile = characterClass + '_' + spec; userCustomizedStatWeights = false;
     const was = [currentGear, talentPoints, activeSourceFilters, activeCharacterProfessions, itemSuffixes, activeBuffs, activeCharacterFaction], find = document.getElementById;
     activeCharacterFaction = WOW_RACES[race].faction;
-    const fields = { 'cfg-level': { value: String(level) }, 'cfg-weapon-style': { value: weapons }, 'cfg-tank-priority': { value: priority }, 'ws-enc-zone': { value: zone }, 'ws-enc-mobtype': { value: mob }, 'src-filter-other-profs': { checked: otherProfs } };
+    const fields = { ...goalFields(goal), 'cfg-level': { value: String(level) }, 'cfg-weapon-style': { value: weapons }, 'cfg-tank-priority': { value: priority }, 'ws-enc-zone': { value: zone }, 'ws-enc-mobtype': { value: mob }, 'src-filter-other-profs': { checked: otherProfs } };
     document.getElementById = (id) => fields[id] || null;
     try {
       catalog = items; buffsCatalog = buffRows; activeBuffs = {}; currentGear = { ...gear }; itemSuffixes = { ...versions }; talentPoints = [0, 1, 2].map(n => [...(talents.split('-')[n] || '')].map(Number));
@@ -89,21 +90,21 @@ export function loadEngine(extraItems = []) {
     return { situational, zones, areaNames: AREA_NAMES, creatureNames: CREATURE_NAMES, weights, effects, effectScales: FOREVER_TABLES.effectLevelScales, itemSets: sets, setBonuses: bonuses, relics, hitTalents, talents: ${JSON.stringify(Object.fromEntries(Object.entries(json('talents_data.json')).map(([cls, trees]) => [cls.toUpperCase(), trees.map(t => ({ name: t.name, talents: t.talents.map(x => ({ id: x.definitionId, name: x.fancyName })) }))])))}, weapons, dualWield, manaLimits: MANA_LIMITS, notForTanks: all.filter(i => i.notTank).map(i => i.id) };
   },
   // How the BiS lists score an item with the page's fixed stat weights
-  scoreItem: (item, slot, { characterClass, spec, race, level = 60, weapons, priority, zone, mob }) => { activeCharacterClass = characterClass; currentCharacterSpec = spec; activeCharacterRace = race; activeWeightProfile = characterClass + '_' + spec;
-    const fields = { 'cfg-weapon-style': { value: weapons }, 'cfg-tank-priority': { value: priority } }, find = document.getElementById;
+  scoreItem: (item, slot, { characterClass, spec, race, level = 60, weapons, priority, zone, mob, goal }) => { activeCharacterClass = characterClass; currentCharacterSpec = spec; activeCharacterRace = race; activeWeightProfile = characterClass + '_' + spec;
+    const fields = { ...(goal ? goalFields(goal) : {}), 'cfg-weapon-style': { value: weapons }, 'cfg-tank-priority': { value: priority } }, find = document.getElementById;
     if (zone) fields['ws-enc-zone'] = { value: zone }; if (mob) fields['ws-enc-mobtype'] = { value: mob };
-    if (weapons || priority || zone || mob) document.getElementById = (id) => fields[id] || null;
+    if (weapons || priority || zone || mob || goal) document.getElementById = (id) => fields[id] || null;
     try { return calculateItemScore(item, level, { slotContext: slot, ignoreSourceFilters: true }).score; } finally { document.getElementById = find; } },
   // What an item adds to worn gear, as the item list shows it: hit above the cap adds nothing
   scoreWorn: (item, slot, { characterClass, spec, race, level = 60, talents = '', gear }, items) => { activeCharacterClass = characterClass; currentCharacterSpec = spec; activeCharacterRace = race; activeWeightProfile = characterClass + '_' + spec;
     const was = [currentGear, talentPoints]; catalog = items; currentGear = { ...gear }; talentPoints = [0, 1, 2].map(n => [...(talents.split('-')[n] || '')].map(Number));
     try { return getWornGearScorer(slot, level)(item, calculateItemScore(item, level, { slotContext: slot, ignoreSourceFilters: true })); } finally { [currentGear, talentPoints] = was; } },
   // The set Auto-Build equips. talents: '123-45-6', buffs: { id: 1 }, weapons: auto, twohand, onehand_shield or dual_wield
-  buildSet: ({ characterClass, spec, race, level = 60, talents = '', buffs = {}, weapons = 'auto', priority = 'balanced', zone = 'none', mob = 'none', professions }, items, buffRows) => {
+  buildSet: ({ characterClass, spec, race, level = 60, talents = '', buffs = {}, weapons = 'auto', priority = 'balanced', zone = 'none', mob = 'none', goal, professions }, items, buffRows) => {
     if (professions) { activeCharacterProfessions = professions; activeCharacterFaction = WOW_RACES[race].faction; }
     activeCharacterClass = characterClass; currentCharacterSpec = spec; activeCharacterRace = race; activeWeightProfile = characterClass + '_' + spec; userCustomizedStatWeights = false;
     talentPoints = [0, 1, 2].map(n => [...(talents.split('-')[n] || '')].map(Number)); activeBuffs = buffs; buffsCatalog = buffRows; catalog = items; activeSourceFilters.add('raid');
-    const fields = { 'cfg-level': { value: String(level) }, 'cfg-weapon-style': { value: weapons }, 'cfg-tank-priority': { value: priority }, 'ws-enc-zone': { value: zone }, 'ws-enc-mobtype': { value: mob } }, find = document.getElementById;
+    const fields = { ...goalFields(goal), 'cfg-level': { value: String(level) }, 'cfg-weapon-style': { value: weapons }, 'cfg-tank-priority': { value: priority }, 'ws-enc-zone': { value: zone }, 'ws-enc-mobtype': { value: mob } }, find = document.getElementById;
     document.getElementById = (id) => fields[id] || null;
     try { currentGear = {}; autoEquipLevelingBiS(false, true); return { ...currentGear }; } finally { document.getElementById = find; } } };`, context, { filename: 'index.html' });
   const engine = context.__engine;
