@@ -35,6 +35,8 @@ const precise = (p) => p.run(async () => +primaryMetric(await simulateCombatInBr
 const text = (p, selector) => p.run((s) => document.querySelector(s)?.innerText || '', selector);
 const tab = async (p, name) => { await p.click('#btn-build-' + name); await sleep(250); };
 const goalCard = async (p) => { await tab(p, 'gear'); await p.click('#goal-fight'); await sleep(200); }; // what the gear is for, reached the way a player does
+// The specs are in the Character card. Back to the tab it was on, as the checks go on there
+const pickSpec = async (p, id) => { const was = await p.run(`document.querySelector('[id^="btn-build-"].active')?.id.slice(10) || 'gear'`); await tab(p, 'buffs'); await p.click('#set-card-character'); await p.click('#spec-btn-' + id); if (was !== 'buffs') await tab(p, was); };
 const warrior60 = async (p) => { await choose(p, 'cfg-active-class', 'warrior'); await choose(p, 'cfg-level', 60); await settle(p); };
 const noErrors = (p) => none(p.errors, 'errors in the browser console');
 async function autoBuild(p) { await p.click('.ws-quick-icon-btn.gold'); await sleep(400); await settle(p); }
@@ -48,12 +50,12 @@ async function classes(names) {
       await choose(p, 'cfg-active-class', name);
       await choose(p, 'cfg-level', level);
       await sleep(500); await settle(p);
-      for (const spec of specs[name]) { await p.click('#spec-btn-' + spec); await settle(p); must(await p.run('currentCharacterSpec') === spec, `the ${spec} button did not switch spec`);
+      for (const spec of specs[name]) { await pickSpec(p, spec); await settle(p); must(await p.run('currentCharacterSpec') === spec, `the ${spec} button did not switch spec`);
         if (['holy', 'discipline', 'resto', 'restoration'].includes(spec)) { // healers see their healing, and the mix behind it
           const heal = await p.run(() => ({ card: document.getElementById('heal-mix').style.display, rows: document.querySelectorAll('#heal-mix tbody tr').length }));
           must(heal.card === 'block' && heal.rows > 0, `${spec}: best mix shown as ${heal.card}, ${heal.rows} heals in the best mix`);
         } }
-      await p.click('#spec-btn-' + specs[name][0]); await settle(p);
+      await pickSpec(p, specs[name][0]); await settle(p);
       const before = await precise(p);
       await autoBuild(p);
       const now = await p.run(() => ({
@@ -268,7 +270,7 @@ const features = [
   ['healers: graded on healing only, and one click shows a 3-minute raid boss', async () => {
     const p = await visit(), problems = [];
     await p.run(() => { document.getElementById('cfg-active-class').value = 'priest'; onClassSelected('priest'); document.getElementById('cfg-level').value = 60; onLevelChanged(); }); await settle(p);
-    await p.click('#spec-btn-holy'); await settle(p); await autoBuild(p);
+    await pickSpec(p, 'holy'); await settle(p); await autoBuild(p);
     const suite = await p.run(() => ({ score: suiteResultsData.composite_score, own: suiteResultsData.results.filter(r => /healing/.test(r.category)).map(r => r.score) }));
     if (Math.abs(suite.score - suite.own.reduce((a, b) => a + b, 0) / suite.own.length) > 1 || suite.score < 50) problems.push(`grade ${suite.score} from healing scores ${suite.own}`);
     await tab(p, 'results'); await p.click('#heal-raid-fight'); await settle(p);
@@ -330,7 +332,7 @@ const features = [
     await click('[data-apl-tab="groups"]');
   }],
   ['rotation editor: a spell is chosen by its icon and its rank on its own', async () => {
-    const p = await visit(); await choose(p, 'cfg-active-class', 'shaman'); await choose(p, 'cfg-level', 53); await settle(p); await p.click('#spec-btn-elemental'); await settle(p); await tab(p, 'rotation');
+    const p = await visit(); await choose(p, 'cfg-active-class', 'shaman'); await choose(p, 'cfg-level', 53); await settle(p); await pickSpec(p, 'elemental'); await settle(p); await tab(p, 'rotation');
     await p.run(() => { currentRotation = [{ spellId: 403, condition: 'on_cd', enabled: true, actionType: 'cast' }]; wsRenderAplFromExternal(); wsFlattenAplToCurrentRotation(); wsSwitchAplSubTab('groups'); }); await settle(p);
     const row = '#ws-apl-groups-container .ws-apl-card ', step = () => p.run(`currentRotation.find(s => !s.prepull && !JSON.stringify(s.condTree || '').includes('target_count'))`), high = await precise(p);
     await p.click(row + '.ws-spell-btn');
@@ -348,7 +350,7 @@ const features = [
   }],
   ['shaman: the imbue and the totems are part of the rotation, and older setups keep their imbue', async () => {
     const p = await visit();
-    await choose(p, 'cfg-active-class', 'shaman'); await choose(p, 'cfg-level', 53); await settle(p); await p.click('#spec-btn-enhancement'); await settle(p);
+    await choose(p, 'cfg-active-class', 'shaman'); await choose(p, 'cfg-level', 53); await settle(p); await pickSpec(p, 'enhancement'); await settle(p);
     await tab(p, 'buffs'); must(!/weapon imbue/i.test(await text(p, '#view-buffs')), 'Settings still has an imbue');
     await tab(p, 'rotation'); must(!/active weapon imbue|active totems/i.test(await text(p, '#view-rotation')), 'the rotation tab still has a separate imbue or totem panel');
     await p.run(() => wsSwitchAplSubTab('prepull')); await sleep(200);
@@ -363,7 +365,7 @@ const features = [
     await p.run(() => autoOptimizeRotationForCurrentGear(true)); await settle(p); must(/^\w+$/.test(await imbues()) && await imbues() !== 'FrostbrandWeapon', 'after optimizing the imbues are: ' + await imbues());
     await p.run(() => { const c = JSON.parse(localStorage.getItem(STORAGE_KEY)); c.imbue = 'RockbiterWeapon'; c.customRotation = c.customRotation.filter(s => !IMBUE_SPELLS[s.spellId]); localStorage.setItem(STORAGE_KEY, JSON.stringify(c)); currentRotation = []; loadUserSettings(); });
     must(await imbues() === 'RockbiterWeapon', 'an older setup lost its imbue');
-    await p.click('#spec-btn-tank'); await settle(p); must(await imbues() === 'RockbiterWeapon', 'the tank has ' + await imbues());
+    await pickSpec(p, 'tank'); await settle(p); must(await imbues() === 'RockbiterWeapon', 'the tank has ' + await imbues());
     noErrors(p); await p.close(); return `${shown.length} casts before the pull`;
   }],
   ['zones and creatures: every zone can be chosen, a dungeon fills in its creatures, and gear scores follow', async () => {
@@ -455,7 +457,7 @@ const features = [
     await settle(p); must(await worn() === gear, 'the sources changed the gear'); must(await can() !== all, 'the sources do not change what is offered');
     for (const id of ['quest', 'dungeon']) await p.click('#src-filter-' + id); await p.click('.ws-right-rail .goal-build'); await settle(p); must(await worn() !== gear, 'Build best gear does not follow the sources'); const built = await worn();
     await goalCard(p); for (const w of ['twohand', 'dual_wield', 'onehand_shield']) { await choose(p, 'cfg-weapon-style', w); await settle(p); must(await worn() === built, `${w} changed the gear`); } await choose(p, 'cfg-prof1', 'tailoring'); await settle(p); must(await p.run(`Object.values(currentGear).filter(Boolean).length`) > 0 && await p.run((b) => Object.entries(currentGear).every(([k, id]) => !id || id === b[k]), JSON.parse(built)), 'a profession put other gear on');
-    await choose(p, 'cfg-active-class', 'shaman'); await settle(p); const styles = () => p.run(`[...document.getElementById('cfg-weapon-style').options].map(o => o.textContent).join()`); await p.click('#spec-btn-resto'); await settle(p); must(await p.run(`document.getElementById('cfg-weapon-style').value`) === 'auto' && /^Automatic/.test(await styles()) && !/DPS|Dual/.test(await styles()), `a healer can choose ${await styles()}`);
+    await choose(p, 'cfg-active-class', 'shaman'); await settle(p); const styles = () => p.run(`[...document.getElementById('cfg-weapon-style').options].map(o => o.textContent).join()`); await pickSpec(p, 'resto'); await settle(p); must(await p.run(`document.getElementById('cfg-weapon-style').value`) === 'auto' && /^Automatic/.test(await styles()) && !/DPS|Dual/.test(await styles()), `a healer can choose ${await styles()}`);
     noErrors(p); await p.close();
   }],
   ['PvP: the class of the opponent sets the armor, the log names them, and the log fills the window', async () => {
@@ -640,7 +642,7 @@ const features = [
       const base = await p.run('importedCharacter.baselineDps'); need(base > 0, 'the DPS of the imported gear was not kept'); await p.run('clearAllGear()'); await p.run('runOneStopSimulate()'); await settle(p);
       if (phone) { await p.run('wsToggleMobileSidebar(true)'); await sleep(400); } need(await seen('#imp-char-dps-delta') && /^-.*vs your imported gear/.test(await text(p, '#imp-char-dps-delta')), 'no loss shown beside the result');
       // builds and the dialog, from the sidebar. Importing folded the character away
-      await p.click('#id-open'); await sleep(400); need(await seen('#char-row-bags') && /1 items/.test(await text(p, '#char-row-bags')), `bags and bank say "${await text(p, '#char-row-bags')}"`);
+      await p.click('#id-open'); await sleep(400); need(await seen('#char-row-bags') && /1 item\b/.test(await text(p, '#char-row-bags')), `bags and bank say "${await text(p, '#char-row-bags')}"`);
       need(await seen('#char-saved-builds-select') && await p.run(`document.getElementById('char-saved-builds-select').options.length`) === 2, 'no builds to switch between'); await p.click('#btn-open-character'); await sleep(300);
       const overview = await text(p, '#char-overview'); need(/ HPS/.test(overview) && overview.includes(c.name) && overview.includes('Tailoring 240'), `the overview says "${overview}"`);
       for (const [t, q] of [['builds', '#new-char-build-name'], ['inventory', '#synced-inventory-grid'], ['limits', '#lim-pvp-rank'], ['character', '#btn-char-revert']]) { await p.click(`#armory-tab-btn-${t}`); need(await seen(q), `the tab ${t} does not open`); }

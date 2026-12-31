@@ -4888,6 +4888,7 @@
   .src-list { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; }
   .src-list.one { grid-template-columns: 1fr; }
   .src-list label { display: flex; align-items: center; gap: 7px; min-height: 28px; font-size: 0.78rem; color: #cbd5e1; cursor: pointer; }
+  .ws-right-rail .goal-build { width: 100%; }
   .src-list i { width: 16px; font-size: 0.74rem; color: #94a3b8; text-align: center; }
   .src-list label:has(:checked) i { color: #fbbf24; }
   .enc-goal { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 0.78rem; color: #cbd5e1; }
@@ -31817,7 +31818,7 @@
       el('imp-char-name').textContent = c.name;
       const builds = el('char-saved-builds-select');
       builds.hidden = !characterSavedBuilds.length;
-      el('char-row-bags').querySelector('b').textContent = `${(c.bags || []).length + (c.bank || []).length} items`;
+      el('char-row-bags').querySelector('b').textContent = (n => `${n} ${n === 1 ? 'item' : 'items'}`)((c.bags || []).length + (c.bank || []).length);
       builds.replaceChildren(new Option('Switch build\u2026', ''), ...characterSavedBuilds.map(b => new Option(`${b.name}${b.dps ? ` (${b.dps} DPS)` : ''}`, b.id, false, b.id === activeCharacterBuildId)));
 
       el('chk-owned-only').checked = el('modal-owned-only').checked = Boolean(characterConstraints.ownedOnly);
