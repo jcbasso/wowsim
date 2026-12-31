@@ -44,7 +44,7 @@ export function loadEngine(extraItems = []) {
   if (plain) { const page = fakePage(); page.window = page.self = context; Object.assign(context, page); }
   vm.runInContext(code + `
 ;const goalFields = (goal = {}) => ({ 'ws-enc-goal': { value: goal.kind || '' }, 'ws-enc-fight': { value: goal.fight || 'boss' }, 'ws-enc-vs': { value: goal.vs || 'anyone' }, 'ws-enc-prio': { value: goal.prio || 'balanced' } });
-;globalThis.__engine = { getSpellDisplayInfo, simulateCombatInBrowser, simulateSingleScenarioInBrowser, generateCandidateRotationsForLevel, ALL_CLASS_ROTATIONS, WOW_CLASSES, CLASS_RACES, TALENT_EFFECTS,
+;globalThis.__engine = { getSpellDisplayInfo, pvpOpponent, simulateCombatInBrowser, simulateSingleScenarioInBrowser, generateCandidateRotationsForLevel, ALL_CLASS_ROTATIONS, WOW_CLASSES, CLASS_RACES, TALENT_EFFECTS,
   classBaseStats: getClassBaseStats,
   isUniqueItem, haveSecondCopyOfItem, UNAVAILABLE_ITEM_IDS, applyDropRates, dropShort, dropLines, dropSourceName,
   getRandomSuffixes, isRaceAllowedByMask, canClassUseWeaponSubclass, getMinWeaponWieldLevel, resolveForeverModelSpecKey, WOW_RACES, WOW_CLASS_IDS, WOWHEAD_PLANNER, WOWHEAD_ENV, WOWHEAD_SLOTS, PLANNER_ALPHABET, writePlanner, readPlanner,

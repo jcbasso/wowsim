@@ -4891,6 +4891,7 @@
   .ws-right-rail .goal-build { width: 100%; }
   .src-list i { width: 16px; font-size: 0.74rem; color: #94a3b8; text-align: center; }
   .src-list label:has(:checked) i { color: #fbbf24; }
+  .duel-line { font-size: 0.74rem; font-weight: 700; color: #fde68a; }
   .enc-goal { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 0.78rem; color: #cbd5e1; }
   .con-row > .con-lead { width: 30px; font-size: 0.95rem; color: #93c5fd; text-align: center; }
   .con-row strong { font-weight: 600; }
@@ -4965,7 +4966,9 @@
     grid-template-columns: 1fr 1fr;
     gap: 10px;
   }
-  #tank-survival { margin-block-end: 18px; }
+  #tank-survival, #duel { margin-block-end: 18px; }
+  #duel .set-hint { margin-top: 8px; }
+  #duel .tank-surv-title { margin-top: 0; font-size: 0.82rem; color: #e2e8f0; }
   .tank-surv-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 12px; }
   .tank-surv-row > div { background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 6px; padding: 8px 10px; display: grid; gap: 2px; }
   .tank-surv-row span { font-size: 0.72rem; color: #b6c2d4; }
@@ -5513,6 +5516,9 @@
     border-bottom: 1px solid rgba(148, 163, 184, 0.08);
     vertical-align: middle;
   }
+  .ws-log-table tbody tr.log-foe { background: rgba(248, 113, 113, 0.07); }
+  .ws-log-table tbody tr.log-after { opacity: 0.55; }
+  .ws-log-table tbody tr.log-end td { background: rgba(251, 191, 36, 0.12); color: #fde68a; font-weight: 700; }
   .ws-log-table tbody tr:hover {
     background: rgba(59, 130, 246, 0.09);
   }
@@ -6159,6 +6165,7 @@
           <span id="res-diff-badge" style="display: none; font-size: 0.64rem; padding: 1px 5px;" class="dps-diff"></span>
         </div>
         <div id="ws-ref-delta-line" style="display:none; font-size:0.68rem; font-weight:700;"></div>
+        <div id="duel-line" class="duel-line" hidden></div>
         <div id="imp-char-dps-delta" class="char-delta" hidden></div>
         <div class="telemetry-sub-row" id="telemetry-primary-subrow" style="font-size:0.66rem;">
           <span>Min: <strong id="res-min" style="color:#cbd5e1;">--.-</strong></span>
@@ -6846,7 +6853,7 @@
                   <select id="ws-enc-vs" onchange="setGoal({ vs: this.value })"><option value="anyone" selected>Anyone</option><option value="melee">Melee and hunters</option><option value="casters">Casters</option><optgroup label="Class"><option value="druid">Druid</option><option value="hunter">Hunter</option><option value="mage">Mage</option><option value="paladin">Paladin</option><option value="priest">Priest</option><option value="rogue">Rogue</option><option value="shaman">Shaman</option><option value="warlock">Warlock</option><option value="warrior">Warrior</option></optgroup></select></div>
 <div id="fight-custom" class="fight-custom" hidden><span>You changed this fight by hand.</span><button type="button" class="ws-ref-btn" onclick="applyGoalFight()"><i class="fa-solid fa-rotate-left ico" aria-hidden="true"></i>Usual fight</button></div>
 <p id="fight-targets" class="set-hint"></p>
-<p class="set-hint" data-goal-for="pvp">Your opponent stands there and is hit. Their own attacks are not simulated, so the log only shows you. How much staying alive counts for your gear is the Priority of your goal.</p>
+<p class="set-hint" data-goal-for="pvp">Your opponent attacks back with what their class usually does at your level. Results shows who dies first, and the Log one whole duel. How much staying alive counts for your gear is the Priority of your goal.</p>
 <div class="set-target"><div class="set-target-top" id="enc-target-name">Target 1</div><div class="ws-form-row-2"><div class="ws-form-field">
                     <label for="ws-enc-target-lvl">Target Level</label>
                     <select id="ws-enc-target-lvl" onchange="onFightEdited()">
@@ -7118,6 +7125,16 @@
             <!-- RESULTS PANE: DAMAGE (+ DPS HISTOGRAM) -->
             <div id="ws-rp-damage" class="ws-results-pane">
               <div id="heal-mix" style="display:none;margin-block-end:18px;"></div>
+              <div id="duel" hidden>
+                <div class="tank-surv-title" id="duel-title"></div>
+                <div class="tank-surv-row">
+                  <div title="Share of the duels in which your opponent dies first"><span id="duel-win-lbl">You Win</span><strong id="duel-win">--</strong><small id="duel-win-sub"></small></div>
+                  <div title="When your damage has used up their health, on average"><span>They Die After</span><strong id="duel-kill">--</strong><small id="duel-kill-sub"></small></div>
+                  <div title="When their damage has used up your health, on average"><span>You Die After</span><strong id="duel-die">--</strong><small id="duel-die-sub"></small></div>
+                  <div title="After your armor, avoidance and resistances"><span>Their Damage</span><strong id="duel-dps">--</strong><small>per second, to you</small></div>
+                </div>
+                <p class="set-hint">An estimate: they wear the best damage gear for their level, not PvP gear with much Stamina, and never stop attacking. Stuns, slows, running away and their healing or shields are not simulated. The Log shows one duel.</p>
+              </div>
               <div id="tank-survival" style="display: none;">
                 <div class="tank-surv-row">
                   <div title="Share of the simulated fights in which you die"><span>Chance of Death</span><strong id="tank-death">--</strong><small id="tank-death-sub"></small></div>
@@ -15259,6 +15276,82 @@
       const mean = (key) => Math.round(rows.reduce((n, r) => n + atLevel(r[key], level), 0) / rows.length * part);
       return { name: { anyone: 'Another player', melee: 'Melee or hunter', casters: 'Caster' }[vs] || WOW_CLASSES[vs].name, hp: mean('hp'), armor: mean('armor') };
     }
+    // What each class does to a player of its level, at the levels of GOAL_LEVELS: [name, icon, melee, ranged, bleed or a school, damage without
+    // armor or crits, times per second, crit %]. Measured by tools/opponent_attacks.mjs, in the best gear of this site
+    const OPPONENT_ATTACKS = {
+      druid: [
+        { dps: 151, hits: [["Shred", "spell_shadow_vampiricaura", "melee",125,0.4,19],["Melee (Auto-Attack)", "inv_spear_07", "melee",40,1.083,22],["Goblin Mortar", "inv_musket_01", "Fire",473,0.081,16],["Firebolt", "inv_gauntlets_05", "Fire",42,0.128,13],["Rip", "ability_ghoulfrenzy", "bleed",22,0.172,10]] } /* Feral Cat Druid */,
+        { dps: 241, hits: [["Melee (Auto-Attack)", "inv_mace_14", "melee",66,1.5,32],["Shred", "spell_shadow_vampiricaura", "melee",217,0.287,32],["Rake", "ability_druid_disembowel", "bleed",61,0.373,29],["Rip", "ability_ghoulfrenzy", "bleed",47,0.247,18],["Firebolt", "inv_gauntlets_05", "Fire",40,0.168,20]] } /* Feral Cat Druid */,
+        { dps: 354, hits: [["Shred", "spell_shadow_vampiricaura", "melee",352,0.353,35],["Melee (Auto-Attack)", "inv_spear_08", "melee",87,1.083,39],["Rake", "ability_druid_disembowel", "bleed",94,0.382,35],["Rip", "ability_ghoulfrenzy", "bleed",78,0.299,26],["Gloves of Holy Might", "inv_gauntlets_06", "Holy",113,0.077,23]] } /* Feral Cat Druid */,
+        { dps: 550, hits: [["Starfire", "spell_arcane_starfire", "Arcane",869,0.25,21],["Moonfire", "spell_nature_starfall", "Arcane",158,0.417,32],["Wrath", "spell_nature_abolishmagic", "Nature",359,0.167,44],["Cloud of Chained Essence", "inv_stone_03", "Nature",140,0.5,0],["Insect Swarm", "spell_nature_insectswarm", "Nature",91,0.5,17],["Infernal Lasso", "spell_nature_slow", "Fire",84,0.5,0]] } /* Balance Druid */,
+        { dps: 810, hits: [["Shred", "spell_shadow_vampiricaura", "melee",643,0.343,55],["Melee (Auto-Attack)", "inv_staff_2h_raidhyjalc60_d_01", "melee",149,1.083,55],["Rip", "ability_ghoulfrenzy", "bleed",242,0.328,36],["Rake", "ability_druid_disembowel", "bleed",174,0.334,50],["Ferocious Bite", "ability_druid_ferociousbite", "melee",1275,0.017,65]] } /* Feral Cat Druid */
+      ],
+      hunter: [
+        { dps: 200, hits: [["Auto Shot", "inv_weapon_bow_04", "ranged",114,0.528,8],["Goblin Mortar", "inv_musket_01", "Fire",484,0.079,6],["Pet (Melee)", "ability_druid_rake", "melee",66,0.5,8],["Aimed Shot", "inv_spear_07", "ranged",177,0.167,8],["Arcane Shot", "ability_impalingbolt", "Arcane",83,0.157,7],["Pet: Claw", "ability_druid_rake", "melee",22,0.501,8],["Serpent Sting", "ability_hunter_quickshot", "Nature",27,0.33,4],["Pierce Heart", "inv_weapon_bow_04", "melee",44,0.075,7]] } /* Beast Mastery Hunter */,
+        { dps: 316, hits: [["Auto Shot", "inv_weapon_rifle_05", "ranged",209,0.608,8],["Pet (Melee)", "ability_druid_rake", "melee",103,0.667,18],["Aimed Shot", "inv_spear_07", "ranged",292,0.167,8],["Pet: Claw", "ability_druid_rake", "melee",44,0.502,18],["Arcane Shot", "ability_impalingbolt", "Arcane",137,0.16,7],["Serpent Sting", "ability_hunter_quickshot", "Nature",47,0.33,4]] } /* Beast Mastery Hunter */,
+        { dps: 551, hits: [["Pet (Melee)", "ability_druid_rake", "melee",213,0.815,19],["Auto Shot", "inv_weapon_bow_09", "ranged",269,0.634,10],["Aimed Shot", "inv_spear_07", "ranged",406,0.167,9],["Pet: Claw", "ability_druid_rake", "melee",81,0.501,19],["Arcane Shot", "ability_impalingbolt", "Arcane",184,0.161,10],["Serpent Sting", "ability_hunter_quickshot", "Nature",80,0.331,4],["Pet: Bite", "ability_druid_rake", "melee",140,0.083,21]] } /* Beast Mastery Hunter */,
+        { dps: 842, hits: [["Pet (Melee)", "ability_druid_rake", "melee",289,0.83,23],["Auto Shot", "inv_weapon_bow_12", "ranged",307,0.634,13],["Aimed Shot", "inv_spear_07", "ranged",590,0.167,12],["Cloud of Chained Essence", "inv_stone_03", "Nature",141,0.5,0],["Pet: Claw", "ability_druid_rake", "melee",107,0.502,22],["Arcane Shot", "ability_impalingbolt", "Arcane",267,0.167,12],["Serpent Sting", "ability_hunter_quickshot", "Nature",98,0.333,9],["Pet: Bite", "ability_druid_rake", "melee",188,0.083,21]] } /* Beast Mastery Hunter */,
+        { dps: 1167, hits: [["Pet (Melee)", "ability_druid_rake", "melee",355,0.848,32],["Auto Shot", "inv_misc_questionmark", "ranged",512,0.549,21],["Aimed Shot", "inv_spear_07", "ranged",853,0.167,23],["Pet: Claw", "ability_druid_rake", "melee",132,0.5,31],["Serpent Sting", "ability_hunter_quickshot", "Nature",159,0.417,18],["Pet: Hawk (Melee)", "ability_hunter_eagleeye", "melee",66,0.862,31],["Summon Hawk", "ability_hunter_eagleeye", "melee",143,0.167,22],["Pet: Bite", "ability_druid_rake", "melee",233,0.083,30]] } /* Beast Mastery Hunter */
+      ],
+      mage: [
+        { dps: 153, hits: [["Fireball", "spell_fire_flamebolt", "Fire",109,0.662,5],["Goblin Mortar", "inv_musket_01", "Fire",464,0.08,5],["Fire Blast", "spell_fire_fireball", "Fire",181,0.159,16],["Scorch", "spell_fire_soulburn", "Fire",111,0.08,16]] } /* Fire Mage */,
+        { dps: 230, hits: [["Arcane Missiles", "spell_nature_starfall", "Arcane",160,0.618,12],["Arcane Blast", "spell_arcane_blast", "Arcane",212,0.452,11],["Frostbolt", "spell_frost_frostbolt02", "Frost",288,0.083,4]] } /* Arcane Mage */,
+        { dps: 374, hits: [["Fireball", "spell_fire_flamebolt", "Fire",328,0.662,21],["Fire Blast", "spell_fire_fireball", "Fire",439,0.163,43],["Ignite", "spell_fire_incinerate", "Fire",216,0.216,0]] } /* Fire Mage */,
+        { dps: 778, hits: [["Arcane Wrath", "spell_nature_wispsplode", "Arcane",1526,0.167,16],["Arcane Missiles", "spell_nature_starfall", "Arcane",393,0.466,16],["Arcane Blast", "spell_arcane_blast", "Arcane",555,0.236,23],["Cloud of Chained Essence", "inv_stone_03", "Nature",140,0.5,0],["Frostbolt", "spell_frost_frostbolt02", "Frost",552,0.083,10],["Infernal Lasso", "spell_nature_slow", "Fire",84,0.496,0]] } /* Arcane Mage */,
+        { dps: 946, hits: [["Arcane Wrath", "spell_nature_wispsplode", "Arcane",1968,0.167,16],["Arcane Missiles", "spell_nature_starfall", "Arcane",504,0.479,17],["Arcane Blast", "spell_arcane_blast", "Arcane",733,0.258,25],["Frostbolt", "spell_frost_frostbolt02", "Frost",746,0.083,10],["Summoned Skeleton", "inv_misc_book_07", "melee",104,0.5,0]] } /* Arcane Mage */
+      ],
+      paladin: [
+        { dps: 130, hits: [["Melee (Auto-Attack)", "inv_sword_41", "melee",130,0.334,14],["Goblin Mortar", "inv_musket_01", "Fire",469,0.081,12],["Judgement", "spell_holy_righteousfury", "Holy",75,0.149,7],["Holy Strike", "inv_sword_01", "Holy",58,0.149,13],["Consecration", "spell_holy_innerfire", "Holy",7,1.116,10],["Seal of Righteousness", "ability_thunderbolt", "Holy",26,0.297,13],["Shadow Bolt", "inv_sword_41", "Shadow",100,0.076,13]] } /* Retribution Paladin */,
+        { dps: 143, hits: [["Melee (Auto-Attack)", "inv_hammer_04", "melee",200,0.333,14],["Holy Strike", "inv_sword_01", "Holy",111,0.152,13],["Judgement", "spell_holy_righteousfury", "Holy",107,0.151,13],["Seal of Command", "ability_warrior_innerrage", "Holy",154,0.102,12],["Consecration", "spell_holy_innerfire", "Holy",10,1.114,12],["Frost Blast", "inv_hammer_04", "Frost",136,0.071,13]] } /* Retribution Paladin */,
+        { dps: 252, hits: [["Melee (Auto-Attack)", "inv_sword_02", "melee",292,0.333,14],["Holy Strike", "inv_sword_01", "Holy",190,0.153,13],["Judgement", "spell_holy_righteousfury", "Holy",187,0.151,12],["Seal of Command", "ability_warrior_innerrage", "Holy",154,0.152,8],["Consecration", "spell_holy_innerfire", "Holy",21,1.073,12],["Shadow Bolt", "inv_sword_02", "Shadow",238,0.089,11],["Echo of Command", "ability_warrior_innerrage", "Holy",252,0.068,15]] } /* Retribution Paladin */,
+        { dps: 458, hits: [["Melee (Auto-Attack)", "inv_sword_19", "melee",414,0.333,16],["Cloud of Chained Essence", "inv_stone_03", "Nature",142,0.5,0],["Judgement", "spell_holy_righteousfury", "Holy",280,0.158,12],["Hammer of Wrath", "ability_thunderclap", "Holy",503,0.083,14],["Seal of Command", "ability_warrior_innerrage", "Holy",245,0.166,9],["Consecration", "spell_holy_innerfire", "Holy",33,1.099,13],["Echo of Command", "ability_warrior_innerrage", "Holy",433,0.076,18],["Holy Strike", "inv_sword_01", "Holy",318,0.084,14]] } /* Retribution Paladin */,
+        { dps: 605, hits: [["Melee (Auto-Attack)", "inv_axe_2h_raidhyjalc60_d_01", "melee",541,0.333,19],["Judgement", "spell_holy_righteousfury", "Holy",424,0.164,20],["Echo of Command", "ability_warrior_innerrage", "Holy",574,0.106,19],["Hammer of Wrath", "ability_thunderclap", "Holy",718,0.083,20],["Seal of Command", "ability_warrior_innerrage", "Holy",323,0.186,10],["Consecration", "spell_holy_innerfire", "Holy",50,1.087,15],["Holy Strike", "inv_sword_01", "Holy",482,0.088,15],["Rotcleaver", "inv_axe_2h_raidhyjalc60_d_01", "Nature",134,0.112,22]] } /* Retribution Paladin */
+      ],
+      priest: [
+        { dps: 90, hits: [["Goblin Mortar", "inv_musket_01", "Fire",466,0.08,5],["Mind Blast", "spell_shadow_unholyfrenzy", "Shadow",168,0.167,6],["Shadow Word: Pain", "spell_shadow_shadowwordpain", "Shadow",37,0.333,4],["Devouring Plague", "spell_shadow_blackplague", "Shadow",25,0.417,4]] } /* Shadow Priest */,
+        { dps: 198, hits: [["Mind Flay", "spell_shadow_siphonmana", "Shadow",296,0.167,0],["Mind Blast", "spell_shadow_unholyfrenzy", "Shadow",243,0.167,6],["Goblin Mortar", "inv_musket_01", "Fire",464,0.079,6],["Shadow Word: Death", "spell_shadow_demonicfortitude", "Shadow",387,0.083,5],["Shadow Word: Pain", "spell_shadow_shadowwordpain", "Shadow",54,0.333,4],["Devouring Plague", "spell_shadow_blackplague", "Shadow",40,0.417,4]] } /* Shadow Priest */,
+        { dps: 296, hits: [["Mind Flay", "spell_shadow_siphonmana", "Shadow",547,0.167,0],["Mind Blast", "spell_shadow_unholyfrenzy", "Shadow",466,0.167,4],["Shadow Word: Death", "spell_shadow_demonicfortitude", "Shadow",605,0.083,5],["Shadow Word: Pain", "spell_shadow_shadowwordpain", "Shadow",125,0.333,3],["Devouring Plague", "spell_shadow_blackplague", "Shadow",74,0.417,4]] } /* Shadow Priest */,
+        { dps: 589, hits: [["Mind Flay", "spell_shadow_siphonmana", "Shadow",974,0.167,0],["Mind Blast", "spell_shadow_unholyfrenzy", "Shadow",731,0.167,7],["Cloud of Chained Essence", "inv_stone_03", "Nature",141,0.5,0],["Shadow Word: Death", "spell_shadow_demonicfortitude", "Shadow",794,0.083,8],["Shadow Word: Pain", "spell_shadow_shadowwordpain", "Shadow",182,0.333,4],["Devouring Plague", "spell_shadow_blackplague", "Shadow",138,0.417,5],["Infernal Lasso", "spell_nature_slow", "Fire",85,0.48,0]] } /* Shadow Priest */,
+        { dps: 661, hits: [["Mind Flay", "spell_shadow_siphonmana", "Shadow",1292,0.167,0],["Mind Blast", "spell_shadow_unholyfrenzy", "Shadow",897,0.167,10],["Shadow Word: Pain", "spell_shadow_shadowwordpain", "Shadow",238,0.333,8],["Shadow Word: Death", "spell_shadow_demonicfortitude", "Shadow",901,0.083,8],["Devouring Plague", "spell_shadow_blackplague", "Shadow",177,0.417,8],["Summoned Skeleton", "inv_misc_book_06", "melee",103,0.5,0]] } /* Shadow Priest */
+      ],
+      rogue: [
+        { dps: 152, hits: [["Goblin Mortar", "inv_musket_01", "Fire",473,0.083,1],["Sinister Strike", "spell_shadow_ritualofsacrifice", "melee",97,0.358,15],["Melee (Auto-Attack)", "inv_sword_36", "melee",78,0.5,20],["Off-Hand (Auto-Attack)", "inv_sword_20", "melee",37,0.5,20],["Eviscerate", "ability_rogue_eviscerate", "melee",159,0.088,15],["Firebolt", "inv_gauntlets_05", "Fire",41,0.118,1],["Instant Poison", "ability_poisons", "Nature",18,0.231,1]] } /* Combat Rogue */,
+        { dps: 274, hits: [["Sinister Strike", "spell_shadow_ritualofsacrifice", "melee",219,0.432,11],["Melee (Auto-Attack)", "inv_axe_14", "melee",160,0.417,16],["Off-Hand (Auto-Attack)", "inv_torch_lit", "melee",142,0.417,15],["Eviscerate", "ability_rogue_eviscerate", "melee",456,0.088,10],["Shank", "ability_rogue_sinistercalling", "melee",71,0.167,13],["Instant Poison", "ability_poisons", "Nature",29,0.263,1]] } /* Combat Rogue */,
+        { dps: 360, hits: [["Sinister Strike", "spell_shadow_ritualofsacrifice", "melee",268,0.349,10],["Melee (Auto-Attack)", "inv_hammer_24", "melee",159,0.583,15],["Off-Hand (Auto-Attack)", "inv_axe_17", "melee",111,0.833,14],["Eviscerate", "ability_rogue_eviscerate", "melee",696,0.078,12],["Instant Poison", "ability_poisons", "Nature",41,0.321,2],["Shank", "ability_rogue_sinistercalling", "melee",56,0.167,12],["Gloves of Holy Might", "inv_gauntlets_06", "Holy",116,0.079,2],["Forging Strike", "inv_hammer_24", "melee",116,0.07,10]] } /* Combat Rogue */,
+        { dps: 711, hits: [["Sinister Strike", "spell_shadow_ritualofsacrifice", "melee",374,0.598,17],["Melee (Auto-Attack)", "inv_axe_07", "melee",246,0.5,22],["Off-Hand (Auto-Attack)", "inv_sword_38", "melee",227,0.501,23],["Eviscerate", "ability_rogue_eviscerate", "melee",1067,0.072,17],["Cloud of Chained Essence", "inv_stone_03", "Nature",149,0.5,0],["Instant Poison", "ability_poisons", "Nature",91,0.327,9],["Shank", "ability_rogue_sinistercalling", "melee",114,0.167,17],["Extra Attack", "ability_dualwield", "melee",245,0.083,27]] } /* Combat Rogue */,
+        { dps: 1034, hits: [["Sinister Strike", "spell_shadow_ritualofsacrifice", "melee",483,0.62,27],["Eviscerate", "ability_rogue_eviscerate", "melee",1419,0.133,28],["Off-Hand (Auto-Attack)", "inv_hammer_20", "melee",306,0.417,31],["Melee (Auto-Attack)", "inv_axe_09", "melee",311,0.417,30],["Instant Poison", "ability_poisons", "Nature",110,0.335,14],["Shank", "ability_rogue_sinistercalling", "melee",153,0.167,28],["Flame Lash", "inv_misc_gem_bloodstone_01", "Fire",146,0.157,18],["Lightning Strike", "inv_misc_ticket_tarot_maelstrom_01", "Nature",261,0.088,13]] } /* Combat Rogue */
+      ],
+      shaman: [
+        { dps: 151, hits: [["Lightning Bolt", "spell_nature_lightning", "Nature",179,0.475,6],["Goblin Mortar", "inv_musket_01", "Fire",462,0.081,6],["Flame Shock", "spell_fire_flameshock", "Fire",40,0.406,6],["Searing Totem", "spell_fire_searingtotem", "Fire",16,0.483,5]] } /* Elemental Shaman */,
+        { dps: 266, hits: [["Melee (Auto-Attack)", "inv_staff_18", "melee",233,0.378,10],["Windfury Weapon", "spell_nature_cyclone", "melee",251,0.207,10],["Stormstrike", "ability_shaman_stormstrike", "melee",245,0.167,11],["Windfury Totem", "spell_nature_windfury", "melee",258,0.088,11],["Lightning Shield", "spell_nature_lightningshield", "Nature",41,0.417,0],["Flame Shock", "spell_fire_flameshock", "Fire",46,0.327,12],["Earth Shock", "spell_nature_earthshock", "Nature",171,0.077,12],["Searing Totem", "spell_fire_searingtotem", "Fire",19,0.487,9]] } /* Enhancement Shaman */,
+        { dps: 464, hits: [["Melee (Auto-Attack)", "inv_axe_02", "melee",328,0.418,15],["Windfury Weapon", "spell_nature_cyclone", "melee",373,0.211,13],["Earth Shock", "spell_nature_earthshock", "Nature",316,0.167,12],["Stormstrike", "ability_shaman_stormstrike", "melee",318,0.167,12],["Windfury Totem", "spell_nature_windfury", "melee",380,0.093,15],["Lightning Bolt (Maelstrom)", "spell_nature_lightning", "Nature",506,0.069,13],["Lightning Shield", "spell_nature_lightningshield", "Nature",73,0.407,0],["Searing Totem", "spell_fire_searingtotem", "Fire",28,0.5,10]] } /* Enhancement Shaman */,
+        { dps: 768, hits: [["Lightning Bolt", "spell_nature_lightning", "Nature",689,0.583,9],["Earth Shock", "spell_nature_earthshock", "Nature",612,0.167,4],["Cloud of Chained Essence", "inv_stone_03", "Nature",144,0.5,0],["Lightning Overload", "spell_nature_lightning", "Nature",347,0.178,11],["Flame Shock", "spell_fire_flameshock", "Fire",148,0.417,4],["Infernal Lasso", "spell_nature_slow", "Fire",86,0.5,0]] } /* Elemental Shaman */,
+        { dps: 967, hits: [["Melee (Auto-Attack)", "inv_axe_2h_raidhyjalc60_d_01", "melee",527,0.417,32],["Windfury Weapon", "spell_nature_cyclone", "melee",634,0.228,31],["Stormstrike", "ability_shaman_stormstrike", "melee",503,0.167,35],["Lightning Bolt (Maelstrom)", "spell_nature_lightning", "Nature",1149,0.079,24],["Windfury Totem", "spell_nature_windfury", "melee",603,0.102,30],["Earth Shock", "spell_nature_earthshock", "Nature",779,0.083,28],["Flame Shock", "spell_fire_flameshock", "Fire",161,0.333,21],["Lightning Shield", "spell_nature_lightningshield", "Nature",179,0.332,0]] } /* Enhancement Shaman */
+      ],
+      warlock: [
+        { dps: 152, hits: [["Shadow Bolt", "spell_shadow_shadowbolt", "Shadow",207,0.25,4],["Goblin Mortar", "inv_musket_01", "Fire",475,0.083,5],["Succubus (Melee)", "spell_shadow_summonsuccubus", "melee",40,0.5,0],["Curse of Agony", "spell_shadow_curseofsargeras", "Shadow",26,0.583,4],["Corruption", "spell_shadow_abominationexplosion", "Shadow",39,0.333,3],["Immolate", "spell_fire_immolation", "Fire",31,0.333,4]] } /* Affliction Warlock */,
+        { dps: 184, hits: [["Shadow Bolt", "spell_shadow_shadowbolt", "Shadow",339,0.229,4],["Succubus (Melee)", "spell_shadow_summonsuccubus", "melee",64,0.5,1],["Curse of Agony", "spell_shadow_curseofsargeras", "Shadow",40,0.58,3],["Demonic Brand", "spell_shadow_shadowfury", "Shadow",54,0.368,4],["Corruption", "spell_shadow_abominationexplosion", "Shadow",58,0.323,3],["Searing Pain", "spell_fire_soulburn", "Fire",104,0.083,4],["Succubus: Lash of Pain", "spell_shadow_curse", "Shadow",59,0.08,3]] } /* Demonology Warlock */,
+        { dps: 326, hits: [["Shadow Bolt", "spell_shadow_shadowbolt", "Shadow",632,0.238,5],["Curse of Agony", "spell_shadow_curseofsargeras", "Shadow",77,0.582,4],["Succubus (Melee)", "spell_shadow_summonsuccubus", "melee",90,0.5,1],["Demonic Brand", "spell_shadow_shadowfury", "Shadow",94,0.38,4],["Corruption", "spell_shadow_abominationexplosion", "Shadow",108,0.328,4],["Searing Pain", "spell_fire_soulburn", "Fire",146,0.083,3]] } /* Demonology Warlock */,
+        { dps: 529, hits: [["Shadow Bolt", "spell_shadow_shadowbolt", "Shadow",810,0.403,6],["Corruption", "spell_shadow_abominationexplosion", "Shadow",139,0.414,4],["Succubus (Melee)", "spell_shadow_summonsuccubus", "melee",120,0.5,1],["Infernal Lasso", "spell_nature_slow", "Fire",89,0.483,0],["Black Dragon Whelp", "inv_misc_bag_06", "Fire",143,0.25,0]] } /* Demonology Warlock */,
+        { dps: 747, hits: [["Shadow Bolt", "spell_shadow_shadowbolt", "Shadow",1198,0.417,11],["Corruption", "spell_shadow_abominationexplosion", "Shadow",188,0.417,10],["Succubus (Melee)", "spell_shadow_summonsuccubus", "melee",140,0.5,7],["Summoned Skeleton", "inv_misc_book_07", "melee",104,0.5,0],["Succubus: Lash of Pain", "spell_shadow_curse", "Shadow",169,0.083,10]] } /* Demonology Warlock */
+      ],
+      warrior: [
+        { dps: 136, hits: [["Heroic Strike", "ability_rogue_ambush", "melee",129,0.34,10],["Goblin Mortar", "inv_musket_01", "Fire",466,0.081,1],["Off-Hand (Auto-Attack)", "inv_sword_29", "melee",33,0.75,14],["Melee (Auto-Attack)", "inv_sword_36", "melee",96,0.16,13],["Overpower", "ability_meleedamage", "melee",107,0.064,11],["Rend", "ability_gouge", "bleed",13,0.41,8],["Firebolt", "inv_gauntlets_05", "Fire",41,0.102,1]] } /* Fury Warrior */,
+        { dps: 197, hits: [["Execute", "inv_sword_48", "melee",343,0.161,14],["Heroic Strike", "ability_rogue_ambush", "melee",151,0.332,13],["Off-Hand (Auto-Attack)", "inv_spear_01", "melee",63,0.667,16],["Melee (Auto-Attack)", "inv_weapon_shortblade_24", "melee",91,0.418,19],["Rend", "ability_gouge", "bleed",18,0.404,9],["Overpower", "ability_meleedamage", "melee",118,0.058,11]] } /* Fury Warrior */,
+        { dps: 453, hits: [["Execute", "inv_sword_48", "melee",647,0.157,15],["Off-Hand (Auto-Attack)", "inv_axe_17", "melee",98,0.79,20],["Melee (Auto-Attack)", "inv_hammer_24", "melee",219,0.388,22],["Heroic Strike", "ability_rogue_ambush", "melee",329,0.184,17],["Bloodthirst", "spell_nature_bloodlust", "melee",435,0.145,18],["Whirlwind", "ability_whirlwind", "melee",323,0.088,20],["Whirlwind (Off-Hand)", "ability_whirlwind", "melee",176,0.077,16],["Overpower", "ability_meleedamage", "melee",267,0.042,15]] } /* Fury Warrior */,
+        { dps: 658, hits: [["Execute", "inv_sword_48", "melee",958,0.155,19],["Heroic Strike", "ability_rogue_ambush", "melee",476,0.19,22],["Off-Hand (Auto-Attack)", "inv_axe_17", "melee",117,0.805,23],["Bloodthirst", "spell_nature_bloodlust", "melee",568,0.151,19],["Melee (Auto-Attack)", "inv_sword_38", "melee",318,0.308,25],["Whirlwind", "ability_whirlwind", "melee",424,0.093,21],["Emerald Dragon Whelp", "inv_sword_38", "Nature",367,0.078,0],["Overpower", "ability_meleedamage", "melee",363,0.042,46]] } /* Fury Warrior */,
+        { dps: 1012, hits: [["Execute", "inv_sword_48", "melee",1345,0.15,28],["Heroic Strike", "ability_rogue_ambush", "melee",634,0.224,30],["Off-Hand (Auto-Attack)", "inv_sword_1h_raidhyjalc60_d_01", "melee",273,0.503,31],["Bloodthirst", "spell_nature_bloodlust", "melee",781,0.16,31],["Melee (Auto-Attack)", "inv_sword_1h_raidhyjalc60_d_01", "melee",410,0.297,31],["Whirlwind", "ability_whirlwind", "melee",574,0.097,27],["Whirlwind (Off-Hand)", "ability_whirlwind", "melee",363,0.093,25],["Flame Lash", "inv_misc_gem_bloodstone_01", "Fire",146,0.116,14]] } /* Fury Warrior */
+      ]
+    };
+    // The attacks of the opponent at this level: the class you chose, or every class of the group, of which each fight has one
+    function opponentAttacks(vs = gearGoal().vs, level = getCurrentPlayerLevel()) {
+      const k = level <= 22 ? 0 : GOAL_LEVELS.findLastIndex(l => l <= level);
+      return Object.keys(OPPONENT_ATTACKS).filter(c => vs === 'anyone' || c === vs || OPPONENT_KIND[c] === vs).map(c => {
+        const rows = OPPONENT_ATTACKS[c], scale = level < 22 ? benchmarkFor('dps', level) / benchmarkFor('dps', 22) : atLevel(rows.map(r => r.dps), level) / rows[k].dps;
+        return { name: WOW_CLASSES[c].name, hits: rows[k].hits.map(([name, icon, how, damage, rate, crit]) => ({ name, icon, how, damage: damage * scale, rate, crit })) };
+      });
+    }
+    const pvpOpponent = (vs, level) => ({ ...opponent(vs, level), classes: opponentAttacks(vs, level) });
     const targetName = () => gearGoal().kind === 'pvp' ? opponent().name : 'Target 1';
     function goalWeights(w, cls, spec, level, goal) {
       const row = GOAL_VALUES[`${cls}_${GOAL_SAME_AS[spec] || spec}`];
@@ -20114,6 +20207,20 @@
     }
 
 
+    // PvP: who dies first
+    function renderDuel(d) {
+      const box = document.getElementById('duel'), line = document.getElementById('duel-line');
+      box.hidden = line.hidden = !d;
+      if (!d) return;
+      const set = (id, text) => { document.getElementById(id).textContent = text; }, sec = (n) => n === null ? 'Never' : `${n} s`, within = (n) => n === null ? 'in this fight' : 'on average';
+      set('duel-title', `You against ${/^(Another|Melee|Caster)/.test(d.name) ? { A: 'any class', M: 'a melee class or hunter', C: 'a caster' }[d.name[0]] + ', a new one each duel' : 'a ' + d.name}`);
+      set('duel-win-lbl', d.heals ? 'You Survive' : 'You Win'); set('duel-win', `${Math.round(d.heals ? d.open_pct : d.win_pct)}%`);
+      set('duel-win-sub', d.heals ? 'healing yourself all the time' : d.open_pct >= 1 ? `${Math.round(d.open_pct)}% end with both alive` : `of ${d.fights} duels`);
+      set('duel-kill', d.heals ? '--' : sec(d.kill_at)); set('duel-kill-sub', d.heals ? 'you only heal here' : `${d.hp.toLocaleString()} health, ${within(d.kill_at)}`);
+      set('duel-die', sec(d.die_at)); set('duel-die-sub', `${d.max_hp.toLocaleString()} health, ${within(d.die_at)}`); set('duel-dps', d.taken_dps.toLocaleString());
+      line.textContent = d.heals ? `You survive ${Math.round(d.open_pct)}% of the duels` : `You win ${Math.round(d.win_pct)}% of the duels`;
+    }
+
     // Chance of death, the worst moment, and one fight as a health curve and a log
     function renderTankSurvival(tank) {
       const box = document.getElementById('tank-survival'), v = tank.survival;
@@ -20973,9 +21080,13 @@
       const BLEED_IDS = new Set([11574, 1943, 9827, 1079, 1328617]); // The whole cast misses a target that is immune to bleeds
       const PIERCING_TICK_IDS = new Set([2944, 10199, 5570]); // The DoTs whose ticks take the piercing bonus (EV-0092, EV-0142)
       let suppressRecord = false;
+      const rival = !reqBody.fastMode && reqBody.opponent?.classes?.length ? reqBody.opponent : null, killAt = []; // PvP: when your damage has used up the opponent's health, in each fight
+      let dealt = 0;
       let cooldownNames = []; // Abilities and items you can choose the times of
       const recordAction = (name, school, icon, dmg, isCast, isHit, isCrit, isMiss) => {
-        if (suppressRecord || !counting) return;
+        if (suppressRecord) return;
+        if (rival && dmg > 0 && killAt[killAt.length - 1] === Infinity && (dealt += dmg) >= rival.hp) killAt[killAt.length - 1] = currentIterTime;
+        if (!counting) return;
         if (!actionsMap[name]) {
           actionsMap[name] = {
             name, school, icon,
@@ -21285,6 +21396,7 @@
       let totalOomDurationSum = 0;
       for (let it = 0; it < iterations; it++) {
         isTracingThisIter = captureTrace && (it === 0);
+        dealt = 0; killAt.push(Infinity);
         const duration = Math.max(5, baseDuration + (Math.random() * 2 - 1) * durationVariation);
         let uncounted = 0, swapped = !(reqBody.swap_at > 0);
         counting = !(countFrom > 0);
@@ -23959,6 +24071,42 @@
         };
       })() : null;
 
+      // The duel: the opponent's attacks one by one through your armor, avoidance and resistances, until one of you is dead. Your damage is
+      // that of the fights above; a healer heals instead, as the healing part found. It rolls dice of its own, after the damage part is done
+      const duel = rival ? (() => {
+        const fights = Math.max(300, iterations), selfHeal = healingSummary.active ? healingSummary.primary_hps : 0, healEach = 2.5;
+        let won = 0, lost = 0, killSum = 0, kills = 0, dieSum = 0, dies = 0, hurt = 0, alive = 0, log = null;
+        for (let k = 0; k < fights; k++) {
+          const who = rival.classes[Math.floor(Math.random() * rival.classes.length)], events = [], kill = selfHeal ? Infinity : killAt[k % killAt.length];
+          for (const h of who.hits) {
+            for (let at = Math.random() / h.rate; at < duration; at += (0.85 + 0.3 * Math.random()) / h.rate) {
+              const weapon = h.how === 'melee' || h.how === 'ranged', roll = Math.random() * 100;
+              const missed = weapon ? missPct : 0, dodged = missed + (h.how === 'melee' ? dodgePct : 0), parried = dodged + (h.how === 'melee' ? parryPct : 0);
+              if (roll < parried) { events.push([at, h, 0, roll < missed ? 'miss' : roll < dodged ? 'dodge' : 'parry']); continue; }
+              const blocked = weapon && roll < parried + blockPct, crit = !blocked && Math.random() * 100 < h.crit, res = resist[h.how.toLowerCase()] || 0;
+              const kept = weapon ? 1 - armorDr : 1 - Math.min(0.75, res / (res + 8 * targetLvl + 19));
+              events.push([at, h, Math.max(0, h.damage * (0.85 + 0.3 * Math.random()) * (crit ? (weapon || h.how === 'bleed' ? 2 : 1.5) : 1) * kept * takenMult - (blocked ? blockVal : 0)), blocked ? 'block' : crit ? 'crit' : 'hit']);
+            }
+          }
+          for (let at = healEach; selfHeal && at < duration; at += healEach) events.push([at, null, -selfHeal * healEach, 'heal']);
+          events.sort((a, b) => a[0] - b[0]);
+          let hp = maxHP, dead = Infinity, taken = 0;
+          for (const e of events) {
+            hp = Math.max(0, Math.min(maxHP, hp - e[2])); if (e[2] > 0) taken += e[2]; e.push(hp);
+            if (hp <= 0) { dead = e[0]; break; }
+          }
+          hurt += taken; alive += Math.min(dead, duration);
+          if (kill < Infinity) { kills++; killSum += kill; }
+          if (dead < Infinity) { dies++; dieSum += dead; }
+          if (kill <= dead && kill < Infinity) won++; else if (dead < Infinity) lost++;
+          // The first fight is the one in the log
+          if (!k) { const end = Math.min(kill, dead); log = { name: who.name, end: end < Infinity ? round1(end) : null, won: kill <= dead && kill < Infinity,
+            events: events.filter(e => e.length > 4 && e[0] <= end).map(([at, h, amount, how, left]) => ({ t: Math.round(at * 100) / 100, name: h ? h.name : healingSummary.primary_spell, icon: h ? h.icon : healOptions.find(o => o.name === healingSummary.primary_spell)?.icon, school: !h ? 'Healing' : /melee|ranged|bleed/.test(h.how) ? 'Physical' : h.how, amount: Math.round(amount), how, hp: Math.round(left) })) }; }
+        }
+        const pc = (n) => round1(100 * n / fights);
+        return { name: rival.name, hp: rival.hp, max_hp: maxHP, fights, heals: selfHeal > 0, win_pct: pc(won), lose_pct: pc(lost), open_pct: pc(fights - won - lost), kill_at: kills ? round1(killSum / kills) : null, die_at: dies ? round1(dieSum / dies) : null, taken_dps: Math.round(hurt / Math.max(1, alive)), log };
+      })() : null;
+
       const earthShockDps = actionsList.filter(a => a.name.includes('Earth Shock')).reduce((sum, a) => sum + a.dps, 0);
       // Rockbiter's own threat on every hit: 72 per second of the weapon's speed at rank 7, scaled down by level
       const rockbiterTps = charClass === 'shaman' && imbue === 'RockbiterWeapon' ? round1(72 * Math.min(1, level / 54) * baseThreat * wpnSpeed * (actionsMap['Melee (Auto-Attack)']?.hits || 0) / iterations / duration) : 0;
@@ -24041,6 +24189,7 @@
         },
         healing: healingSummary,
         tank: tankSummary,
+        duel,
         fight_duration: duration,
         iterations: iterations,
         cooldowns: cooldownNames,
@@ -24118,6 +24267,7 @@
       const incoming = scen.incomingDps * DUNGEON_ENEMIES.dps(level) / DUNGEON_ENEMIES.dps(20); // written for level 20
       const r = await simulateCombatInBrowser({ ...req, level, duration, iterations: 50, target_level_offset: offset, incoming_dps: incoming, mob_type: 'none', areas: [],
         target_armor_override: { raid: '3731', pvp: String(opponent(gearGoal().vs, level).armor) }[scen.goal.kind] || 'auto', target_resistances: {}, target_bleed_immune: false,
+        opponent: scen.goal.kind === 'pvp' ? pvpOpponent(gearGoal().vs, level) : null,
         enemies: count > 1 ? [{ count: count - 1, level: offset, from: 0, life: 0, gap: 0, swing: 2 }] : [] }, cat, encCat, buffCat);
       const t = r.tank, body = `${t.max_hp} health, ${t.total_armor} armor (${t.armor_dr_pct}% less physical damage)`;
       const done = (primary_metric, metric_value, score, details) => ({ id, name, category, primary_metric, metric_value, score, grade: gradeForScore(score), details });
@@ -24128,7 +24278,7 @@
       }
       if (category === 'tank') return done(`${t.ehp} EHP, ${t.tps} TPS`, t.ehp, t.tank_score, `${body}, ${t.total_avoidance_pct}% avoided or blocked, ${t.dtps} damage taken per second`);
       const usual = benchmarkFor('dps', level) * (1 + (count - 1) * 0.35);
-      return done(`${r.dps.avg} DPS`, r.dps.avg, scenarioScore(r.dps.avg / usual), scen.goal.kind === 'pvp' ? body : count > 1 ? 'Damage to all enemies together' : 'Damage to one enemy');
+      return done(`${r.dps.avg} DPS`, r.dps.avg, scenarioScore(r.dps.avg / usual), scen.goal.kind === 'pvp' ? `You win ${Math.round(r.duel.win_pct)}% of the duels. ${body}` : count > 1 ? 'Damage to all enemies together' : 'Damage to one enemy');
     }
 
     async function simulateSuiteInBrowser(payload, cat, encCat, buffCat, onProgress, superseded) {
@@ -24204,6 +24354,7 @@
         tank_role: wsEncCfg.tank_role || 'none',
         boss_hit: wsEncCfg.boss_hit || 0,
         boss_swing: wsEncCfg.boss_swing || 0,
+        opponent: gearGoal().kind === 'pvp' ? pvpOpponent() : null,
         healing: wsEncCfg.healing || {},
         weapon_swap: wsEncCfg.weapon_swap || null,
         target_level_offset: wsEncCfg.target_level_offset || 0,
@@ -25243,6 +25394,7 @@
         renderRotationPresetChipsForClass(activeCharacterClass);
       }
 
+      renderDuel(data.duel);
       // Tank Survivability, Mitigation & Threat Card (ONLY for Tank Specs!)
       const tankCard = document.getElementById('card-tank-metrics');
       if (data.tank && roleMode === 'tank') {
@@ -25268,10 +25420,10 @@
           const blkEl = document.getElementById('tank-block-info');
           if (blkEl) blkEl.innerText = t.has_shield ? `${(t.block_pct || 0).toFixed(1)}% (${t.block_value || 0} BV)` : `No Shield (2H)`;
           const dtpsEl = document.getElementById('tank-dtps');
-          if (dtpsEl) dtpsEl.innerText = `${(t.dtps || 0).toFixed(1)}/s`;
-          renderTankSurvival(t);
+          if (dtpsEl) dtpsEl.innerText = `${(data.duel ? data.duel.taken_dps : t.dtps || 0).toFixed(1)}/s`;
+          renderTankSurvival(data.duel ? { ...t, survival: null } : t); // a duel replaces the boss
           const ttdEl = document.getElementById('tank-ttd');
-          if (ttdEl) ttdEl.innerText = `(TTD: ${(t.ttd || 0).toFixed(1)}s)`;
+          if (ttdEl) ttdEl.innerText = data.duel?.die_at === null ? '' : `(TTD: ${(data.duel ? data.duel.die_at : t.ttd || 0).toFixed(1)}s)`;
           const threatRow = document.getElementById('tank-shaman-threat-row');
           if (threatRow) threatRow.style.display = (activeCharacterClass === 'shaman') ? 'flex' : 'none';
           const rbEl = document.getElementById('tank-rb-tps');
@@ -26529,7 +26681,7 @@
       setT('ws-rkpi-tps', (m.tps !== undefined ? m.tps : (data.tank?.tps || dps.avg * 0.9)).toFixed(1));
       setT('ws-rkpi-tps-sd', `±${(m.tps_stdev || 0).toFixed(1)}`);
       setT('ws-rkpi-apm', (m.apm || 0).toFixed(2));
-      const dtpsVal = data.tank?.active ? data.tank.dtps : 0;
+      const dtpsVal = data.duel ? data.duel.taken_dps : data.tank?.active ? data.tank.dtps : 0;
       setT('ws-rkpi-dtps', dtpsVal.toFixed(2));
 
       const oomSec = m.oom_seconds || 0;
@@ -27736,6 +27888,16 @@
       wsMoveSeek(WS_MOVE.time);
     }
 
+    // One fight as both sides see it: your actions, the opponent's attacks in PvP, and the moment one of you dies
+    const FOE_VERBS = { hit: 'hits', block: 'is partly blocked by', miss: 'misses', dodge: 'is dodged by', parry: 'is parried by' };
+    function duelEvents(trace, duel) {
+      const own = trace.events.map((ev, idx) => ({ ev, idx })), log = duel?.log;
+      if (!log) return own;
+      if (log.end !== null) for (const x of own) x.after = x.ev.t > log.end;
+      const text = log.end === null ? '' : log.won ? `${log.name} is dead after ${log.end} s: you win.` : `You are dead after ${log.end} s: ${log.name} wins.`;
+      return [...own, ...log.events.map(ev => ({ ev, foeHit: true })), ...(text ? [{ end: true, ev: { t: log.end, text: `${text} Your later casts only measure your damage.` } }] : [])]
+        .sort((a, b) => a.ev.t - b.ev.t || (a.end ? 1 : 0) - (b.end ? 1 : 0));
+    }
     function wsRenderCombatLogTab() {
       const host = document.getElementById('ws-combat-log-container');
       if (!host) return;
@@ -27747,31 +27909,39 @@
         return;
       }
       const q = (document.getElementById('ws-log-filter-input')?.value || '').trim().toLowerCase();
-      const critsOnly = Boolean(document.getElementById('ws-log-crits-only')?.checked);
-      const filtered = trace.events.map((ev, idx) => ({ ev, idx })).filter(({ ev }) => {
-        if (critsOnly && !ev.isCrit) return false;
+      const critsOnly = Boolean(document.getElementById('ws-log-crits-only')?.checked), duel = wsLastResultsData.duel, foe = duel ? duel.log.name : targetName();
+      const all = duelEvents(trace, duel);
+      const filtered = all.filter(({ ev, foeHit, end }) => {
+        if (end) return true;
+        if (critsOnly && !(ev.isCrit || ev.how === 'crit')) return false;
         if (q) {
-          const hay = `${ev.name} ${ev.school} ${ev.isCrit ? 'crit' : ''} ${ev.isMiss ? 'miss' : ''}`.toLowerCase();
+          const hay = `${ev.name} ${ev.school} ${foeHit ? `${foe} ${ev.how}` : ''} ${ev.isCrit ? 'crit' : ''} ${ev.isMiss ? 'miss' : ''}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
       });
-      if (badge) badge.textContent = `${filtered.length} / ${trace.events.length} events`;
+      if (badge) badge.textContent = `${filtered.filter(x => !x.end).length} / ${all.filter(x => !x.end).length} events`;
 
-      const rowsHtml = filtered.map(({ ev, idx }) => {
+      const rowsHtml = filtered.map(({ ev, idx, foeHit, end, after }) => {
+        const ts = wsFmtLogTime(ev.t), when = `<td style="color:#94a3b8;font-family:monospace;white-space:nowrap;width:96px;">${ts}</td>`;
+        if (end) return `<tr class="log-end">${when}<td>${ev.text}</td></tr>`;
         const col = WS_SCHOOL_COLORS[ev.school] || '#e2e8f0';
-        const ts = wsFmtLogTime(ev.t);
         const icoUrl = getIconUrl(ev.icon);
+        if (foeHit) {
+          const health = ` <span style="color:#8b9bb3;font-size:0.74rem;">(Health: ${ev.hp}/${duel.max_hp})</span>`, spell = `<span class="ws-log-spell-link"><span class="ws-log-spell-ico" style="background-image:url('${icoUrl}');"></span>${ev.name}</span>`;
+          if (ev.how === 'heal') return `<tr>${when}<td><span style="color:#60a5fa;font-weight:700;">[Player 1]</span> ${spell} heals for <strong style="color:#4ade80;">${-ev.amount}</strong>${health}</td></tr>`;
+          return `<tr class="log-foe">${when}<td><span style="color:#f87171;font-weight:700;">[${foe}]</span> ${spell} ${ev.how === 'crit' ? '<span style="color:#fbbf24;font-weight:800;">CRITS</span>' : FOE_VERBS[ev.how]} <span style="color:#60a5fa;">[Player 1]</span>${ev.amount > 0 ? ` for <strong style="color:${col};">${ev.amount} ${ev.school}</strong>` : ''}${health}</td></tr>`;
+        }
         const verb = ev.isMiss
           ? '<span style="color:#f87171;font-weight:800;">MISSES</span>'
           : (ev.isCrit
             ? '<span style="color:#fbbf24;font-weight:800;">CRITS</span>'
             : (ev.dmg > 0 ? 'hits' : ev.name === 'Moving' ? wsWalkText(trace, ev.t) : 'casts'));
-        const dmgPart = ev.dmg > 0 ? ` <span style="color:#f87171;">[${targetName()}]</span> for <strong style="color:${col};">${ev.dmg} ${ev.school}</strong>` : '';
+        const dmgPart = ev.dmg > 0 ? ` <span style="color:#f87171;">[${foe}]</span> for <strong style="color:${col};">${ev.dmg} ${ev.school}</strong>` : '';
         const manaPart = ev.maxMana > 0 ? ` <span style="color: #8b9bb3;font-size:0.74rem;">(Mana: ${ev.mana}/${ev.maxMana})</span>` : '';
         return `
-          <tr>
-            <td style="color:#94a3b8;font-family:monospace;white-space:nowrap;width:96px;">${ts}</td>
+          <tr${after ? ' class="log-after"' : ''}>
+            ${when}
             <td>
               <span style="color:#60a5fa;font-weight:700;">[Player 1]</span>
               <span class="ws-log-spell-link" data-log-ev="${idx}"><span class="ws-log-spell-ico" style="background-image:url('${icoUrl}');"></span>${ev.name}</span>
@@ -27820,10 +27990,13 @@
     function wsExportCombatLog() {
       const trace = wsLastResultsData && wsLastResultsData.single_iter_trace;
       if (!trace || !trace.events || !trace.events.length) return;
-      const lines = trace.events.map(ev => {
+      const duel = wsLastResultsData.duel, foe = duel ? duel.log.name : targetName();
+      const lines = duelEvents(trace, duel).map(({ ev, foeHit, end }) => {
         const ts = wsFmtLogTime(ev.t);
+        if (end) return `${ts} ${ev.text}`;
+        if (foeHit) return ev.how === 'heal' ? `${ts} [Player 1] ${ev.name} heals for ${-ev.amount} (Health: ${ev.hp}/${duel.max_hp})` : `${ts} [${foe}] ${ev.name} ${ev.how === 'crit' ? 'CRITS' : FOE_VERBS[ev.how]} [Player 1]${ev.amount > 0 ? ` for ${ev.amount} ${ev.school}` : ''} (Health: ${ev.hp}/${duel.max_hp})`;
         const verb = ev.isMiss ? 'MISSES' : (ev.isCrit ? 'CRITS' : (ev.dmg > 0 ? 'hits' : ev.name === 'Moving' ? wsWalkText(trace, ev.t) : 'casts'));
-        const dmg = ev.dmg > 0 ? ` [${targetName()}] for ${ev.dmg} ${ev.school}` : '';
+        const dmg = ev.dmg > 0 ? ` [${foe}] for ${ev.dmg} ${ev.school}` : '';
         const mana = ev.maxMana > 0 ? ` (Mana: ${ev.mana}/${ev.maxMana})` : '';
         return `${ts} [Player 1] ${ev.name} ${verb}${dmg}${mana}`;
       });

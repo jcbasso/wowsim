@@ -230,6 +230,19 @@ if (!isMainThread && !isShared()) {
       more('opening with a two-hander', (await swap(big, 'opener')).avg, (await swap(dagger, 'opener')).avg);
       none(problems, 'settings without the right effect');
     }],
+  ['a PvP opponent attacks: armor, resistances and Stamina keep you alive, and your damage decides who wins', async () => {
+    const c = json('tests/upstream_levels.json').find(x => x.name === 'Arms Warrior' && x.level === 52), problems = [], want = (ok, text) => ok || problems.push(text);
+    const steps = Object.values(engine.generateCandidateRotationsForLevel('warrior', 'arms', 52))[0];
+    const run = (vs, more = {}) => engine.simulate({ ...base, characterClass: 'warrior', characterRace: c.race, spec: 'arms', level: 52, talents: c.talents, gear: c.gear, enchants: {}, buffs: {}, misc_consumables: {}, imbue: 'None', duration: 60, fastMode: false, iterations: 1500, custom_rotation: steps, target_level_offset: 0, target_armor_override: '0', opponent: vs && engine.pvpOpponent(vs, 52), ...more });
+    const [none0, plain, armor, stamina, mage, mageArmor, weak] = await Promise.all([run(null), run('warrior'), run('warrior', { bonusStats: { Armor: 3000 } }), run('warrior', { bonusStats: { Sta: 100 } }), run('mage'), run('mage', { bonusStats: { Armor: 3000 } }), run('warrior', { target_armor_override: '9000' })]);
+    want(!none0.duel && plain.duel, 'a duel without an opponent, or none with one'); want(Math.abs(none0.dps.avg / plain.dps.avg - 1) < 0.03, `the opponent changed the DPS from ${none0.dps.avg} to ${plain.dps.avg}`);
+    const d = plain.duel; want(Math.abs(d.win_pct + d.lose_pct + d.open_pct - 100) < 0.3 && d.kill_at > 2 && d.die_at > 2, `the duel makes no sense: ${JSON.stringify({ ...d, log: 0 })}`);
+    want(armor.duel.die_at > d.die_at * 1.15, `3,000 armor: dead after ${armor.duel.die_at} s instead of ${d.die_at}`); want(stamina.duel.die_at > d.die_at * 1.12 && stamina.duel.win_pct > d.win_pct + 5, `100 Stamina: dead after ${stamina.duel.die_at} s instead of ${d.die_at}, ${stamina.duel.win_pct}% won instead of ${d.win_pct}%`);
+    want(Math.abs(mageArmor.duel.die_at / mage.duel.die_at - 1) < 0.08, `armor against a Mage: ${mage.duel.die_at} to ${mageArmor.duel.die_at} s`); want(weak.duel.win_pct < d.win_pct - 5, `an opponent in heavy armor: ${weak.duel.win_pct}% won, ${d.win_pct}% without`);
+    for (const x of [d.log, mage.duel.log]) want(x.events.length && x.events.every((e, i) => e.how === 'heal' || !i || e.hp <= x.events[i - 1].hp) && x.events.every(e => /^(hit|crit|block|miss|dodge|parry|heal)$/.test(e.how)), `the log of the duel is wrong: ${JSON.stringify(x).slice(0, 300)}`);
+    for (const level of [10, 22, 37, 60]) for (const vs of ['anyone', 'melee', 'casters', 'warrior', 'mage', 'rogue', 'priest']) { const o = engine.pvpOpponent(vs, level), dps = o.classes.map(x => x.hits.reduce((n, h) => n + h.damage * h.rate, 0)); if (!dps.length || dps.some(n => !(n * 3 < o.hp && n * 40 > o.hp))) problems.push(`level ${level} ${vs}: ${dps.map(Math.round)} damage per second against ${o.hp} health`); }
+    none(problems, 'the PvP opponent');
+  }],
   ['resistances and immunity to bleeds change the damage as in wowsims', async () => {
     // Percent lost against 150 resistance to every school, and against a target immune to bleeds: wowsims 46742a71b, 1,500 fights each.
     // Its Warriors and Cats go on casting bleeds that cannot land; ours leave them out, so only the damage lost to the bleeds is checked

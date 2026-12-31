@@ -469,6 +469,19 @@ const features = [
     const box = await p.run(`(r => ({ top: r.top, gap: innerHeight - r.bottom }))(document.querySelector('.ws-log-box').getBoundingClientRect())`); must(Math.abs(box.gap) < 45, `the log ends ${Math.round(box.gap)} px above the bottom of the window`);
     noErrors(p); await p.close();
   }],
+  ['PvP: the opponent fights back, with who dies first in the results and their hits in the log', async () => {
+    const p = await visit({}); await warrior60(p); must(!await p.run(`buildSimRequest().opponent`), 'a raid boss came with a PvP opponent'); await p.run('runSimulation()'); await settle(p); await tab(p, 'results');
+    must(!await p.run(`document.getElementById('duel').checkVisibility()`), 'a duel is shown against a boss');
+    await goalCard(p); await p.click('[data-goal="pvp"]'); await settle(p); await p.click('#set-card-encounter'); await choose(p, 'ws-enc-vs', 'mage'); await settle(p); await p.run('runSimulation()'); await settle(p); await tab(p, 'results');
+    must(await p.run(`document.getElementById('duel').checkVisibility()`) && /^\d+%$/.test(await text(p, '#duel-win')) && /\d s$/.test(await text(p, '#duel-die')) && /a Mage/.test(await text(p, '#duel-title')), `the duel says "${await text(p, '#duel')}"`);
+    must(/You win \d+%/.test(await text(p, '#duel-line')), 'the result on the left does not name the duel');
+    must(Number(await text(p, '#ws-rkpi-dtps')) > 50, `damage taken per second in a duel: ${await text(p, '#ws-rkpi-dtps')}`);
+    await p.click('#ws-rtab-log'); await sleep(300); const log = await text(p, '#ws-combat-log-container');
+    must(/\[Mage\][^\n]*\[Player 1\] for \d+ (Fire|Frost|Arcane)[^\n]*Health: \d+\/\d+/.test(log.replace(/\n(?!\s*\[?\d\d)/g, ' ')), `no hit of the Mage in the log: ${log.slice(0, 400)}`); must(/is dead after|You are dead after/.test(log), 'the log does not say who died');
+    must(await p.run(`document.querySelectorAll('.log-foe').length`) >= 2, 'too few attacks of the opponent');
+    await fight(p, 'umbrinoth'); await settle(p); await p.run('runSimulation()'); await settle(p); must(!await p.run(`document.querySelectorAll('.log-foe').length || !document.getElementById('duel-line').hidden`), 'the opponent stayed for a raid boss');
+    noErrors(p); await p.close();
+  }],
   ['several enemies: presets fill them in, each can be changed, and the picked rotation uses area spells', async () => {
     const p = main; await tab(p, 'buffs');
     const sent = () => p.run(`(({ enemies, execute_pct }) => ({ enemies, execute_pct }))(buildSimRequest())`), rows = () => p.run(`document.querySelectorAll('.ws-enemy-row').length`);
