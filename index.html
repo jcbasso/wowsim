@@ -31882,7 +31882,7 @@
       const listEl = document.getElementById('char-builds-locker-list');
       if (!listEl) return;
       if (!characterSavedBuilds || characterSavedBuilds.length === 0) {
-        listEl.innerHTML = `<div style="padding:20px;text-align:center;color:#94a3b8;background:#0b0e14;border:1px solid #1e293b;border-radius:6px;">No saved builds yet. Click <strong><i class="fa-solid fa-floppy-disk ico" aria-hidden="true"></i>Save Current Build</strong> or <strong><i class="fa-solid fa-wand-magic-sparkles ico" aria-hidden="true"></i>Auto-Generate All Spec Builds</strong> above!</div>`;
+        listEl.innerHTML = `<div style="padding:20px;text-align:center;color:#94a3b8;background:#0b0e14;border:1px solid #1e293b;border-radius:6px;">No saved builds yet.</div>`;
         return;
       }
       listEl.innerHTML = '';
@@ -32000,7 +32000,7 @@
             <div id="armory-sub" style="font-size: 0.74rem; color: #94a3b8; margin-top: 2px;"></div>
           </div>
         </div>
-        <button type="button" onclick="closeArmoryImportModal()" style="background: transparent; border: none; color: #94a3b8; font-size: 1.15rem; cursor: pointer;" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+        <button type="button" onclick="closeArmoryImportModal()" style="background: transparent; border: none; color: #94a3b8; font-size: 1.15rem; cursor: pointer; flex: 0 0 40px; height: 40px;" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
       </div>
 
       <!-- Modal Tabs -->
@@ -32082,10 +32082,10 @@
       <!-- TAB 3: MULTI-BUILD CHARACTER LOCKER -->
       <div id="armory-tab-builds" style="display: none;">
         <div style="background: #0b0e14; border: 1px solid #1e293b; border-radius: 6px; padding: 10px 12px; margin-bottom: 12px;">
-          <div style="font-size: 0.78rem; font-weight: 700; color: #fbbf24; margin-bottom: 6px;">Save Multiple Builds for This Character (Enhancement, Warden Tank, Elemental, Restoration, PvP)</div>
+          <div style="font-size: 0.78rem; font-weight: 700; color: #fbbf24; margin-bottom: 6px;">Save what you have on now as a build</div>
           <div style="font-size: 0.71rem; color: #94a3b8; margin-bottom: 8px;">All builds share your character's level, professions, reputations, PvP rank, and bag/bank inventory.</div>
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <input type="text" id="new-char-build-name" placeholder="e.g. Enhancement 2H (Rage of the Storm), Warden Tank RFK, Resto Healer..." style="flex: 1; min-width: 220px; background: #151922; border: 1px solid #334155; color: #fff; border-radius: 5px; padding: 6px 10px; font-size: 0.75rem;" />
+            <input type="text" id="new-char-build-name" aria-label="Build name" placeholder="e.g. Tank for dungeons" style="flex: 1; min-width: 220px; background: #151922; border: 1px solid #334155; color: #fff; border-radius: 5px; padding: 6px 10px; font-size: 0.75rem;" />
             <button type="button" onclick="saveCurrentCharacterBuildFromModal()" style="cursor: pointer; padding: 6px 14px; border-radius: 5px; font-size: 0.75rem; font-weight: 700; background: linear-gradient(135deg, #059669, #047857); border: 1px solid #34d399; color: #fff;"><i class="fa-solid fa-floppy-disk ico" aria-hidden="true"></i>Save Current Build</button>
             <button type="button" onclick="autoGenerateAllSpecBuildsFromOwned()" style="cursor: pointer; padding: 6px 12px; border-radius: 5px; font-size: 0.73rem; font-weight: 700; background: rgba(59,130,246,0.2); border: 1px solid #3b82f6; color: #93c5fd;" title="Automatically create &amp; save best builds for every spec of your class using your owned items!"><i class="fa-solid fa-wand-magic-sparkles ico" aria-hidden="true"></i>Auto-Generate All Spec Builds</button>
           </div>

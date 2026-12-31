@@ -64,7 +64,7 @@ async function classes(names) {
       const goals = await p.run('getAllScenariosMerged().length'); must(goals >= 3 && now.scenarios === goals, `${now.scenarios} of ${goals} goals have a result`);
       const profile = await p.run('activeWeightProfile'); must(name === 'shaman' || profile === `${name}_${specs[name][0]}`, `Auto-Build scored gear with the weights of ${profile}`);
       must(!now.bad, `a scenario result contains ${now.bad}`);
-      for (const goal of name === 'warrior' ? ['world', 'dungeon', 'raid', 'pvp'] : []) { await p.click(`[data-goal="${goal}"]`); await settle(p); await autoBuild(p); must(await p.run('gearGoal().kind') === goal, `the goal ${goal} did not stay`); }
+      for (const goal of name === 'warrior' ? ['world', 'dungeon', 'raid', 'pvp'] : []) { await goalCard(p); await p.click(`[data-goal="${goal}"]`); await settle(p); await autoBuild(p); must(await p.run('gearGoal().kind') === goal, `the goal ${goal} did not stay`); }
       must(now.spent === Math.max(0, level - 9), `${now.spent} talent points spent at level ${level}`);
       must(after >= before * 0.97, `Auto-Build lowered the result (${before} to ${after})`);
     } catch (e) { problems.push(`${name} at level ${level}: ${e.message}`); }
