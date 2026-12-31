@@ -9,7 +9,7 @@
     { "wowsims": "enchant-presets", "here": "[onclick^='autoEnchantAllSlots']", "note": "best enchants by weight instead of presets" },
     { "wowsims": "talents", "here": ".talent-node" },
     { "wowsims": "settings", "here": "#ws-btn-buff-view-mode", "note": "buffs, debuffs, consumables" },
-    { "wowsims": "encounter", "here": "#cfg-duration", "note": "duration, targets and 12 scenarios" },
+    { "wowsims": "encounter", "here": "#cfg-duration", "note": "duration, targets, place and goal" },
     { "wowsims": "apl", "here": ".ws-apl-subtab", "note": "simpler conditions than wowsims" },
     { "wowsims": "results", "here": "#ws-rtab-timeline", "note": "damage, threat, buffs, casts, resources, timeline, log" },
     { "wowsims": "character-stats", "here": "#ws-sb-ap" },
@@ -28,7 +28,7 @@
   "onlyHere": [
     { "name": "Upgrade roadmap by level", "here": "#btn-gear-subview-roadmap" },
     { "name": "Auto-Build BiS for any level 1-60", "here": "[onclick^='runUnifiedAutoBiS']" },
-    { "name": "12-scenario grade", "here": "#ws-rtab-scenarios" },
+    { "name": "Gear for a goal: world, dungeon, raid, PvP", "here": "[data-goal='pvp']" },
     { "name": "In-game addon calibration", "here": "#btn-open-simlab" }
   ]
 }

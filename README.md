@@ -36,9 +36,9 @@
 - **🍲 Consumables & Buffs Studio:**
   - Well Fed food ranking (+6 Str, +6 Agi, +6 Sta, +3 Spell Damage Smoked Sagefish), Battle & Guardian elixirs, scrolls, alcohol, and party buffs.
 
-- **🔬 Scenarios Multi-Environment Lab:**
-  - 12 built-in and customizable encounters: Dungeon Bosses, AoE Cleave Trash, Raid Boss Endurance, WSG Flag Runner, Main Tank, AoE Tank Pack, and Dungeon/Raid/PvP Healing.
-  - Evaluates composite score, letter grade, and multi-axis radar chart directly in your browser.
+- **🎯 One goal for your gear:**
+  - Choose world, dungeon, raid or PvP, the place and the enemies. Item scores, Auto-Build and the simulated fight all follow it. For PvP you also choose the opponents and how much staying alive counts.
+  - Results, All goals shows the gear you wear in every kind of fight of your role.
 
 ---
 

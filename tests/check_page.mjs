@@ -550,7 +550,9 @@ const features = [
       const file = { ...c, bags: [{ id: 15178, name: 'Potent Belt of the Owl' }], bank: [], talents: c.talents };
       await p.run(async (text) => { openArmoryImportModal(); await handleSavedVarsFileDrop(new File([text], 'c.json')); }, JSON.stringify(file)); await settle(p);
       await tab(p, 'gear'); const seen = (q) => p.run((q) => { const e = document.querySelector(q); if (!e) return false; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return e.checkVisibility() && r.left >= 0 && r.right <= innerWidth + 1; }, q);
-      const gap = await p.run(`document.querySelector('.ws-gear-canvas').getBoundingClientRect().top - document.querySelector('.ws-topnav').getBoundingClientRect().bottom`); need(gap < 40, `${Math.round(gap)} px between the tabs and the gear`);
+      const gap = await p.run(`document.querySelector('.ws-gear-canvas').getBoundingClientRect().top - document.querySelector('.ws-topnav').getBoundingClientRect().bottom`); // The goal bar belongs there, but it has to stay small
+      const bar = await p.run(`document.getElementById('goal-bar').offsetHeight`); need(gap - bar < 40, `${Math.round(gap - bar)} px between the tabs and the gear besides the goal bar`); need(bar > 0 && bar < (phone ? 130 : 160), `the goal bar is ${bar} px high`);
+      if (phone) { const shown = () => p.run(`document.getElementById('ws-enc-zone').checkVisibility()`); need(!await shown(), 'the details of the goal are not folded away'); await p.click('#goal-more'); need(await shown(), 'the details of the goal do not open'); await p.click('#goal-more'); }
       // limits, with the gear filters
       const allowed = () => p.run(`catalog.waist.filter(i => calculateItemScore(i, 60).score > 0).length`), all = await allowed();
       need(await seen('#chk-owned-only'), 'no "Only items I own"'); await p.click('#chk-owned-only'); const own = await allowed(); need(own > 0 && own < 5 && own < all, `${own} of ${all} belts are owned`);

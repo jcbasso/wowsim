@@ -1600,12 +1600,17 @@
     .goal-field label { font-size: 0.72rem; color: #a0aec0; }
     .goal-field select { width: 100%; min-height: 36px; padding: 4px 8px; border: 1px solid rgba(148, 163, 184, 0.3); border-radius: 6px; background: #0b0f17; color: #f8fafc; font-size: 0.82rem; }
     .goal-build { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 36px; padding: 4px 14px; border: 1px solid #f59e0b; border-radius: 6px; background: #f59e0b; color: #111827; font-family: inherit; font-weight: 700; font-size: 0.82rem; cursor: pointer; }
-    .goal-note { margin: 8px 0 0; font-size: 0.76rem; line-height: 1.4; color: #cbd5e1; }
+    .goal-more { display: none; }
+    .goal-foot { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+    .goal-note { flex: 1; margin: 0; font-size: 0.76rem; line-height: 1.4; color: #cbd5e1; }
     @media (max-width: 900px) {
       .goal-bar { margin: 8px 8px 0; padding: 8px 10px; }
       .goal-q { display: none; }
       .goal-kinds button { min-height: 40px; font-size: 0.76rem; gap: 5px; }
-      .goal-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .goal-fields { display: none; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .goal-bar.open .goal-fields { display: grid; }
+      .goal-more { display: grid; place-items: center; flex: 0 0 40px; height: 36px; border: 1px solid rgba(148, 163, 184, 0.3); border-radius: 6px; background: #0f172a; color: #cbd5e1; cursor: pointer; }
+      .goal-bar.open .goal-more { border-color: #f59e0b; color: #fef3c7; }
       .goal-field { max-width: none; }
       .goal-field select, .goal-build { min-height: 40px; }
       .goal-build { align-self: end; padding: 4px 8px; }
@@ -6501,10 +6506,10 @@
         <div class="goal-top">
           <span class="goal-q">Gear for</span>
           <div class="goal-kinds" role="group" aria-label="Gear for">
-            <button type="button" data-goal="world" onclick="setGoal({ kind: 'world' })"><i class="fa-solid fa-compass" aria-hidden="true"></i><span>World</span></button>
-            <button type="button" data-goal="dungeon" onclick="setGoal({ kind: 'dungeon' })"><i class="fa-solid fa-dungeon" aria-hidden="true"></i><span>Dungeon</span></button>
-            <button type="button" data-goal="raid" onclick="setGoal({ kind: 'raid' })"><i class="fa-solid fa-dragon" aria-hidden="true"></i><span>Raid</span></button>
-            <button type="button" data-goal="pvp" onclick="setGoal({ kind: 'pvp' })"><i class="fa-solid fa-flag" aria-hidden="true"></i><span>PvP</span></button>
+            <button type="button" data-goal="world" onclick="openGoalDetails(true); setGoal({ kind: 'world' })"><i class="fa-solid fa-compass" aria-hidden="true"></i><span>World</span></button>
+            <button type="button" data-goal="dungeon" onclick="openGoalDetails(true); setGoal({ kind: 'dungeon' })"><i class="fa-solid fa-dungeon" aria-hidden="true"></i><span>Dungeon</span></button>
+            <button type="button" data-goal="raid" onclick="openGoalDetails(true); setGoal({ kind: 'raid' })"><i class="fa-solid fa-dragon" aria-hidden="true"></i><span>Raid</span></button>
+            <button type="button" data-goal="pvp" onclick="openGoalDetails(true); setGoal({ kind: 'pvp' })"><i class="fa-solid fa-flag" aria-hidden="true"></i><span>PvP</span></button>
           </div>
         </div>
         <div class="goal-fields">
@@ -6530,7 +6535,8 @@
             <select id="ws-enc-prio" onchange="setGoal({ prio: this.value })"><option value="damage">Kill fast</option><option value="balanced" selected>Balanced</option><option value="survive">Stay alive, carry the flag</option></select></div>
           <button type="button" class="goal-build" onclick="runUnifiedAutoBiS()" title="Picks gear, enchants, talents, consumables and rotation for this goal"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>Build best gear</button>
         </div>
-        <p id="gear-conditions" class="goal-note"></p>
+        <div class="goal-foot"><p id="gear-conditions" class="goal-note"></p>
+          <button type="button" id="goal-more" class="goal-more" aria-expanded="false" aria-label="Place, enemies and more" onclick="openGoalDetails()"><i class="fa-solid fa-sliders" aria-hidden="true"></i></button></div>
       </section>
 
 
@@ -29322,6 +29328,11 @@
         text: `${Object.entries(x.stats).map(([k, v]) => `+${v}${percent.includes(k) ? '%' : ''} ${label[k] || k}`).join(', ')} ${x.mobs ? 'against ' + x.mobs.map(m => CREATURE_NAMES[m]).join(' and ') : (['day', 'night'].includes(x.area) ? 'during ' : 'in ') + AREA_NAMES[x.area]}` }));
     }
     const situationalHtml = (item) => situationalLines(item).map(x => `<span class="situational${x.on ? ' on' : ''}">${x.text}${x.on ? ' (counted)' : ' (not counted here)'}</span>`).join('');
+    // On a phone the choices below the goals are folded away until you need them
+    function openGoalDetails(open = !document.getElementById('goal-bar').classList.contains('open')) {
+      document.getElementById('goal-bar').classList.toggle('open', open);
+      document.getElementById('goal-more').setAttribute('aria-expanded', String(open));
+    }
     function renderGoal() {
       const g = gearGoal(), bar = document.getElementById('goal-bar');
       if (!bar) return;
