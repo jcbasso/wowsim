@@ -80,7 +80,7 @@ const HIT = { warrior: ['', '', ''], druid: ['0000020000', '', ''], hunter: ['',
 
 function compareAddon({ bags = 1, levels = [24, 43, 60], part = 0, parts = 1 } = {}) {
   const engine = loadEngine(), run = loadAddon(), problems = [], config = JSON.parse(fs.readFileSync(new URL('../scoring_config.json', import.meta.url), 'utf8'));
-  let seed = 7 + part, sets = 0, scores = 0, turn = 0;
+  const goals = {}; let seed = 7 + part, sets = 0, scores = 0, turn = 0;
   const random = (n) => { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor(seed / 2147483648 * n); };
   // What the player owns: where it came from no longer matters, and its random enchantment is already on it
   const owned = {};
@@ -93,6 +93,10 @@ function compareAddon({ bags = 1, levels = [24, 43, 60], part = 0, parts = 1 } =
     // Every other set is for a place and its creatures: some items and sets are better there
     const place = turn % 2 ? null : [['forest', 'beast'], ['2017', 'undead'], ['2717', 'elemental'], ['618', 'humanoid'], ['haunted', 'demon'], ['mountain', 'dragonkin']][random(6)];
     if (place) [who.zone, who.mob] = place;
+    // Two of three sets are for a chosen goal, and the PvP sets always for PvP
+    const vs = ['anyone', 'melee', 'casters'][turn % 3], prio = ['balanced', 'survive', 'damage'][(turn >> 1) % 3], kind = def.goal || [null, 'pvp', ['world', 'dungeon', 'packs', 'raid'][(turn >> 2) % 4]][turn % 5 % 3];
+    if (kind) { who.goal = { kind: kind === 'packs' ? 'dungeon' : kind, fight: kind === 'packs' ? 'packs' : 'boss', vs, prio }; goals[kind] = (goals[kind] || 0) + 1; }
+    if (kind === 'pvp') who.mob = 'none'; // players are no beasts, whatever lives there
     // A bag of useful things: per slot a few of the 40 best items at this level, some from the same item set
     const bagItems = {}, all = new Map();
     for (const [slot, list] of Object.entries(owned)) {
@@ -110,7 +114,7 @@ function compareAddon({ bags = 1, levels = [24, 43, 60], part = 0, parts = 1 } =
     const raceName = race === 'undead' ? 'Scourge' : race[0].toUpperCase() + race.slice(1);
     const out = run(`
       ME = { class = "${cls}", className = "${cls}", race = "${raceName}", level = ${level}, talents = ${toLua(who.talents.split('-'))} }; ITEMS = ${toLua(items)}; BAG = ${toLua(links)}; WoWSimLabDB = {}
-      local S, out = WoWSimLab.Scoring, {}; S:GetDB().tankPriority = "${priority}"; S:GetDB().noRaidBuffs = true; S:GetDB().zone = ${place ? (/^\d/.test(place[0]) ? place[0] : `"${place[0]}"`) : '"none"'}; S:GetDB().enemy = "${place ? place[1] : 'none'}"; S:InvalidateCaches(); WoWSimLab.Character:Reset()
+      local S, out = WoWSimLab.Scoring, {}; S:GetDB().tankPriority = "${priority}"; S:GetDB().noRaidBuffs = true; S:GetDB().zone = ${place ? (/^\d/.test(place[0]) ? place[0] : `"${place[0]}"`) : '"none"'}; S:GetDB().enemy = "${place ? place[1] : 'none'}"; S:GetDB().goal = "${def.goal ? 'raid' : kind || 'auto'}"; S:GetDB().goalVs = "${vs}"; S:GetDB().goalPrio = "${prio}"; S:InvalidateCaches(); WoWSimLab.Character:Reset()
       local def = WoWSimLab_Data.defaultFourSets["${cls}"][${n + 1}]
       for slot, c in pairs((S:PlanSet(def, S:GetAllOwnedGear(), ${level}))) do out[#out + 1] = slot .. "=" .. c.entry.parsed.id .. "=" .. c.score end
       return table.concat(out, " ")`);
@@ -118,7 +122,7 @@ function compareAddon({ bags = 1, levels = [24, 43, 60], part = 0, parts = 1 } =
     sets++;
     const same = (a, b) => ['ring', 'trinket'].every(k => [a[k + 1], a[k + 2]].sort().join() === [b[k + 1], b[k + 2]].sort().join()) && Object.keys(page).every(slot => /ring|trinket/.test(slot) || (a[slot] || 0) === (b[slot] || 0));
     const ids = Object.fromEntries(Object.entries(addon).map(([slot, c]) => [slot, c.id])), pageIds = Object.fromEntries(Object.keys(page).map(s => [s, page[s] || undefined]));
-    if (!same(pageIds, ids)) problems.push(`${characterClass} ${def.name} level ${level} (${race}, ${priority}): ` + Object.keys(page).filter(s => (page[s] || 0) !== (ids[s] || 0)).map(s => `${s} ${items[page[s]]?.name || '-'} here, ${items[ids[s]]?.name || '-'} in the addon`).join('; '));
+    if (!same(pageIds, ids)) problems.push(`${characterClass} ${def.name} level ${level} (${race}, ${priority}, for ${kind || 'the usual goal'} ${vs} ${prio}): ` + Object.keys(page).filter(s => (page[s] || 0) !== (ids[s] || 0)).map(s => `${s} ${items[page[s]]?.name || '-'} here, ${items[ids[s]]?.name || '-'} in the addon`).join('; '));
     for (const [slot, c] of Object.entries(addon)) if (!/hand/.test(slot)) { scores++; const want = engine.scoreItem(all.get(c.id), slot, who); if (Math.abs(want - c.score) > 0.11) problems.push(`${characterClass} ${def.name} level ${level}: ${items[c.id].name} scores ${want} here, ${c.score} in the addon`); }
   }
   // The arrows on items: worth in the set as a whole, from a quicker calculation than building the whole set again
@@ -150,7 +154,7 @@ function compareAddon({ bags = 1, levels = [24, 43, 60], part = 0, parts = 1 } =
       else if (Math.abs(Math.max(0, Number(shown)) - Math.max(0, gain)) > Math.max(1, gain * 0.1)) problems.push(`${characterClass} ${specKey}: ${name} adds ${Number(gain).toFixed(1)} to the set, the arrow says ${Number(shown).toFixed(1)}`);
     }
   }
-  return { problems, sets, scores, arrows };
+  return { problems, sets, scores, arrows, goals };
 }
 
 // Items.lua is what the page's items make today
@@ -178,13 +182,14 @@ export function catalogProblems({ part = 0, parts = 1 } = {}) {
     const characterClass = cls.toLowerCase(), races = engine.CLASS_RACES[characterClass].map(r => r.id || r.key || r), race = races[random(races.length)], level = [19, 34, 47, 53, 60][random(5)];
     const professions = [['tailoring', 'enchanting'], ['blacksmithing', 'engineering'], ['leatherworking', 'mining'], []][random(4)], otherProfs = random(2) === 1, any = random(2) === 1;
     const spec = Object.keys(Object.fromEntries(engine.WOW_CLASSES[characterClass].specs.map(s => [s.id, 0]))).find(id => engine.resolveForeverModelSpecKey(characterClass, id, `${characterClass}_${id}`) === def.specKey);
-    const who = { characterClass, spec, race, level, weapons: SETUP[def.weaponSetup], talents: HIT[characterClass].join('-'), professions, otherProfs, sources: any ? undefined : SOURCES, gear: {} };
+    const goal = def.goal || ['auto', 'pvp', 'auto', 'dungeon'][turn % 4];
+    const who = { characterClass, spec, race, level, weapons: SETUP[def.weaponSetup], talents: HIT[characterClass].join('-'), professions, otherProfs, sources: any ? undefined : SOURCES, gear: {}, ...(goal === 'auto' ? {} : { goal: { kind: goal } }) };
     const picks = [random(17), random(17), ...(n ? [] : [14, 15])], rolls = SLOTS.map(() => random(12));
     if (turn++ % parts !== part) continue;
     // Something is worn already, so that hit and set bonuses play a part
     for (const [k, slot] of SLOTS.entries()) if (k % 2) { const e = engine.listItems({ ...who, gear: {} }, slot).filter(x => x.rank)[rolls[k]]; if (e && !(slot === 'offhand')) who.gear[slot] = e.item.id; }
     run(`ME = { class = "${cls}", className = "${cls}", race = "${race === 'undead' ? 'Scourge' : race[0].toUpperCase() + race.slice(1)}", level = ${level}, talents = ${toLua(who.talents.split('-'))} }; WoWSimLabDB = {}
-      S, C = WoWSimLab.Scoring, WoWSimLab.Catalog; S:GetDB().noRaidBuffs = true; S:GetDB().zone = "none"; S:GetDB().enemy = "none"; S:InvalidateCaches(); WoWSimLab.Character:Reset()
+      S, C = WoWSimLab.Scoring, WoWSimLab.Catalog; S:GetDB().noRaidBuffs = true; S:GetDB().zone = "none"; S:GetDB().enemy = "none"; S:GetDB().goal = "${goal}"; S:InvalidateCaches(); WoWSimLab.Character:Reset()
       function S:GetPlayerProfessions() return ${toLua(Object.fromEntries(professions.map(p => [p, 300])))} end; DEF = WoWSimLab_Data.defaultFourSets["${cls}"][${n + 1}]`);
     for (const slot of new Set(picks.map(k => SLOTS[k]))) {
       const page = engine.listItems(who, slot), out = run(`local out = {}; for _, e in ipairs(C:List("${slot}", ${level}, DEF, { gear = ${toLua(who.gear)}, versions = {}, anySource = ${any}, otherProfs = ${otherProfs} })) do
@@ -221,7 +226,7 @@ export function plannerProblems(look, classes) {
       function UnitFactionGroup() return "Horde" end; function S_PROFS() return { tailoring = 300 } end; math.atan2 = math.atan2 or math.atan
       FIGHT = false; function InCombatLockdown() return FIGHT end; function print() end; MENUS = nil
       MenuUtil = { CreateContextMenu = function(_, build) MENUS = {}; local function add(_, text, get, set) MENUS[#MENUS + 1] = { text = text, get = get, set = set } end
-        build(nil, { CreateTitle = function() end, CreateRadio = add, CreateCheckbox = add, SetScrollMode = function() end }) end }
+        local root = { CreateTitle = function() end, CreateRadio = add, CreateCheckbox = add, SetScrollMode = function() end }; root.CreateButton = function() return root end; build(nil, root) end }
       function choose(text) for _, m in ipairs(MENUS) do if m.text:find(text, 1, true) then m.set(); return end end; error("no menu entry " .. text) end` + FRAMES);
     run(`Minimap = CreateFrame("Frame"); Minimap.w = 140; UISpecialFrames = {}`);
     for (const name of ['SetBar.lua', 'Planner.lua']) run(file(name), name);
@@ -295,6 +300,18 @@ export function plannerProblems(look, classes) {
     run('click(P.frame.up); click(P.frame.up)'); must(say('P:Level()') === '55', 'the level buttons do nothing'); run('click(P.frame.level)'); must(say('P:Level()') === '53', 'a click on the level does not go back');
     run('HERE = gear(); click(P.frame.spec); choose("Elem")'); must(say('P:Set().specKey') === 'elemental' && say('gear()') === listed, 'another set does not have its own plan'); run('choose("Enh")'); must(say('gear() == HERE') === 'true', 'the plan of the first set is lost');
     run('P.frame.mine.checked = true; click(P.frame.mine); click(P.slots.head)'); must(say('names()') === String(worn.head), 'only owned items: ' + say('names()')); run('P.frame.mine.checked = nil; click(P.frame.mine)');
+    { // The goal: chosen in the planner, it changes the list as on the page, the link carries it, and the options and /simgoal know it
+      const pvp = { goal: { kind: 'pvp', vs: 'anyone', prio: 'survive' } };
+      run('click(P.slots.head); click(P.frame.goal); choose("PvP"); choose("Stay alive")'); must(say('P.frame.goal.text') === 'For: PvP, stay alive', `the planner is ${say('P.frame.goal.text')}`);
+      const now = say('gear()').split(' ').map(x => x.split('=')).reduce((o, [k, v]) => ({ ...o, [k]: Number(v) }), {}); must(say('names()') === page('head', { ...pvp, gear: now }) && say('names()') !== page('head', { gear: now }), 'for PvP it lists other items than the page');
+      const link = say('C:Link(P:Plan(), P:Set(), 53)'); must(link.endsWith('&goal=pvp.boss.anyone.survive'), `the link does not carry the goal: ${link}`);
+      run('click(P.frame.goal); choose("Casters")'); { const armor = say('S:GetWeightsForSet(P:Set(), 53).Armor'); must(Number(armor) === 0, `armor counts ${armor} against casters`); };
+      run('S:GetDB().zone = 2017; SlashCmdList.SIMGOAL("raid")'); must(say('S:GetDB().zone') === 'auto', 'a dungeon stays chosen for raids'); run('S:GetDB().zone = "none"');
+      const hit = () => Number(say('S:GetHitLimit(60, "enhancement")')), most = hit(); run('SlashCmdList.SIMGOAL("dungeon packs")'); must(say('S:GoalText()') === 'Dungeon groups' && hit() === most - 3, `/simgoal gives ${say('S:GoalText()')} and ${hit()} hit, raids ${most}`);
+      run('OPTIONS.WoWSimLab_goal.set("dungeon")'); must(say('P.frame.goal.text') === 'For: Dungeon bosses' && hit() === most - 1, `the option gives ${say('P.frame.goal.text')} and ${hit()} hit, raids ${most}`);
+      run('S:GetDB().goalVs, S:GetDB().goalPrio = "anyone", "balanced"; click(P.frame.goal); choose("Automatic")'); must(say('P.frame.goal.text') === 'For: World', 'automatic below 60 is not the open world');
+      run('P:Select("waist")');
+    }
     // Out to the page and back
     run('P:Plan().enchants.head = 1503; click(P.frame.export)'); const link = say('P.box.edit.text'), m = link.match(/^https:\/\/jcbasso\.github\.io\/wowsim\/#gear=shaman\/enhancement\/tauren\/([\w-]+)$/);
     must(m, 'the link looks wrong: ' + link);
@@ -409,6 +426,9 @@ export function tooltipProblems(show) {
   try {
     const legs = tip('Hydra Leather Legs'); needs('Hydra Leather Legs', legs, /Enh DPS +#\d+ +48% of best \|\| 40\.9/, /WoWSimLab +level 53/, /Hold Alt/);
     if (specs(legs) !== 1) problems.push(`${specs(legs)} specs shown without Alt`);
+    // A chosen goal is named, and it changes the scores; the automatic one is not
+    if (/PvP|World/.test(legs)) problems.push(`the tooltip names a goal nobody chose: ${legs}`);
+    run('WoWSimLab.Scoring:SetGoal("goal", "pvp")'); needs('Hydra Leather Legs for PvP', tip('Hydra Leather Legs'), /WoWSimLab +level 53 +PvP, balanced/, /Enh DPS +#\d+ +\d+% of best \|\| (?!40\.9)/); run('WoWSimLab.Scoring:SetGoal("goal", "auto")');
     const alt = tip('Hydra Leather Legs', true); needs('Hydra Leather Legs with Alt', alt, /Best you own/); if (specs(alt) !== 4) problems.push(`${specs(alt)} specs shown with Alt, not 4`);
     if (alt.indexOf('Enh DPS') > alt.indexOf('Resto')) problems.push('the main spec is not first');
     // A copy that is already soulbound cannot go to the Auction House, whatever it is worth there
@@ -730,7 +750,7 @@ export function setBarProblems() {
     must(say('#buttons(BAR)') === '1' && say('MAIN.w') === '32', 'it is not one small button'); must(say('MENU.shown') === 'false', 'the dropdown is open from the start');
     run('MAIN.scripts.OnEnter(MAIN)'); must(say('MENU.shown') === 'true', 'the mouse does not open the dropdown'); must(say('MENU.point[1]') === 'BOTTOMLEFT', 'low on the screen it does not open upwards');
     run('NAMES = {}; for i, b in ipairs(buttons(MENU)) do NAMES[i] = b.entry.name end'); const names = say('table.concat(NAMES, ",")');
-    must(names === 'Enh DPS,Tank,Elem,Resto,Spirit,PvP Fun,Save all sets', 'the dropdown lists ' + names);
+    must(names === 'Enh DPS,Tank,Elem,Resto,Spirit,PvP Fun,Gear for: World,Save all sets', 'the dropdown lists ' + names);
     run('for _, b in ipairs(buttons(MENU)) do if b.entry.name == "Spirit" then SPIRIT = b elseif b.entry.name == "PvP Fun" then OWN = b end end; SPIRIT.scripts.OnClick(SPIRIT, "LeftButton")');
     must(say('USED[#USED]') === '2', 'left-click does not put the saved set on'); must(say('S:GetActiveSetIndex()') === '1', 'the Spirit set became the main spec');
     run('AGAIN = nil; local old = WoWSimLab.Sets.ComputeBestOwnedPlan; WoWSimLab.Sets.ComputeBestOwnedPlan = function(self, d) AGAIN = d.name; return {}, {} end; SPIRIT.scripts.OnClick(SPIRIT, "RightButton"); WoWSimLab.Sets.ComputeBestOwnedPlan = old'); must(say('AGAIN') === 'Sim: Spirit', 'right-click does not pick the gear again');
@@ -745,7 +765,7 @@ export function setBarProblems() {
     run('MAIN.scripts.OnDragStart(MAIN); MAIN.scripts.OnDragStop(MAIN)'); must(say('BAR.moved') === 'true' && say('B:GetDB().place.x') === '40', 'its new place is not kept');
     run('B:Command("lock"); BAR.moved = false; MAIN.scripts.OnDragStart(MAIN)'); must(say('BAR.moved') === 'false', 'locked, it still moves');
     run('OPTIONS.WoWSimLab_SetBar_size.set(24)'); must(say('MAIN.w') === '24', 'the size option does nothing'); run('OPTIONS.WoWSimLab_SetBar_Sim__Spirit.set(false); OPTIONS.WoWSimLab_SetBar_style.set("row")');
-    must(say('#buttons(BAR)') === '6', `${say('#buttons(BAR)')} buttons in a row without Spirit, not 6`); run('OPTIONS.WoWSimLab_SetBar_style.set("menu"); OPTIONS.WoWSimLab_SetBar_shown.set(false)'); must(say('BAR.shown') === 'false', 'it cannot be hidden');
+    must(say('#buttons(BAR)') === '7', `${say('#buttons(BAR)')} buttons in a row without Spirit, not 7`); run('OPTIONS.WoWSimLab_SetBar_style.set("menu"); OPTIONS.WoWSimLab_SetBar_shown.set(false)'); must(say('BAR.shown') === 'false', 'it cannot be hidden');
     run('B:Command("options")'); must(say('OPENED') === '7', '/simbar options does not open the options');
   } catch (e) { problems.push('set button: ' + e.message); }
   return problems;
@@ -812,6 +832,7 @@ else if (process.argv.includes('--catalog')) { // node tests/check_addon.mjs --c
   if (process.argv.includes('--tooltip')) { console.log(tooltipProblems(true)); process.exit(); }
   const mine = [...releaseProblems(), ...characterProblems(), ...placeProblems(), ...tooltipProblems(process.argv.includes('--show')), ...iconProblems(process.argv.includes('--show')), ...saveProblems(), ...setBarProblems(), ...plannerProblems(), ...itemsFileProblems(), ...bestProblems()]; // while the workers are busy
   const all = await working, problems = [...mine, ...all.flatMap(r => r.problems)], sum = (key) => all.reduce((n, r) => n + r[key], 0);
+  for (const k of ['world', 'dungeon', 'packs', 'raid', 'pvp']) if (!all.some(r => r.goals[k])) problems.push(`no set was compared for the goal ${k}`);
   if (stale) problems.unshift(`SimData.lua is out of date (run: python sync_addon.py --no-deploy): ${stale}`);
   for (const p of problems.slice(0, 40)) console.log('        ' + p.slice(0, 420));
   console.log(`  ${problems.length ? 'FAIL' : 'ok  '}  the addon picks the same gear as the page and exports the whole character  (${sum('sets')} sets, ${sum('scores')} item scores, ${sum('arrows')} arrows, ${sum('lists')} item lists, ${problems.length} differences)  ${((Date.now() - began) / 1000).toFixed(1)}s`);

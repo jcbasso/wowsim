@@ -166,12 +166,7 @@
           0.9,
           0.7
         ],
-        "weightOverrides": {
-          "Sta": 2.2,
-          "SP": 1.2,
-          "ShadowSP": 1.2,
-          "Int": 0.9
-        }
+        "goal": "pvp"
       }
     ],
     "WARRIOR": [
@@ -226,12 +221,7 @@
           0.8,
           0.2
         ],
-        "weightOverrides": {
-          "Sta": 2.4,
-          "Str": 2.2,
-          "Crit": 15.0,
-          "dps": 14.0
-        }
+        "goal": "pvp"
       }
     ],
     "PALADIN": [
@@ -394,11 +384,7 @@
           0.45,
           0.3
         ],
-        "weightOverrides": {
-          "Sta": 2.2,
-          "Agi": 2.5,
-          "Crit": 15.0
-        }
+        "goal": "pvp"
       }
     ],
     "PRIEST": [
@@ -453,12 +439,7 @@
           0.5,
           0.6
         ],
-        "weightOverrides": {
-          "Sta": 2.2,
-          "SP": 1.1,
-          "Healing": 1.0,
-          "Int": 1.0
-        }
+        "goal": "pvp"
       }
     ],
     "MAGE": [
@@ -576,5 +557,5 @@
       }
     ]
   },
-  "syncHash": "496ac967c1"
+  "syncHash": "ac3353a88f"
 }

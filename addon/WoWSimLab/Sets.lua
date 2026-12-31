@@ -661,9 +661,12 @@ SlashCmdList["SIMSETS"] = function(msg)
     elseif OneForAll_API and OneForAll_API.OpenPanel then
         OneForAll_API.OpenPanel("wowsimlab_4set_triage")
     else
-        print("|cff00e5ff[WoWSimLab]|r Commands: |cffffd100/simsets sync|r (build & save your sets), |cffffd100/simbar options|r, |cffffd100/simsets macros|r, |cffffd100/simsets zone Stratholme|r, |cffffd100/simsets enemy undead|r, |cffffd100/simsets tank threat|r (or survival, balanced), |cffffd100/simset 1..5|r")
+        print("|cff00e5ff[WoWSimLab]|r Commands: |cffffd100/simsets sync|r (build & save your sets), |cffffd100/simbar options|r, |cffffd100/simsets macros|r, |cffffd100/simgoal pvp|r, |cffffd100/simsets zone Stratholme|r, |cffffd100/simsets enemy undead|r, |cffffd100/simsets tank threat|r (or survival, balanced), |cffffd100/simset 1..5|r")
     end
 end
+
+SLASH_SIMGOAL1 = "/simgoal"
+SlashCmdList["SIMGOAL"] = function(msg) WoWSimLab.Scoring:GoalCommand(msg) end
 
 SLASH_SIMIMPORT1 = "/simimport"
 SlashCmdList["SIMIMPORT"] = function(msg)

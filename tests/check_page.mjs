@@ -662,6 +662,9 @@ const features = [
     // Pasted under Share, with a mage on the page
     const other = await visit({}); await choose(other, 'cfg-active-class', 'mage'); await settle(other); const mage = await other.run(`JSON.stringify(currentGear)`);
     await other.run(`openShareModal(); document.getElementById('share-paste').value = ${JSON.stringify(link)}; importShared()`); await settle(other); must(await other.run(what) === mine, `pasted: ${await other.run(what)}, not ${mine}`);
+    // A goal chosen in the addon comes along
+    await other.run(`openShareModal(); document.getElementById('share-paste').value = ${JSON.stringify(link + '&goal=pvp.boss.casters.survive')}; importShared()`); await settle(other);
+    must(await other.run(`Object.values(gearGoal()).join()`) === 'pvp,true,boss,casters,survive' && await other.run(what) === mine, `the goal of the link: ${await other.run(`Object.values(gearGoal()).join()`)}`);
     // Opened from the address bar, which must keep the own setup
     await choose(other, 'cfg-active-class', 'mage'); await settle(other); await other.run(`location.hash = ${JSON.stringify(link.split('#')[1])}`); await other.until(`activeCharacterClass === 'warrior'`, 'the linked gear', 30000); await settle(other);
     must(await other.run(what) === mine, `opened: ${await other.run(what)}, not ${mine}`); must(!await other.run(`location.hash`), 'the link stays in the address bar, so a reload would undo later changes');

@@ -24697,7 +24697,7 @@
     }
     const plannerLink = () => `${WOWHEAD_PLANNER}/${linkName(WOW_CLASSES[activeCharacterClass].name)}/${linkName(WOW_RACES[activeCharacterRace].name)}/${plannerHash()}`;
     // Gear, enchants, talents and level for the gear planner of the in-game addon, which makes the same links (Catalog.lua)
-    const GEAR_LINK = /#gear=([a-z_]+)\/([a-z_]+)\/([a-z_]+)\/([\w-]+)/;
+    const GEAR_LINK = /#gear=([a-z_]+)\/([a-z_]+)\/([a-z_]+)\/([\w-]+)(?:&goal=(world|dungeon|raid|pvp)\.(boss|packs)\.(anyone|melee|casters)\.(damage|balanced|survive))?/;
     const pageAddress = () => location.origin === 'null' ? location.href.split('#')[0] : location.origin + location.pathname;
     const gearLink = () => `${pageAddress()}#gear=${activeCharacterClass}/${currentCharacterSpec}/${activeCharacterRace}/${plannerHash()}`;
     function applyPlanner(cls, race, hash, spec) {
@@ -24705,6 +24705,12 @@
       return applyForeignSetup({ cls, race, spec, level: p.level, talents: p.talents, items: p.items.filter(i => slots[i.slot]).map(i => ({ ...i, slot: slots[i.slot], enchant: i.enchant && (enchantsCatalog.find(e => e.spell === i.enchant) || { missing: i.enchant }) })) });
     }
     const keepOwnSetup = () => { if (!localStorage.getItem(OWN_SETUP_KEY)) localStorage.setItem(OWN_SETUP_KEY, JSON.stringify(Object.fromEntries(SETUP_KEYS().map(k => [k, localStorage.getItem(k)])))); };
+    // The addon adds what the gear is for when a goal was chosen there
+    function applyGearLink(m) {
+      const notes = applyPlanner(m[1], m[3], m[4], m[2]);
+      if (m[5]) setGoal({ kind: m[5], fight: m[6], vs: m[7], prio: m[8] });
+      return notes;
+    }
     // A gear link in the address bar: once the page has started, or when it is pasted into an open page
     async function openGearLink() {
       const m = location.hash.match(GEAR_LINK);
@@ -24712,7 +24718,7 @@
       history.replaceState(null, '', location.pathname + location.search);
       try {
         saveUserSettings(); keepOwnSetup();
-        const notes = applyPlanner(m[1], m[3], m[4], m[2]);
+        const notes = applyGearLink(m);
         await runOneStopSimulate();
         showToastNotice(['This is the gear from the link. Your own setup is kept: Share, then "Back to my own setup"', ...notes].join('. ') + '.');
       } catch (e) { showToastNotice(`This gear link could not be read: ${e.message}`); }
@@ -24761,7 +24767,7 @@
           location.hash = `setup=${setup}`; location.reload(); return;
         }
         let notes;
-        if (gear) notes = applyPlanner(gear[1], gear[3], gear[4], gear[2]);
+        if (gear) notes = applyGearLink(gear);
         else if (planner) {
           notes = applyPlanner(planner[1], planner[2], planner[3]);
         } else {

@@ -23,6 +23,7 @@
 * **Open it:** left-click the button on the minimap, or type `/simgear`. Right-click the button for the settings.
 * **Every item of the site**, for each slot, best first, with the same scores, sources and filters as on the page. Click an item to plan it.
 * **Start from** the gear you wear, the best you own, or the best in the game. Each of your sets has its own plan.
+* **What the gear is for:** World, Dungeon, Raid or PvP, as "Gear for" on the site. Choose it at the top of the planner, with the goal icon of the set button, in the settings, or with `/simgoal pvp casters survive`. Tooltips, icons and saved sets follow it. "Sim: PvP" sets are always for PvP.
 * **Export to the site** gives a link that opens the planned gear in the simulator. **Import from the site** takes the link of Share > "Gear for the addon", or a Wowhead gear planner link.
 
 `Items.lua` holds the items. It is written from the page's own data and rules by `tools/addon_items.mjs` (run by `sync_addon.py`), so never edit it by hand. `Catalog.lua` ranks them, `Planner.lua` is the window. `tests/check_addon.mjs` fails when the lists differ from the page's.

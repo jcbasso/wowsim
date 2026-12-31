@@ -355,7 +355,7 @@ function Catalog:Rank(parsed, setDef, level, score)
     for p in pairs(me.profs) do key[#key + 1] = p end
     for k, v in pairs(w) do key[#key + 1] = k .. "=" .. tostring(v) end
     table.sort(key)
-    key = table.concat({ slot, tostring(parsed.is2H and true or false), level, setDef.specKey or "", setDef.weaponSetup or "", S:GetConditionKey(), tostring(S:GetDB().primaryArmorOnly), table.concat(key, ",") }, "|")
+    key = table.concat({ slot, tostring(parsed.is2H and true or false), level, setDef.specKey or "", setDef.weaponSetup or "", S:GetHitLimit(level, setDef.specKey or "", setDef), S:GetConditionKey(), tostring(S:GetDB().primaryArmorOnly), table.concat(key, ",") }, "|")
     local list = ranked[key]
     if not list then
         list = { top = 0 }
@@ -591,7 +591,9 @@ function Catalog:Link(plan, setDef, level)
     local _, _, talents = WoWSimLab.Character:Talents()
     talents = plan.talents or talents or ""
     if not talents:find("[1-9]") then talents = "" end
+    local goal = WoWSimLab.Scoring:GetGoal(setDef, level)
     return ("%s#gear=%s/%s/%s/%s"):format(WoWSimLab_Items.link.site, me.class:lower(), self:SiteSpec(setDef), me.race, self:Encode(level, talents, items))
+        .. (goal.own and ("&goal=%s.%s.%s.%s"):format(goal.kind, goal.fight, goal.vs, goal.prio) or "")
 end
 
 -- Reads a gear link of the site or a Wowhead gear planner link: plan, or nil and why not

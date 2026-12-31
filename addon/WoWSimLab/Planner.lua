@@ -161,6 +161,7 @@ function Planner:Refresh()
         math.abs(change) < 0.05 and "|cff9d9d9dsame|r" or ("|cff%s%+.1f%%|r"):format(change > 0 and "1eff00" or "9d9d9d", change)))
     frame.spec:SetText((set.name or "Set"):gsub("^Sim: ", ""))
     frame.level:SetText("Level " .. level)
+    frame.goal:SetText("For: " .. Scoring():GoalText(set, level))
     for _, slot in ipairs(LEFT) do
         local b, item = slotButtons[slot], C:Find(slot, plan.gear[slot])
         b.item, b.piece = item, pieces[slot]
@@ -445,6 +446,8 @@ function Planner:Build()
         end)
     end, "The set this plan is for. Each set has its own plan.")
     frame.spec:SetPoint("TOPLEFT", frame, "TOPLEFT", 16, -41)
+    frame.goal = Button(frame, "", 232, function(b) WoWSimLab.SetBar:GoalMenu(b) end, "What the gear is for: world, dungeon, raid or PvP. It also counts for tooltips and saved sets.")
+    frame.goal:SetPoint("TOPLEFT", frame, "TOPLEFT", 150, -12)
     local function level(by) return function() Planner.level = math.max(1, math.min(60, Planner:Level() + by * (IsShiftKeyDown and IsShiftKeyDown() and 5 or 1))); offset = 0; Planner:Refresh() end end
     frame.down = Button(frame, "-", 24, level(-1), "One level lower (Shift: five)")
     frame.down:SetPoint("LEFT", frame.spec, "RIGHT", 10, 0)

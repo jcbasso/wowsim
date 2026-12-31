@@ -21,6 +21,7 @@ function Bar:GetDB()
     return db
 end
 
+local GOAL_ICONS = { world = "INV_Misc_Map_01", dungeon = "INV_Misc_Key_03", raid = "INV_Misc_Head_Dragon_01", pvp = "INV_BannerPVP_01" }
 local function ShortName(set) return ((set.name or "Set"):gsub("^Sim: ", "")) end
 
 -- =========================================================================
@@ -46,6 +47,7 @@ function Bar:Entries()
         end
     end
     if db.tools then
+        list[#list + 1] = { kind = "goal", name = "Gear for: " .. WoWSimLab.Scoring:GoalText(), icon = "Interface\\Icons\\" .. GOAL_ICONS[WoWSimLab.Scoring:GetGoal().kind] }
         list[#list + 1] = { kind = "sync", name = "Save all sets", icon = "Interface\\Icons\\INV_Misc_Bag_08" }
     end
     return list
@@ -64,10 +66,49 @@ function Bar:Current(entries)
     return home, worn or home
 end
 
-local function Click(entry, mouse)
+-- What the gear is for: from the set button and the planner
+function Bar:GoalMenu(owner)
+    local S = WoWSimLab.Scoring
+    if not (MenuUtil and MenuUtil.CreateContextMenu) then return S:ChooseConditions("zone", "") end
+    local data = WoWSimLab_Data or {}
+    MenuUtil.CreateContextMenu(owner, function(_, root)
+        local function radios(menu, key, list)
+            for _, v in ipairs(list) do
+                menu:CreateRadio(v[2] .. (v[3] and (" (" .. v[3] .. ")") or ""), function() return (S:GetDB()[key] or "auto") == v[1] end, function() S:SetGoal(key, v[1]) end)
+            end
+        end
+        root:CreateTitle("Gear for")
+        radios(root, "goal", S.GOALS)
+        root:CreateTitle("PvP: against")
+        radios(root, "goalVs", S.GOAL_VS)
+        root:CreateTitle("PvP: priority")
+        radios(root, "goalPrio", S.GOAL_PRIO)
+        root:CreateTitle("Extra bonuses")
+        local goal, places, seen = S:GetDB().goal, {}, {}
+        local wanted = ({ world = { [0] = true }, dungeon = { true }, packs = { true }, raid = { [2] = true }, pvp = { [0] = true, [3] = true } })[goal] or { [0] = true, true, true, true }
+        for id, z in pairs(data.zones or {}) do
+            if wanted[z.kind or 0] and not z.hidden and not seen[z.name] then seen[z.name] = true; places[#places + 1] = { id, z.name } end
+        end
+        table.sort(places, function(a, b) return a[2] < b[2] end)
+        table.insert(places, 1, { "none", "No place" })
+        table.insert(places, 1, { "auto", "Where I am" })
+        local where = root:CreateButton("Place")
+        if where.SetScrollMode then where:SetScrollMode(400) end
+        radios(where, "zone", places)
+        local kinds = {}
+        for id, name in pairs(data.creatureNames or {}) do kinds[#kinds + 1] = { id, (name:gsub("^%l", string.upper)) } end
+        table.sort(kinds, function(a, b) return a[2] < b[2] end)
+        table.insert(kinds, 1, { "none", "Anything" })
+        table.insert(kinds, 1, { "auto", "What lives in that place" })
+        radios(root:CreateButton("Enemies"), "enemy", kinds)
+    end)
+end
+
+local function Click(entry, mouse, btn)
     local Sets = WoWSimLab.Sets
     if entry.kind == "sim" then Sets:EquipSet(entry.index, mouse == "RightButton")
     elseif entry.kind == "wow" then if mouse ~= "RightButton" then Sets:UseWoWSet(entry.id, entry.name) end
+    elseif entry.kind == "goal" then Bar:GoalMenu(btn)
     elseif entry.kind == "sync" then Sets:SyncAllFourWoWSets() end
     Bar:Refresh()
 end
@@ -84,6 +125,8 @@ local function ShowTip(btn)
         GameTooltip:AddLine("Right-click: pick your best gear again and save it", 0.1, 1, 0.1)
     elseif e.kind == "wow" then
         GameTooltip:AddLine("Your own set. Left-click: put it on", 0.1, 1, 0.1)
+    elseif e.kind == "goal" then
+        GameTooltip:AddLine("World, dungeon, raid or PvP: what items are scored and sets are picked for. Click to change it.", 1, 0.82, 0, true)
     elseif e.kind == "sync" then
         GameTooltip:AddLine("Picks your best gear for every set and saves it in the game's Equipment Manager. Open your bank first to include it.", 1, 0.82, 0, true)
     end
@@ -142,7 +185,7 @@ local function NewButton(parent)
     btn.queued:Hide()
     btn:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     btn:RegisterForDrag("LeftButton")
-    btn:SetScript("OnClick", function(self, mouse) if self.entry then Click(self.entry, mouse) end end)
+    btn:SetScript("OnClick", function(self, mouse) if self.entry then Click(self.entry, mouse, self) end end)
     btn:SetScript("OnEnter", function(self)
         if self.isMain then Bar:OpenMenu() end
         Bar:Fade()
@@ -348,6 +391,20 @@ function Bar:RegisterOptions()
             return c:GetData()
         end, tip)
     end
+    local scoring = WoWSimLab.Scoring:GetDB()
+    local function goal(key, name, default, tip, list)
+        local s = Settings.RegisterAddOnSetting(cat, "WoWSimLab_" .. key, key, scoring, "string", name, default)
+        s:SetValueChangedCallback(function() WoWSimLab.Scoring:GoalChanged() end)
+        Settings.CreateDropdown(cat, s, function()
+            local c = Settings.CreateControlTextContainer()
+            for _, v in ipairs(list) do c:Add(v[1], v[2]) end
+            return c:GetData()
+        end, tip)
+    end
+    local S = WoWSimLab.Scoring
+    goal("goal", "Gear for", "auto", "What items are scored and sets are picked for. Automatic: raids at level 60, the open world below. Also: /simgoal pvp", S.GOALS)
+    goal("goalVs", "PvP: against", "anyone", "Armor counts against melee and hunters, not against casters.", S.GOAL_VS)
+    goal("goalPrio", "PvP: priority", "balanced", "How much health and armor count next to damage or healing.", S.GOAL_PRIO)
     check("shown", "Show the set button", "Also: /simbar")
     choice("style", "Style", "One button that opens a dropdown, or every set as its own button.", { { "menu", "One button with a dropdown" }, { "row", "All sets in a row" }, { "column", "All sets in a column" } })
     choice("direction", "Dropdown opens", "Automatic: towards the middle of the screen.", { { "auto", "Automatic" }, { "UP", "Up" }, { "DOWN", "Down" }, { "LEFT", "Left" }, { "RIGHT", "Right" } })
@@ -358,7 +415,7 @@ function Bar:RegisterOptions()
     check("locked", "Lock the position", "Unlocked, drag the button to move it.")
     check("hideInCombat", "Hide in combat", nil)
     check("mySets", "Show my own equipment sets", "Sets you saved yourself in the game's Equipment Manager.")
-    check("tools", "Show the save icon", "Without it: /simsets sync")
+    check("tools", "Show the goal and save icons", "Without them: /simgoal and /simsets sync")
     if WoWSimLab.Planner then
         local planner = WoWSimLab.Planner
         local iconShown = setmetatable({}, { __index = function(_, k) if k == "minimap" then return not planner:DB().hideIcon end end,

@@ -116,6 +116,7 @@ function Scoring:GetDB()
     if cfg.showTooltip == nil then cfg.showTooltip = true end
     if cfg.showQuestIcons == nil then cfg.showQuestIcons = true end
     if cfg.showLootIcons == nil then cfg.showLootIcons = true end
+    cfg.goal, cfg.goalVs, cfg.goalPrio = cfg.goal or "auto", cfg.goalVs or "anyone", cfg.goalPrio or "balanced"
     return cfg
 end
 
@@ -177,6 +178,95 @@ function Scoring:SetActiveSetIndex(idx)
     WoWSimLabDB.activeSetByChar[GetCharKey()] = idx
     self:InvalidateCaches()
     if WoWSimLab.Overlays then WoWSimLab.Overlays:SpecChanged() end
+end
+
+local function PlayerClass()
+    local _, classFile = UnitClass("player")
+    return (classFile or "SHAMAN"):upper()
+end
+
+-- =========================================================================
+-- What the gear is for, as "Gear for" on the site (gearGoal and goalWeights in index.html)
+-- =========================================================================
+Scoring.GOALS = { { "auto", "Automatic", "raids at level 60, the open world below" }, { "world", "World" }, { "dungeon", "Dungeon bosses" }, { "packs", "Dungeon groups" }, { "raid", "Raid" }, { "pvp", "PvP" } }
+Scoring.GOAL_VS = { { "anyone", "Anyone" }, { "melee", "Melee and hunters" }, { "casters", "Casters" } }
+Scoring.GOAL_PRIO = { { "damage", "Kill fast" }, { "balanced", "Balanced" }, { "survive", "Stay alive, carry the flag" } }
+
+-- { kind = "world" | "dungeon" | "raid" | "pvp", fight, vs, prio, own = chosen }. A set can have its own kind, such as "Sim: PvP"
+function Scoring:GetGoal(setDef, level)
+    local cfg = self:GetDB()
+    local kind = setDef and setDef.goal or cfg.goal
+    local own = kind ~= "auto"
+    if not own then kind = (level or UnitLevel("player") or 1) >= 60 and "raid" or "world" end
+    local packs = kind == "packs"
+    return { kind = packs and "dungeon" or kind, fight = packs and "packs" or "boss", vs = cfg.goalVs, prio = cfg.goalPrio, own = own }
+end
+
+-- "PvP, balanced"
+function Scoring:GoalText(setDef, level)
+    local g = self:GetGoal(setDef, level)
+    if g.kind == "pvp" then
+        return "PvP, " .. ({ damage = "kill fast", balanced = "balanced", survive = "stay alive" })[g.prio] .. (({ melee = ", against melee", casters = ", against casters" })[g.vs] or "")
+    end
+    return ({ world = "World", raid = "Raid" })[g.kind] or (g.fight == "packs" and "Dungeon groups" or "Dungeon bosses")
+end
+
+function Scoring:GoalChanged()
+    local cfg = self:GetDB()
+    -- A dungeon that was chosen as the place does not fit raids, PvP or the open world
+    local z = WoWSimLab_Data and WoWSimLab_Data.zones and WoWSimLab_Data.zones[cfg.zone]
+    local kinds = { dungeon = 1, packs = 1, raid = 2 }
+    if z and cfg.goal ~= "auto" and ((z.kind or 0) == 1 or z.kind == 2 or kinds[cfg.goal]) and z.kind ~= kinds[cfg.goal] then cfg.zone = "auto" end
+    self:InvalidateCaches()
+    if WoWSimLab.Planner and WoWSimLab.Planner.Refresh then WoWSimLab.Planner:Refresh() end
+    if WoWSimLab.SetBar then WoWSimLab.SetBar:Refresh() end
+end
+
+-- key: goal, goalVs, goalPrio, zone or enemy
+function Scoring:SetGoal(key, value)
+    self:GetDB()[key] = value
+    self:GoalChanged()
+end
+
+-- /simgoal pvp casters survive, /simgoal dungeon packs, /simgoal auto
+function Scoring:GoalCommand(text)
+    local cfg, unknown, words = self:GetDB(), nil, { bosses = "dungeon", boss = "dungeon", groups = "packs", alive = "survive", kill = "damage" }
+    local changed
+    for word in (text or ""):lower():gmatch("%a+") do
+        word = words[word] or word
+        local key
+        for k, list in pairs({ goal = self.GOALS, goalVs = self.GOAL_VS, goalPrio = self.GOAL_PRIO }) do
+            for _, v in ipairs(list) do if v[1] == word then key = k end end
+        end
+        if key then cfg[key] = word; changed = true else unknown = word end
+    end
+    if changed then self:GoalChanged() end
+    if unknown then print("|cffe74c3c[WoWSimLab]|r Unknown: " .. unknown .. ". Use auto, world, dungeon, packs, raid or pvp; for PvP also anyone, melee, casters and damage, balanced, survive.") end
+    self:ChooseConditions("zone", "") -- says what counts now
+end
+
+local function GoalWeights(out, spec, level, goal)
+    local G = WoWSimLab_Data and WoWSimLab_Data.goals
+    local row = G and G.values[PlayerClass():lower() .. "_" .. (G.sameAs[spec] or spec)]
+    if not row or goal.kind == "raid" or (goal.kind ~= "pvp" and level < 60) then return end
+    local function at(list)
+        if level <= G.levels[1] then return list[1] end
+        local k = 1
+        for i = 2, #G.levels - 1 do if G.levels[i] <= level then k = i end end
+        return list[k] + (list[k + 1] - list[k]) * math.min(1, (level - G.levels[k]) / (G.levels[k + 1] - G.levels[k]))
+    end
+    if goal.kind == "dungeon" then out.Int, out.Spi, out.MP5 = row.dungeon[1], row.dungeon[2], row.dungeon[3]
+    else out.Int, out.Spi, out.MP5 = at(row.int), row.short[1], row.short[2] end
+    if goal.kind == "pvp" then
+        local life, physical = at(row.power) * G.life[goal.prio], G.physical[goal.vs]
+        out.Sta = life * 10 / at(row.hp)
+        out.HP = life / at(row.hp)
+        out.Armor = life * physical / (at(row.armor) + 400 + 85 * level)
+        out.BonusArmor = out.Armor
+        out.Dodge = life * physical * 0.01
+        out.Parry = out.Dodge
+        out.Def = life * physical * 0.0014
+    end
 end
 
 -- =========================================================================
@@ -246,18 +336,19 @@ end
 function Scoring:GetConditions() return conditions end
 function Scoring:GetConditionKey() return ConditionKey(conditions) end
 
-local function Holds(x)
+local function Holds(x, w)
     if x.mobs then
+        if w and w._pvp then return false end -- players are no beasts
         for _, m in ipairs(x.mobs) do if m == conditions.mob then return true end end
         return false
     end
     return conditions.areas[x.area] or false
 end
 
-local function AddSituational(parsed, all)
+local function AddSituational(parsed, all, w)
     local row = WoWSimLab_Data and WoWSimLab_Data.situational and WoWSimLab_Data.situational[parsed.id]
     for _, x in ipairs(row and row.when or {}) do
-        if Holds(x) then
+        if Holds(x, w) then
             all = all or {}
             for k, v in pairs(x.stats) do all[k] = (all[k] or 0) + v end
         end
@@ -337,18 +428,15 @@ function Scoring:ChooseConditions(what, choice)
     local list = {}
     for a in pairs(conditions.areas) do table.insert(list, data.areaNames[a] or a) end
     table.sort(list)
-    print("|cff2ecc71[WoWSimLab]|r Gear is scored for: |cffffd100" .. ((conditions.name or "") ~= "" and conditions.name or "no zone") .. "|r"
+    print("|cff2ecc71[WoWSimLab]|r Gear is scored for: |cffffd100" .. self:GoalText() .. "|r. Place: |cffffd100" .. ((conditions.name or "") ~= "" and conditions.name or "no zone") .. "|r"
         .. (#list > 0 and (" (" .. table.concat(list, ", ") .. ")") or "")
         .. (conditions.mob ~= "none" and (", fighting |cffffd100" .. data.creatureNames[conditions.mob] .. "|r") or ""))
 end
 
-local function PlayerClass()
-    local _, classFile = UnitClass("player")
-    return (classFile or "SHAMAN"):upper()
-end
-
 -- "balanced", "threat" or "survival": what Protection and Bear sets are weighed for
 function Scoring:GetTankPriority(setDef)
+    local goal = self:GetGoal(setDef)
+    if goal.kind == "pvp" then return goal.prio == "damage" and "threat" or "survival" end
     return (setDef and setDef.tankPriority) or self:GetDB().tankPriority or "balanced"
 end
 
@@ -359,7 +447,8 @@ function Scoring:GetWeightsForSet(setDef, levelOverride, setup)
     local lvl = levelOverride or UnitLevel("player") or 1
     setup = setup or setDef.weaponSetup or "auto"
     local priority = self:GetTankPriority(setDef)
-    local key = table.concat({ tostring(setDef), lvl, setup, priority }, "|")
+    local goal = self:GetGoal(setDef, lvl)
+    local key = table.concat({ tostring(setDef), lvl, setup, priority, goal.kind, goal.vs, goal.prio }, "|")
     if weightCache[key] then return weightCache[key] end
 
     local data = WoWSimLab_Data or {}
@@ -373,7 +462,9 @@ function Scoring:GetWeightsForSet(setDef, levelOverride, setup)
     end
     local out = {}
     for k, v in pairs(base or {}) do out[k] = v end
-    -- Per-set changes (e.g. more Stamina for PvP)
+    if base then GoalWeights(out, specKey, lvl, goal) end
+    out._pvp = goal.kind == "pvp" or nil
+    -- Per-set changes
     for k, v in pairs(setDef.weightOverrides or {}) do out[k] = v end
     weightCache[key] = out
     return out
@@ -727,11 +818,11 @@ local function EffectSpec(setDef)
 end
 
 -- What procs and on-use effects are worth, as stats at this level, or nil
-local function EffectStats(parsed, setDef, level, inOffhand)
+local function EffectStats(parsed, setDef, level, inOffhand, w)
     local data = WoWSimLab_Data or {}
     local row = data.effects and data.effects[parsed.id]
     row = row and row[PlayerClass()] and row[PlayerClass()][EffectSpec(setDef)]
-    if not row then return AddSituational(parsed) end
+    if not row then return AddSituational(parsed, nil, w) end
     local scales = row.scale and data.effectScales and data.effectScales[row.scale]
     local scale = scales and (scales[math.max(1, math.min(#scales, level))] or 1) or 1
     if inOffhand and row.offHand then row = row.offHand end
@@ -741,7 +832,7 @@ local function EffectStats(parsed, setDef, level, inOffhand)
     for k, v in pairs(row) do
         if type(v) == "number" and k ~= "at60" and k ~= "from" then out[k] = v * scale end
     end
-    return AddSituational(parsed, out)
+    return AddSituational(parsed, out, w)
 end
 
 -- Score of an item in one slot, before any check whether the character can wear it. Returns the score and all its stats
@@ -768,7 +859,7 @@ local function ScoreInSlot(parsed, setDef, level, slotKey, w)
 
     local all, hasEffect = {}, false
     for k, v in pairs(st) do all[k] = v end
-    local effect = EffectStats(parsed, setDef, level, offhandWeapon)
+    local effect = EffectStats(parsed, setDef, level, offhandWeapon, w)
     if effect then
         local pts = ScoreStats(effect, w, false)
         if pts ~= 0 then s = s + pts; hasEffect = pts > 0 end
@@ -818,8 +909,9 @@ local CASTER = { balance = true, elemental = true, shadow = true, arcane = true,
 local WHITE_HIT = { fury = 0.5, assassination = 0.9, combat = 0.9, subtlety = 0.9 } -- what hit above the cap is still worth to auto attacks
 
 -- The most hit (%) gear can add before it does nothing, after talents
-function Scoring:GetHitLimit(level, specKey)
-    local raid, caster = level >= 60, CASTER[specKey]
+function Scoring:GetHitLimit(level, specKey, setDef)
+    local goal, caster = self:GetGoal(setDef, level), CASTER[specKey]
+    local above = goal.kind == "raid" and 3 or goal.kind == "dungeon" and goal.fight == "boss" and 2 or 0 -- levels of the enemies above yours
     local _, race = UnitRace("player")
     local hit, someSpells = race == "Dwarf" and 1 or 0, 0
     for _, t in ipairs(WoWSimLab_Data and WoWSimLab_Data.hitTalents and WoWSimLab_Data.hitTalents[PlayerClass()] or {}) do
@@ -830,7 +922,7 @@ function Scoring:GetHitLimit(level, specKey)
             elseif caster and t.kind == "someSpells" then someSpells = math.max(someSpells, v) end
         end
     end
-    return math.max(0, (caster and (raid and 17 or 4) or (raid and 8 or 5)) - hit - someSpells)
+    return math.max(0, (caster and (above == 3 and 17 or 4 + above) or 5 + above) - hit - someSpells)
 end
 
 local function Clash(a, b)
@@ -849,8 +941,8 @@ function Scoring:NewPlanner(setDef, level)
     local planner = { setDef = setDef, level = level }
     local specKey = setDef.specKey or ""
     local w = self:GetWeightsForSet(setDef, level)
-    local hitCap, white = self:GetHitLimit(level, specKey), WHITE_HIT[specKey] or 0
-    local mana = level >= 60 and WoWSimLab_Data and WoWSimLab_Data.manaLimits and WoWSimLab_Data.manaLimits[specKey] or nil
+    local hitCap, white = self:GetHitLimit(level, specKey, setDef), WHITE_HIT[specKey] or 0
+    local mana = level >= 60 and self:GetGoal(setDef, level).kind == "raid" and WoWSimLab_Data and WoWSimLab_Data.manaLimits and WoWSimLab_Data.manaLimits[specKey] or nil
     local function manaOf(st)
         return mana and ((st.MP5 or 0) + (st.Int or 0) * mana.int + (st.Spi or 0) * mana.spi) or 0
     end
@@ -865,7 +957,7 @@ function Scoring:NewPlanner(setDef, level)
                 local st = {}
                 for k, v in pairs(b.stats) do st[k] = v end
                 for _, x in ipairs(b.versus or {}) do
-                    if Holds(x) then for k, v in pairs(x.stats) do st[k] = (st[k] or 0) + v end end
+                    if Holds(x, w) then for k, v in pairs(x.stats) do st[k] = (st[k] or 0) + v end end
                 end
                 table.insert(list, { pieces = b.pieces, score = ScoreStats(st, w, false) + (b.extra[specKey] or 0), hit = st.Hit or 0, mana = manaOf(st) })
             end

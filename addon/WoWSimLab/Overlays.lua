@@ -382,7 +382,9 @@ function Overlays:FillTooltip(tooltip, tooltipData)
     local active = WoWSimLab.Scoring:GetActiveSetIndex()
     tooltip:AddLine(" ")
     local level = eval.setResults[active] and eval.setResults[active].level
-    tooltip:AddDoubleLine("|cff00e5ffWoWSimLab|r" .. (level and Paint(GREY, "  level " .. level) or ""), #eval.setResults > 1 and not all and Paint(GREY, "Hold Alt: all specs") or " ")
+    local main = (WoWSimLab.Scoring:GetFourSets())[active]
+    local goal = WoWSimLab.Scoring:GetGoal(main, level)
+    tooltip:AddDoubleLine("|cff00e5ffWoWSimLab|r" .. (level and Paint(GREY, "  level " .. level) or "") .. (goal.own and Paint(WHITE, "  " .. WoWSimLab.Scoring:GoalText(main, level)) or ""), #eval.setResults > 1 and not all and Paint(GREY, "Hold Alt: all specs") or " ")
 
     for _, l in ipairs(WoWSimLab.Catalog and WoWSimLab.Catalog:DropLines(tonumber(link:match("item:(%d+)")) or 0) or {}) do
         tooltip:AddDoubleLine(Paint(GREY, "Drop chance: ") .. Paint(WHITE, l[1]), Paint(WHITE, l[2]))
