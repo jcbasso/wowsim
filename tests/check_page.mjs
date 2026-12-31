@@ -27,6 +27,8 @@ async function settle(p, ms = 60000) {
 }
 async function visit(options) { const p = await browser.page(options); await p.open(site.url); await settle(p); return p; }
 const choose = (p, id, value) => p.run((id, value) => { const e = document.getElementById(id); e.value = value; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }, id, value);
+// An encounter of any goal, the goal first as a player would
+const fight = async (p, e) => { await p.run((e) => setGoal({ kind: ENCOUNTER_GOALS[e][0] }), e); await choose(p, 'ws-enc-preset', e); };
 const dps = (p) => p.run(`parseFloat(document.getElementById('res-dps').innerText.replace(/,/g, ''))`);
 // The shown result comes from 200 fights and varies by a few percent. This one is precise enough to compare gear.
 const precise = (p) => p.run(async () => +primaryMetric(await simulateCombatInBrowser({ ...buildSimRequest(), iterations: 2000 })).toFixed(1));
@@ -383,11 +385,14 @@ const features = [
     const pressed = () => p.run(`document.querySelector('[data-goal][aria-pressed="true"]').dataset.goal`), preset = () => p.run(`document.getElementById('ws-enc-preset').value`), text = (id) => p.run(`document.getElementById('${id}').innerText`), seen = (id) => p.run(`document.getElementById('${id}').checkVisibility()`);
     for (const c of ['character', 'encounter', 'consumables', 'buffs']) { await p.click('#set-card-' + c); must(await p.run(`[...document.querySelectorAll('.set-panel')].filter(e => e.checkVisibility()).map(e => e.id).join()`) === 'set-' + c, `the ${c} card shows something else`); }
     await p.click('#set-buffs .ws-buff-tile'); must(/1 buff /.test(await text('set-card-buffs')), `the card says ${await text('set-card-buffs')}`);
-    await p.click('#set-card-encounter'); must(await seen('goal-bar') && await p.run(`document.getElementById('set-encounter').contains(document.getElementById('goal-bar'))`), 'the goal is not part of the encounter');
-    // Choosing an encounter changes the goal, and the other way round
-    for (const [e, goal, kind] of [['pvp', 'pvp', 'PvP'], ['pack_3', 'dungeon', 'Dungeon'], ['raid_boss', 'raid', 'Raid'], ['st_static', 'world', 'World']]) { await choose(p, 'ws-enc-preset', e); await settle(p); must(await pressed() === goal && await preset() === e && (await text('set-card-encounter')).includes(kind), `the encounter ${e} goes with ${await pressed()}: ${await text('set-card-encounter')}`); }
+    const goal = async (g) => { await p.click('#set-card-character'); await p.click(`[data-goal="${g}"]`); await settle(p); await p.click('#set-card-encounter'); };
+    await p.click('#set-card-character'); must(await seen('goal-bar') && await p.run(`document.getElementById('set-character').contains(document.getElementById('goal-bar'))`), 'the goal is not part of the character'); await p.click('#set-card-encounter'); must(!await seen('goal-bar'), 'the goal is asked for twice');
+    // The encounter menu only has the fights of the goal, so the two cannot disagree
+    const fights = () => p.run(`[...document.getElementById('ws-enc-preset').options].filter(o => !o.hidden).map(o => o.value).join()`);
+    for (const [g, list] of [['world', 'st_static,st_move'], ['raid', 'raid_boss,adds,onyxia,umbrinoth'], ['dungeon', 'dungeon_boss,cleave_2,pack_3,aoe_5']]) { await goal(g); must(await fights() === list, `${g} offers ${await fights()}`); }
+    for (const [e, goal_, kind] of [['pvp', 'pvp', 'PvP'], ['raid_boss', 'raid', 'Raid'], ['st_static', 'world', 'World'], ['pack_3', 'dungeon', 'Dungeon']]) { await goal(goal_); await choose(p, 'ws-enc-preset', e); await settle(p); must(await pressed() === goal_ && await preset() === e && (await text('set-card-character')).includes(kind), `the encounter ${e} goes with ${await pressed()}: ${await text('set-card-encounter')}`); }
     must(await p.run(`gearGoal().fight`) === 'packs', 'the dungeon groups were forgotten');
-    await p.click('[data-goal="dungeon"]'); await settle(p); must(await preset() === 'pack_3', `dungeon groups are simulated as ${await preset()}`); await choose(p, 'ws-enc-fight', 'boss'); await settle(p); must(await preset() === 'dungeon_boss', `a dungeon boss is simulated as ${await preset()}`);
+    await goal('world'); await goal('dungeon'); must(await preset() === 'pack_3', `dungeon groups are simulated as ${await preset()}`); await choose(p, 'ws-enc-preset', 'dungeon_boss'); await settle(p); must(await preset() === 'dungeon_boss', `a dungeon boss is simulated as ${await preset()}`);
     // A fight changed by hand says so everywhere, and one click brings the usual one back
     await choose(p, 'ws-enc-target-lvl', '3'); await settle(p); must(await preset() === 'custom' && await pressed() === 'dungeon' && await seen('fight-custom') && /3 levels above/.test(await text('gear-conditions')), `after a change by hand: ${await preset()}, ${await text('gear-conditions')}`);
     await p.click('#fight-custom button'); await settle(p); must(await preset() === 'dungeon_boss' && !await seen('fight-custom'), 'the usual fight did not come back');
@@ -397,7 +402,7 @@ const features = [
     await p.run('location.reload()'); await sleep(1500); await p.until(`typeof isInitializing !== 'undefined' && !isInitializing`, 20000); await settle(p); await tab(p, 'buffs');
     must(await preset() === 'custom' && await pressed() === 'dungeon' && await p.run(`document.getElementById('ws-enc-res-fire').value`) === '100' && await seen('set-encounter'), 'the fight is lost after a reload');
     // Each card saves its own part
-    await p.run(`document.getElementById('ws-saved-enc-name').value = 'Fire dungeon'`); await p.click('[onclick^="wsSaveEncounterProfile"]'); await p.click('[data-goal="pvp"]'); await settle(p); await p.click('#ws-saved-encounters-list button'); await settle(p);
+    await p.run(`document.getElementById('ws-saved-enc-name').value = 'Fire dungeon'`); await p.click('[onclick^="wsSaveEncounterProfile"]'); await goal('pvp'); await p.click('#ws-saved-encounters-list button'); await settle(p);
     must(await pressed() === 'dungeon' && await p.run(`document.getElementById('ws-enc-res-fire').value`) === '100', 'a saved encounter does not come back');
     await p.click('#set-card-consumables'); await p.click('#con-right .con-row'); await sleep(200); await p.click('#con-picker [data-id]:not([data-id=""])'); const eaten = await text('set-card-consumables');
     await p.run(`document.getElementById('ws-saved-settings-name').value = 'Dinner'`); await p.click('[onclick^="wsSaveCurrentSettingsProfile"]'); await p.run(`applyBuffPreset('unbuffed')`); must(/None/.test(await text('set-card-consumables')) && /1 buff /.test(await text('set-card-buffs')), 'clearing the consumables does not leave the buffs alone');
@@ -405,17 +410,16 @@ const features = [
     await p.click('#set-card-buffs'); must(!/Dinner/.test(await text('ws-saved-settings-list')), 'saved consumables are listed under buffs');
     noErrors(p); await p.close();
   }],
-  ['only the gear is above the gear: the goal is in Settings, who you are folds away, and there is one import', async () => {
+  ['only the gear is above the gear: the goal is in Settings, who you are too, and there is one import', async () => {
     const wrong = [];
     for (const phone of [false, true]) {
       const p = await visit(phone ? { width: 390, height: 844, mobile: true } : {}), on = phone ? 'phone' : 'computer', need = (ok, message) => ok || wrong.push(`${on}: ${message}`), seen = (q) => p.run((q) => !!document.querySelector(q)?.checkVisibility(), q);
       for (const t of ['gear', 'talents', 'rotation', 'results']) { await tab(p, t); need(!await seen('#goal-bar'), `the goal takes room on ${t}`); }
-      await goalCard(p); need(await seen('#goal-bar') && await seen('#set-encounter'), 'the button on the gear tab does not lead to the goal'); await p.click('[data-goal="pvp"]'); await settle(p); await tab(p, 'gear'); need(/PvP/.test(await text(p, '#goal-fight')), `the gear tab says "${await text(p, '#goal-fight')}"`);
+      await goalCard(p); need(await seen('#goal-bar') && await seen('#set-character'), 'the button on the gear tab does not lead to the goal'); await p.click('[data-goal="pvp"]'); await settle(p); await tab(p, 'gear'); need(/PvP/.test(await text(p, '#goal-fight')), `the gear tab says "${await text(p, '#goal-fight')}"`);
       const drawer = async () => { if (phone) { await p.run('wsToggleMobileSidebar(true)'); await sleep(400); } };
-      await drawer(); need(await seen('#cfg-level'), 'level and class are hidden on the first visit'); await p.click('#id-box > summary'); await sleep(100);
-      for (const id of ['cfg-level', 'cfg-active-faction', 'cfg-active-class', 'cfg-active-race']) need(!await seen('#' + id), `${id} does not fold away`);
-      need(/Level \d+ \w+/.test(await text(p, '#id-box summary')) && await seen('#class-specs-list') && await seen('#btn-simulate'), `folded it says "${await text(p, '#id-box summary')}"`);
-      await p.open(site.url); await settle(p); await drawer(); need(!await seen('#cfg-level'), 'it is open again after a reload'); await p.click('#id-box > summary'); await sleep(100); need(await seen('#cfg-level'), 'it does not open again');
+      await drawer(); need(!await seen('.ws-sidebar #cfg-level') && await seen('#btn-simulate'), 'level and class still take room in the left column'); need(/Level \d+ \w+/.test(await text(p, '#id-open')), `it says "${await text(p, '#id-open')}"`);
+      await p.click('#id-open'); await sleep(400); for (const q of ['#cfg-level', '#cfg-active-faction', '#cfg-active-class', '#cfg-active-race', '#class-specs-list', '#cfg-weapon-style', '#char-row-weights', '#char-row-import', '#char-row-builds', '#char-row-limits']) need(await seen('#set-character ' + q), `${q} is not in the Character card`);
+      await p.click('#char-row-weights'); await sleep(200); need(await p.run(`!!document.querySelector('.modal-overlay.open, .modal.open, [id*=weights][class*=open]')`), 'the stat weights do not open'); await p.run(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`); await sleep(200); await tab(p, 'gear');
       const imports = await p.run(`[...document.querySelectorAll('[onclick*="openArmoryImportModal()"]')].filter(e => e.checkVisibility()).length`); need(imports === 1, `${imports} buttons open the import`); need(!/\bsync/i.test(await p.run('document.body.innerText')), 'something still says sync');
       await p.run('openArmoryImportModal()'); need(!await seen('#armory-tab-btn-builds') && /^Import Character$/.test(await text(p, '#armory-title')), 'the import shows more than the import'); await p.click('#import-other'); await sleep(200); need(await seen('#share-paste'), 'no way to paste an addon export');
       noErrors(p); await p.close();
@@ -429,41 +433,59 @@ const features = [
     must(await pressed() === 'raid', `level 60 starts with ${await pressed()}`); const raidSta = await sta(), gear = await p.run('JSON.stringify(currentGear)');
     await goalCard(p); await p.click('[data-goal="pvp"]'); await settle(p); let f = await now();
     must(await pressed() === 'pvp' && f.off === 0 && f.duration === 30, `PvP simulates ${JSON.stringify(f)}`); must(await sta() > raidSta + 0.5, 'Stamina is not worth more in PvP');
-    must(await shown('ws-enc-vs') && await shown('ws-enc-prio') && !await shown('ws-enc-mobtype') && !await shown('ws-enc-fight'), 'PvP shows the wrong choices');
+    must(await shown('ws-enc-prio'), 'PvP does not ask what counts'); await p.click('#set-card-encounter'); must(await shown('ws-enc-vs') && !await shown('ws-enc-mobtype') && !await shown('ws-enc-preset'), 'PvP shows the wrong choices'); await p.click('#set-card-character');
     must(await p.run('JSON.stringify(currentGear)') === gear, 'choosing a goal changed the gear');
     const tags = () => p.run(`[...document.querySelectorAll('.ws-slot-bis-tag')].map(e => e.textContent)`), top = (t) => t.filter(x => x === 'Top Pick').length; const raidTags = await tags(); must(raidTags.some(t => /^#\d+, \d+% of best$/.test(t)), `raid gear is still all top picks for PvP: ${raidTags.join(' / ')}`);
     const balanced = await sta(); await choose(p, 'ws-enc-prio', 'survive'); await settle(p); must(await sta() > balanced * 2, 'staying alive does not raise Stamina');
     const health = () => p.run(`Object.values(currentGear).reduce((n, id) => n + (Object.values(catalog).flat().find(i => i.id === id)?.parsedStats?.Sta || 0), 0)`), was = await health();
-    await p.click('.goal-build'); await settle(p); must(await health() > was, `the PvP set has ${await health()} Stamina, the raid set ${was}`); must(await pressed() === 'pvp', 'building gear lost the goal'); must(top(await tags()) > top(raidTags), `the PvP set has ${top(await tags())} top picks, raid gear had ${top(raidTags)}`);
+    await p.click('#goal-bar .goal-build'); await settle(p); must(await health() > was, `the PvP set has ${await health()} Stamina, the raid set ${was}`); must(await pressed() === 'pvp', 'building gear lost the goal'); must(top(await tags()) > top(raidTags), `the PvP set has ${top(await tags())} top picks, raid gear had ${top(raidTags)}`);
     await p.run('location.reload()'); await sleep(1500); await p.until(`typeof isInitializing !== 'undefined' && !isInitializing`, 20000); await settle(p); await goalCard(p); f = await now();
     must(await pressed() === 'pvp' && await p.run(`document.getElementById('ws-enc-prio').value`) === 'survive' && await sta() > balanced * 2, 'the goal is lost after a reload');
     await p.click('[data-goal="dungeon"]'); await settle(p); f = await now(); must(f.off === 2 && !f.more && f.duration === 60, `a dungeon boss is ${JSON.stringify(f)}`);
-    await choose(p, 'ws-enc-fight', 'packs'); await settle(p); f = await now(); must(f.off === 0 && f.more === 1, `a dungeon group is ${JSON.stringify(f)}`);
+    await choose(p, 'ws-enc-preset', 'cleave_2'); await settle(p); f = await now(); must(f.off === 0 && f.more === 1, `a dungeon group is ${JSON.stringify(f)}`);
     await p.click('[data-goal="raid"]'); await settle(p); f = await now(); must(f.off === 3 && f.duration === 180, `a raid boss is ${JSON.stringify(f)}`);
     await choose(p, 'ws-enc-zone', '2159'); await settle(p); must(await p.run(`document.getElementById('ws-enc-preset').value`) === 'onyxia', "Onyxia's Lair is not her fight");
     await tab(p, 'results'); await p.click('#ws-rtab-scenarios'); await sleep(300); must(await p.run(`document.querySelectorAll('#scenarios-grid-container .sc-row').length`) === 5, 'a damage dealer does not see five goals');
     await p.click('#scen-card-damage_pvp summary'); await sleep(200); await p.click('#scen-card-damage_pvp .scenario-link-btn'); await settle(p); must(await pressed() === 'pvp' && /Your goal/.test(await p.run(`document.getElementById('scen-card-damage_pvp').textContent`)), 'the goal was not taken from the results');
     noErrors(p); await p.close();
   }],
+  ['item sources, weapons and professions change what is offered, never what you wear', async () => {
+    const p = await visit({}); await warrior60(p); await autoBuild(p); await tab(p, 'gear'); const worn = () => p.run('JSON.stringify(currentGear)'), gear = await worn(), can = () => p.run(`Object.values(catalog).flat().filter(i => calculateItemScore(i, 60).score > 0).length`), all = await can();
+    for (const id of ['dungeon', 'raid', 'quest', 'crafted', 'world', 'pvp', 'vendor', 'bop', 'primary-armor', 'other-profs']) { await p.click('#src-filter-' + id); await sleep(60); must(await worn() === gear, `${id} changed the gear`); }
+    await settle(p); must(await worn() === gear, 'the sources changed the gear'); must(await can() !== all, 'the sources do not change what is offered');
+    for (const id of ['quest', 'dungeon']) await p.click('#src-filter-' + id); await p.click('.ws-right-rail .goal-build'); await settle(p); must(await worn() !== gear, 'Build best gear does not follow the sources'); const built = await worn();
+    await goalCard(p); for (const w of ['twohand', 'dual_wield', 'onehand_shield']) { await choose(p, 'cfg-weapon-style', w); await settle(p); must(await worn() === built, `${w} changed the gear`); } await choose(p, 'cfg-prof1', 'tailoring'); await settle(p); must(await p.run(`Object.values(currentGear).filter(Boolean).length`) > 0 && await p.run((b) => Object.entries(currentGear).every(([k, id]) => !id || id === b[k]), JSON.parse(built)), 'a profession put other gear on');
+    await choose(p, 'cfg-active-class', 'shaman'); await settle(p); const styles = () => p.run(`[...document.getElementById('cfg-weapon-style').options].map(o => o.textContent).join()`); await p.click('#spec-btn-resto'); await settle(p); must(await p.run(`document.getElementById('cfg-weapon-style').value`) === 'auto' && /^Automatic/.test(await styles()) && !/DPS|Dual/.test(await styles()), `a healer can choose ${await styles()}`);
+    noErrors(p); await p.close();
+  }],
+  ['PvP: the class of the opponent sets the armor, the log names them, and the log fills the window', async () => {
+    const p = await visit({}); await warrior60(p); await goalCard(p); await p.click('[data-goal="pvp"]'); await settle(p); await p.click('#set-card-encounter');
+    const armor = async (c) => { await choose(p, 'ws-enc-vs', c); await settle(p); return Number(await p.run(`buildSimRequest().target_armor_override`)); }, mage = await armor('mage'), easy = await precise(p), warrior = await armor('warrior'), hard = await precise(p);
+    must(mage > 0 && warrior > mage * 3 && hard < easy * 0.8, `mage ${mage} armor and ${easy} DPS, warrior ${warrior} and ${hard}`); must(/Warrior.*health/.test(await text(p, '#fight-targets')), `the target is "${await text(p, '#fight-targets')}"`);
+    must(await p.run(`gearGoal().vs`) === 'warrior' && await p.run(`getEffectiveStatWeights(60).Armor || 0`) >= 0, 'the goal forgot the opponent'); await p.run('runSimulation()'); await settle(p);
+    await tab(p, 'results'); await p.click('#ws-rtab-log'); await sleep(300); must(/\[Warrior\]/.test(await text(p, '#ws-combat-log-container')), 'the log does not name the opponent');
+    const box = await p.run(`(r => ({ top: r.top, gap: innerHeight - r.bottom }))(document.querySelector('.ws-log-box').getBoundingClientRect())`); must(Math.abs(box.gap) < 45, `the log ends ${Math.round(box.gap)} px above the bottom of the window`);
+    noErrors(p); await p.close();
+  }],
   ['several enemies: presets fill them in, each can be changed, and the picked rotation uses area spells', async () => {
     const p = main; await tab(p, 'buffs');
     const sent = () => p.run(`(({ enemies, execute_pct }) => ({ enemies, execute_pct }))(buildSimRequest())`), rows = () => p.run(`document.querySelectorAll('.ws-enemy-row').length`);
-    await choose(p, 'ws-enc-preset', 'aoe_5'); await settle(p);
+    await fight(p, 'aoe_5'); await settle(p);
     let s = await sent(); must(s.enemies.length === 1 && s.enemies[0].count === 4, `the pack is ${JSON.stringify(s.enemies)}`); must(await rows() === 1, 'the pack is not shown');
     await choose(p, 'ws-enemy-count-0', 2); await choose(p, 'ws-enemy-armor-0', 1500); await choose(p, 'ws-enemy-life-0', 20); await choose(p, 'ws-enc-execute', 35); await settle(p);
     s = await sent(); must(s.enemies[0].count === 2 && s.enemies[0].armor === 1500 && s.enemies[0].life === 20 && s.execute_pct === 35, `the changes did not arrive: ${JSON.stringify(s)}`);
     await p.click('[onclick="wsAddEnemy()"]'); await settle(p); must(await rows() === 2, 'no second group'); await p.run(`document.querySelector('.ws-enemy-row button').click()`); await settle(p); must(await rows() === 1, 'the group was not removed');
     must(await p.run(`document.documentElement.scrollWidth <= document.documentElement.clientWidth`), 'the settings are wider than the page');
-    await choose(p, 'ws-enc-preset', 'umbrinoth'); await settle(p); must(await rows() >= 3, 'Umbrinoth has no portal waves'); must(await p.run(`document.getElementById('ws-enc-target-lvl').value`) === '3', 'Umbrinoth is not a boss');
+    await fight(p, 'umbrinoth'); await settle(p); must(await rows() >= 3, 'Umbrinoth has no portal waves'); must(await p.run(`document.getElementById('ws-enc-target-lvl').value`) === '3', 'Umbrinoth is not a boss');
     // The rotation the page picks for a pack has a step that asks for several enemies, and none for one target
     const area = () => p.run(`currentRotation.some(s => /target_count/.test(JSON.stringify(s.condTree || '')))`);
-    await choose(p, 'cfg-active-class', 'mage'); await choose(p, 'cfg-level', 60); await settle(p); await autoBuild(p); await choose(p, 'ws-enc-preset', 'st_static'); await settle(p); must(!await area(), 'one target, but the rotation has a step for several');
-    await choose(p, 'ws-enc-preset', 'aoe_5'); await p.until(`currentRotation.some(s => /target_count/.test(JSON.stringify(s.condTree || '')))`, 20000).catch(() => {}); must(await area(), 'the rotation for five enemies has no step for them'); await settle(p);
-    await choose(p, 'ws-enc-execute', 20); await choose(p, 'ws-enc-mobtype', 'none'); await choose(p, 'ws-enc-preset', 'st_static'); await settle(p); must(await rows() === 0 && !(await sent()).enemies.length, 'the enemies stayed');
+    await choose(p, 'cfg-active-class', 'mage'); await choose(p, 'cfg-level', 60); await settle(p); await autoBuild(p); await fight(p, 'st_static'); await settle(p); must(!await area(), 'one target, but the rotation has a step for several');
+    await fight(p, 'aoe_5'); await p.until(`currentRotation.some(s => /target_count/.test(JSON.stringify(s.condTree || '')))`, 20000).catch(() => {}); must(await area(), 'the rotation for five enemies has no step for them'); await settle(p);
+    await choose(p, 'ws-enc-execute', 20); await choose(p, 'ws-enc-mobtype', 'none'); await fight(p, 'st_static'); await settle(p); must(await rows() === 0 && !(await sent()).enemies.length, 'the enemies stayed');
   }],
   ['a tank sees the chance of death, the worst moment and one fight with its log, and can set the damage and the healing', async () => {
     const p = await visit({}); await warrior60(p); must(!await p.run(`document.getElementById('ws-tank-settings').checkVisibility()`), 'a damage dealer sees tank settings');
-    await p.run(`selectCharacterSpec('protection', true)`); await settle(p); await autoBuild(p); await tab(p, 'buffs'); await choose(p, 'cfg-duration', 180); await choose(p, 'ws-enc-preset', 'umbrinoth');
+    await p.run(`selectCharacterSpec('protection', true)`); await settle(p); await autoBuild(p); await tab(p, 'buffs'); await choose(p, 'cfg-duration', 180); await fight(p, 'umbrinoth');
     must(await p.run(`document.getElementById('ws-tank-hit').checkVisibility()`), 'a tank has no tank settings');
     const sent = await p.run(`(({ boss_hit, boss_swing, enemies }) => ({ boss_hit, boss_swing, enemies }))(buildSimRequest())`); must(sent.boss_hit === 5954 && sent.boss_swing === 2 && sent.enemies.some(e => e.hit === 143), `Umbrinoth's damage did not arrive: ${JSON.stringify(sent)}`);
     must(await p.run(`document.documentElement.scrollWidth <= document.documentElement.clientWidth`), 'the settings are wider than the page');
@@ -618,13 +640,13 @@ const features = [
       const base = await p.run('importedCharacter.baselineDps'); need(base > 0, 'the DPS of the imported gear was not kept'); await p.run('clearAllGear()'); await p.run('runOneStopSimulate()'); await settle(p);
       if (phone) { await p.run('wsToggleMobileSidebar(true)'); await sleep(400); } need(await seen('#imp-char-dps-delta') && /^-.*vs your imported gear/.test(await text(p, '#imp-char-dps-delta')), 'no loss shown beside the result');
       // builds and the dialog, from the sidebar. Importing folded the character away
-      need(!await p.run(`document.getElementById('cfg-level').checkVisibility()`), 'level, class and race still take room after an import'); await p.click('#id-box > summary'); await sleep(100);
+      await p.click('#id-open'); await sleep(400); need(await seen('#char-row-bags') && /1 items/.test(await text(p, '#char-row-bags')), `bags and bank say "${await text(p, '#char-row-bags')}"`);
       need(await seen('#char-saved-builds-select') && await p.run(`document.getElementById('char-saved-builds-select').options.length`) === 2, 'no builds to switch between'); await p.click('#btn-open-character'); await sleep(300);
       const overview = await text(p, '#char-overview'); need(/ HPS/.test(overview) && overview.includes(c.name) && overview.includes('Tailoring 240'), `the overview says "${overview}"`);
       for (const [t, q] of [['builds', '#new-char-build-name'], ['inventory', '#synced-inventory-grid'], ['limits', '#lim-pvp-rank'], ['character', '#btn-char-revert']]) { await p.click(`#armory-tab-btn-${t}`); need(await seen(q), `the tab ${t} does not open`); }
       await p.click('#armory-tab-character .char-btn'); need(await seen('#ws-direct-armory-name') && !await seen('#armory-tab-btn-builds'), 'Import Again shows more than the import'); await p.run(`openArmoryImportModal('character')`);
       await p.click('#btn-char-revert'); await settle(p); need(await p.run('currentGear.head') === c.gear.head, 'the imported gear did not come back');
-      if (!phone) { await p.click('#btn-gear-actions'); need(await seen('#gear-action-revert'), 'no way back in the Actions menu'); }
+      if (!phone) { await tab(p, 'gear'); await p.click('#btn-gear-actions'); need(await seen('#gear-action-revert'), 'no way back in the Actions menu'); }
       await p.run(`openArmoryImportModal('character')`); await p.click('#btn-char-leave'); need(!(await p.run('!!importedCharacter')) && !(await seen('#chk-owned-only')) && !(await seen('#char-card')), 'something of the character is left after removing it');
       noErrors(p); await p.close(); extra += `${on}: ${own} of ${all} belts owned. `;
     }

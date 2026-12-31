@@ -1895,68 +1895,6 @@
     .filter-select:hover, .filter-select:focus {
       border-color: var(--border-gold);
     }
-    .source-checkbox-group {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .source-toggle {
-      display: inline-flex;
-      cursor: pointer;
-      user-select: none;
-    }
-    .source-toggle input {
-      display: none;
-    }
-    .toggle-pill {
-      font-size: 0.72rem;
-      font-weight: 600;
-      padding: 3px 8px;
-      border-radius: 4px;
-      border: 1px solid #333d4d;
-      background: #141822;
-      color: #8b95a5;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      transition: all 0.15s ease;
-    }
-    .source-toggle input:checked + .toggle-pill.dungeon {
-      background: rgba(0, 112, 221, 0.2);
-      border-color: #0070dd;
-      color: #93c5fd;
-    }
-    .source-toggle input:checked + .toggle-pill.quest {
-      background: rgba(255, 209, 0, 0.2);
-      border-color: #ffd100;
-      color: #fde047;
-    }
-    .source-toggle input:checked + .toggle-pill.crafted {
-      background: rgba(255, 128, 0, 0.2);
-      border-color: #ff8000;
-      color: #fdba74;
-    }
-    .source-toggle input:checked + .toggle-pill.world {
-      background: rgba(30, 255, 0, 0.18);
-      border-color: #1eff00;
-      color: #86efac;
-    }
-    .source-toggle input:checked + .toggle-pill.pvp {
-      background: rgba(239, 68, 68, 0.2);
-      border-color: #ef4444;
-      color: #fca5a5;
-    }
-    .source-toggle input:checked + .toggle-pill.vendor {
-      background: rgba(203, 213, 225, 0.2);
-      border-color: #cbd5e1;
-      color: #f1f5f9;
-    }
-    .source-toggle input:checked + .toggle-pill.bop {
-      background: rgba(168, 85, 247, 0.2);
-      border-color: #a855f7;
-      color: #d8b4fe;
-    }
     .filter-presets {
       display: flex;
       align-items: center;
@@ -4241,12 +4179,9 @@
     font-weight: 600;
   }
 
-  .id-box > summary { cursor: pointer; list-style: none; }
-  .id-box > summary::-webkit-details-marker { display: none; }
-  .id-box > summary:hover .id-caret { color: #fff; }
-  .id-caret { color: #94a3b8; font-size: 0.8rem; transition: transform 0.15s; }
-  .id-box[open] .id-caret { transform: rotate(180deg); }
-  .id-body { display: grid; gap: 9px; padding: 10px 0; border-block-end: 1px solid rgba(148, 163, 184, 0.12); }
+  button.ws-brand-head { width: 100%; padding: 0 0 9px; border: 0; border-block-end: 1px solid rgba(148, 163, 184, 0.12); background: none; font: inherit; text-align: start; cursor: pointer; }
+  .id-caret { color: #94a3b8; font-size: 0.85rem; }
+  button.ws-brand-head:hover .id-caret { color: #fff; }
 
   /* Compact Identity Grid in Sidebar */
   .ws-id-grid {
@@ -4317,7 +4252,7 @@
   .ws-sim-btn:active { transform: translateY(1px); }
 
   .ico { margin-inline-end: 0.4em; }
-  .btn > .ico, .chip > .ico, .wowhead-link > .ico, .btn-slot-wowhead > .ico, .toggle-pill > .ico, .ws-set-pill > .ico { margin-inline-end: 0; } /* these have their own gap */
+  .btn > .ico, .chip > .ico, .wowhead-link > .ico, .btn-slot-wowhead > .ico, .ws-set-pill > .ico { margin-inline-end: 0; } /* these have their own gap */
 
   /* The imported character */
   .char-card { display: grid; gap: 6px; }
@@ -4349,7 +4284,7 @@
 
   .ws-quick-icon-row {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     gap: 6px;
   }
   .ws-quick-icon-btn {
@@ -4950,15 +4885,14 @@
   .ws-save-btn:hover { background: #1d4ed8; }
 
   /* Compact Source Toggles inside Gear Right Rail */
-  .ws-source-pills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
-  }
-  .ws-source-pills .source-toggle .toggle-pill {
-    font-size: 0.74rem;
-    padding: 4px 8px;
-  }
+  .src-list { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; }
+  .src-list.one { grid-template-columns: 1fr; }
+  .src-list label { display: flex; align-items: center; gap: 7px; min-height: 28px; font-size: 0.78rem; color: #cbd5e1; cursor: pointer; }
+  .src-list i { width: 16px; font-size: 0.74rem; color: #94a3b8; text-align: center; }
+  .src-list label:has(:checked) i { color: #fbbf24; }
+  .enc-goal { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 0.78rem; color: #cbd5e1; }
+  .con-row > .con-lead { width: 30px; font-size: 0.95rem; color: #93c5fd; text-align: center; }
+  .con-row strong { font-weight: 600; }
 
   /* --- WOWSIMS SETTINGS TAB (3-COLUMN + RIGHT RAIL) --- */
   .ws-settings-layout { display: grid; grid-template-columns: minmax(0, 1fr) 268px; gap: 20px; align-items: start; }
@@ -4974,7 +4908,7 @@
   .set-card-icons { display: flex; align-items: center; gap: 4px; font-size: 0.72rem; font-weight: 700; }
   .set-card-icons img { width: 22px; height: 22px; border-radius: 4px; border: 1px solid #334155; }
   .set-panel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 24px; align-items: start; }
-  .set-panel[hidden], .ws-rail-card[hidden], .ws-sec-block[hidden] { display: none; }
+  .set-panel[hidden], .ws-rail-card[hidden], .ws-sec-block[hidden], #view-buffs [data-goal-for][hidden], #char-saved-builds-select[hidden] { display: none; }
   .set-wide { grid-column: 1 / -1; }
   .set-hint { margin: 0; font-size: 0.74rem; line-height: 1.4; color: #a0aec0; }
   .set-hint:empty { display: none; }
@@ -6154,9 +6088,8 @@
 
   /* Combat Log View */
   .ws-log-box {
-    max-block-size: 540px;
+    block-size: max(420px, calc(100dvh - 254px)); /* down to the bottom of the window */
     overflow-y: auto;
-    overscroll-behavior: contain;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 0.79rem;
     background: #090d14;
@@ -6191,8 +6124,7 @@
         <i class="fa-solid fa-xmark"></i>
       </button>
       <!-- Brand + Active Spec Identity -->
-      <details id="id-box" class="id-box" open>
-      <summary class="ws-brand-head" title="Level, class, race and your character">
+      <button type="button" id="id-open" class="ws-brand-head" onclick="openCharacterSettings()" title="Level, class, race, spec and your character">
         <div class="ws-brand-emblem" id="brand-class-emblem" title="Active Class Emblem">
           <img id="brand-class-icon-img" src="https://wow.zamimg.com/images/wow/icons/large/classicon_shaman.jpg" alt="Class Emblem" onerror="this.onerror=null; this.src='https://wow.zamimg.com/images/wow/icons/large/spell_nature_bloodlust.jpg';" />
         </div>
@@ -6200,83 +6132,8 @@
           <div class="ws-brand-title" id="ws-sidebar-spec-title">Enhancement Shaman</div>
           <div class="ws-brand-sub"><span id="id-name"></span>Level <span class="cur-lvl-label">1</span> <span id="id-race"></span></div>
         </div>
-        <i class="fa-solid fa-chevron-down id-caret" aria-hidden="true"></i>
-      </summary>
-      <div class="id-body">
-
-      <!-- The imported character: its name opens the character dialog -->
-      <div id="char-card" class="char-card" hidden>
-        <button type="button" id="btn-open-character" class="char-open" onclick="wsToggleMobileSidebar(false); openArmoryImportModal('character')" title="Your character: bags and bank, builds, skills and ranks">
-          <i class="fa-solid fa-user" aria-hidden="true"></i><strong id="imp-char-name">Character</strong><i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
-        </button>
-        <select id="char-saved-builds-select" onchange="loadCharacterBuildById(this.value)" aria-label="Switch build"></select>
-      </div>
-
-      <!-- Compact Character Identity Controls (Level, Side, Class, Race) -->
-      <div class="ws-id-grid">
-        <div class="ws-id-field">
-          <label for="cfg-level">Level (1–60)</label>
-          <input type="number" id="cfg-level" value="1" min="1" max="60" onchange="onLevelChanged()" oninput="scheduleLevelChanged()">
-        </div>
-        <div class="ws-id-field">
-          <label for="cfg-active-faction">Faction</label>
-          <select id="cfg-active-faction" onchange="onFactionChanged(this.value)">
-            <option value="Horde" selected>Horde</option>
-            <option value="Alliance">Alliance</option>
-          </select>
-        </div>
-        <div class="ws-id-field">
-          <label for="cfg-active-class">Class</label>
-          <select id="cfg-active-class" onchange="onClassSelected(this.value)">
-            <option value="shaman" selected>Shaman</option>
-            <option value="warrior">Warrior</option>
-            <option value="rogue">Rogue</option>
-            <option value="hunter">Hunter</option>
-            <option value="druid">Druid</option>
-            <option value="priest">Priest</option>
-            <option value="mage">Mage</option>
-            <option value="warlock">Warlock</option>
-            <option value="paladin">Paladin</option>
-          </select>
-        </div>
-        <div class="ws-id-field" id="pill-active-race">
-          <label for="cfg-active-race">Race</label>
-          <select id="cfg-active-race" onchange="onRaceSelected(this.value)"></select>
-        </div>
-      </div>
-
-          <div class="ws-brand-eyebrow">
-            <span>WoW Forever</span>
-            <span class="patch-version-pill" onclick="openPatchNotesModal()" style="padding:1px 5px;font-size:0.58rem;cursor:pointer;" title="Click to view WoW Forever Patch Notes">
-              <span style="color:#4ade80;">●</span> <span id="patch-pill-text">v1.5.0-Live</span>
-            </span>
-          </div>
-      </div>
-      </details>
-
-      <!-- Active Spec Selector Pills -->
-      <div class="ws-spec-strip" id="class-specs-list">
-        <button id="spec-btn-enhancement" class="spec-tab-pill active spec-enh" onclick="switchSpecRole('enhancement')">
-          <span class="spec-wow-icon" style="background-image: url('https://wow.zamimg.com/images/wow/icons/medium/spell_nature_lightningshield.jpg');"></span>
-          <span>Enhancement</span>
-          <span class="spec-role-tag">DPS</span>
-        </button>
-        <button id="spec-btn-tank" class="spec-tab-pill spec-prot" onclick="switchSpecRole('tank')">
-          <span class="spec-wow-icon" style="background-image: url('https://wow.zamimg.com/images/wow/icons/medium/spell_nature_stoneclawtotem.jpg');"></span>
-          <span>Warden</span>
-          <span class="spec-role-tag">TANK</span>
-        </button>
-        <button id="spec-btn-resto" class="spec-tab-pill spec-res" onclick="switchSpecRole('resto')">
-          <span class="spec-wow-icon" style="background-image: url('https://wow.zamimg.com/images/wow/icons/medium/spell_nature_magicimmunity.jpg');"></span>
-          <span>Restoration</span>
-          <span class="spec-role-tag">HEAL</span>
-        </button>
-        <button id="spec-btn-elemental" class="spec-tab-pill spec-ele" onclick="switchSpecRole('elemental')">
-          <span class="spec-wow-icon" style="background-image: url('https://wow.zamimg.com/images/wow/icons/medium/spell_nature_lightning.jpg');"></span>
-          <span>Elemental</span>
-          <span class="spec-role-tag">CAST</span>
-        </button>
-      </div>
+        <i class="fa-solid fa-gear id-caret" aria-hidden="true"></i>
+      </button>
 
       <button id="btn-simulate" class="ws-sim-btn" onclick="runOneStopSimulate()" title="Simulate the fight you chose, then every other kind of fight for your role">
         <span id="btn-text"><i class="fa-solid fa-play ico" aria-hidden="true"></i>Simulate</span>
@@ -6286,7 +6143,6 @@
       <!-- Quick actions -->
       <div class="ws-quick-icon-row">
         <button type="button" class="ws-quick-icon-btn gold" onclick="runUnifiedAutoBiS()" title="Auto-Build BiS Gear, Enchants, Talents &amp; Consumables for current Level"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i><span>BiS</span></button>
-        <button type="button" class="ws-quick-icon-btn" onclick="openWeightsModal()" title="Inspect &amp; Customize Stat Weights"><i class="fa-solid fa-scale-balanced" aria-hidden="true"></i><span>Weights</span></button>
         <button type="button" class="ws-quick-icon-btn" onclick="autoEnchantAllSlots(); onSettingChanged();" title="Auto-Equip Best Enchants"><i class="fa-solid fa-gem" aria-hidden="true"></i><span>Enchants</span></button>
       </div>
 
@@ -6367,6 +6223,12 @@
           </div>
         </details>
       </section>
+      <div class="ws-brand-eyebrow">
+            <span>WoW Forever</span>
+            <span class="patch-version-pill" onclick="openPatchNotesModal()" style="padding:1px 5px;font-size:0.58rem;cursor:pointer;" title="Click to view WoW Forever Patch Notes">
+              <span style="color:#4ade80;">●</span> <span id="patch-pill-text">v1.5.0-Live</span>
+            </span>
+          </div>
       <img id="class-select-icon-img" src="https://wow.zamimg.com/images/wow/icons/medium/classicon_shaman.jpg" alt="" style="display:none;" />
       <span id="mobile-hdr-summary" style="display:none;"></span>
     </aside>
@@ -6380,7 +6242,7 @@
             <i class="fa-solid fa-bars"></i>
           </button>
           <div class="ws-mob-dps-pill">
-            <span id="ws-mob-spec-lbl" style="min-width:0;overflow:hidden;text-overflow:ellipsis;color:#93c5fd;font-size:0.74rem;font-weight:700;">Shaman</span>
+            <button type="button" id="ws-mob-spec-lbl" onclick="openCharacterSettings()" title="Your character" style="background:none;border:0;padding:8px 0;font-family:inherit;white-space:nowrap;cursor:pointer;min-width:0;overflow:hidden;text-overflow:ellipsis;color:#93c5fd;font-size:0.74rem;font-weight:700;">Shaman</button>
             <span style="color:#475569;">|</span>
             <span id="ws-mob-dps-val" style="flex-shrink:0;color:#fbbf24;">--.- DPS</span>
           </div>
@@ -6463,7 +6325,7 @@
                 </div>
 
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                  <button type="button" id="goal-fight" class="ws-ref-btn" onclick="openSettingsCard('encounter'); toggleBuildSubPanel('buffs')"></button>
+                  <button type="button" id="goal-fight" class="ws-ref-btn" onclick="openCharacterSettings()"></button>
                   <span id="ws-gear-kpi-ilvl" class="wow-pd-kpi-pill gold">Avg iLvl --</span>
                   <span id="ws-gear-kpi-enc" class="wow-pd-kpi-pill">Enchants --/--</span>
                   <div class="dropdown-wrapper">
@@ -6546,47 +6408,26 @@
 
             <!-- RIGHT RAIL: LEVELING AUTO-BIS SOURCES & WOWSIMS SAVED GEAR SETS -->
             <aside class="ws-right-rail" aria-label="Gear Sets &amp; Auto-BiS">
-              <!-- Preset Configurations & Auto-BiS -->
+              <!-- Where gear may come from: lists, upgrades and the best gear follow it, what you wear does not change -->
               <div class="ws-rail-card">
-                <div class="ws-rail-title">
-                  <span><i class="fa-solid fa-wand-magic-sparkles ico" aria-hidden="true"></i>Auto-BiS &amp; Weapon</span>
-                  <button type="button" class="ws-ref-btn" style="border-color:rgba(245,158,11,0.5);color:#fbbf24;" onclick="runUnifiedAutoBiS()">Auto-Build</button>
+                <div class="ws-rail-title"><span>Where Gear Comes From</span></div>
+                <div class="src-list">
+                  <label><input type="checkbox" id="src-filter-dungeon" checked onchange="onSourceFilterChanged()"><i class="fa-solid fa-dungeon" aria-hidden="true"></i>Dungeons</label>
+                  <label><input type="checkbox" id="src-filter-raid" onchange="onSourceFilterChanged()"><i class="fa-solid fa-crown" aria-hidden="true"></i>Raids</label>
+                  <label><input type="checkbox" id="src-filter-quest" checked onchange="onSourceFilterChanged()"><i class="fa-solid fa-scroll" aria-hidden="true"></i>Quests</label>
+                  <label><input type="checkbox" id="src-filter-crafted" checked onchange="onSourceFilterChanged()"><i class="fa-solid fa-hammer" aria-hidden="true"></i>Crafted</label>
+                  <label><input type="checkbox" id="src-filter-world" checked onchange="onSourceFilterChanged()"><i class="fa-solid fa-earth-americas" aria-hidden="true"></i>World drops</label>
+                  <label><input type="checkbox" id="src-filter-pvp" checked onchange="onSourceFilterChanged()"><i class="fa-solid fa-hand-fist" aria-hidden="true"></i>PvP and rep</label>
+                  <label><input type="checkbox" id="src-filter-vendor" checked onchange="onSourceFilterChanged()"><i class="fa-solid fa-coins" aria-hidden="true"></i>Vendors</label>
                 </div>
-                <div class="ws-form-field">
-                  <label for="cfg-weapon-style">Weapon Setup</label>
-                  <select id="cfg-weapon-style" onchange="onWeaponStyleChanged()">
-                    <option value="auto" selected>Best DPS (Auto)</option>
-                    <option value="twohand">2-Handed (Staff / 2H Mace / Axe)</option>
-                    <option value="onehand_shield">1H + Shield / Off-Hand</option>
-                    <option value="dual_wield">Dual Wield (1H + 1H)</option>
-                  </select>
+                <div class="char-limits-title">Also</div>
+                <div class="src-list one">
+                  <label><input type="checkbox" id="src-filter-bop" checked onchange="onSourceFilterChanged()"><i class="fa-solid fa-lock" aria-hidden="true"></i>Items that bind on pickup</label>
+                  <label><input type="checkbox" id="src-filter-primary-armor" checked onchange="onSourceFilterChanged()"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i>Only my armor type</label>
+                  <label title="Bind on equip items that somebody else makes for you"><input type="checkbox" id="src-filter-other-profs" onchange="onSourceFilterChanged()"><i class="fa-solid fa-globe" aria-hidden="true"></i>Crafted by other professions</label>
                 </div>
-                <div class="ws-form-field" id="tank-priority-field" style="display:none;">
-                  <label for="cfg-tank-priority">Tank Priority</label>
-                  <select id="cfg-tank-priority" onchange="onTankPriorityChanged()">
-                    <option value="balanced" selected>Balanced</option>
-                    <option value="threat">Threat first</option>
-                    <option value="survival">Survival first</option>
-                  </select>
-                </div>
-                <div class="ws-pill-list">
-                  <button type="button" class="btn btn-secondary btn-xs" onclick="setSourcePreset('all')">All</button>
-                  <button type="button" class="btn btn-secondary btn-xs" onclick="setSourcePreset('dungeon_quest')"><i class="fa-solid fa-dungeon ico" aria-hidden="true"></i>Dungeon + Quest</button>
-                  <button type="button" class="btn btn-secondary btn-xs" onclick="setSourcePreset('quest_only')"><i class="fa-solid fa-scroll ico" aria-hidden="true"></i>Quests</button>
-                  <button type="button" class="btn btn-secondary btn-xs" onclick="setSourcePreset('boe_only')"><i class="fa-solid fa-earth-americas ico" aria-hidden="true"></i>BoE</button>
-                </div>
-                <div class="ws-source-pills">
-                  <label class="source-toggle"><input type="checkbox" id="src-filter-dungeon" checked onchange="onSourceFilterChanged()"><span class="toggle-pill dungeon"><i class="fa-solid fa-dungeon ico" aria-hidden="true"></i>Dungeons</span></label>
-                  <label class="source-toggle"><input type="checkbox" id="src-filter-raid" onchange="onSourceFilterChanged()"><span class="toggle-pill" style="border-color:rgba(244,114,182,0.5);color:#f472b6;"><i class="fa-solid fa-crown ico" aria-hidden="true"></i>Raids</span></label>
-                  <label class="source-toggle"><input type="checkbox" id="src-filter-quest" checked onchange="onSourceFilterChanged()"><span class="toggle-pill quest"><i class="fa-solid fa-scroll ico" aria-hidden="true"></i>Quests</span></label>
-                  <label class="source-toggle"><input type="checkbox" id="src-filter-crafted" checked onchange="onSourceFilterChanged()"><span class="toggle-pill crafted"><i class="fa-solid fa-hammer ico" aria-hidden="true"></i>Crafted</span></label>
-                  <label class="source-toggle"><input type="checkbox" id="src-filter-world" checked onchange="onSourceFilterChanged()"><span class="toggle-pill world"><i class="fa-solid fa-earth-americas ico" aria-hidden="true"></i>World BoE</span></label>
-                  <label class="source-toggle"><input type="checkbox" id="src-filter-pvp" checked onchange="onSourceFilterChanged()"><span class="toggle-pill pvp"><i class="fa-solid fa-hand-fist ico" aria-hidden="true"></i>PvP/Rep</span></label>
-                  <label class="source-toggle"><input type="checkbox" id="src-filter-vendor" checked onchange="onSourceFilterChanged()"><span class="toggle-pill vendor"><i class="fa-solid fa-coins ico" aria-hidden="true"></i>Vendor</span></label>
-                  <label class="source-toggle"><input type="checkbox" id="src-filter-bop" checked onchange="onSourceFilterChanged()"><span class="toggle-pill bop"><i class="fa-solid fa-lock ico" aria-hidden="true"></i>BoP</span></label>
-                  <label class="source-toggle"><input type="checkbox" id="src-filter-primary-armor" checked onchange="onSourceFilterChanged()"><span class="toggle-pill" style="border-color:rgba(56,189,248,0.5);color:#7dd3fc;"><i class="fa-solid fa-shield-halved ico" aria-hidden="true"></i>Primary Armor</span></label>
-                  <label class="source-toggle"><input type="checkbox" id="src-filter-other-profs" onchange="onSourceFilterChanged()"><span class="toggle-pill" style="border-color:rgba(167,139,250,0.45);color:#c4b5fd;"><i class="fa-solid fa-globe ico" aria-hidden="true"></i>Other-Prof BoE</span></label>
-                </div>
+                <p class="set-hint">Item lists and upgrades follow this. What you wear stays on until you build a new set.</p>
+                <button type="button" class="goal-build" onclick="runUnifiedAutoBiS()" title="Picks gear, enchants, talents, consumables and rotation for your goal"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>Build best gear</button>
                 <div id="char-gear-limits" class="char-limits" hidden>
                   <label><input type="checkbox" id="chk-owned-only" onchange="toggleCharacterConstraint('ownedOnly')">Only items I own</label>
                   <div class="char-limits-title">Include items I can't use yet</div>
@@ -6600,8 +6441,7 @@
               <!-- WoWSims Gear Sets Locker -->
               <div class="ws-rail-card">
                 <div class="ws-rail-title">
-                  <span>Gear Sets</span>
-                  <span style="font-size:0.64rem;color: #8b9bb3;font-weight:600;">Click to load</span>
+                  <span>Saved Gear Sets</span>
                 </div>
                 <div class="ws-pill-list" id="ws-gear-sets-list">
                   <!-- Populated dynamically: Level BiS Presets + User Saved Gear Sets -->
@@ -6839,8 +6679,89 @@
             </div>
             <div class="set-main">
             <section id="set-character" class="set-panel" role="tabpanel" aria-labelledby="set-card-character" hidden>
+<!-- WHAT THE GEAR IS FOR: the one place that decides scores, Auto-Build and the simulated fight -->
+      <section id="goal-bar" class="goal-bar set-wide" aria-label="What is this gear for?">
+        <input type="hidden" id="ws-enc-goal" value=""><input type="hidden" id="ws-enc-fight" value="boss">
+        <div class="goal-top">
+          <span class="goal-q">Gear for</span>
+          <div class="goal-kinds" role="group" aria-label="Gear for">
+            <button type="button" data-goal="world" onclick="setGoal({ kind: 'world' })"><i class="fa-solid fa-compass" aria-hidden="true"></i><span>World</span></button>
+            <button type="button" data-goal="dungeon" onclick="setGoal({ kind: 'dungeon' })"><i class="fa-solid fa-dungeon" aria-hidden="true"></i><span>Dungeon</span></button>
+            <button type="button" data-goal="raid" onclick="setGoal({ kind: 'raid' })"><i class="fa-solid fa-dragon" aria-hidden="true"></i><span>Raid</span></button>
+            <button type="button" data-goal="pvp" onclick="setGoal({ kind: 'pvp' })"><i class="fa-solid fa-flag" aria-hidden="true"></i><span>PvP</span></button>
+          </div>
+        </div>
+        <div class="goal-fields">
+          <div class="goal-field"><label for="ws-enc-zone" id="goal-zone-label">Where</label>
+            <select id="ws-enc-zone" onchange="onZoneChanged()"></select></div>
+          <div class="goal-field" data-goal-for="pvp"><label for="ws-enc-prio">Priority</label>
+            <select id="ws-enc-prio" onchange="setGoal({ prio: this.value })"><option value="damage">Kill fast</option><option value="balanced" selected>Balanced</option><option value="survive">Stay alive, carry the flag</option></select></div>
+          <div class="goal-field"><label for="cfg-weapon-style">Weapons</label>
+            <select id="cfg-weapon-style" onchange="onWeaponStyleChanged()"><option value="auto" selected>Automatic</option></select></div>
+          <div class="goal-field" id="tank-priority-field" style="display:none;"><label for="cfg-tank-priority">Tank priority</label>
+            <select id="cfg-tank-priority" onchange="onTankPriorityChanged()"><option value="balanced" selected>Balanced</option><option value="threat">Threat first</option><option value="survival">Survival first</option></select></div>
+          <button type="button" class="goal-build" onclick="runUnifiedAutoBiS()" title="Picks gear, enchants, talents, consumables and rotation for this goal"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>Build best gear</button>
+        </div>
+        <div class="goal-foot"><p id="gear-conditions" class="goal-note"></p></div>
+      </section>
 <div class="ws-settings-col">
 <div class="ws-sec-block"><div class="ws-sec-heading"><span>Player</span></div>
+      <!-- Compact Character Identity Controls (Level, Side, Class, Race) -->
+      <div class="ws-id-grid">
+        <div class="ws-id-field">
+          <label for="cfg-level">Level (1–60)</label>
+          <input type="number" id="cfg-level" value="1" min="1" max="60" onchange="onLevelChanged()" oninput="scheduleLevelChanged()">
+        </div>
+        <div class="ws-id-field">
+          <label for="cfg-active-faction">Faction</label>
+          <select id="cfg-active-faction" onchange="onFactionChanged(this.value)">
+            <option value="Horde" selected>Horde</option>
+            <option value="Alliance">Alliance</option>
+          </select>
+        </div>
+        <div class="ws-id-field">
+          <label for="cfg-active-class">Class</label>
+          <select id="cfg-active-class" onchange="onClassSelected(this.value)">
+            <option value="shaman" selected>Shaman</option>
+            <option value="warrior">Warrior</option>
+            <option value="rogue">Rogue</option>
+            <option value="hunter">Hunter</option>
+            <option value="druid">Druid</option>
+            <option value="priest">Priest</option>
+            <option value="mage">Mage</option>
+            <option value="warlock">Warlock</option>
+            <option value="paladin">Paladin</option>
+          </select>
+        </div>
+        <div class="ws-id-field" id="pill-active-race">
+          <label for="cfg-active-race">Race</label>
+          <select id="cfg-active-race" onchange="onRaceSelected(this.value)"></select>
+        </div>
+      </div>
+      <!-- Active Spec Selector Pills -->
+      <div class="ws-spec-strip" id="class-specs-list">
+        <button id="spec-btn-enhancement" class="spec-tab-pill active spec-enh" onclick="switchSpecRole('enhancement')">
+          <span class="spec-wow-icon" style="background-image: url('https://wow.zamimg.com/images/wow/icons/medium/spell_nature_lightningshield.jpg');"></span>
+          <span>Enhancement</span>
+          <span class="spec-role-tag">DPS</span>
+        </button>
+        <button id="spec-btn-tank" class="spec-tab-pill spec-prot" onclick="switchSpecRole('tank')">
+          <span class="spec-wow-icon" style="background-image: url('https://wow.zamimg.com/images/wow/icons/medium/spell_nature_stoneclawtotem.jpg');"></span>
+          <span>Warden</span>
+          <span class="spec-role-tag">TANK</span>
+        </button>
+        <button id="spec-btn-resto" class="spec-tab-pill spec-res" onclick="switchSpecRole('resto')">
+          <span class="spec-wow-icon" style="background-image: url('https://wow.zamimg.com/images/wow/icons/medium/spell_nature_magicimmunity.jpg');"></span>
+          <span>Restoration</span>
+          <span class="spec-role-tag">HEAL</span>
+        </button>
+        <button id="spec-btn-elemental" class="spec-tab-pill spec-ele" onclick="switchSpecRole('elemental')">
+          <span class="spec-wow-icon" style="background-image: url('https://wow.zamimg.com/images/wow/icons/medium/spell_nature_lightning.jpg');"></span>
+          <span>Elemental</span>
+          <span class="spec-role-tag">CAST</span>
+        </button>
+      </div>
+
 <div class="ws-form-row-2"><div class="ws-form-field">
                     <label for="cfg-prof1">Profession 1</label>
                     <select id="cfg-prof1" onchange="onProfessionChanged()">
@@ -6897,6 +6818,17 @@
 </div>
 </div>
 <div class="ws-settings-col">
+<div class="ws-sec-block"><div class="ws-sec-heading"><span>Import, Builds and Weights</span></div>
+<button type="button" id="char-row-import" class="con-row" onclick="openArmoryImportModal()"><i class="fa-solid fa-file-import con-lead" aria-hidden="true"></i><span>Import<small>Your character from the armory, the addon or a link</small></span><b></b><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+<div id="char-card" class="char-card" hidden>
+<button type="button" id="btn-open-character" class="con-row" onclick="openArmoryImportModal('character')"><i class="fa-solid fa-user con-lead" aria-hidden="true"></i><span><strong id="imp-char-name">Character</strong><small>Overview, back to your imported gear, remove</small></span><b></b><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+<button type="button" id="char-row-bags" class="con-row" onclick="openArmoryImportModal('inventory')"><i class="fa-solid fa-suitcase con-lead" aria-hidden="true"></i><span>Bags and Bank<small>What you own, and the best set from it</small></span><b></b><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+</div>
+<button type="button" id="char-row-builds" class="con-row" onclick="openArmoryImportModal('builds')"><i class="fa-solid fa-layer-group con-lead" aria-hidden="true"></i><span>Builds<small>Save and switch gear, talents and spec together</small></span><b></b><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+<select id="char-saved-builds-select" class="ws-save-input" onchange="loadCharacterBuildById(this.value)" aria-label="Switch build" hidden></select>
+<button type="button" id="char-row-limits" class="con-row" onclick="openArmoryImportModal('limits')"><i class="fa-solid fa-sliders con-lead" aria-hidden="true"></i><span>Skills and Ranks<small>Profession skill, reputation and PvP rank</small></span><b></b><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+<button type="button" id="char-row-weights" class="con-row" onclick="openWeightsModal()"><i class="fa-solid fa-scale-balanced con-lead" aria-hidden="true"></i><span>Stat Weights<small>What each stat is worth when gear is scored</small></span><b>Automatic</b><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+</div>
 <div class="ws-sec-block" id="ws-class-block"><div class="ws-sec-heading"><span>Class Options</span></div>
 <div id="ws-class-options" class="ws-tank-grid"></div>
 <div id="ws-class-note" class="set-hint"></div>
@@ -6904,56 +6836,17 @@
 </div>
             </section>
             <section id="set-encounter" class="set-panel" role="tabpanel" aria-labelledby="set-card-encounter" hidden>
-<!-- WHAT THE GEAR IS FOR: the one place that decides scores, Auto-Build and the simulated fight -->
-      <section id="goal-bar" class="goal-bar set-wide" aria-label="What is this gear for?">
-        <input type="hidden" id="ws-enc-goal" value="">
-        <div class="goal-top">
-          <span class="goal-q">Gear for</span>
-          <div class="goal-kinds" role="group" aria-label="Gear for">
-            <button type="button" data-goal="world" onclick="setGoal({ kind: 'world' })"><i class="fa-solid fa-compass" aria-hidden="true"></i><span>World</span></button>
-            <button type="button" data-goal="dungeon" onclick="setGoal({ kind: 'dungeon' })"><i class="fa-solid fa-dungeon" aria-hidden="true"></i><span>Dungeon</span></button>
-            <button type="button" data-goal="raid" onclick="setGoal({ kind: 'raid' })"><i class="fa-solid fa-dragon" aria-hidden="true"></i><span>Raid</span></button>
-            <button type="button" data-goal="pvp" onclick="setGoal({ kind: 'pvp' })"><i class="fa-solid fa-flag" aria-hidden="true"></i><span>PvP</span></button>
-          </div>
-        </div>
-        <div class="goal-fields">
-          <div class="goal-field"><label for="ws-enc-zone" id="goal-zone-label">Where</label>
-            <select id="ws-enc-zone" onchange="onZoneChanged()"></select></div>
-          <div class="goal-field" data-for="dungeon"><label for="ws-enc-fight">Fight</label>
-            <select id="ws-enc-fight" onchange="setGoal({ fight: this.value })"><option value="boss" selected>Bosses</option><option value="packs">Groups of enemies</option></select></div>
-          <div class="goal-field" data-for="world dungeon raid"><label for="ws-enc-mobtype">Enemies</label>
-            <select id="ws-enc-mobtype" onchange="onConditionsChanged()">
-              <option value="none" selected>Anything</option>
-              <option value="beast">Beast</option>
-              <option value="demon">Demon</option>
-              <option value="dragonkin">Dragonkin</option>
-              <option value="elemental">Elemental</option>
-              <option value="giant">Giant</option>
-              <option value="humanoid">Humanoid</option>
-              <option value="mechanical">Mechanical</option>
-              <option value="undead">Undead</option>
-            </select></div>
-          <div class="goal-field" data-for="pvp"><label for="ws-enc-vs">Against</label>
-            <select id="ws-enc-vs" onchange="setGoal({ vs: this.value })"><option value="anyone" selected>Anyone</option><option value="melee">Melee and hunters</option><option value="casters">Casters</option></select></div>
-          <div class="goal-field" data-for="pvp"><label for="ws-enc-prio">Priority</label>
-            <select id="ws-enc-prio" onchange="setGoal({ prio: this.value })"><option value="damage">Kill fast</option><option value="balanced" selected>Balanced</option><option value="survive">Stay alive, carry the flag</option></select></div>
-          <button type="button" class="goal-build" onclick="runUnifiedAutoBiS()" title="Picks gear, enchants, talents, consumables and rotation for this goal"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>Build best gear</button>
-        </div>
-        <div class="goal-foot"><p id="gear-conditions" class="goal-note"></p></div>
-      </section>
 <div class="ws-settings-col">
 <div class="ws-sec-block"><div class="ws-sec-heading"><span>Targets</span></div>
-<div class="ws-form-field"><label for="ws-enc-preset">Encounter</label>
-                  <select id="ws-enc-preset" onchange="chooseEncounter()">
-                    <optgroup label="World"><option value="st_static" selected>One enemy</option><option value="st_move">One enemy, you have to move</option></optgroup>
-                    <optgroup label="Dungeon"><option value="dungeon_boss">Dungeon boss</option><option value="cleave_2">Group of 2</option><option value="pack_3">Group of 3</option><option value="aoe_5">Group of 5</option></optgroup>
-                    <optgroup label="Raid"><option value="raid_boss">Raid boss</option><option value="adds">Raid boss with adds that come and go</option><option value="onyxia">Onyxia</option><option value="umbrinoth">Umbrinoth (portal waves)</option></optgroup>
-                    <optgroup label="PvP"><option value="pvp">Another player</option></optgroup>
-                    <option value="custom" hidden>Custom</option>
-                  </select></div>
+<div class="enc-goal"><span id="enc-goal-name"></span><button type="button" class="ws-ref-btn" onclick="openSettingsCard('character')">Change goal</button></div>
+<div class="ws-form-field" data-goal-for="world dungeon raid"><label for="ws-enc-preset">Encounter</label>
+                  <select id="ws-enc-preset" onchange="chooseEncounter()"></select></div>
+<div class="ws-form-field" data-goal-for="pvp"><label for="ws-enc-vs">Opponent</label>
+                  <select id="ws-enc-vs" onchange="setGoal({ vs: this.value })"><option value="anyone" selected>Anyone</option><option value="melee">Melee and hunters</option><option value="casters">Casters</option><optgroup label="Class"><option value="druid">Druid</option><option value="hunter">Hunter</option><option value="mage">Mage</option><option value="paladin">Paladin</option><option value="priest">Priest</option><option value="rogue">Rogue</option><option value="shaman">Shaman</option><option value="warlock">Warlock</option><option value="warrior">Warrior</option></optgroup></select></div>
 <div id="fight-custom" class="fight-custom" hidden><span>You changed this fight by hand.</span><button type="button" class="ws-ref-btn" onclick="applyGoalFight()"><i class="fa-solid fa-rotate-left ico" aria-hidden="true"></i>Usual fight</button></div>
 <p id="fight-targets" class="set-hint"></p>
-<div class="set-target"><div class="set-target-top">Target 1</div><div class="ws-form-row-2"><div class="ws-form-field">
+<p class="set-hint" data-goal-for="pvp">Your opponent stands there and is hit. Their own attacks are not simulated, so the log only shows you. How much staying alive counts for your gear is the Priority of your goal.</p>
+<div class="set-target"><div class="set-target-top" id="enc-target-name">Target 1</div><div class="ws-form-row-2"><div class="ws-form-field">
                     <label for="ws-enc-target-lvl">Target Level</label>
                     <select id="ws-enc-target-lvl" onchange="onFightEdited()">
                       <option value="0" selected>Same Level (+0)</option>
@@ -6972,6 +6865,18 @@
                       <option value="3731">3,731 (Raid Boss)</option>
                     </select>
                   </div></div>
+<div class="ws-form-field" data-goal-for="world dungeon raid"><label for="ws-enc-mobtype">Kind of Enemy</label>
+            <select id="ws-enc-mobtype" onchange="onConditionsChanged()">
+              <option value="none" selected>Anything</option>
+              <option value="beast">Beast</option>
+              <option value="demon">Demon</option>
+              <option value="dragonkin">Dragonkin</option>
+              <option value="elemental">Elemental</option>
+              <option value="giant">Giant</option>
+              <option value="humanoid">Humanoid</option>
+              <option value="mechanical">Mechanical</option>
+              <option value="undead">Undead</option>
+            </select></div>
 <div class="set-sub">Resistances</div><div class="set-res"><div class="ws-form-field"><label for="ws-enc-res-fire">Fire</label><input type="number" id="ws-enc-res-fire" min="0" max="500" value="0" onchange="onFightEdited()"></div><div class="ws-form-field"><label for="ws-enc-res-frost">Frost</label><input type="number" id="ws-enc-res-frost" min="0" max="500" value="0" onchange="onFightEdited()"></div><div class="ws-form-field"><label for="ws-enc-res-nature">Nature</label><input type="number" id="ws-enc-res-nature" min="0" max="500" value="0" onchange="onFightEdited()"></div><div class="ws-form-field"><label for="ws-enc-res-shadow">Shadow</label><input type="number" id="ws-enc-res-shadow" min="0" max="500" value="0" onchange="onFightEdited()"></div><div class="ws-form-field"><label for="ws-enc-res-arcane">Arcane</label><input type="number" id="ws-enc-res-arcane" min="0" max="500" value="0" onchange="onFightEdited()"></div></div>
 <label class="ws-check-row" for="ws-enc-bleed"><span>Immune to Bleeds</span><input type="checkbox" id="ws-enc-bleed" onchange="onFightEdited()"></label></div>
 <div id="ws-enc-enemies"></div>
@@ -7920,7 +7825,6 @@
       activeCharacterProfessions.prof1 = p1;
       activeCharacterProfessions.prof2 = p2;
       validateAndSanitizeEquippedGear();
-      autoEquipLevelingBiS();
       renderGearSlots();
       if (document.getElementById('item-picker-modal').classList.contains('open')) {
         renderModalItems();
@@ -7938,46 +7842,11 @@
           if (src === 'pvp') activeSourceFilters.add('rep');
         }
       });
-      autoEquipLevelingBiS();
       renderGearSlots();
       if (document.getElementById('item-picker-modal').classList.contains('open')) {
         renderModalItems();
       }
       onSettingChanged();
-    }
-
-    function setSourcePreset(preset) {
-      const sources = ['dungeon', 'quest', 'crafted', 'world', 'pvp', 'vendor'];
-      if (preset === 'all') {
-        sources.forEach(s => {
-          const el = document.getElementById(`src-filter-${s}`);
-          if (el) el.checked = true;
-        });
-      } else if (preset === 'dungeon_quest') {
-        sources.forEach(s => {
-          const el = document.getElementById(`src-filter-${s}`);
-          if (el) el.checked = (s === 'dungeon' || s === 'quest');
-        });
-      } else if (preset === 'quest_only') {
-        sources.forEach(s => {
-          const el = document.getElementById(`src-filter-${s}`);
-          if (el) el.checked = (s === 'quest');
-        });
-      } else if (preset === 'dungeon_only') {
-        sources.forEach(s => {
-          const el = document.getElementById(`src-filter-${s}`);
-          if (el) el.checked = (s === 'dungeon');
-        });
-      } else if (preset === 'boe_only') {
-        const bopEl = document.getElementById('src-filter-bop');
-        if (bopEl) bopEl.checked = false;
-        sources.forEach(s => {
-          const el = document.getElementById(`src-filter-${s}`);
-          if (el) el.checked = (s === 'world' || s === 'crafted' || s === 'vendor');
-        });
-      }
-      onSourceFilterChanged();
-      autoEquipLevelingBiS();
     }
 
     function setModalSourceFilter(filter) {
@@ -13431,7 +13300,6 @@
         fillGoalFields(cfg.goal || {});
         applyGoalFight(true);
         _savedSettings = cfg.settings || null;
-        _hadSettings = true;
         return true;
       } catch (e) {
         console.warn("Could not load settings from localStorage:", e);
@@ -13554,7 +13422,6 @@
         if (_savedSettings && !_linkedSetup) putSettings(_savedSettings);
         applyLinkedSettings();
         openSettingsCard();
-        foldIdentity();
 
         // Initial simulation run (the chosen fight, then every goal)
         runOneStopSimulate();
@@ -14105,7 +13972,7 @@
           { id: 'elemental', name: 'Elemental', wowIcon: 'spell_nature_lightning', roleTag: 'CAST', role: 'caster', classSuffix: 'ele' }
         ],
         weaponStyles: [
-          { value: 'auto', label: 'Best DPS (Auto)' },
+          { value: 'auto', label: 'Automatic' },
           { value: 'twohand', label: '2-Handed (Staff / 2H Mace)' },
           { value: 'onehand_shield', label: '1H + Shield' },
           { value: 'dual_wield', label: 'Dual Wield (1H + 1H)' }
@@ -14126,9 +13993,9 @@
           { id: 'protection', name: 'Protection', wowIcon: 'ability_warrior_defensivestance', roleTag: 'TANK', role: 'tank', classSuffix: 'prot' }
         ],
         weaponStyles: [
-          { value: 'auto', label: 'Best DPS (Auto)' },
+          { value: 'auto', label: 'Automatic' },
           { value: 'twohand', label: '2-Handed (2H Axe / Sword / Mace)' },
-          { value: 'onehand_shield', label: '1H + Shield (Tanking)' },
+          { value: 'onehand_shield', label: '1H + Shield' },
           { value: 'dual_wield', label: 'Dual Wield (1H + 1H)' }
         ]
       },
@@ -14147,7 +14014,7 @@
           { id: 'protection', name: 'Protection', wowIcon: 'spell_holy_devotionaura', roleTag: 'TANK', role: 'tank', classSuffix: 'prot' }
         ],
         weaponStyles: [
-          { value: 'auto', label: 'Best DPS (Auto)' },
+          { value: 'auto', label: 'Automatic' },
           { value: 'twohand', label: '2-Handed (2H Mace / Sword)' },
           { value: 'onehand_shield', label: '1H + Shield' }
         ]
@@ -14167,7 +14034,7 @@
           { id: 'survival', name: 'Survival', wowIcon: 'ability_hunter_swiftstrike', roleTag: 'DPS', role: 'melee', classSuffix: 'surv' }
         ],
         weaponStyles: [
-          { value: 'auto', label: 'Best Ranged DPS (Auto)' },
+          { value: 'auto', label: 'Automatic' },
           { value: 'twohand', label: 'Ranged + 2-Handed Stat Stick' },
           { value: 'dual_wield', label: 'Ranged + Dual Wield Stat Sticks' }
         ]
@@ -14187,7 +14054,7 @@
           { id: 'subtlety', name: 'Subtlety', wowIcon: 'ability_stealth', roleTag: 'PVP', role: 'melee', classSuffix: 'sub' }
         ],
         weaponStyles: [
-          { value: 'auto', label: 'Best DPS (Auto)' },
+          { value: 'auto', label: 'Automatic' },
           { value: 'dual_wield', label: 'Dual Wield (Swords / Maces)' },
           { value: 'dual_daggers', label: 'Dual Daggers (Backstab / Ambush)' }
         ]
@@ -14207,7 +14074,7 @@
           { id: 'discipline', name: 'Discipline', wowIcon: 'spell_holy_powerwordshield', roleTag: 'HEAL', role: 'healer', classSuffix: 'disc' }
         ],
         weaponStyles: [
-          { value: 'auto', label: 'Best Spell Power (Auto)' },
+          { value: 'auto', label: 'Automatic' },
           { value: 'twohand', label: 'Staff + Wand' },
           { value: 'onehand_shield', label: '1H + Offhand + Wand' }
         ]
@@ -14227,7 +14094,7 @@
           { id: 'arcane', name: 'Arcane', wowIcon: 'spell_holy_magicalsentry', roleTag: 'CAST', role: 'caster', classSuffix: 'arcane' }
         ],
         weaponStyles: [
-          { value: 'auto', label: 'Best Spell Power (Auto)' },
+          { value: 'auto', label: 'Automatic' },
           { value: 'twohand', label: 'Staff + Wand' },
           { value: 'onehand_shield', label: '1H + Offhand + Wand' }
         ]
@@ -14247,7 +14114,7 @@
           { id: 'demonology', name: 'Demonology', wowIcon: 'spell_shadow_metamorphosis', roleTag: 'PET', role: 'caster', classSuffix: 'demo' }
         ],
         weaponStyles: [
-          { value: 'auto', label: 'Best Spell Power (Auto)' },
+          { value: 'auto', label: 'Automatic' },
           { value: 'twohand', label: 'Staff + Wand' },
           { value: 'onehand_shield', label: '1H + Offhand + Wand' }
         ]
@@ -14268,7 +14135,7 @@
           { id: 'resto', name: 'Restoration', wowIcon: 'spell_nature_healingtouch', roleTag: 'HEAL', role: 'healer', classSuffix: 'resto' }
         ],
         weaponStyles: [
-          { value: 'auto', label: 'Best Power (Auto)' },
+          { value: 'auto', label: 'Automatic' },
           { value: 'twohand', label: '2-Handed (Staff / 2H Mace)' },
           { value: 'onehand_shield', label: '1H + Offhand' }
         ]
@@ -14671,9 +14538,11 @@
       const cDef = WOW_CLASSES[activeCharacterClass] || WOW_CLASSES.shaman;
       const select = document.getElementById('cfg-weapon-style');
       if (!select) return;
-      const targetVal = preferredStyle || select.value || 'auto';
+      const caster = ['resto', 'elemental', 'balance', 'holy'].includes(currentCharacterSpec);
+      const styles = cDef.weaponStyles.filter(ws => !(caster && ws.value === 'dual_wield')), wanted = preferredStyle || select.value || 'auto';
+      const targetVal = styles.some(ws => ws.value === wanted) ? wanted : 'auto';
       select.innerHTML = '';
-      cDef.weaponStyles.forEach(ws => {
+      styles.forEach(ws => {
         const opt = document.createElement('option');
         opt.value = ws.value;
         opt.innerText = ws.label;
@@ -14788,7 +14657,7 @@
           if (specKey === 'assassination' || specKey === 'subtlety') styleSelect.value = 'dual_daggers';
           else styleSelect.value = 'dual_wield';
         } else if (activeCharacterClass === 'shaman') {
-          if (specKey === 'tank' || specKey === 'resto') styleSelect.value = 'onehand_shield';
+          if (specKey === 'tank') styleSelect.value = 'onehand_shield';
           else styleSelect.value = 'auto';
         } else {
           styleSelect.value = 'auto';
@@ -14862,14 +14731,16 @@
       runOneStopSimulate();
     }
 
+    // Which weapons count changes the scores and the next set, not what you wear
     function onWeaponStyleChanged() {
-      autoEquipLevelingBiS();
+      syncModelWeightsToCurrentStatWeights();
+      renderGearSlots();
+      onSettingChanged();
     }
 
     function onTankPriorityChanged() {
       userCustomizedStatWeights = false;
-      autoEquipLevelingBiS();
-      saveUserSettings();
+      onWeaponStyleChanged();
     }
 
     // Only tanks whose threat and survival weights are both measured get the choice
@@ -15374,19 +15245,29 @@
     const GOAL_SAME_AS = { assassination: 'combat', subtlety: 'combat', survival: 'marksmanship', survivalmelee: 'marksmanship', restoration: 'resto' };
     // How much staying alive counts next to damage or healing. A choice, not a measurement: at 1, one percent more health is as good as one percent more damage
     const PVP_LIFE = { damage: 0.25, balanced: 0.5, survive: 2 }, PVP_PHYSICAL = { anyone: 0.5, melee: 1, casters: 0 };
+    // How a class hits: the ones that do both, or can choose, count as half
+    const OPPONENT_KIND = { warrior: 'melee', rogue: 'melee', hunter: 'melee', mage: 'casters', priest: 'casters', warlock: 'casters', druid: 'anyone', paladin: 'anyone', shaman: 'anyone' };
+    const atLevel = (list, level) => {
+      if (level <= 22) return list[0];
+      const k = Math.min(3, GOAL_LEVELS.findLastIndex(l => l <= level)), share = (level - GOAL_LEVELS[k]) / (GOAL_LEVELS[k + 1] - GOAL_LEVELS[k]);
+      return list[k] + (list[k + 1] - list[k]) * Math.min(1, share);
+    };
+    // Health and armor of the other player: the average of the measured specs above. Below level 22 it shrinks with the level
+    function opponent(vs = gearGoal().vs, level = getCurrentPlayerLevel()) {
+      const rows = Object.entries(GOAL_VALUES).filter(([k]) => { const c = k.split('_')[0]; return vs === 'anyone' || c === vs || OPPONENT_KIND[c] === vs; }).map(([, r]) => r), part = Math.min(1, level / 22);
+      const mean = (key) => Math.round(rows.reduce((n, r) => n + atLevel(r[key], level), 0) / rows.length * part);
+      return { name: { anyone: 'Another player', melee: 'Melee or hunter', casters: 'Caster' }[vs] || WOW_CLASSES[vs].name, hp: mean('hp'), armor: mean('armor') };
+    }
+    const targetName = () => gearGoal().kind === 'pvp' ? opponent().name : 'Target 1';
     function goalWeights(w, cls, spec, level, goal) {
       const row = GOAL_VALUES[`${cls}_${GOAL_SAME_AS[spec] || spec}`];
       if (!row || goal.kind === 'raid' || (goal.kind !== 'pvp' && level < 60)) return w;
-      const at = (list) => {
-        if (level <= 22) return list[0];
-        const k = Math.min(3, GOAL_LEVELS.findLastIndex(l => l <= level)), share = (level - GOAL_LEVELS[k]) / (GOAL_LEVELS[k + 1] - GOAL_LEVELS[k]);
-        return list[k] + (list[k + 1] - list[k]) * Math.min(1, share);
-      };
+      const at = (list) => atLevel(list, level);
       const out = { ...w };
       // Mana that lasts longer than the fight is worth nothing
       [out.Int, out.Spi, out.MP5] = goal.kind === 'dungeon' ? row.dungeon : [at(row.int), ...row.short];
       if (goal.kind === 'pvp') {
-        const life = at(row.power) * PVP_LIFE[goal.prio], physical = PVP_PHYSICAL[goal.vs];
+        const life = at(row.power) * PVP_LIFE[goal.prio], physical = PVP_PHYSICAL[OPPONENT_KIND[goal.vs] || goal.vs];
         out.Sta = life * 10 / at(row.hp);
         out.HP = life / at(row.hp);
         out.Armor = out.BonusArmor = life * physical / (at(row.armor) + 400 + 85 * level);
@@ -17222,6 +17103,7 @@
     function renderGearSlots() {
       renderGearConditions();
       showTankPriority();
+      renderWeaponStyles();
       clearUpgradeChainCache();
       if (typeof updateMobileHeaderSummary === 'function') updateMobileHeaderSummary();
       const container = document.getElementById('gear-grid-container');
@@ -24234,6 +24116,7 @@
       const { id, name, category, duration, targetCount: count, targetLevelOffset: offset } = scen, level = req.level || getCurrentPlayerLevel();
       const incoming = scen.incomingDps * DUNGEON_ENEMIES.dps(level) / DUNGEON_ENEMIES.dps(20); // written for level 20
       const r = await simulateCombatInBrowser({ ...req, level, duration, iterations: 50, target_level_offset: offset, incoming_dps: incoming, mob_type: 'none', areas: [],
+        target_armor_override: { raid: '3731', pvp: String(opponent(gearGoal().vs, level).armor) }[scen.goal.kind] || 'auto', target_resistances: {}, target_bleed_immune: false,
         enemies: count > 1 ? [{ count: count - 1, level: offset, from: 0, life: 0, gap: 0, swing: 2 }] : [] }, cat, encCat, buffCat);
       const t = r.tank, body = `${t.max_hp} health, ${t.total_armor} armor (${t.armor_dr_pct}% less physical damage)`;
       const done = (primary_metric, metric_value, score, details) => ({ id, name, category, primary_metric, metric_value, score, grade: gradeForScore(score), details });
@@ -24476,12 +24359,12 @@
     const PLANNER_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
     const OWN_SETUP_KEY = 'wowsim_before_link_v1', SETUP_KEYS = () => [STORAGE_KEY, 'twinksim_active_buffs', 'ws_class_options_v1', 'twinksim_active_faction', 'twinksim_active_race', ARMORY_STORAGE_KEY];
     // Everything on the Settings tab that has no storage of its own
-    const setupFields = () => [...document.querySelectorAll('#goal-bar input, #goal-bar select, #view-buffs input, #view-buffs select')].filter(e => /^(ws-(enc|other|tank|heal)-|swap-)/.test(e.id) && !/name|preset$/.test(e.id) && e.type !== 'file');
+    const setupFields = () => [...document.querySelectorAll('#view-buffs input, #view-buffs select')].filter(e => /^(ws-(enc|other|tank|heal)-|swap-)/.test(e.id) && !/name|preset$/.test(e.id) && e.type !== 'file');
     const settingsNow = () => ({
       fields: Object.fromEntries([...setupFields(), document.getElementById('ws-enc-preset')].map(e => [e.id, e.type === 'checkbox' ? e.checked : e.value])),
       enemies: wsEnemies, party: wsActivePartyBuffs, debuffs: wsActiveDebuffs, misc: wsActiveMiscCons
     });
-    let _savedSettings = null, _hadSettings = false;
+    let _savedSettings = null;
     // Fills the tab from settingsNow(), from this browser or a link. Parts that are missing stay as they are
     function putSettings(setup) {
       const put = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined && /^(INPUT|SELECT)$/.test(el.tagName)) { if (el.type === 'checkbox') el.checked = v === true; else el.value = v; } };
@@ -25035,7 +24918,7 @@
     // --- FIRST-VISIT TOUR ---
     const TOUR_KEY = 'wowsim_tour_seen_v1';
     const TOUR = [
-      ['#cfg-active-class, .ws-mobile-topbar .ws-mob-icon-btn', 'Start with your character', 'Choose class, race and level here, or press Import to load your real character from the armory.'],
+      ['#id-open, #ws-mob-spec-lbl', 'Start with your character', 'Click here to choose class, race, level and spec, or press Import to load your real character from the armory.'],
       ['#goal-fight', 'Say what the gear is for', 'World, dungeon, raid or PvP. Gear scores, the best gear and the simulated fight all follow it.'],
       ['.ws-quick-icon-btn.gold, #btn-gear-actions', 'Get the best gear for your goal', 'This picks gear, enchants, talents and rotation for the level you chose.'],
       ['#btn-simulate, .ws-mob-icon-btn.primary', 'Simulate', 'Runs the fight a few hundred times. Changing gear or talents updates the result by itself.'],
@@ -26355,17 +26238,21 @@
     });
     const clock = (sec) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
     const targetCount = () => 1 + wsEnemies.reduce((n, e) => n + e.count, 0);
-    // Open on a first visit, then as you left it. An import folds it
     function renderIdentity() {
       const race = String(activeCharacterRace || '').replace('_', ' ').replace(/\b\w/g, c => c.toUpperCase());
       document.getElementById('id-name').textContent = importedCharacter?.name ? importedCharacter.name.split(' ')[0] + ' · ' : '';
       document.getElementById('id-race').textContent = race;
     }
-    function foldIdentity() {
-      const box = document.getElementById('id-box');
-      let open = null; try { open = localStorage.getItem('wowsim_identity_open_v1'); } catch (e) {}
-      box.open = open ? open === '1' : !importedCharacter && !_hadSettings;
-      box.querySelector('summary').addEventListener('click', () => { try { localStorage.setItem('wowsim_identity_open_v1', box.open ? '0' : '1'); } catch (e) {} });
+    function openCharacterSettings() {
+      wsToggleMobileSidebar(false);
+      openSettingsCard('character');
+      toggleBuildSubPanel('buffs');
+    }
+    function renderTargetHint() {
+      const v = (id) => document.getElementById(id), n = targetCount(), pvp = gearGoal().kind === 'pvp', auto = v('ws-enc-target-armor').value === 'auto', o = pvp ? opponent() : null, dps = wsLastPrimaryMetric.unit === 'DPS' ? wsLastPrimaryMetric.value : 0;
+      const armor = auto ? (o ? `, ${o.armor.toLocaleString()} armor` : '') : `, ${v('ws-enc-target-armor').selectedOptions[0].text.replace(/ \(.*/, '')} armor`;
+      v('fight-targets').textContent = `${o ? o.name : `${n} ${n === 1 ? 'target' : 'targets'}`}, level ${getCurrentPlayerLevel() + Number(v('ws-enc-target-lvl').value)}${armor}${o ? `, ${o.hp.toLocaleString()} health${dps ? `: dead after about ${Math.max(1, Math.round(o.hp / dps))} seconds of your damage` : ''}` : ''}.`;
+      v('enc-target-name').textContent = targetName();
     }
     function renderSettingsCards() {
       if (!document.getElementById('set-card-character') || isInitializing && !buffsCatalog) return;
@@ -26381,16 +26268,17 @@
       const on = (cats) => Object.values(buffsCatalog || {}).filter(b => activeBuffs[b.id] && cats.includes(b.category)), of = (defs, state) => defs.filter(d => state[d.id]);
       const jobs = ['cfg-prof1', 'cfg-prof2'].filter(id => v(id).value !== 'none').map(chosen), race = String(activeCharacterRace || '').replace('_', ' ').replace(/\b\w/g, c => c.toUpperCase());
       const own = (CLASS_OPTIONS[activeCharacterClass] || []).map(o => [o.label, v('ws-class-' + o.key)]).filter(([, el]) => el && el.value !== '').map(([l, el]) => `${l}: ${el.selectedOptions ? el.selectedOptions[0]?.text : el.value}`);
-      fill('character', [`${race} · ${jobs.join(', ') || 'No professions'}`, [...own, v('ws-other-item-swap').checked ? 'Swaps weapons' : ''].filter(Boolean).join(' · ')]);
+      fill('character', [`Level ${getCurrentPlayerLevel()} ${race} · ${v('ws-sidebar-spec-title').textContent}`, [jobs.join(', ') || 'No professions', ...own, v('ws-other-item-swap').checked ? 'Swaps weapons' : ''].filter(Boolean).join(' · ')], [], chosenGoal());
       const n = targetCount(), off = Number(v('ws-enc-target-lvl').value), mob = v('ws-enc-mobtype'), place = v('ws-enc-zone'), more = Number(v('ws-enc-dur-var').value);
       fill('encounter', [`${clock(getCurrentFightDuration())}${more ? ` ±${more}s` : ''} · ${n} ${n === 1 ? 'target' : 'targets'}`,
-        [chosen('ws-enc-preset'), place.value !== 'none' ? chosen('ws-enc-zone') : '', mob.value !== 'none' ? chosen('ws-enc-mobtype') : '', `level ${getCurrentPlayerLevel() + off}`].filter(Boolean).join(' · ')], [], chosenGoal());
+        [gearGoal().kind === 'pvp' ? opponent().name : chosen('ws-enc-preset'), place.value !== 'none' ? chosen('ws-enc-zone') : '', mob.value !== 'none' ? chosen('ws-enc-mobtype') : '', `level ${getCurrentPlayerLevel() + off}`].filter(Boolean).join(' · ')]);
       const eaten = on(CONSUMABLE_CATEGORIES), used = of(WS_MISC_CONS_DEF, wsActiveMiscCons), nCon = eaten.length + used.length;
       fill('consumables', [nCon ? `${nCon} selected` : 'None'], [...eaten, ...used].map(b => b.icon));
       const buffs = [...on(['class', 'campfire']), ...of(WS_PARTY_BUFFS_DEF, wsActivePartyBuffs)], bad = of(WS_DEBUFFS_DEF, wsActiveDebuffs);
       fill('buffs', [buffs.length + bad.length ? `${buffs.length} ${buffs.length === 1 ? 'buff' : 'buffs'} · ${bad.length} ${bad.length === 1 ? 'debuff' : 'debuffs'}` : 'None'], [...buffs, ...bad].map(b => b.icon));
       v('drawer-active-consumes-badge').textContent = nCon + buffs.length + bad.length;
-      v('fight-targets').textContent = `${n} ${n === 1 ? 'target' : 'targets'}, level ${getCurrentPlayerLevel() + off}${v('ws-enc-target-armor').value === 'auto' ? '' : `, ${chosen('ws-enc-target-armor').replace(/ \(.*/, '')} armor`}`;
+      renderTargetHint();
+      v('char-row-weights').querySelector('b').textContent = userCustomizedStatWeights ? 'Your own' : 'Automatic';
       const fight = v('goal-fight'), text = `<i class="fa-solid fa-crosshairs ico" aria-hidden="true"></i>For: ${chosenGoal()}${place.value !== 'none' && gearGoal().kind !== 'pvp' ? ', ' + chosen('ws-enc-zone') : ''}`;
       if (fight.innerHTML !== text) fight.innerHTML = text;
       fight.title = `${v('gear-conditions').textContent} Click to change it`;
@@ -26404,6 +26292,7 @@
 
     function wsSyncSidebarStats(st, primaryVal, primaryUnit) {
       wsLastPrimaryMetric = { value: primaryVal || 0, unit: primaryUnit || 'DPS' };
+      renderTargetHint();
       const setTxt = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
       setTxt('ws-sb-hp', Math.round(st.maxHP || 0).toLocaleString());
       setTxt('ws-sb-mana', st.maxMana > 0 ? Math.round(st.maxMana).toLocaleString() : '—');
@@ -26464,45 +26353,13 @@
     }
 
     function wsRenderGearSets() {
-      const host = document.getElementById('ws-gear-sets-list');
-      if (!host) return;
-      const lvl = getCurrentPlayerLevel();
-      const saved = wsGetSavedGearSets();
-      host.innerHTML = '';
-
-      // Built-in WoWSims-style Level BiS Preset Pills
-      const builtins = [
-        { label: `<i class="fa-solid fa-star ico" aria-hidden="true"></i>Lvl ${lvl} Auto BiS`, action: () => { const ws = document.getElementById('cfg-weapon-style'); if (ws) ws.value = 'auto'; autoEquipLevelingBiS(); } },
-        { label: `<i class="fa-solid fa-hand-fist ico" aria-hidden="true"></i>Lvl ${lvl} 2H BiS`, action: () => { const ws = document.getElementById('cfg-weapon-style'); if (ws) ws.value = 'twohand'; autoEquipLevelingBiS(); } },
-        { label: `<i class="fa-solid fa-shield-halved ico" aria-hidden="true"></i>Lvl ${lvl} 1H+OH BiS`, action: () => { const ws = document.getElementById('cfg-weapon-style'); if (ws) ws.value = 'onehand_shield'; autoEquipLevelingBiS(); } }
-      ];
-      builtins.forEach(b => {
-        const pill = document.createElement('button');
-        pill.type = 'button';
-        pill.className = 'ws-set-pill';
-        pill.innerHTML = b.label;
-        pill.onclick = b.action;
-        host.appendChild(pill);
-      });
-
-      saved.forEach((entry, idx) => {
-        const pill = document.createElement('span');
-        pill.className = 'ws-set-pill';
-        pill.style.borderColor = 'rgba(52, 211, 153, 0.5)';
-        pill.title = `Saved at Level ${entry.level || lvl} (${entry.class || ''})`;
-        pill.innerHTML = `<span>${entry.name}</span><span class="ws-set-pill-del" title="Delete gear set">×</span>`;
-        pill.onclick = (e) => {
-          if (e.target.classList.contains('ws-set-pill-del')) {
-            e.stopPropagation();
-            const next = wsGetSavedGearSets().filter((_, i) => i !== idx);
-            wsSetSavedGearSets(next);
-            wsRenderGearSets();
-            return;
-          }
-          wsLoadGearSet(entry);
-        };
-        host.appendChild(pill);
-      });
+      const host = document.getElementById('ws-gear-sets-list'), list = wsGetSavedGearSets();
+      host.replaceChildren(...list.map(entry => {
+        const pill = savedPill(entry.name, () => wsLoadGearSet(entry), () => { wsSetSavedGearSets(wsGetSavedGearSets().filter(x => x.name !== entry.name)); wsRenderGearSets(); });
+        pill.title = `Saved at level ${entry.level || getCurrentPlayerLevel()} (${entry.class || ''})`;
+        return pill;
+      }));
+      if (!list.length) host.innerHTML = '<span class="set-hint">Nothing saved yet.</span>';
     }
 
     function wsSaveCurrentGearSet() {
@@ -27763,7 +27620,7 @@
       ctx.setLineDash([]); ctx.fillStyle = L.muted; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
       for (const [yards, label] of rings) { const o = (yards * scale + em / 4) * Math.SQRT1_2; ctx.fillText(label, cx + o, cy + o); }
       circle(cx, cy, 0.8 * em, L.target);
-      ctx.fillStyle = L.text; ctx.textAlign = 'center'; ctx.fillText('Target 1', cx, cy + 1.2 * em);
+      ctx.fillStyle = L.text; ctx.textAlign = 'center'; ctx.fillText(targetName(), cx, cy + 1.2 * em);
       run.tracks.forEach((track, i) => { // You straight up, a pet a fifth of a half turn beside you
         const yards = wsMoveAt(track, time), angle = -Math.PI / 2 + i * Math.PI / 5, x = cx + Math.cos(angle) * yards * scale, y = cy + Math.sin(angle) * yards * scale, dot = (track.isPet ? 0.45 : 0.6) * em;
         ctx.globalAlpha = 0.35; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x, y); ctx.stroke(); ctx.globalAlpha = 1;
@@ -27909,7 +27766,7 @@
           : (ev.isCrit
             ? '<span style="color:#fbbf24;font-weight:800;">CRITS</span>'
             : (ev.dmg > 0 ? 'hits' : ev.name === 'Moving' ? wsWalkText(trace, ev.t) : 'casts'));
-        const dmgPart = ev.dmg > 0 ? ` <span style="color:#f87171;">[Target 1]</span> for <strong style="color:${col};">${ev.dmg} ${ev.school}</strong>` : '';
+        const dmgPart = ev.dmg > 0 ? ` <span style="color:#f87171;">[${targetName()}]</span> for <strong style="color:${col};">${ev.dmg} ${ev.school}</strong>` : '';
         const manaPart = ev.maxMana > 0 ? ` <span style="color: #8b9bb3;font-size:0.74rem;">(Mana: ${ev.mana}/${ev.maxMana})</span>` : '';
         return `
           <tr>
@@ -27965,7 +27822,7 @@
       const lines = trace.events.map(ev => {
         const ts = wsFmtLogTime(ev.t);
         const verb = ev.isMiss ? 'MISSES' : (ev.isCrit ? 'CRITS' : (ev.dmg > 0 ? 'hits' : ev.name === 'Moving' ? wsWalkText(trace, ev.t) : 'casts'));
-        const dmg = ev.dmg > 0 ? ` [Target 1] for ${ev.dmg} ${ev.school}` : '';
+        const dmg = ev.dmg > 0 ? ` [${targetName()}] for ${ev.dmg} ${ev.school}` : '';
         const mana = ev.maxMana > 0 ? ` (Mana: ${ev.mana}/${ev.maxMana})` : '';
         return `${ts} [Player 1] ${ev.name} ${verb}${dmg}${mana}`;
       });
@@ -29089,12 +28946,24 @@
     // The kind of content each encounter belongs to. Goal and encounter are two views of one fight: choosing one sets the other
     const ENCOUNTER_GOALS = { st_static: ['world'], st_move: ['world'], dungeon_boss: ['dungeon', 'boss'], cleave_2: ['dungeon', 'packs'], pack_3: ['dungeon', 'packs'], aoe_5: ['dungeon', 'packs'],
       raid_boss: ['raid'], adds: ['raid'], onyxia: ['raid'], umbrinoth: ['raid'], pvp: ['pvp'] };
+    const ENCOUNTER_NAMES = { st_static: 'One enemy', st_move: 'One enemy, you have to move', dungeon_boss: 'Dungeon boss', cleave_2: 'Group of 2', pack_3: 'Group of 3', aoe_5: 'Group of 5',
+      raid_boss: 'Raid boss', adds: 'Raid boss with adds that come and go', onyxia: 'Onyxia', umbrinoth: 'Umbrinoth (portal waves)', pvp: 'Another player' };
+    // Only the fights of one goal are in the menu, so goal and encounter cannot disagree
+    function fillEncounterMenu(kind = gearGoal().kind) {
+      const menu = document.getElementById('ws-enc-preset');
+      if (menu.dataset.kind === kind) return;
+      const was = menu.value, custom = new Option('Custom', 'custom'); custom.hidden = true;
+      menu.replaceChildren(...Object.keys(ENCOUNTER_GOALS).filter(p => ENCOUNTER_GOALS[p][0] === kind).map(p => new Option(ENCOUNTER_NAMES[p], p)), custom);
+      menu.dataset.kind = kind;
+      if ([...menu.options].some(o => o.value === was)) menu.value = was;
+    }
+    function setEncounter(p) { fillEncounterMenu(ENCOUNTER_GOALS[p]?.[0]); document.getElementById('ws-enc-preset').value = p; }
     const chosenGoal = () => ({ world: 'World', dungeon: 'Dungeon', raid: 'Raid', pvp: 'PvP' })[gearGoal().kind];
     // The target of an encounter as the fields show it. A hit before armor is from tank logs (wowsims' EV-0294 and EV-0317)
     const RESISTANCES = { Fire: 'ws-enc-res-fire', Frost: 'ws-enc-res-frost', Nature: 'ws-enc-res-nature', Shadow: 'ws-enc-res-shadow', Arcane: 'ws-enc-res-arcane' };
     function encounterTarget(p) {
       const boss = ENCOUNTER_GOALS[p][0] === 'raid';
-      return { ...Object.fromEntries(Object.values(RESISTANCES).map(id => [id, '0'])), 'ws-enc-target-lvl': boss ? '3' : p === 'dungeon_boss' ? '2' : '0', 'ws-enc-target-armor': boss && p !== 'umbrinoth' ? '3731' : p === 'pvp' && gearGoal().vs === 'casters' ? '0' : 'auto',
+      return { ...Object.fromEntries(Object.values(RESISTANCES).map(id => [id, '0'])), 'ws-enc-target-lvl': boss ? '3' : p === 'dungeon_boss' ? '2' : '0', 'ws-enc-target-armor': boss && p !== 'umbrinoth' ? '3731' : 'auto',
         'ws-tank-hit': String({ onyxia: 6940, umbrinoth: 5954 }[p] || ''), 'ws-tank-swing': String({ onyxia: 2.5, umbrinoth: 2 }[p] || '') };
     }
     const isEncounter = (p) => !document.getElementById('ws-enc-bleed').checked && Object.entries(encounterTarget(p)).every(([id, v]) => id.startsWith('ws-tank') || document.getElementById(id).value === v)
@@ -29102,6 +28971,7 @@
     // The menu says which encounter the fields are, or Custom when they are none of this goal
     function matchEncounter() {
       const menu = document.getElementById('ws-enc-preset'), g = gearGoal();
+      fillEncounterMenu();
       const ofGoal = Object.keys(ENCOUNTER_GOALS).filter(p => ENCOUNTER_GOALS[p][0] === g.kind && (!ENCOUNTER_GOALS[p][1] || ENCOUNTER_GOALS[p][1] === g.fight));
       menu.value = [...ofGoal.filter(p => p === menu.value), ...ofGoal].find(isEncounter) || 'custom';
       document.getElementById('fight-custom').hidden = menu.value !== 'custom';
@@ -29143,7 +29013,7 @@
     function chooseEncounter() {
       const p = document.getElementById('ws-enc-preset').value;
       if (goalFromPreset()) { document.getElementById('cfg-duration').value = goalFight()[1]; updateSimCfgSummaryLabel(); }
-      document.getElementById('ws-enc-preset').value = p;
+      setEncounter(p);
       if (p === 'onyxia') { document.getElementById('ws-enc-zone').value = '2159'; _zoneCreatures = 'dragonkin'; }
       wsOnEncounterPresetChanged();
       syncModelWeightsToCurrentStatWeights();
@@ -29195,7 +29065,7 @@
     }
     function applyGoalFight(quiet) {
       const [preset, seconds] = goalFight();
-      document.getElementById('ws-enc-preset').value = preset;
+      setEncounter(preset);
       if (!quiet) { document.getElementById('cfg-duration').value = seconds; onFightDurationChanged(); }
       wsOnEncounterPresetChanged(quiet);
       if (!quiet) renderGoal();
@@ -29203,7 +29073,7 @@
     // Without a goal of your own it follows the level, and so does the enemy
     function matchFightToLevel() {
       const g = gearGoal(), preset = document.getElementById('ws-enc-preset').value;
-      if (!g.own && preset !== 'custom' && ENCOUNTER_GOALS[preset][0] !== g.kind) applyGoalFight(true);
+      if (!g.own && preset !== 'custom' && ENCOUNTER_GOALS[preset]?.[0] !== g.kind) applyGoalFight(true);
     }
     // The places and enemies that go with the goal
     function goalChanged() {
@@ -29263,7 +29133,8 @@
       matchFightToLevel();
       const g = gearGoal();
       for (const b of bar.querySelectorAll('[data-goal]')) b.setAttribute('aria-pressed', String(b.dataset.goal === g.kind));
-      for (const f of bar.querySelectorAll('[data-for]')) f.hidden = !f.dataset.for.split(' ').includes(g.kind);
+      for (const f of document.querySelectorAll('[data-goal-for]')) f.hidden = !f.dataset.goalFor.split(' ').includes(g.kind);
+      document.getElementById('enc-goal-name').innerHTML = `Fights for your goal: <strong>${chosenGoal()}</strong>`;
       document.getElementById('goal-zone-label').textContent = { dungeon: 'Which dungeon', raid: 'Which raid' }[g.kind] || 'Where';
       renderGearConditions();
       renderSettingsCards();
@@ -29273,7 +29144,7 @@
       const box = document.getElementById('gear-conditions');
       if (!box) return;
       const g = gearGoal(), { mob, areas } = activeConditions(), life = { damage: 'damage first', balanced: 'damage and staying alive', survive: 'staying alive first' }[g.prio];
-      const what = { world: 'single enemies of your level', raid: 'raid bosses', pvp: `players of your level (${life})` }[g.kind] || (g.fight === 'packs' ? 'groups of enemies in dungeons' : 'dungeon bosses');
+      const what = { world: 'single enemies of your level', raid: 'raid bosses', pvp: `${{ anyone: 'players', melee: 'melee players and hunters', casters: 'casters' }[g.vs] || g.vs + 's'} of your level (${life})` }[g.kind] || (g.fight === 'packs' ? 'groups of enemies in dungeons' : 'dungeon bosses');
       const above = fightLevels(), extra = [g.kind !== 'pvp' && above ? `${above} ${above === 1 ? 'level' : 'levels'} above you` : '', areas.length ? 'in ' + areas.map(a => AREA_NAMES[a]).filter(Boolean).join(', ') : '', mob !== 'none' ? 'fighting ' + CREATURE_NAMES[mob] : ''].filter(Boolean);
       box.textContent = `Gear is scored for ${what}${extra.length ? ', ' + extra.join(', ') : ''}.${userCustomizedStatWeights ? ' You set your own stat weights, so those count instead of the goal.' : g.own ? '' : ' Chosen from your level.'}`;
     }
@@ -29318,7 +29189,7 @@
           when: document.getElementById('swap-when').value
         } : null,
         target_level_offset: Number(document.getElementById('ws-enc-target-lvl')?.value || 0),
-        target_armor_override: document.getElementById('ws-enc-target-armor')?.value || 'auto',
+        target_armor_override: gearGoal().kind === 'pvp' && document.getElementById('ws-enc-target-armor').value === 'auto' ? String(opponent().armor) : document.getElementById('ws-enc-target-armor')?.value || 'auto',
         target_resistances: Object.fromEntries(Object.entries(RESISTANCES).map(([k, id]) => [k, Math.max(0, Number(document.getElementById(id)?.value) || 0)])),
         target_bleed_immune: document.getElementById('ws-enc-bleed')?.checked === true,
         distance: Number(document.getElementById('ws-enc-distance')?.value) || 0,
@@ -29351,7 +29222,7 @@
         document.getElementById('cfg-duration').value = enc.duration;
         // Saved before the goal belonged to the fight: the preset tells it
         const was = enc.fields ? null : { 'ws-enc-preset': enc.preset, 'ws-enc-execute': enc.executePct ?? 20, 'ws-enc-target-lvl': enc.targetLvl, 'ws-enc-target-armor': enc.targetArmor, 'ws-enc-move-int': enc.moveInt, 'ws-enc-move-yds': enc.moveYds, 'ws-enc-distance': enc.distance ?? '', ...enc.tank };
-        if (was) { document.getElementById('ws-enc-preset').value = enc.preset; goalFromPreset(); }
+        if (was) { setEncounter(enc.preset); goalFromPreset(); setEncounter(enc.preset); }
         putSettings({ fields: enc.fields || was, enemies: enc.enemies || wsPresetEnemies(enc.preset) });
         updateSimCfgSummaryLabel();
         syncModelWeightsToCurrentStatWeights();
@@ -31472,7 +31343,6 @@
         await runSimulation();
       }
       if (typeof showToastNotice === 'function') {
-        document.getElementById('id-box').open = false; // the import filled these in
         const invMsg = hasInventory ? ` (${bagItems.length} Bag items, ${bankItems.length} Bank items)` : '';
         showToastNotice(`<i class="fa-solid fa-file-import ico" aria-hidden="true"></i>Imported ${charName} (Lvl ${lvl})${invMsg}${unknownItems.length ? `. Not in the item list: ${unknownItems.join(', ')}` : ''}${importNotes.map(n => '. ' + n).join('')}`);
       }
@@ -31942,11 +31812,12 @@
       renderIdentity();
       for (const id of ['char-card', 'char-gear-limits', 'modal-owned-only-label', 'armory-tab-btn-character', 'armory-tab-btn-inventory', 'gear-action-revert']) if (el(id)) el(id).hidden = !c;
       const delta = el('imp-char-dps-delta');
-      if (!c) { if (delta) delta.hidden = true; return; }
+      if (!c) { if (delta) delta.hidden = true; el('char-saved-builds-select').hidden = true; return; }
 
       el('imp-char-name').textContent = c.name;
       const builds = el('char-saved-builds-select');
       builds.hidden = !characterSavedBuilds.length;
+      el('char-row-bags').querySelector('b').textContent = `${(c.bags || []).length + (c.bank || []).length} items`;
       builds.replaceChildren(new Option('Switch build\u2026', ''), ...characterSavedBuilds.map(b => new Option(`${b.name}${b.dps ? ` (${b.dps} DPS)` : ''}`, b.id, false, b.id === activeCharacterBuildId)));
 
       el('chk-owned-only').checked = el('modal-owned-only').checked = Boolean(characterConstraints.ownedOnly);
