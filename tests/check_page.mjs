@@ -32,6 +32,7 @@ const dps = (p) => p.run(`parseFloat(document.getElementById('res-dps').innerTex
 const precise = (p) => p.run(async () => +primaryMetric(await simulateCombatInBrowser({ ...buildSimRequest(), iterations: 2000 })).toFixed(1));
 const text = (p, selector) => p.run((s) => document.querySelector(s)?.innerText || '', selector);
 const tab = async (p, name) => { await p.click('#btn-build-' + name); await sleep(250); };
+const goalCard = async (p) => { await tab(p, 'gear'); await p.click('#goal-fight'); await sleep(200); }; // what the gear is for, reached the way a player does
 const warrior60 = async (p) => { await choose(p, 'cfg-active-class', 'warrior'); await choose(p, 'cfg-level', 60); await settle(p); };
 const noErrors = (p) => none(p.errors, 'errors in the browser console');
 async function autoBuild(p) { await p.click('.ws-quick-icon-btn.gold'); await sleep(400); await settle(p); }
@@ -364,13 +365,13 @@ const features = [
     noErrors(p); await p.close(); return `${shown.length} casts before the pull`;
   }],
   ['zones and creatures: every zone can be chosen, a dungeon fills in its creatures, and gear scores follow', async () => {
-    const p = main; await tab(p, 'gear'); const goal = async (k) => { await p.click(`[data-goal="${k}"]`); await settle(p); }; await goal('world');
+    const p = main; await goalCard(p); const goal = async (k) => { await p.click(`[data-goal="${k}"]`); await settle(p); }; await goal('world');
     const mob = () => p.run(`document.getElementById('ws-enc-mobtype').value`), score = (id, slot) => p.run(`calculateItemScore(Object.values(catalog).flat().find(i => i.id === ${id}), 60, { slotContext: '${slot}', ignoreSourceFilters: true }).score`);
     let places = 0; for (const k of ['dungeon', 'raid', 'pvp', 'world']) { await goal(k); places += await p.run(`document.querySelectorAll('#ws-enc-zone option').length`); } must(places > 110, `only ${places} places`);
     await choose(p, 'ws-enc-zone', 'none'); await choose(p, 'ws-enc-mobtype', 'none'); const before = await score(19120, 'trinket1');
     await choose(p, 'ws-enc-zone', '331'); must(await score(19120, 'trinket1') > before, 'Rune of the Guard Captain is not better in Ashenvale'); must(await mob() === 'none', 'Ashenvale filled in creatures');
     await goal('dungeon'); await choose(p, 'ws-enc-zone', '2017'); must(await mob() === 'undead', 'Stratholme did not fill in undead');
-    must(/dungeon bosses.*haunted areas.*fighting undead/.test(await p.run(`document.getElementById('gear-conditions').innerText`)), 'the gear tab does not say what gear is scored for');
+    must(/dungeon bosses.*haunted areas.*fighting undead/.test(await p.run(`document.getElementById('gear-conditions').innerText`)), 'the encounter does not say what gear is scored for'); must(/Dungeon, Stratholme/.test(await p.run(`document.getElementById('goal-fight').textContent`)), 'the gear tab does not name the goal');
     const sent = await p.run(`(({ areas, mob_type }) => ({ areas, mob_type }))(buildSimRequest())`); must(sent.mob_type === 'undead' && sent.areas.includes('haunted'), `the simulation got ${JSON.stringify(sent)}`);
     await goal('world'); await choose(p, 'ws-enc-zone', '331'); must(await mob() === 'none', 'the undead of Stratholme stayed in Ashenvale');
     must(await p.run(`situationalHtml(Object.values(catalog).flat().find(i => i.id === 19120))`).then(t => /\+28 Attack Power in forests and grassland \(counted\)/.test(t)), 'the item does not say what it gives in a forest');
@@ -382,7 +383,7 @@ const features = [
     const pressed = () => p.run(`document.querySelector('[data-goal][aria-pressed="true"]').dataset.goal`), preset = () => p.run(`document.getElementById('ws-enc-preset').value`), text = (id) => p.run(`document.getElementById('${id}').innerText`), seen = (id) => p.run(`document.getElementById('${id}').checkVisibility()`);
     for (const c of ['character', 'encounter', 'consumables', 'buffs']) { await p.click('#set-card-' + c); must(await p.run(`[...document.querySelectorAll('.set-panel')].filter(e => e.checkVisibility()).map(e => e.id).join()`) === 'set-' + c, `the ${c} card shows something else`); }
     await p.click('#set-buffs .ws-buff-tile'); must(/1 buff /.test(await text('set-card-buffs')), `the card says ${await text('set-card-buffs')}`);
-    await p.click('#set-card-encounter'); must(await seen('goal-bar') && await p.run(`document.getElementById('goal-home').contains(document.getElementById('goal-bar'))`), 'the goal is not part of the encounter');
+    await p.click('#set-card-encounter'); must(await seen('goal-bar') && await p.run(`document.getElementById('set-encounter').contains(document.getElementById('goal-bar'))`), 'the goal is not part of the encounter');
     // Choosing an encounter changes the goal, and the other way round
     for (const [e, goal, kind] of [['pvp', 'pvp', 'PvP'], ['pack_3', 'dungeon', 'Dungeon'], ['raid_boss', 'raid', 'Raid'], ['st_static', 'world', 'World']]) { await choose(p, 'ws-enc-preset', e); await settle(p); must(await pressed() === goal && await preset() === e && (await text('set-card-encounter')).includes(kind), `the encounter ${e} goes with ${await pressed()}: ${await text('set-card-encounter')}`); }
     must(await p.run(`gearGoal().fight`) === 'packs', 'the dungeon groups were forgotten');
@@ -404,12 +405,29 @@ const features = [
     await p.click('#set-card-buffs'); must(!/Dinner/.test(await text('ws-saved-settings-list')), 'saved consumables are listed under buffs');
     noErrors(p); await p.close();
   }],
+  ['only the gear is above the gear: the goal is in Settings, who you are folds away, and there is one import', async () => {
+    const wrong = [];
+    for (const phone of [false, true]) {
+      const p = await visit(phone ? { width: 390, height: 844, mobile: true } : {}), on = phone ? 'phone' : 'computer', need = (ok, message) => ok || wrong.push(`${on}: ${message}`), seen = (q) => p.run((q) => !!document.querySelector(q)?.checkVisibility(), q);
+      for (const t of ['gear', 'talents', 'rotation', 'results']) { await tab(p, t); need(!await seen('#goal-bar'), `the goal takes room on ${t}`); }
+      await goalCard(p); need(await seen('#goal-bar') && await seen('#set-encounter'), 'the button on the gear tab does not lead to the goal'); await p.click('[data-goal="pvp"]'); await settle(p); await tab(p, 'gear'); need(/PvP/.test(await text(p, '#goal-fight')), `the gear tab says "${await text(p, '#goal-fight')}"`);
+      const drawer = async () => { if (phone) { await p.run('wsToggleMobileSidebar(true)'); await sleep(400); } };
+      await drawer(); need(await seen('#cfg-level'), 'level and class are hidden on the first visit'); await p.click('#id-box > summary'); await sleep(100);
+      for (const id of ['cfg-level', 'cfg-active-faction', 'cfg-active-class', 'cfg-active-race']) need(!await seen('#' + id), `${id} does not fold away`);
+      need(/Level \d+ \w+/.test(await text(p, '#id-box summary')) && await seen('#class-specs-list') && await seen('#btn-simulate'), `folded it says "${await text(p, '#id-box summary')}"`);
+      await p.open(site.url); await settle(p); await drawer(); need(!await seen('#cfg-level'), 'it is open again after a reload'); await p.click('#id-box > summary'); await sleep(100); need(await seen('#cfg-level'), 'it does not open again');
+      const imports = await p.run(`[...document.querySelectorAll('[onclick*="openArmoryImportModal()"]')].filter(e => e.checkVisibility()).length`); need(imports === 1, `${imports} buttons open the import`); need(!/\bsync/i.test(await p.run('document.body.innerText')), 'something still says sync');
+      await p.run('openArmoryImportModal()'); need(!await seen('#armory-tab-btn-builds') && /^Import Character$/.test(await text(p, '#armory-title')), 'the import shows more than the import'); await p.click('#import-other'); await sleep(200); need(await seen('#share-paste'), 'no way to paste an addon export');
+      noErrors(p); await p.close();
+    }
+    none(wrong, 'problems');
+  }],
   ['one goal for everything: PvP, dungeon, raid or world sets the fight, the scores, the best gear and what is saved', async () => {
     const p = await visit({}); await choose(p, 'cfg-active-class', 'mage'); await choose(p, 'cfg-level', 60); await settle(p);
     const now = () => p.run(`(({ target_level_offset, enemies, duration }) => ({ off: target_level_offset, more: enemies.length, duration }))(buildSimRequest())`), sta = () => p.run(`getEffectiveStatWeights(60).Sta || 0`), shown = (id) => p.run(`document.getElementById('${id}').checkVisibility()`);
     const pressed = () => p.run(`[...document.querySelectorAll('[data-goal][aria-pressed="true"]')].map(b => b.dataset.goal).join()`);
     must(await pressed() === 'raid', `level 60 starts with ${await pressed()}`); const raidSta = await sta(), gear = await p.run('JSON.stringify(currentGear)');
-    await p.click('[data-goal="pvp"]'); await settle(p); let f = await now();
+    await goalCard(p); await p.click('[data-goal="pvp"]'); await settle(p); let f = await now();
     must(await pressed() === 'pvp' && f.off === 0 && f.duration === 30, `PvP simulates ${JSON.stringify(f)}`); must(await sta() > raidSta + 0.5, 'Stamina is not worth more in PvP');
     must(await shown('ws-enc-vs') && await shown('ws-enc-prio') && !await shown('ws-enc-mobtype') && !await shown('ws-enc-fight'), 'PvP shows the wrong choices');
     must(await p.run('JSON.stringify(currentGear)') === gear, 'choosing a goal changed the gear');
@@ -417,7 +435,7 @@ const features = [
     const balanced = await sta(); await choose(p, 'ws-enc-prio', 'survive'); await settle(p); must(await sta() > balanced * 2, 'staying alive does not raise Stamina');
     const health = () => p.run(`Object.values(currentGear).reduce((n, id) => n + (Object.values(catalog).flat().find(i => i.id === id)?.parsedStats?.Sta || 0), 0)`), was = await health();
     await p.click('.goal-build'); await settle(p); must(await health() > was, `the PvP set has ${await health()} Stamina, the raid set ${was}`); must(await pressed() === 'pvp', 'building gear lost the goal'); must(top(await tags()) > top(raidTags), `the PvP set has ${top(await tags())} top picks, raid gear had ${top(raidTags)}`);
-    await p.run('location.reload()'); await sleep(1500); await p.until(`typeof isInitializing !== 'undefined' && !isInitializing`, 20000); await settle(p); f = await now();
+    await p.run('location.reload()'); await sleep(1500); await p.until(`typeof isInitializing !== 'undefined' && !isInitializing`, 20000); await settle(p); await goalCard(p); f = await now();
     must(await pressed() === 'pvp' && await p.run(`document.getElementById('ws-enc-prio').value`) === 'survive' && await sta() > balanced * 2, 'the goal is lost after a reload');
     await p.click('[data-goal="dungeon"]'); await settle(p); f = await now(); must(f.off === 2 && !f.more && f.duration === 60, `a dungeon boss is ${JSON.stringify(f)}`);
     await choose(p, 'ws-enc-fight', 'packs'); await settle(p); f = await now(); must(f.off === 0 && f.more === 1, `a dungeon group is ${JSON.stringify(f)}`);
@@ -588,9 +606,7 @@ const features = [
       const file = { ...c, bags: [{ id: 15178, name: 'Potent Belt of the Owl' }], bank: [], talents: c.talents };
       await p.run(async (text) => { openArmoryImportModal(); await handleSavedVarsFileDrop(new File([text], 'c.json')); }, JSON.stringify(file)); await settle(p);
       await tab(p, 'gear'); const seen = (q) => p.run((q) => { const e = document.querySelector(q); if (!e) return false; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return e.checkVisibility() && r.left >= 0 && r.right <= innerWidth + 1; }, q);
-      const gap = await p.run(`document.querySelector('.ws-gear-canvas').getBoundingClientRect().top - document.querySelector('.ws-topnav').getBoundingClientRect().bottom`); // The goal bar belongs there, but it has to stay small
-      const bar = await p.run(`document.getElementById('goal-bar').offsetHeight`); need(gap - bar < 40, `${Math.round(gap - bar)} px between the tabs and the gear besides the goal bar`); need(bar > 0 && bar < (phone ? 130 : 160), `the goal bar is ${bar} px high`);
-      if (phone) { const shown = () => p.run(`document.getElementById('ws-enc-zone').checkVisibility()`); need(!await shown(), 'the details of the goal are not folded away'); await p.click('#goal-more'); need(await shown(), 'the details of the goal do not open'); await p.click('#goal-more'); }
+      const gap = await p.run(`document.querySelector('.ws-gear-canvas').getBoundingClientRect().top - document.querySelector('.ws-topnav').getBoundingClientRect().bottom`); need(gap < 40, `${Math.round(gap)} px between the tabs and the gear`);
       // limits, with the gear filters
       const allowed = () => p.run(`catalog.waist.filter(i => calculateItemScore(i, 60).score > 0).length`), all = await allowed();
       need(await seen('#chk-owned-only'), 'no "Only items I own"'); await p.click('#chk-owned-only'); const own = await allowed(); need(own > 0 && own < 5 && own < all, `${own} of ${all} belts are owned`);
@@ -601,13 +617,15 @@ const features = [
       // gain beside the result, and back to the imported gear
       const base = await p.run('importedCharacter.baselineDps'); need(base > 0, 'the DPS of the imported gear was not kept'); await p.run('clearAllGear()'); await p.run('runOneStopSimulate()'); await settle(p);
       if (phone) { await p.run('wsToggleMobileSidebar(true)'); await sleep(400); } need(await seen('#imp-char-dps-delta') && /^-.*vs your imported gear/.test(await text(p, '#imp-char-dps-delta')), 'no loss shown beside the result');
-      // builds and the dialog, from the sidebar
+      // builds and the dialog, from the sidebar. Importing folded the character away
+      need(!await p.run(`document.getElementById('cfg-level').checkVisibility()`), 'level, class and race still take room after an import'); await p.click('#id-box > summary'); await sleep(100);
       need(await seen('#char-saved-builds-select') && await p.run(`document.getElementById('char-saved-builds-select').options.length`) === 2, 'no builds to switch between'); await p.click('#btn-open-character'); await sleep(300);
       const overview = await text(p, '#char-overview'); need(/ HPS/.test(overview) && overview.includes(c.name) && overview.includes('Tailoring 240'), `the overview says "${overview}"`);
-      for (const [t, q] of [['builds', '#new-char-build-name'], ['inventory', '#synced-inventory-grid'], ['limits', '#lim-pvp-rank'], ['import', '#ws-direct-armory-name'], ['character', '#btn-char-revert']]) { await p.click(`#armory-tab-btn-${t}`); need(await seen(q), `the tab ${t} does not open`); }
+      for (const [t, q] of [['builds', '#new-char-build-name'], ['inventory', '#synced-inventory-grid'], ['limits', '#lim-pvp-rank'], ['character', '#btn-char-revert']]) { await p.click(`#armory-tab-btn-${t}`); need(await seen(q), `the tab ${t} does not open`); }
+      await p.click('#armory-tab-character .char-btn'); need(await seen('#ws-direct-armory-name') && !await seen('#armory-tab-btn-builds'), 'Import Again shows more than the import'); await p.run(`openArmoryImportModal('character')`);
       await p.click('#btn-char-revert'); await settle(p); need(await p.run('currentGear.head') === c.gear.head, 'the imported gear did not come back');
       if (!phone) { await p.click('#btn-gear-actions'); need(await seen('#gear-action-revert'), 'no way back in the Actions menu'); }
-      await p.run('openArmoryImportModal()'); await p.click('#btn-char-leave'); need(!(await p.run('!!importedCharacter')) && !(await seen('#chk-owned-only')) && !(await seen('#char-card')), 'something of the character is left after removing it');
+      await p.run(`openArmoryImportModal('character')`); await p.click('#btn-char-leave'); need(!(await p.run('!!importedCharacter')) && !(await seen('#chk-owned-only')) && !(await seen('#char-card')), 'something of the character is left after removing it');
       noErrors(p); await p.close(); extra += `${on}: ${own} of ${all} belts owned. `;
     }
     none(wrong, 'problems'); return extra.trim();
@@ -746,7 +764,7 @@ const features = [
 ];
 
 // ---- LOOK AND USABILITY
-const DIALOGS = { consumables: `toggleBuildSubPanel('buffs'), openSettingsCard('consumables'), openConsumablePicker('food', 'Food', document.querySelector('[data-con="food"]'))`, spells: `toggleBuildSubPanel('rotation'), wsOpenSpellPicker(document.querySelector('.ws-spell-btn'), () => {}, false)`, items: `openPickerModal('head')`, enchants: `openEnchantPickerModal('head')`, weights: 'openWeightsModal()', 'patch notes': 'openPatchNotesModal()', SimLab: 'openSimLabDialog()', import: 'openArmoryImportModal()', compare: 'openCompareModal()', sweep: `openCompareModal('sweep')`, combinations: `openCompareModal('combos')`, drops: `openCompareModal('drops')`, share: 'openShareModal()' };
+const DIALOGS = { consumables: `toggleBuildSubPanel('buffs'), openSettingsCard('consumables'), openConsumablePicker('food', 'Food', document.querySelector('[data-con="food"]'))`, spells: `toggleBuildSubPanel('rotation'), wsOpenSpellPicker(document.querySelector('.ws-spell-btn'), () => {}, false)`, items: `openPickerModal('head')`, enchants: `openEnchantPickerModal('head')`, weights: 'openWeightsModal()', 'patch notes': 'openPatchNotesModal()', SimLab: 'openSimLabDialog()', import: 'openArmoryImportModal()', character: `openArmoryImportModal('builds')`, compare: 'openCompareModal()', sweep: `openCompareModal('sweep')`, combinations: `openCompareModal('combos')`, drops: `openCompareModal('drops')`, share: 'openShareModal()' };
 const DIALOG_OPEN = `[...document.querySelectorAll('.modal-overlay.open, dialog[open], #armory-import-modal')].some(e => e.checkVisibility())`;
 async function inspect(width, height, mobile) {
   const found = {}, notClosing = [];

@@ -1586,7 +1586,7 @@
     .picker-name.rare { color: var(--quality-rare); }
     .picker-name.epic { color: var(--quality-epic); }
 
-    .goal-bar { margin: 12px 22px 0; padding: 10px 14px; border: 1px solid rgba(245, 158, 11, 0.4); border-radius: 8px; background: rgba(15, 23, 42, 0.75); }
+    .goal-bar { padding: 10px 14px; border: 1px solid rgba(245, 158, 11, 0.4); border-radius: 8px; background: rgba(15, 23, 42, 0.75); }
     .goal-bar[hidden] { display: none; }
     .goal-top { display: flex; align-items: center; gap: 12px; }
     .goal-q { font-weight: 700; font-size: 0.86rem; color: #fef3c7; white-space: nowrap; }
@@ -1600,17 +1600,13 @@
     .goal-field label { font-size: 0.72rem; color: #a0aec0; }
     .goal-field select { width: 100%; min-height: 36px; padding: 4px 8px; border: 1px solid rgba(148, 163, 184, 0.3); border-radius: 6px; background: #0b0f17; color: #f8fafc; font-size: 0.82rem; }
     .goal-build { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 36px; padding: 4px 14px; border: 1px solid #f59e0b; border-radius: 6px; background: #f59e0b; color: #111827; font-family: inherit; font-weight: 700; font-size: 0.82rem; cursor: pointer; }
-    .goal-more { display: none; }
     .goal-foot { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
     .goal-note { flex: 1; margin: 0; font-size: 0.76rem; line-height: 1.4; color: #cbd5e1; }
     @media (max-width: 900px) {
-      .goal-bar { margin: 8px 8px 0; padding: 8px 10px; }
+      .goal-bar { padding: 8px 10px; }
       .goal-q { display: none; }
       .goal-kinds button { min-height: 40px; font-size: 0.76rem; gap: 5px; }
-      .goal-fields { display: none; grid-template-columns: 1fr 1fr; gap: 8px; }
-      .goal-bar.open .goal-fields { display: grid; }
-      .goal-more { display: grid; place-items: center; flex: 0 0 40px; height: 36px; border: 1px solid rgba(148, 163, 184, 0.3); border-radius: 6px; background: #0f172a; color: #cbd5e1; cursor: pointer; }
-      .goal-bar.open .goal-more { border-color: #f59e0b; color: #fef3c7; }
+      .goal-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
       .goal-field { max-width: none; }
       .goal-field select, .goal-build { min-height: 40px; }
       .goal-build { align-self: end; padding: 4px 8px; }
@@ -4231,7 +4227,7 @@
     letter-spacing: 0.3px;
   }
   .ws-brand-title {
-    font-size: 1.06rem;
+    font-size: 0.98rem;
     font-weight: 800;
     color: #60a5fa;
     line-height: 1.2;
@@ -4244,6 +4240,13 @@
     color: #fbbf24;
     font-weight: 600;
   }
+
+  .id-box > summary { cursor: pointer; list-style: none; }
+  .id-box > summary::-webkit-details-marker { display: none; }
+  .id-box > summary:hover .id-caret { color: #fff; }
+  .id-caret { color: #94a3b8; font-size: 0.8rem; transition: transform 0.15s; }
+  .id-box[open] .id-caret { transform: rotate(180deg); }
+  .id-body { display: grid; gap: 9px; padding: 10px 0; border-block-end: 1px solid rgba(148, 163, 184, 0.12); }
 
   /* Compact Identity Grid in Sidebar */
   .ws-id-grid {
@@ -4286,24 +4289,9 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 5px;
   }
-  /* Role under the spec name, so that long names fit in half the sidebar */
-  .ws-spec-strip .spec-tab-pill {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
-    gap: 2px 6px;
-    padding: 5px 7px;
-    font-size: 0.74rem;
-    text-align: start;
-    border-radius: 5px;
-  }
-  .ws-spec-strip .spec-wow-icon {
-    grid-row: 1 / 3;
-  }
-  .ws-spec-strip .spec-role-tag {
-    justify-self: start;
-    font-size: 0.6rem;
-  }
+  /* The role is in the title: the name and icon say it already */
+  .ws-spec-strip .spec-tab-pill { display: flex; align-items: center; gap: 6px; padding: 5px 7px; font-size: 0.74rem; text-align: start; border-radius: 5px; }
+  .ws-spec-strip .spec-role-tag { display: none; }
 
   /* Sidebar Simulate CTA (explicitly reset legacy #btn-simulate order: 3) */
   #btn-simulate.ws-sim-btn,
@@ -4354,24 +4342,27 @@
   .char-actions { display: flex; flex-wrap: wrap; gap: 8px; }
   .char-btn { cursor: pointer; padding: 8px 12px; border-radius: 6px; font-size: 0.76rem; font-weight: 600; border: 1px solid #334155; background: #162033; color: #cbd5e1; }
   .char-btn.danger { color: #fca5a5; border-color: rgba(248, 113, 113, 0.4); }
+  .armory-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+  .armory-tabs[hidden] { display: none; }
+  .import-other { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.08); color: #a0aec0; font-size: 0.76rem; }
   .char-note { margin: 12px 0 0; color: #94a3b8; font-size: 0.72rem; }
 
   .ws-quick-icon-row {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     gap: 6px;
   }
   .ws-quick-icon-btn {
+    min-height: 34px;
     background: #131b2b;
     border: 1px solid rgba(148, 163, 184, 0.22);
     color: #cbd5e1;
     border-radius: 5px;
-    padding: 8px 2px 6px;
-    font-size: 0.68rem;
+    padding: 4px 2px;
+    font-size: 0.7rem;
     font-weight: 600;
     cursor: pointer;
     display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 4px;
@@ -4994,8 +4985,6 @@
   .set-target-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; font-size: 0.8rem; font-weight: 700; color: #f1f5f9; }
   .fight-custom { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; border: 1px solid rgba(245, 158, 11, 0.45); border-radius: 6px; font-size: 0.76rem; color: #fcd34d; }
   .fight-custom[hidden] { display: none; }
-  .set-panel .goal-bar { margin: 0; }
-  .set-panel #goal-fight, .set-panel .goal-more { display: none; }
   .con-list { display: grid; gap: 5px; }
   .con-row { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 42px; padding: 4px 9px 4px 5px; border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 6px; background: #121826; color: #f1f5f9; font: inherit; font-size: 0.8rem; text-align: left; cursor: pointer; }
   .con-row:hover, .con-row:focus-visible { border-color: #60a5fa; }
@@ -6202,21 +6191,18 @@
         <i class="fa-solid fa-xmark"></i>
       </button>
       <!-- Brand + Active Spec Identity -->
-      <div class="ws-brand-head">
+      <details id="id-box" class="id-box" open>
+      <summary class="ws-brand-head" title="Level, class, race and your character">
         <div class="ws-brand-emblem" id="brand-class-emblem" title="Active Class Emblem">
           <img id="brand-class-icon-img" src="https://wow.zamimg.com/images/wow/icons/large/classicon_shaman.jpg" alt="Class Emblem" onerror="this.onerror=null; this.src='https://wow.zamimg.com/images/wow/icons/large/spell_nature_bloodlust.jpg';" />
         </div>
         <div class="ws-brand-meta">
-          <div class="ws-brand-eyebrow">
-            <span>WoW Forever</span>
-            <span class="patch-version-pill" onclick="openPatchNotesModal()" style="padding:1px 5px;font-size:0.58rem;cursor:pointer;" title="Click to view WoW Forever Patch Notes">
-              <span style="color:#4ade80;">●</span> <span id="patch-pill-text">v1.5.0-Live</span>
-            </span>
-          </div>
           <div class="ws-brand-title" id="ws-sidebar-spec-title">Enhancement Shaman</div>
-          <div class="ws-brand-sub">Level <span class="cur-lvl-label">1</span> • Auto-BiS &amp; Sim</div>
+          <div class="ws-brand-sub"><span id="id-name"></span>Level <span class="cur-lvl-label">1</span> <span id="id-race"></span></div>
         </div>
-      </div>
+        <i class="fa-solid fa-chevron-down id-caret" aria-hidden="true"></i>
+      </summary>
+      <div class="id-body">
 
       <!-- The imported character: its name opens the character dialog -->
       <div id="char-card" class="char-card" hidden>
@@ -6259,6 +6245,15 @@
         </div>
       </div>
 
+          <div class="ws-brand-eyebrow">
+            <span>WoW Forever</span>
+            <span class="patch-version-pill" onclick="openPatchNotesModal()" style="padding:1px 5px;font-size:0.58rem;cursor:pointer;" title="Click to view WoW Forever Patch Notes">
+              <span style="color:#4ade80;">●</span> <span id="patch-pill-text">v1.5.0-Live</span>
+            </span>
+          </div>
+      </div>
+      </details>
+
       <!-- Active Spec Selector Pills -->
       <div class="ws-spec-strip" id="class-specs-list">
         <button id="spec-btn-enhancement" class="spec-tab-pill active spec-enh" onclick="switchSpecRole('enhancement')">
@@ -6288,12 +6283,11 @@
         <div id="btn-sim-progress" style="position: absolute; bottom: 0; left: 0; height: 3px; background: #ffffff; width: 0%; display: none; transition: width 0.06s ease; box-shadow: 0 0 8px #ffffff;"></div>
       </button>
 
-      <!-- 4-Icon Quick Action Bar (Auto-BiS, Stat Weights, Enchants, Sync) -->
+      <!-- Quick actions -->
       <div class="ws-quick-icon-row">
         <button type="button" class="ws-quick-icon-btn gold" onclick="runUnifiedAutoBiS()" title="Auto-Build BiS Gear, Enchants, Talents &amp; Consumables for current Level"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i><span>BiS</span></button>
         <button type="button" class="ws-quick-icon-btn" onclick="openWeightsModal()" title="Inspect &amp; Customize Stat Weights"><i class="fa-solid fa-scale-balanced" aria-hidden="true"></i><span>Weights</span></button>
         <button type="button" class="ws-quick-icon-btn" onclick="autoEnchantAllSlots(); onSettingChanged();" title="Auto-Equip Best Enchants"><i class="fa-solid fa-gem" aria-hidden="true"></i><span>Enchants</span></button>
-        <button type="button" class="ws-quick-icon-btn" onclick="openArmoryImportModal()" title="Sync Account, Bags, Bank &amp; Armory"><i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i><span>Sync</span></button>
       </div>
 
       <!-- Last Run Telemetry & Reference Comparison -->
@@ -6448,46 +6442,6 @@
         </div>
       </nav>
 
-      <!-- WHAT THE GEAR IS FOR: the one place that decides scores, Auto-Build and the simulated fight -->
-      <section id="goal-bar" class="goal-bar" aria-label="What is this gear for?">
-        <input type="hidden" id="ws-enc-goal" value="">
-        <div class="goal-top">
-          <span class="goal-q">Gear for</span>
-          <div class="goal-kinds" role="group" aria-label="Gear for">
-            <button type="button" data-goal="world" onclick="openGoalDetails(true); setGoal({ kind: 'world' })"><i class="fa-solid fa-compass" aria-hidden="true"></i><span>World</span></button>
-            <button type="button" data-goal="dungeon" onclick="openGoalDetails(true); setGoal({ kind: 'dungeon' })"><i class="fa-solid fa-dungeon" aria-hidden="true"></i><span>Dungeon</span></button>
-            <button type="button" data-goal="raid" onclick="openGoalDetails(true); setGoal({ kind: 'raid' })"><i class="fa-solid fa-dragon" aria-hidden="true"></i><span>Raid</span></button>
-            <button type="button" data-goal="pvp" onclick="openGoalDetails(true); setGoal({ kind: 'pvp' })"><i class="fa-solid fa-flag" aria-hidden="true"></i><span>PvP</span></button>
-          </div>
-        </div>
-        <div class="goal-fields">
-          <div class="goal-field"><label for="ws-enc-zone" id="goal-zone-label">Where</label>
-            <select id="ws-enc-zone" onchange="onZoneChanged()"></select></div>
-          <div class="goal-field" data-for="dungeon"><label for="ws-enc-fight">Fight</label>
-            <select id="ws-enc-fight" onchange="setGoal({ fight: this.value })"><option value="boss" selected>Bosses</option><option value="packs">Groups of enemies</option></select></div>
-          <div class="goal-field" data-for="world dungeon raid"><label for="ws-enc-mobtype">Enemies</label>
-            <select id="ws-enc-mobtype" onchange="onConditionsChanged()">
-              <option value="none" selected>Anything</option>
-              <option value="beast">Beast</option>
-              <option value="demon">Demon</option>
-              <option value="dragonkin">Dragonkin</option>
-              <option value="elemental">Elemental</option>
-              <option value="giant">Giant</option>
-              <option value="humanoid">Humanoid</option>
-              <option value="mechanical">Mechanical</option>
-              <option value="undead">Undead</option>
-            </select></div>
-          <div class="goal-field" data-for="pvp"><label for="ws-enc-vs">Against</label>
-            <select id="ws-enc-vs" onchange="setGoal({ vs: this.value })"><option value="anyone" selected>Anyone</option><option value="melee">Melee and hunters</option><option value="casters">Casters</option></select></div>
-          <div class="goal-field" data-for="pvp"><label for="ws-enc-prio">Priority</label>
-            <select id="ws-enc-prio" onchange="setGoal({ prio: this.value })"><option value="damage">Kill fast</option><option value="balanced" selected>Balanced</option><option value="survive">Stay alive, carry the flag</option></select></div>
-          <button type="button" class="goal-build" onclick="runUnifiedAutoBiS()" title="Picks gear, enchants, talents, consumables and rotation for this goal"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>Build best gear</button>
-        </div>
-        <div class="goal-foot"><p id="gear-conditions" class="goal-note"></p>
-          <button type="button" id="goal-fight" class="ws-ref-btn" onclick="openSettingsCard('encounter'); toggleBuildSubPanel('buffs')"></button>
-          <button type="button" id="goal-more" class="goal-more" aria-expanded="false" aria-label="Place, enemies and more" onclick="openGoalDetails()"><i class="fa-solid fa-sliders" aria-hidden="true"></i></button></div>
-      </section>
-
 
       <div class="ws-content-body">
 
@@ -6509,6 +6463,7 @@
                 </div>
 
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <button type="button" id="goal-fight" class="ws-ref-btn" onclick="openSettingsCard('encounter'); toggleBuildSubPanel('buffs')"></button>
                   <span id="ws-gear-kpi-ilvl" class="wow-pd-kpi-pill gold">Avg iLvl --</span>
                   <span id="ws-gear-kpi-enc" class="wow-pd-kpi-pill">Enchants --/--</span>
                   <div class="dropdown-wrapper">
@@ -6949,7 +6904,43 @@
 </div>
             </section>
             <section id="set-encounter" class="set-panel" role="tabpanel" aria-labelledby="set-card-encounter" hidden>
-<div id="goal-home" class="set-wide"></div>
+<!-- WHAT THE GEAR IS FOR: the one place that decides scores, Auto-Build and the simulated fight -->
+      <section id="goal-bar" class="goal-bar set-wide" aria-label="What is this gear for?">
+        <input type="hidden" id="ws-enc-goal" value="">
+        <div class="goal-top">
+          <span class="goal-q">Gear for</span>
+          <div class="goal-kinds" role="group" aria-label="Gear for">
+            <button type="button" data-goal="world" onclick="setGoal({ kind: 'world' })"><i class="fa-solid fa-compass" aria-hidden="true"></i><span>World</span></button>
+            <button type="button" data-goal="dungeon" onclick="setGoal({ kind: 'dungeon' })"><i class="fa-solid fa-dungeon" aria-hidden="true"></i><span>Dungeon</span></button>
+            <button type="button" data-goal="raid" onclick="setGoal({ kind: 'raid' })"><i class="fa-solid fa-dragon" aria-hidden="true"></i><span>Raid</span></button>
+            <button type="button" data-goal="pvp" onclick="setGoal({ kind: 'pvp' })"><i class="fa-solid fa-flag" aria-hidden="true"></i><span>PvP</span></button>
+          </div>
+        </div>
+        <div class="goal-fields">
+          <div class="goal-field"><label for="ws-enc-zone" id="goal-zone-label">Where</label>
+            <select id="ws-enc-zone" onchange="onZoneChanged()"></select></div>
+          <div class="goal-field" data-for="dungeon"><label for="ws-enc-fight">Fight</label>
+            <select id="ws-enc-fight" onchange="setGoal({ fight: this.value })"><option value="boss" selected>Bosses</option><option value="packs">Groups of enemies</option></select></div>
+          <div class="goal-field" data-for="world dungeon raid"><label for="ws-enc-mobtype">Enemies</label>
+            <select id="ws-enc-mobtype" onchange="onConditionsChanged()">
+              <option value="none" selected>Anything</option>
+              <option value="beast">Beast</option>
+              <option value="demon">Demon</option>
+              <option value="dragonkin">Dragonkin</option>
+              <option value="elemental">Elemental</option>
+              <option value="giant">Giant</option>
+              <option value="humanoid">Humanoid</option>
+              <option value="mechanical">Mechanical</option>
+              <option value="undead">Undead</option>
+            </select></div>
+          <div class="goal-field" data-for="pvp"><label for="ws-enc-vs">Against</label>
+            <select id="ws-enc-vs" onchange="setGoal({ vs: this.value })"><option value="anyone" selected>Anyone</option><option value="melee">Melee and hunters</option><option value="casters">Casters</option></select></div>
+          <div class="goal-field" data-for="pvp"><label for="ws-enc-prio">Priority</label>
+            <select id="ws-enc-prio" onchange="setGoal({ prio: this.value })"><option value="damage">Kill fast</option><option value="balanced" selected>Balanced</option><option value="survive">Stay alive, carry the flag</option></select></div>
+          <button type="button" class="goal-build" onclick="runUnifiedAutoBiS()" title="Picks gear, enchants, talents, consumables and rotation for this goal"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>Build best gear</button>
+        </div>
+        <div class="goal-foot"><p id="gear-conditions" class="goal-note"></p></div>
+      </section>
 <div class="ws-settings-col">
 <div class="ws-sec-block"><div class="ws-sec-heading"><span>Targets</span></div>
 <div class="ws-form-field"><label for="ws-enc-preset">Encounter</label>
@@ -13440,6 +13431,7 @@
         fillGoalFields(cfg.goal || {});
         applyGoalFight(true);
         _savedSettings = cfg.settings || null;
+        _hadSettings = true;
         return true;
       } catch (e) {
         console.warn("Could not load settings from localStorage:", e);
@@ -13562,6 +13554,7 @@
         if (_savedSettings && !_linkedSetup) putSettings(_savedSettings);
         applyLinkedSettings();
         openSettingsCard();
+        foldIdentity();
 
         // Initial simulation run (the chosen fight, then every goal)
         runOneStopSimulate();
@@ -13605,10 +13598,6 @@
     }
 
     function toggleBuildSubPanel(sub) {
-      const bar = document.getElementById('goal-bar'), home = document.getElementById('goal-home');
-      bar.hidden = ['talents', 'rotation'].includes(sub); // they do not depend on it
-      if (sub === 'buffs') home.append(bar); // there it is part of the encounter
-      else if (home.contains(bar)) document.querySelector('.ws-content-body').before(bar);
       const activeSub = (!sub || sub === 'none') ? 'gear' : sub;
       const tabs = ['gear', 'talents', 'rotation', 'buffs', 'results'];
       tabs.forEach(t => {
@@ -15879,7 +15868,7 @@
             constraintType: 'owned',
             reqLvl: effectiveReqLvl,
             activeSource: activeSource,
-            reason: 'Not in your Synced Bags or Bank'
+            reason: 'Not in your bags or bank'
           };
         }
 
@@ -24492,7 +24481,7 @@
       fields: Object.fromEntries([...setupFields(), document.getElementById('ws-enc-preset')].map(e => [e.id, e.type === 'checkbox' ? e.checked : e.value])),
       enemies: wsEnemies, party: wsActivePartyBuffs, debuffs: wsActiveDebuffs, misc: wsActiveMiscCons
     });
-    let _savedSettings = null;
+    let _savedSettings = null, _hadSettings = false;
     // Fills the tab from settingsNow(), from this browser or a link. Parts that are missing stay as they are
     function putSettings(setup) {
       const put = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined && /^(INPUT|SELECT)$/.test(el.tagName)) { if (el.type === 'checkbox') el.checked = v === true; else el.value = v; } };
@@ -25047,8 +25036,8 @@
     const TOUR_KEY = 'wowsim_tour_seen_v1';
     const TOUR = [
       ['#cfg-active-class, .ws-mobile-topbar .ws-mob-icon-btn', 'Start with your character', 'Choose class, race and level here, or press Import to load your real character from the armory.'],
-      ['.goal-kinds', 'Say what the gear is for', 'World, dungeon, raid or PvP. Gear scores, the best gear and the simulated fight all follow it.'],
-      ['.goal-build', 'Get the best gear for your goal', 'This picks gear, enchants, talents and rotation for the level you chose.'],
+      ['#goal-fight', 'Say what the gear is for', 'World, dungeon, raid or PvP. Gear scores, the best gear and the simulated fight all follow it.'],
+      ['.ws-quick-icon-btn.gold, #btn-gear-actions', 'Get the best gear for your goal', 'This picks gear, enchants, talents and rotation for the level you chose.'],
       ['#btn-simulate, .ws-mob-icon-btn.primary', 'Simulate', 'Runs the fight a few hundred times. Changing gear or talents updates the result by itself.'],
       ['#btn-gear-subview-roadmap', 'Plan your upgrades', 'The roadmap lists which items to get next and at what level.'],
       ['#btn-open-compare, #btn-gear-actions', 'Compare', 'Find out which item or stat really helps your character most.']
@@ -26366,8 +26355,21 @@
     });
     const clock = (sec) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
     const targetCount = () => 1 + wsEnemies.reduce((n, e) => n + e.count, 0);
+    // Open on a first visit, then as you left it. An import folds it
+    function renderIdentity() {
+      const race = String(activeCharacterRace || '').replace('_', ' ').replace(/\b\w/g, c => c.toUpperCase());
+      document.getElementById('id-name').textContent = importedCharacter?.name ? importedCharacter.name.split(' ')[0] + ' · ' : '';
+      document.getElementById('id-race').textContent = race;
+    }
+    function foldIdentity() {
+      const box = document.getElementById('id-box');
+      let open = null; try { open = localStorage.getItem('wowsim_identity_open_v1'); } catch (e) {}
+      box.open = open ? open === '1' : !importedCharacter && !_hadSettings;
+      box.querySelector('summary').addEventListener('click', () => { try { localStorage.setItem('wowsim_identity_open_v1', box.open ? '0' : '1'); } catch (e) {} });
+    }
     function renderSettingsCards() {
       if (!document.getElementById('set-card-character') || isInitializing && !buffsCatalog) return;
+      renderIdentity();
       const v = (id) => document.getElementById(id), chosen = (id) => v(id).selectedOptions[0]?.text || '';
       const fill = (k, lines, icons = [], tag = '') => {
         const card = v('set-card-' + k), show = icons.length > 8 ? 7 : 8;
@@ -26389,9 +26391,9 @@
       fill('buffs', [buffs.length + bad.length ? `${buffs.length} ${buffs.length === 1 ? 'buff' : 'buffs'} · ${bad.length} ${bad.length === 1 ? 'debuff' : 'debuffs'}` : 'None'], [...buffs, ...bad].map(b => b.icon));
       v('drawer-active-consumes-badge').textContent = nCon + buffs.length + bad.length;
       v('fight-targets').textContent = `${n} ${n === 1 ? 'target' : 'targets'}, level ${getCurrentPlayerLevel() + off}${v('ws-enc-target-armor').value === 'auto' ? '' : `, ${chosen('ws-enc-target-armor').replace(/ \(.*/, '')} armor`}`;
-      const fight = v('goal-fight'), text = `<i class="fa-solid fa-hourglass-half ico" aria-hidden="true"></i>${chosen('ws-enc-preset')}, ${clock(getCurrentFightDuration())}`;
+      const fight = v('goal-fight'), text = `<i class="fa-solid fa-crosshairs ico" aria-hidden="true"></i>For: ${chosenGoal()}${place.value !== 'none' && gearGoal().kind !== 'pvp' ? ', ' + chosen('ws-enc-zone') : ''}`;
       if (fight.innerHTML !== text) fight.innerHTML = text;
-      fight.title = 'The fight that is simulated. Click to change it';
+      fight.title = `${v('gear-conditions').textContent} Click to change it`;
     }
 
     // =========================================================================
@@ -29255,11 +29257,6 @@
         text: `${Object.entries(x.stats).map(([k, v]) => `+${v}${percent.includes(k) ? '%' : ''} ${label[k] || k}`).join(', ')} ${x.mobs ? 'against ' + x.mobs.map(m => CREATURE_NAMES[m]).join(' and ') : (['day', 'night'].includes(x.area) ? 'during ' : 'in ') + AREA_NAMES[x.area]}` }));
     }
     const situationalHtml = (item) => situationalLines(item).map(x => `<span class="situational${x.on ? ' on' : ''}">${x.text}${x.on ? ' (counted)' : ' (not counted here)'}</span>`).join('');
-    // On a phone the choices below the goals are folded away until you need them
-    function openGoalDetails(open = !document.getElementById('goal-bar').classList.contains('open')) {
-      document.getElementById('goal-bar').classList.toggle('open', open);
-      document.getElementById('goal-more').setAttribute('aria-expanded', String(open));
-    }
     function renderGoal() {
       const bar = document.getElementById('goal-bar');
       if (!bar) return;
@@ -29455,7 +29452,7 @@
           statusEl.textContent = 'Import failed: ' + err.message;
         }
       } finally {
-        if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-bolt ico" aria-hidden="true"></i>Fetch & Sync'; }
+        if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-bolt ico" aria-hidden="true"></i>Import'; }
       }
     }
 
@@ -30535,7 +30532,7 @@
       } catch (e) {}
     }
 
-    function openArmoryImportModal(defaultTab = importedCharacter ? 'character' : 'import') {
+    function openArmoryImportModal(defaultTab = 'import') {
       const modal = document.getElementById('armory-import-modal');
       if (!modal) return;
       modal.style.display = 'flex';
@@ -30569,6 +30566,10 @@
           }
         }
       });
+      // Importing is on its own; the tabs are for the character you have
+      document.getElementById('armory-tabs').hidden = tab === 'import';
+      document.getElementById('armory-title').textContent = tab === 'import' ? 'Import Character' : 'Your Character';
+      document.getElementById('armory-sub').textContent = tab === 'import' ? 'Gear, talents and professions from the WoW Forever armory' : 'Builds, bags and bank, skills and ranks';
       if (tab === 'inventory') renderSyncedInventoryGrid();
       if (tab === 'builds') renderCharacterBuildsLocker();
       if (tab === 'limits') populateManualLimitsForm();
@@ -31041,7 +31042,7 @@
         if (urlInput && parsed && parsed.armoryUrl) urlInput.value = parsed.armoryUrl;
       } catch (e) {}
       await applyArmoryJsonImport();
-      if (typeof showToastNotice === 'function') showToastNotice('<i class="fa-solid fa-mobile-screen ico" aria-hidden="true"></i>Synced character from Mobile Armory Bookmarklet!');
+      if (typeof showToastNotice === 'function') showToastNotice('<i class="fa-solid fa-mobile-screen ico" aria-hidden="true"></i>Imported character from Mobile Armory Bookmarklet!');
       return true;
     }
 
@@ -31471,8 +31472,9 @@
         await runSimulation();
       }
       if (typeof showToastNotice === 'function') {
-        const invMsg = hasInventory ? ` (${bagItems.length} Bag items, ${bankItems.length} Bank items synced!)` : '';
-        showToastNotice(`<i class="fa-solid fa-arrows-rotate ico" aria-hidden="true"></i>Synced ${charName} (Lvl ${lvl})${invMsg}${unknownItems.length ? `. Not in the item list: ${unknownItems.join(', ')}` : ''}${importNotes.map(n => '. ' + n).join('')}`);
+        document.getElementById('id-box').open = false; // the import filled these in
+        const invMsg = hasInventory ? ` (${bagItems.length} Bag items, ${bankItems.length} Bank items)` : '';
+        showToastNotice(`<i class="fa-solid fa-file-import ico" aria-hidden="true"></i>Imported ${charName} (Lvl ${lvl})${invMsg}${unknownItems.length ? `. Not in the item list: ${unknownItems.join(', ')}` : ''}${importNotes.map(n => '. ' + n).join('')}`);
       }
     }
 
@@ -31607,7 +31609,7 @@
       if (!grid) return;
 
       if (!importedCharacter) {
-        grid.innerHTML = `<div style="grid-column:1/-1;padding:24px;text-align:center;color:#94a3b8;background:#0b0e14;border:1px solid #1e293b;border-radius:6px;">No character synced yet. Drag &amp; drop <code style="color:#67e8f9;">WoWSimLab.lua</code> or click <strong>Load Sample</strong> on the first tab!</div>`;
+        grid.innerHTML = `<div style="grid-column:1/-1;padding:24px;text-align:center;color:#94a3b8;background:#0b0e14;border:1px solid #1e293b;border-radius:6px;">No character imported yet.</div>`;
         return;
       }
 
@@ -31615,7 +31617,7 @@
       const bankCount = (importedCharacter.bank || []).length;
       const ownedIds = Array.from(getAllOwnedItemIdsSet());
       if (titleEl) {
-        titleEl.textContent = `${importedCharacter.name}'s Synced Locker (${ownedIds.length} Unique Items • ${bagCount} Bag Slots • ${bankCount} Bank Slots)`;
+        titleEl.textContent = `${importedCharacter.name}'s items (${ownedIds.length} Unique Items • ${bagCount} Bag Slots • ${bankCount} Bank Slots)`;
       }
       if (subEl) {
         subEl.textContent = importedCharacter.bankLastUpdated
@@ -31665,7 +31667,7 @@
       });
 
       if (resolvedEntries.length === 0) {
-        grid.innerHTML = `<div style="grid-column:1/-1;padding:24px;text-align:center;color:#94a3b8;background:#0b0e14;border:1px solid #1e293b;border-radius:6px;">No bag or bank items found in this sync payload. Use the in-game <code style="color:#67e8f9;">WoWSimLab</code> addon (<code style="color:#34d399;">/simsync</code> or <code style="color:#67e8f9;">WoWSimLab.lua</code>) to include your full Bags &amp; Bank!</div>`;
+        grid.innerHTML = `<div style="grid-column:1/-1;padding:24px;text-align:center;color:#94a3b8;background:#0b0e14;border:1px solid #1e293b;border-radius:6px;">No bag or bank items found in this import payload. Use the in-game <code style="color:#67e8f9;">WoWSimLab</code> addon (<code style="color:#34d399;">/simsync</code> or <code style="color:#67e8f9;">WoWSimLab.lua</code>) to include your full Bags &amp; Bank!</div>`;
         return;
       }
 
@@ -31712,7 +31714,7 @@
       closeArmoryImportModal();
       if (typeof runOneStopSimulate === 'function') runOneStopSimulate();
       if (typeof showToastNotice === 'function') {
-        showToastNotice(`<i class="fa-solid fa-suitcase ico" aria-hidden="true"></i>Equipped best ${currentCharacterSpec.toUpperCase()} set using ONLY your Synced Equipped + Bags + Bank items!`);
+        showToastNotice(`<i class="fa-solid fa-suitcase ico" aria-hidden="true"></i>Equipped best ${currentCharacterSpec.toUpperCase()} set using ONLY your Equipped + Bags + Bank items!`);
       }
     }
 
@@ -31725,7 +31727,7 @@
       const snap = {
         id: baseId,
         charName: importedCharacter.name,
-        name: `Synced Baseline (${importedCharacter.name})`,
+        name: `Imported Gear (${importedCharacter.name})`,
         spec: currentCharacterSpec || 'enhancement',
         weaponStyle: document.getElementById('cfg-weapon-style')?.value || 'auto',
         gear: JSON.parse(JSON.stringify(currentGear)),
@@ -31937,6 +31939,7 @@
     // sidebar, the gain beside the result, limits with the gear filters, the rest in the character dialog.
     function renderImportedCharacter(currentDps, main) {
       const c = importedCharacter, el = (id) => document.getElementById(id);
+      renderIdentity();
       for (const id of ['char-card', 'char-gear-limits', 'modal-owned-only-label', 'armory-tab-btn-character', 'armory-tab-btn-inventory', 'gear-action-revert']) if (el(id)) el(id).hidden = !c;
       const delta = el('imp-char-dps-delta');
       if (!c) { if (delta) delta.hidden = true; return; }
@@ -31993,20 +31996,18 @@
         <div style="display: flex; align-items: center; gap: 10px;">
           <i class="fa-solid fa-user" style="font-size: 1.25rem; color: #60a5fa;"></i>
           <div>
-            <h3 style="margin: 0; font-size: 1.05rem; color: #f8fafc;">Your Character</h3>
-            <div style="font-size: 0.74rem; color: #94a3b8; margin-top: 2px;">Import it, switch builds, and set which skills and ranks it has</div>
+            <h3 id="armory-title" style="margin: 0; font-size: 1.05rem; color: #f8fafc;">Your Character</h3>
+            <div id="armory-sub" style="font-size: 0.74rem; color: #94a3b8; margin-top: 2px;"></div>
           </div>
         </div>
         <button type="button" onclick="closeArmoryImportModal()" style="background: transparent; border: none; color: #94a3b8; font-size: 1.15rem; cursor: pointer;" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
       </div>
 
       <!-- Modal Tabs -->
-      <div style="display: flex; gap: 6px; margin-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 8px; flex-wrap: wrap;">
+      <div id="armory-tabs" class="armory-tabs">
         <button type="button" id="armory-tab-btn-character" onclick="switchArmoryModalTab('character')" style="cursor: pointer; padding: 6px 12px; border-radius: 5px; font-size: 0.76rem; font-weight: 700; border: 1px solid #334155; background: #1e293b; color: #94a3b8;" hidden><i class="fa-solid fa-user ico" aria-hidden="true"></i>Overview</button>
-        <button type="button" id="armory-tab-btn-import" onclick="switchArmoryModalTab('import')" style="cursor: pointer; padding: 6px 12px; border-radius: 5px; font-size: 0.76rem; font-weight: 700; border: 1px solid #3b82f6; background: rgba(59,130,246,0.22); color: #fff;"><i class="fa-solid fa-user-check" style="margin-right:5px;"></i>Import</button>
         <button type="button" id="armory-tab-btn-builds" onclick="switchArmoryModalTab('builds')" style="cursor: pointer; padding: 6px 12px; border-radius: 5px; font-size: 0.76rem; font-weight: 700; border: 1px solid #334155; background: #1e293b; color: #94a3b8;"><i class="fa-solid fa-layer-group" style="margin-right:5px;"></i>Builds</button>
         <button type="button" id="armory-tab-btn-limits" onclick="switchArmoryModalTab('limits')" style="cursor: pointer; padding: 6px 12px; border-radius: 5px; font-size: 0.76rem; font-weight: 700; border: 1px solid #334155; background: #1e293b; color: #94a3b8;"><i class="fa-solid fa-sliders" style="margin-right:5px;"></i>Skills &amp; Ranks</button>
-        <button type="button" onclick="closeArmoryImportModal(); openShareModal()" style="cursor: pointer; padding: 6px 12px; border-radius: 5px; font-size: 0.76rem; font-weight: 700; border: 1px solid #334155; background: #1e293b; color: #cbd5e1;">Links &amp; other sites</button>
         <button type="button" id="armory-tab-btn-inventory" onclick="switchArmoryModalTab('inventory')" style="cursor: pointer; padding: 6px 12px; border-radius: 5px; font-size: 0.76rem; font-weight: 700; border: 1px solid #334155; background: #1e293b; color: #94a3b8;" hidden><i class="fa-solid fa-suitcase ico" aria-hidden="true"></i>Bags &amp; Bank</button>
       </div>
 
@@ -32015,7 +32016,7 @@
         <dl id="char-overview" class="char-overview"></dl>
         <div class="char-actions">
           <button type="button" class="char-btn" onclick="switchArmoryModalTab('import')"><i class="fa-solid fa-arrows-rotate ico" aria-hidden="true"></i>Import Again</button>
-          <button type="button" id="btn-quick-resync-file" class="char-btn" onclick="resyncFromLinkedSavedVarsFile()" style="display: none;"><i class="fa-solid fa-arrows-rotate ico" aria-hidden="true"></i>Re-Sync</button>
+          <button type="button" id="btn-quick-resync-file" class="char-btn" onclick="resyncFromLinkedSavedVarsFile()" style="display: none;"><i class="fa-solid fa-arrows-rotate ico" aria-hidden="true"></i>Import File Again</button>
           <button type="button" id="btn-char-revert" class="char-btn" onclick="revertToArmoryGear(); closeArmoryImportModal()"><i class="fa-solid fa-rotate-left ico" aria-hidden="true"></i>Back to My Imported Gear</button>
           <button type="button" id="btn-char-leave" class="char-btn danger" onclick="clearImportedCharacter(); closeArmoryImportModal()"><i class="fa-solid fa-right-from-bracket ico" aria-hidden="true"></i>Remove Character</button>
         </div>
@@ -32049,8 +32050,10 @@
 
         <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px;">
           <button type="button" onclick="closeArmoryImportModal()" style="cursor: pointer; padding: 8px 14px; border-radius: 6px; font-size: 0.8rem; background: #1e293b; border: 1px solid #475569; color: #cbd5e1;">Cancel</button>
-          <button type="button" id="ws-btn-direct-armory-fetch" onclick="wsFetchDirectArmoryCharacter()" style="cursor:pointer;padding:8px 18px;border-radius:6px;font-size:0.84rem;font-weight:800;background:linear-gradient(135deg,#2563eb,#1d4ed8);border:1px solid #60a5fa;color:#fff;display:inline-flex;align-items:center;gap:6px;"><i class="fa-solid fa-cloud-arrow-down"></i> Fetch &amp; Sync</button>
+          <button type="button" id="ws-btn-direct-armory-fetch" onclick="wsFetchDirectArmoryCharacter()" style="cursor:pointer;padding:8px 18px;border-radius:6px;font-size:0.84rem;font-weight:800;background:linear-gradient(135deg,#2563eb,#1d4ed8);border:1px solid #60a5fa;color:#fff;display:inline-flex;align-items:center;gap:6px;"><i class="fa-solid fa-cloud-arrow-down"></i> Import</button>
         </div>
+
+        <div class="import-other"><span>From the in-game addon, a link or another site?</span><button type="button" id="import-other" class="char-btn" onclick="closeArmoryImportModal(); openShareModal()">Paste it here</button></div>
 
         <!-- Hidden legacy Addon / File / Raw JSON inputs (kept hidden for internal import pipeline) -->
         <div style="display:none;">
@@ -32066,8 +32069,8 @@
       <div id="armory-tab-inventory" style="display: none;">
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; background: #0b0e14; border: 1px solid #1e293b; border-radius: 6px; padding: 10px 12px; margin-bottom: 12px;">
           <div>
-            <div style="font-size: 0.8rem; font-weight: 700; color: #34d399;" id="inv-summary-title">Synced Inventory (Equipped + Bags + Bank)</div>
-            <div style="font-size: 0.71rem; color: #94a3b8;" id="inv-summary-subtitle">Sync via WoWSimLab.lua or /simsync to populate your owned bags &amp; bank items.</div>
+            <div style="font-size: 0.8rem; font-weight: 700; color: #34d399;" id="inv-summary-title">Equipped, Bags and Bank</div>
+            <div style="font-size: 0.71rem; color: #94a3b8;" id="inv-summary-subtitle">The in-game addon exports your bags and bank: type /simsync.</div>
           </div>
           <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
             <button type="button" onclick="autoBuildBiSFromOwnedInventory()" style="cursor: pointer; padding: 6px 12px; border-radius: 5px; font-size: 0.74rem; font-weight: 700; background: rgba(16,185,129,0.22); border: 1px solid #10b981; color: #34d399;" title="Auto-equip the best combination of items for your active Spec using ONLY your Equipped + Bags + Bank items!"><i class="fa-solid fa-bolt ico" aria-hidden="true"></i>Auto-Equip Best From My Bags &amp; Bank</button>
@@ -32080,7 +32083,7 @@
       <div id="armory-tab-builds" style="display: none;">
         <div style="background: #0b0e14; border: 1px solid #1e293b; border-radius: 6px; padding: 10px 12px; margin-bottom: 12px;">
           <div style="font-size: 0.78rem; font-weight: 700; color: #fbbf24; margin-bottom: 6px;">Save Multiple Builds for This Character (Enhancement, Warden Tank, Elemental, Restoration, PvP)</div>
-          <div style="font-size: 0.71rem; color: #94a3b8; margin-bottom: 8px;">All builds share your synced character level, professions, reputations, PvP rank, and bag/bank inventory.</div>
+          <div style="font-size: 0.71rem; color: #94a3b8; margin-bottom: 8px;">All builds share your character's level, professions, reputations, PvP rank, and bag/bank inventory.</div>
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
             <input type="text" id="new-char-build-name" placeholder="e.g. Enhancement 2H (Rage of the Storm), Warden Tank RFK, Resto Healer..." style="flex: 1; min-width: 220px; background: #151922; border: 1px solid #334155; color: #fff; border-radius: 5px; padding: 6px 10px; font-size: 0.75rem;" />
             <button type="button" onclick="saveCurrentCharacterBuildFromModal()" style="cursor: pointer; padding: 6px 14px; border-radius: 5px; font-size: 0.75rem; font-weight: 700; background: linear-gradient(135deg, #059669, #047857); border: 1px solid #34d399; color: #fff;"><i class="fa-solid fa-floppy-disk ico" aria-hidden="true"></i>Save Current Build</button>

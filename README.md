@@ -37,7 +37,7 @@
   - Well Fed food ranking (+6 Str, +6 Agi, +6 Sta, +3 Spell Damage Smoked Sagefish), Battle & Guardian elixirs, scrolls, alcohol, and party buffs.
 
 - **🎯 One goal for your gear:**
-  - Choose world, dungeon, raid or PvP, the place and the enemies. Item scores, Auto-Build and the simulated fight all follow it. For PvP you also choose the opponents and how much staying alive counts.
+  - In Settings, Encounter, choose world, dungeon, raid or PvP, the place and the enemies. The Gear tab names the goal and links to it. Item scores, Auto-Build and the simulated fight all follow it. For PvP you also choose the opponents and how much staying alive counts.
   - Goal and encounter are one fight: choosing one sets the other. A fight you change by hand in Settings is shown as Custom, and one click brings the usual one back.
   - Settings has four cards, as in wowsims: Character, Encounter, Consumables, Buffs & Debuffs. Each sums up what is chosen and can be saved on its own.
   - Results, All goals shows the gear you wear in every kind of fight of your role.
