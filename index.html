@@ -4282,6 +4282,7 @@
   .char-btn.danger { color: #fca5a5; border-color: rgba(248, 113, 113, 0.4); }
   .armory-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
   .armory-tabs[hidden] { display: none; }
+  @media (pointer: coarse), (max-width: 900px) { #armory-tab-limits select, #armory-tab-limits input { min-height: 40px; } }
   .import-other { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.08); color: #a0aec0; font-size: 0.76rem; }
   .char-note { margin: 12px 0 0; color: #94a3b8; font-size: 0.72rem; }
 
@@ -31614,7 +31615,7 @@
           return `
             <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;background:#151922;padding:5px 8px;border-radius:4px;border:1px solid #1e293b;">
               <span style="font-size:0.71rem;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${fac}</span>
-              <select data-rep-faction="${fac}" style="background:#0b0e14;border:1px solid #334155;color:#fff;border-radius:3px;padding:2px 5px;font-size:0.7rem;">
+              <select aria-label="${fac}" data-rep-faction="${fac}" style="background:#0b0e14;border:1px solid #334155;color:#fff;border-radius:3px;padding:2px 5px;font-size:0.7rem;">
                 ${['Neutral','Friendly','Honored','Revered','Exalted'].map(s => `<option value="${s}" ${cur === s ? 'selected' : ''}>${s}</option>`).join('')}
               </select>
             </div>
@@ -32185,7 +32186,7 @@
           <div style="background: #0b0e14; border: 1px solid #1e293b; border-radius: 6px; padding: 10px;">
             <label style="font-size: 0.72rem; color: #fbbf24; font-weight: 700; display: block; margin-bottom: 6px;">Profession 1 &amp; Skill (0–300)</label>
             <div style="display: flex; gap: 6px;">
-              <select id="lim-prof1-name" style="flex: 1; background: #151922; border: 1px solid #334155; color: #fff; border-radius: 4px; padding: 4px 6px; font-size: 0.74rem;">
+              <select id="lim-prof1-name" aria-label="Profession 1" style="flex: 1; background: #151922; border: 1px solid #334155; color: #fff; border-radius: 4px; padding: 4px 6px; font-size: 0.74rem;">
                 <option value="none">None</option>
                 <option value="engineering">Engineering</option>
                 <option value="leatherworking">Leatherworking</option>
@@ -32197,14 +32198,14 @@
                 <option value="mining">Mining</option>
                 <option value="herbalism">Herbalism</option>
               </select>
-              <input id="lim-prof1-skill" type="number" min="0" max="300" value="150" style="width: 62px; background: #151922; border: 1px solid #334155; color: #fff; border-radius: 4px; padding: 4px 6px; font-size: 0.74rem;" />
+              <input id="lim-prof1-skill" aria-label="Skill in profession 1" type="number" min="0" max="300" value="150" style="width: 62px; background: #151922; border: 1px solid #334155; color: #fff; border-radius: 4px; padding: 4px 6px; font-size: 0.74rem;" />
             </div>
           </div>
 
           <div style="background: #0b0e14; border: 1px solid #1e293b; border-radius: 6px; padding: 10px;">
             <label style="font-size: 0.72rem; color: #fbbf24; font-weight: 700; display: block; margin-bottom: 6px;">Profession 2 &amp; Skill (0–300)</label>
             <div style="display: flex; gap: 6px;">
-              <select id="lim-prof2-name" style="flex: 1; background: #151922; border: 1px solid #334155; color: #fff; border-radius: 4px; padding: 4px 6px; font-size: 0.74rem;">
+              <select id="lim-prof2-name" aria-label="Profession 2" style="flex: 1; background: #151922; border: 1px solid #334155; color: #fff; border-radius: 4px; padding: 4px 6px; font-size: 0.74rem;">
                 <option value="none">None</option>
                 <option value="engineering">Engineering</option>
                 <option value="leatherworking">Leatherworking</option>
@@ -32216,13 +32217,13 @@
                 <option value="mining">Mining</option>
                 <option value="herbalism">Herbalism</option>
               </select>
-              <input id="lim-prof2-skill" type="number" min="0" max="300" value="150" style="width: 62px; background: #151922; border: 1px solid #334155; color: #fff; border-radius: 4px; padding: 4px 6px; font-size: 0.74rem;" />
+              <input id="lim-prof2-skill" aria-label="Skill in profession 2" type="number" min="0" max="300" value="150" style="width: 62px; background: #151922; border: 1px solid #334155; color: #fff; border-radius: 4px; padding: 4px 6px; font-size: 0.74rem;" />
             </div>
           </div>
 
           <div style="background: #0b0e14; border: 1px solid #1e293b; border-radius: 6px; padding: 10px;">
             <label style="font-size: 0.72rem; color: #f87171; font-weight: 700; display: block; margin-bottom: 6px;">PvP Rank (0 = None, 14 = High Warlord / GM)</label>
-            <input id="lim-pvp-rank" type="number" min="0" max="14" value="0" style="width: 100%; background: #151922; border: 1px solid #334155; color: #fff; border-radius: 4px; padding: 5px 8px; font-size: 0.76rem;" />
+            <input id="lim-pvp-rank" aria-label="PvP rank" type="number" min="0" max="14" value="0" style="width: 100%; background: #151922; border: 1px solid #334155; color: #fff; border-radius: 4px; padding: 5px 8px; font-size: 0.76rem;" />
           </div>
         </div>
 

@@ -233,8 +233,8 @@ const features = [
     must(!low.length, low.map(x => `${x[0]}: ${x[1]} is number ${x[2]}`).join(', '));
   }],
   ['enchants: auto-enchant and the enchant picker', async () => {
-    const p = main; await autoBuild(p);
-    await p.click(`[onclick^="autoEnchantAllSlots"]`); await settle(p);
+    const p = main; await warrior60(p); await autoBuild(p); await p.run('clearAllEnchants()'); await settle(p); const bare = await dps(p);
+    await tab(p, 'gear'); await p.click('#btn-gear-actions'); await p.click(`[onclick^="autoEnchantAllSlots"]`); await settle(p); must(await dps(p) > bare, `the result does not follow the enchants: ${bare}, then ${await dps(p)}`);
     const n = await p.run(`Object.values(currentEnchants).filter(Boolean).length`); must(n >= 6, `only ${n} enchants`);
     await p.click('#pd-slot-chest .ws-slot-enchant-btn');
     must(await p.run(`document.querySelectorAll('#modal-enchants-container .picker-item-row').length`) > 2, 'the enchant picker is empty');
