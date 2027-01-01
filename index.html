@@ -4180,15 +4180,9 @@
   }
 
   .id-row { display: flex; align-items: center; gap: 6px; border-block-end: 1px solid rgba(148, 163, 184, 0.12); padding-block-end: 9px; }
-  .char-switch { flex: none; width: 40px; height: 40px; border: 1px solid #334155; border-radius: 6px; background: #1a2233; color: #93c5fd; cursor: pointer; }
-  .char-switch:hover, .char-switch:focus-visible { border-color: #60a5fa; color: #fff; }
-  .char-switch[hidden] { display: none; }
   .char-menu-top { display: flex; align-items: center; justify-content: space-between; }
-  #char-menu { gap: 6px; overflow-y: auto; }
-  @media (min-width: 701px) { #char-menu { width: 320px; } }
-  .char-others-title { font-size: 0.74rem; color: #a0aec0; margin-top: 4px; }
-  #char-others { display: grid; gap: 6px; }
-  #char-others:empty { display: none; }
+  #char-menu, #more-menu { gap: 6px; overflow-y: auto; }
+  @media (min-width: 701px) { #char-menu { width: 360px; } }
   .char-other { display: flex; gap: 6px; }
   .char-other .con-row { flex: 1; min-width: 0; }
   .con-row b { white-space: nowrap; }
@@ -4283,10 +4277,6 @@
   .char-limits-title { color: #94a3b8; font-size: 0.68rem; font-weight: 600; margin-top: 3px; }
   .char-link { justify-self: start; padding: 2px 0; border: 0; background: none; color: #60a5fa; font-size: 0.72rem; cursor: pointer; }
   .modal-owned-only { font-size: 0.74rem; color: var(--gold-bright); }
-  .char-overview { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 0 0 16px; font-size: 0.8rem; }
-  .char-overview dt { color: #94a3b8; }
-  .char-overview dd { margin: 0; color: #f8fafc; overflow-wrap: anywhere; }
-  .char-overview a { color: #60a5fa; margin-inline-start: 6px; }
   .char-actions { display: flex; flex-wrap: wrap; gap: 8px; }
   .char-btn { cursor: pointer; padding: 8px 12px; border-radius: 6px; font-size: 0.76rem; font-weight: 600; border: 1px solid #334155; background: #162033; color: #cbd5e1; }
   .char-btn.danger { color: #fca5a5; border-color: rgba(248, 113, 113, 0.4); }
@@ -4294,39 +4284,6 @@
   .armory-tabs[hidden] { display: none; }
   .import-other { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.08); color: #a0aec0; font-size: 0.76rem; }
   .char-note { margin: 12px 0 0; color: #94a3b8; font-size: 0.72rem; }
-
-  .ws-quick-icon-row {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 6px;
-  }
-  .ws-quick-icon-btn {
-    min-height: 34px;
-    background: #131b2b;
-    border: 1px solid rgba(148, 163, 184, 0.22);
-    color: #cbd5e1;
-    border-radius: 5px;
-    padding: 4px 2px;
-    font-size: 0.7rem;
-    font-weight: 600;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 4px;
-    transition: border-color 0.15s, background 0.15s, color 0.15s;
-  }
-  .ws-quick-icon-btn i { font-size: 0.98rem; color: #93c5fd; }
-  .ws-quick-icon-btn.gold i { color: #fbbf24; }
-  .ws-quick-icon-btn:hover {
-    border-color: #60a5fa;
-    background: rgba(59, 130, 246, 0.14);
-    color: #ffffff;
-  }
-  .ws-quick-icon-btn.gold {
-    border-color: rgba(245, 158, 11, 0.5);
-    color: #fbbf24;
-  }
 
   /* Sidebar Last Run Telemetry Box */
   .ws-lastrun-box {
@@ -4379,16 +4336,6 @@
     cursor: pointer;
   }
   .ws-ref-btn:hover { background: rgba(59, 130, 246, 0.18); color: #fff; }
-  .ws-results-link {
-    background: transparent;
-    border: none;
-    color: #60a5fa;
-    font-size: 0.78rem;
-    font-weight: 700;
-    cursor: pointer;
-    padding: 2px 4px;
-  }
-  .ws-results-link:hover { text-decoration: underline; }
 
   /* Sidebar Native <details> Live Stats Accordion (Modern Web Guidance) */
   .ws-stats-accordion {
@@ -4901,7 +4848,6 @@
   .src-list { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; }
   .src-list.one { grid-template-columns: 1fr; }
   .src-list label { display: flex; align-items: center; gap: 7px; min-height: 28px; font-size: 0.78rem; color: #cbd5e1; cursor: pointer; }
-  .ws-right-rail .goal-build { width: 100%; }
   .src-list i { width: 16px; font-size: 0.74rem; color: #94a3b8; text-align: center; }
   .src-list label:has(:checked) i { color: #fbbf24; }
   .duel-line { font-size: 0.74rem; font-weight: 700; color: #fde68a; }
@@ -4910,6 +4856,8 @@
   .con-row strong { font-weight: 600; }
 
   /* --- WOWSIMS SETTINGS TAB (3-COLUMN + RIGHT RAIL) --- */
+  .ws-settings-layout.no-rail { grid-template-columns: minmax(0, 1fr) !important; }
+  .ws-save-form[hidden] { display: none; }
   .ws-settings-layout { display: grid; grid-template-columns: minmax(0, 1fr) 268px; gap: 20px; align-items: start; }
   .set-cards { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
   .set-card { display: flex; flex-direction: column; gap: 5px; min-height: 90px; padding: 11px 13px; border: 1px solid rgba(148, 163, 184, 0.2); border-bottom-width: 3px; border-radius: 8px; background: rgba(15, 23, 42, 0.6); color: #cbd5e1; font: inherit; text-align: left; cursor: pointer; }
@@ -4923,7 +4871,7 @@
   .set-card-icons { display: flex; align-items: center; gap: 4px; font-size: 0.72rem; font-weight: 700; }
   .set-card-icons img { width: 22px; height: 22px; border-radius: 4px; border: 1px solid #334155; }
   .set-panel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 24px; align-items: start; }
-  .set-panel[hidden], .ws-rail-card[hidden], .ws-sec-block[hidden], #view-buffs [data-goal-for][hidden], #char-saved-builds-select[hidden] { display: none; }
+  .set-panel[hidden], .ws-rail-card[hidden], .ws-sec-block[hidden], #view-buffs [data-goal-for][hidden] { display: none; }
   .set-wide { grid-column: 1 / -1; }
   .set-hint { margin: 0; font-size: 0.74rem; line-height: 1.4; color: #a0aec0; }
   .set-hint:empty { display: none; }
@@ -5200,7 +5148,14 @@
       white-space: nowrap;
       min-width: 0;
     }
-    .ws-sidebar .id-row { padding-inline-end: 46px; }
+    /* The bar at the top has these on a phone */
+    .ws-sidebar .id-row, .ws-sidebar #btn-simulate { display: none; }
+    .ws-sidebar .ws-lastrun-box { margin-block-start: 38px; }
+    .mob-who { display: flex; align-items: center; gap: 6px; min-width: 0; height: 40px; padding: 0 2px; border: 0; background: none; color: #93c5fd; font: 700 0.76rem inherit; font-family: inherit; text-align: start; cursor: pointer; }
+    .mob-who span { min-width: 0; }
+    .mob-who strong, .mob-who small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .mob-who small { color: #a0aec0; font-size: 0.66rem; font-weight: 600; }
+    .mob-who i { font-size: 0.62rem; }
     .ws-sidebar {
       position: fixed;
       inset-block: 0;
@@ -5243,6 +5198,14 @@
       padding: 9px 11px;
       font-size: 0.82rem;
       white-space: nowrap;
+    }
+    /* All five fit beside each other */
+    @media (max-width: 600px) {
+      .ws-topnav { padding: 0; }
+      .ws-topnav-tabs { gap: 0; }
+      .ws-nav-tab { flex: 1 1 0; flex-direction: column; justify-content: center; gap: 3px; min-width: 0; height: 52px; padding: 4px 2px; font-size: 0.72rem; }
+      .ws-nav-tab i { margin: 0 !important; }
+      .ws-nav-tab .tab-pill-badge { display: none; }
     }
     .ws-equip-grid {
       grid-template-columns: minmax(0, 1fr);
@@ -6146,7 +6109,7 @@
       </button>
       <!-- Brand + Active Spec Identity -->
       <div class="id-row">
-      <button type="button" id="id-open" class="ws-brand-head" onclick="openCharacterSettings()" title="Level, class, race, spec and your character">
+      <button type="button" id="id-open" class="ws-brand-head" onclick="openCharacterMenu(this)" aria-haspopup="dialog" title="Switch, import or change your character">
         <div class="ws-brand-emblem" id="brand-class-emblem" title="Active Class Emblem">
           <img id="brand-class-icon-img" src="https://wow.zamimg.com/images/wow/icons/large/classicon_shaman.jpg" alt="Class Emblem" onerror="this.onerror=null; this.src='https://wow.zamimg.com/images/wow/icons/large/spell_nature_bloodlust.jpg';" />
         </div>
@@ -6154,21 +6117,14 @@
           <div class="ws-brand-title" id="ws-sidebar-spec-title">Enhancement Shaman</div>
           <div class="ws-brand-sub"><span id="id-name"></span>Level <span class="cur-lvl-label">1</span> <span id="id-race"></span></div>
         </div>
-        <i class="fa-solid fa-gear id-caret" aria-hidden="true"></i>
+        <i class="fa-solid fa-chevron-down id-caret" aria-hidden="true"></i>
       </button>
-      <button type="button" id="char-switch" class="char-switch" onclick="openCharacterMenu(this)" title="Switch character" aria-label="Switch character" hidden><i class="fa-solid fa-users" aria-hidden="true"></i></button>
       </div>
 
       <button id="btn-simulate" class="ws-sim-btn" onclick="runOneStopSimulate()" title="Simulate the fight you chose, then every other kind of fight for your role">
         <span id="btn-text"><i class="fa-solid fa-play ico" aria-hidden="true"></i>Simulate</span>
         <div id="btn-sim-progress" style="position: absolute; bottom: 0; left: 0; height: 3px; background: #ffffff; width: 0%; display: none; transition: width 0.06s ease; box-shadow: 0 0 8px #ffffff;"></div>
       </button>
-
-      <!-- Quick actions -->
-      <div class="ws-quick-icon-row">
-        <button type="button" class="ws-quick-icon-btn gold" onclick="runUnifiedAutoBiS()" title="Auto-Build BiS Gear, Enchants, Talents &amp; Consumables for current Level"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i><span>BiS</span></button>
-        <button type="button" class="ws-quick-icon-btn" onclick="autoEnchantAllSlots(); onSettingChanged();" title="Auto-Equip Best Enchants"><i class="fa-solid fa-gem" aria-hidden="true"></i><span>Enchants</span></button>
-      </div>
 
       <!-- Last Run Telemetry & Reference Comparison -->
       <div class="ws-lastrun-box">
@@ -6196,7 +6152,6 @@
         </div>
         <div class="ws-ref-row">
           <button type="button" id="btn-set-reference" class="ws-ref-btn" onclick="wsToggleReferenceSnapshot()" title="Pin current DPS as a baseline to compare gear or buff changes"><i class="fa-solid fa-thumbtack ico" aria-hidden="true"></i>Set as reference</button>
-          <button type="button" class="ws-results-link" onclick="toggleBuildSubPanel('results')">Results →</button>
         </div>
       </div>
 
@@ -6263,11 +6218,11 @@
       <!-- COMPACT MOBILE TOP BAR (ONLY VISIBLE ON PHONE / <=900px) -->
       <div class="ws-mobile-topbar">
         <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
-          <button type="button" class="ws-mob-icon-btn" onclick="wsToggleMobileSidebar(true)" aria-label="Open character drawer">
+          <button type="button" class="ws-mob-icon-btn" onclick="wsToggleMobileSidebar(true)" aria-label="Result details and stats">
             <i class="fa-solid fa-bars"></i>
           </button>
           <div class="ws-mob-dps-pill">
-            <button type="button" id="ws-mob-spec-lbl" onclick="openCharacterSettings()" title="Your character" style="background:none;border:0;padding:8px 0;font-family:inherit;white-space:nowrap;cursor:pointer;min-width:0;overflow:hidden;text-overflow:ellipsis;color:#93c5fd;font-size:0.74rem;font-weight:700;">Shaman</button>
+            <button type="button" id="ws-mob-spec-lbl" class="mob-who" onclick="openCharacterMenu(this)" aria-haspopup="dialog" title="Switch, import or change your character"><span><strong id="mob-spec">Shaman</strong><small id="mob-name"></small></span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
             <span style="color:#475569;">|</span>
             <span id="ws-mob-dps-val" style="flex-shrink:0;color:#fbbf24;">--.- DPS</span>
           </div>
@@ -6276,12 +6231,7 @@
           <button type="button" class="ws-mob-icon-btn primary" onclick="runOneStopSimulate()" title="Simulate">
             <i class="fa-solid fa-play"></i><span>Sim</span>
           </button>
-          <button type="button" class="ws-mob-icon-btn" onclick="openArmoryImportModal()" title="Import Character">
-            <i class="fa-solid fa-file-import"></i>
-          </button>
-          <button type="button" class="ws-mob-icon-btn" onclick="syncFourSetsToAddon()" title="Export">
-            <i class="fa-solid fa-file-export"></i>
-          </button>
+          <button type="button" id="btn-more" class="ws-mob-icon-btn" onclick="openMoreMenu(this)" aria-haspopup="dialog" aria-label="More: import, compare, share"><i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i></button>
         </div>
       </div>
 
@@ -6317,13 +6267,10 @@
           <button id="btn-open-simlab" type="button" class="ws-nav-action" onclick="openSimLabDialog()" title="Open SimLab Combat Log Validator">
             <i class="fa-solid fa-flask"></i> SimLab
           </button>
-          <button id="btn-open-share" type="button" class="ws-nav-action" onclick="openShareModal()" title="A link to this setup, and import and export for other sites">
+          <button id="btn-open-share" type="button" class="ws-nav-action" onclick="openShareModal()" title="A link to this setup, and exports for the addon and other sites">
             <i class="fa-solid fa-share-nodes"></i> Share
           </button>
-          <button type="button" class="ws-nav-action" onclick="syncFourSetsToAddon()" title="Export Gear Sets">
-            <i class="fa-solid fa-file-export"></i> Export
-          </button>
-          <a id="wowsims-credit" class="ws-nav-action" style="text-decoration:none;" href="https://github.com/wowsims/forever" target="_blank" rel="noopener noreferrer" title="Item, spell and talent data and combat formulas come from wowsims/forever (MIT). This is a separate project: report problems with this page here, not to wowsims.">
+          <a id="wowsims-credit" data-about="Where items, spells and formulas come from" class="ws-nav-action" style="text-decoration:none;" href="https://github.com/wowsims/forever" target="_blank" rel="noopener noreferrer" title="Item, spell and talent data and combat formulas come from wowsims/forever (MIT). This is a separate project: report problems with this page here, not to wowsims.">
             Data: WoWSims
           </a>
         </div>
@@ -6351,16 +6298,16 @@
 
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                   <button type="button" id="goal-fight" class="ws-ref-btn" onclick="openCharacterSettings()"></button>
+                  <button type="button" id="btn-build-best" class="goal-build" onclick="runUnifiedAutoBiS()" title="Picks gear, enchants, talents, consumables and rotation for your goal"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>Build best gear</button>
                   <span id="ws-gear-kpi-ilvl" class="wow-pd-kpi-pill gold">Avg iLvl --</span>
                   <span id="ws-gear-kpi-enc" class="wow-pd-kpi-pill">Enchants --/--</span>
                   <div class="dropdown-wrapper">
                     <button id="btn-gear-actions" class="btn btn-secondary btn-sm" onclick="toggleGearActionsMenu(event)">Actions ▾</button>
                     <div class="dropdown-menu" id="gear-actions-menu">
-                      <div class="dropdown-item" onclick="openCompareModal(); closeGearActionsMenu();"><i class="fa-solid fa-microscope ico" aria-hidden="true"></i>Compare Gear &amp; Stats</div>
                       <div class="dropdown-item" onclick="startTour(); closeGearActionsMenu();"><i class="fa-solid fa-route ico" aria-hidden="true"></i>Show the Tour</div>
                       <div class="dropdown-divider"></div>
                       <div class="dropdown-item" onclick="autoEquipLevelingBiS(); closeGearActionsMenu();"><i class="fa-solid fa-bolt ico" aria-hidden="true"></i>Equip BiS Gear Only</div>
-                      <div class="dropdown-item" onclick="autoEnchantAllSlots(); closeGearActionsMenu();"><i class="fa-solid fa-wand-magic-sparkles ico" aria-hidden="true"></i>Equip BiS Enchants Only</div>
+                      <div class="dropdown-item" onclick="autoEnchantAllSlots(); onSettingChanged(); closeGearActionsMenu();"><i class="fa-solid fa-wand-magic-sparkles ico" aria-hidden="true"></i>Equip BiS Enchants Only</div>
                       <div class="dropdown-divider"></div>
                       <div class="dropdown-item" id="gear-action-revert" hidden onclick="revertToArmoryGear(); closeGearActionsMenu();"><i class="fa-solid fa-rotate-left ico" aria-hidden="true"></i>Back to My Imported Gear</div>
                       <div class="dropdown-item" onclick="clearAllEnchants(); closeGearActionsMenu();"><i class="fa-solid fa-trash-can ico" aria-hidden="true"></i>Clear Enchants</div>
@@ -6452,14 +6399,12 @@
                   <label title="Bind on equip items that somebody else makes for you"><input type="checkbox" id="src-filter-other-profs" onchange="onSourceFilterChanged()"><i class="fa-solid fa-globe" aria-hidden="true"></i>Crafted by other professions</label>
                 </div>
                 <p class="set-hint">Item lists and upgrades follow this. What you wear stays on until you build a new set.</p>
-                <button type="button" class="goal-build" onclick="runUnifiedAutoBiS()" title="Picks gear, enchants, talents, consumables and rotation for your goal"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>Build best gear</button>
                 <div id="char-gear-limits" class="char-limits" hidden>
                   <label><input type="checkbox" id="chk-owned-only" onchange="toggleCharacterConstraint('ownedOnly')">Only items I own</label>
                   <div class="char-limits-title">Include items I can't use yet</div>
                   <label><input type="checkbox" id="chk-preview-prof" onchange="toggleCharacterConstraint('strictProf')">Profession skill too low</label>
                   <label><input type="checkbox" id="chk-preview-rep" onchange="toggleCharacterConstraint('strictRep')">Reputation too low</label>
                   <label><input type="checkbox" id="chk-preview-pvp" onchange="toggleCharacterConstraint('strictPvp')">PvP rank too low</label>
-                  <button type="button" class="char-link" onclick="openArmoryImportModal('limits')">Change my skills and ranks</button>
                 </div>
               </div>
 
@@ -6547,7 +6492,7 @@
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
               <span style="font-size:0.95rem;font-weight:800;color:#f8fafc;">APL ▾</span>
               <span id="rot-active-name" style="font-size:0.78rem;color:#fbbf24;font-weight:700;"></span>
-              <button type="button" class="ws-ref-btn" onclick="autoOptimizeRotationForCurrentGear()" style="border-color:rgba(251,191,36,0.45);color:#fde68a;"><i class="fa-solid fa-wand-magic-sparkles" style="margin-right:4px;"></i>Auto-Optimize</button>
+              <button type="button" id="btn-optimize-rot" class="ws-ref-btn" onclick="autoOptimizeRotationForCurrentGear()" style="border-color:rgba(251,191,36,0.45);color:#fde68a;"><i class="fa-solid fa-wand-magic-sparkles" style="margin-right:4px;"></i>Auto-Optimize</button>
             </div>
             <div class="ws-apl-subtabs">
               <button type="button" class="ws-apl-subtab" data-apl-tab="prepull" onclick="wsSwitchAplSubTab('prepull')">Before the Pull</button>
@@ -6725,9 +6670,8 @@
             <select id="cfg-weapon-style" onchange="onWeaponStyleChanged()"><option value="auto" selected>Automatic</option></select></div>
           <div class="goal-field" id="tank-priority-field" style="display:none;"><label for="cfg-tank-priority">Tank priority</label>
             <select id="cfg-tank-priority" onchange="onTankPriorityChanged()"><option value="balanced" selected>Balanced</option><option value="threat">Threat first</option><option value="survival">Survival first</option></select></div>
-          <button type="button" class="goal-build" onclick="runUnifiedAutoBiS()" title="Picks gear, enchants, talents, consumables and rotation for this goal"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>Build best gear</button>
         </div>
-        <div class="goal-foot"><p id="gear-conditions" class="goal-note"></p></div>
+        <div class="goal-foot"><p id="gear-conditions" class="goal-note"></p><p class="goal-note">What you wear stays on until you press Build best gear on the Gear tab.</p></div>
       </section>
 <div class="ws-settings-col">
 <div class="ws-sec-block"><div class="ws-sec-heading"><span>Player</span></div>
@@ -6844,14 +6788,11 @@
 </div>
 <div class="ws-settings-col">
 <div class="ws-sec-block"><div class="ws-sec-heading"><span>Characters, Builds and Weights</span></div>
+<button type="button" id="btn-open-character" class="con-row" onclick="openCharacterMenu(this)" aria-haspopup="dialog"><i class="fa-solid fa-users con-lead" aria-hidden="true"></i><span><strong id="imp-char-name"></strong><small>Switch, import or remove a character</small></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
 <div id="char-card" class="char-card" hidden>
-<button type="button" id="btn-open-character" class="con-row" onclick="openArmoryImportModal('character')"><i class="fa-solid fa-user con-lead" aria-hidden="true"></i><span><strong id="imp-char-name">Character</strong><small>Overview, back to your imported gear, remove</small></span><b></b><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
 <button type="button" id="char-row-bags" class="con-row" onclick="openArmoryImportModal('inventory')"><i class="fa-solid fa-suitcase con-lead" aria-hidden="true"></i><span>Bags and Bank<small>What you own, and the best set from it</small></span><b></b><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
 </div>
-<div id="char-others"></div>
-<button type="button" id="char-row-import" class="con-row" onclick="openArmoryImportModal()"><i class="fa-solid fa-file-import con-lead" aria-hidden="true"></i><span>Import<small id="char-import-hint">Your character from the armory, the addon or a link</small></span><b></b><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
 <button type="button" id="char-row-builds" class="con-row" onclick="openArmoryImportModal('builds')"><i class="fa-solid fa-layer-group con-lead" aria-hidden="true"></i><span>Builds<small>Save and switch gear, talents and spec together</small></span><b></b><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
-<select id="char-saved-builds-select" class="ws-save-input" onchange="loadCharacterBuildById(this.value)" aria-label="Switch build" hidden></select>
 <button type="button" id="char-row-limits" class="con-row" onclick="openArmoryImportModal('limits')"><i class="fa-solid fa-sliders con-lead" aria-hidden="true"></i><span>Skills and Ranks<small>Profession skill, reputation and PvP rank</small></span><b></b><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
 <button type="button" id="char-row-weights" class="con-row" onclick="openWeightsModal()"><i class="fa-solid fa-scale-balanced con-lead" aria-hidden="true"></i><span>Stat Weights<small>What each stat is worth when gear is scored</small></span><b>Automatic</b><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
 </div>
@@ -12092,7 +12033,7 @@
       // 3. Update Rotation Tab Header label (Unified across all classes)
       const rotTabBtn = document.getElementById('btn-build-rotation');
       if (rotTabBtn) {
-        rotTabBtn.innerHTML = '<span><i class="fa-solid fa-bolt" aria-hidden="true"></i></span> Rotation & Spells';
+        rotTabBtn.innerHTML = '<span><i class="fa-solid fa-bolt" aria-hidden="true"></i></span> Rotation';
       }
     }
 
@@ -12219,7 +12160,6 @@
       const dynSteps = rotationPresets[dynKey];
       const featured = document.createElement('div');
       featured.id = 'chip-rot-' + dynKey;
-      const btnOptimizeHtml = '<button id="btn-optimize-rot" class="btn btn-secondary btn-sm" onclick="event.stopPropagation(); autoOptimizeRotationForCurrentGear();" style="margin-left:auto; border-color:#ffd700; color:#ffd700; font-weight:700; padding:2px 10px; font-size:0.75rem; display:inline-flex; align-items:center; gap:5px;" title="Simulate rotation variants for current gear & talents to find the highest performance"><i class="fa-solid fa-wand-magic-sparkles ico" aria-hidden="true"></i>Re-optimize</button>';
       if (dynSteps && dynSteps.length) {
         featured.className = 'rot-featured' + (activeRotationPresetKey === dynKey ? ' active' : '');
         const sc = fmtScore(dynKey);
@@ -12232,7 +12172,6 @@
               '<span>Auto-Optimized for Lvl ' + curLvl + '</span>' +
               '<span class="rot-pill rec">RECOMMENDED</span>' +
               (activeRotationPresetKey === dynKey ? '<span class="rot-pill on">ACTIVE</span>' : '') +
-              btnOptimizeHtml +
             '</div>' +
             '<div class="rf-steps">' + summarizeRotationSteps(dynSteps, curLvl, 6) + '</div>' +
           '</div>' +
@@ -12245,7 +12184,6 @@
           '<div class="rf-body">' +
             '<div class="rf-title" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">' +
               '<span>Auto-Optimized Rotation</span>' +
-              '<button id="btn-optimize-rot" class="btn btn-secondary btn-sm" onclick="event.stopPropagation(); autoOptimizeRotationForCurrentGear();" style="margin-left:auto; border-color:#ffd700; color:#ffd700; font-weight:700; padding:2px 10px; font-size:0.75rem; display:inline-flex; align-items:center; gap:5px;" title="Find best rotation for current gear & level"><i class="fa-solid fa-wand-magic-sparkles ico" aria-hidden="true"></i>Find best rotation</button>' +
             '</div>' +
             '<div class="rf-steps">Simulate permutations for your gear, talents and level to discover the highest performance.</div>' +
           '</div>';
@@ -12931,7 +12869,7 @@
         const btnLabel = (roleMode === 'tank') ? Math.round(bestTps) + ' TPS (' + bestDps.toFixed(1) + ' DPS)' : (roleMode === 'healer' ? (bestScore ? bestScore.toFixed(1) : bestDps.toFixed(1)) + ' HPS' : bestDps.toFixed(1) + ' DPS');
         btn.innerHTML = '<i class="fa-solid fa-star ico" aria-hidden="true"></i>Best: ' + btnLabel;
         setTimeout(() => {
-          if (btn) btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles ico" aria-hidden="true"></i>Re-optimize';
+          if (btn) btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles ico" aria-hidden="true"></i>Auto-Optimize';
         }, 3000);
         runOneStopSimulate();
       }
@@ -17143,68 +17081,37 @@
       return 'nil';
     }
 
-    async function syncFourSetsToAddon() {
+    async function addonSetsCommand() {
+      let cfg = null;
       try {
-        const isStatic = window.location.hostname.includes('github.io') || window.location.protocol === 'file:';
-        let cfg = null;
-        try {
-          const resp = await fetch(isStatic ? './scoring_config.json' : '/api/scoring-config');
-          if (resp.ok) cfg = await resp.json();
-        } catch (e) {}
+        const resp = await fetch('./scoring_config.json');
+        if (resp.ok) cfg = await resp.json();
+      } catch (e) {}
 
-        const clsUpper = (activeCharacterClass || 'shaman').toUpperCase();
-        const baseSets = (cfg && cfg.defaultFourSets && cfg.defaultFourSets[clsUpper])
-          ? JSON.parse(JSON.stringify(cfg.defaultFourSets[clsUpper]))
-          : [{ id: 'set1', name: 'Sim: Active', short: 'Main', specKey: currentCharacterSpec || 'enhancement', weaponSetup: 'auto' }];
+      const clsUpper = (activeCharacterClass || 'shaman').toUpperCase();
+      const baseSets = (cfg && cfg.defaultFourSets && cfg.defaultFourSets[clsUpper])
+        ? JSON.parse(JSON.stringify(cfg.defaultFourSets[clsUpper]))
+        : [{ id: 'set1', name: 'Sim: Active', short: 'Main', specKey: currentCharacterSpec || 'enhancement', weaponSetup: 'auto' }];
 
-        // Inject user-customized weights into the active spec's set if customized
-        if (typeof userCustomizedStatWeights !== 'undefined' && userCustomizedStatWeights && currentStatWeights) {
-          const targetIdx = baseSets.findIndex(s => (s.specKey || '').toLowerCase() === (currentCharacterSpec || '').toLowerCase());
-          const idx = targetIdx >= 0 ? targetIdx : 0;
-          baseSets[idx].customWeights = JSON.parse(JSON.stringify(currentStatWeights));
-        }
-
-        const primaryArmorOnly = document.getElementById('src-filter-primary-armor') ? document.getElementById('src-filter-primary-armor').checked : true;
-        const allowOtherProfBoE = document.getElementById('src-filter-other-profs') ? document.getElementById('src-filter-other-profs').checked : false;
-        const syncHash = (cfg && cfg.syncHash) ? cfg.syncHash : 'live';
-
-        const payload = {
-          character_class: clsUpper,
-          syncHash: syncHash,
-          sets: baseSets,
-          triageConfig: { primaryArmorOnly, allowOtherProfBoE, tankPriority: document.getElementById('cfg-tank-priority')?.value || 'balanced' }
-        };
-
-        if (!isStatic) {
-          const res = await fetch('/api/addon/sync-profile', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-          if (res.ok) {
-            const data = await res.json();
-            alert(`Synced 4 Sets (${clsUpper}, Hash: ${data.syncHash}) directly into WoWSimLab!\n\nType /reload in WoW, then open your Bank and click "Save My Sets" (or /simsets sync).`);
-            return;
-          }
-        }
-
-        // Static / GitHub Pages fallback: copy /simimport command to clipboard
-        const luaCmd = '/simimport ' + _jsToLuaCompact({
-          class: clsUpper,
-          syncHash: syncHash,
-          sets: baseSets,
-          triageConfig: payload.triageConfig
-        });
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(luaCmd);
-          alert(`Copied /simimport command (Hash: ${syncHash}) to clipboard!\n\nPaste it into WoW chat to sync your 4 sets & weights directly into WoWSimLab.`);
-        } else {
-          prompt('Copy and paste this into WoW chat:', luaCmd);
-        }
-      } catch (err) {
-        console.error('syncFourSetsToAddon failed:', err);
-        alert('Could not sync 4 sets to addon: ' + err.message);
+      // Inject user-customized weights into the active spec's set if customized
+      if (typeof userCustomizedStatWeights !== 'undefined' && userCustomizedStatWeights && currentStatWeights) {
+        const targetIdx = baseSets.findIndex(s => (s.specKey || '').toLowerCase() === (currentCharacterSpec || '').toLowerCase());
+        const idx = targetIdx >= 0 ? targetIdx : 0;
+        baseSets[idx].customWeights = JSON.parse(JSON.stringify(currentStatWeights));
       }
+
+      const primaryArmorOnly = document.getElementById('src-filter-primary-armor') ? document.getElementById('src-filter-primary-armor').checked : true;
+      const allowOtherProfBoE = document.getElementById('src-filter-other-profs') ? document.getElementById('src-filter-other-profs').checked : false;
+      const syncHash = (cfg && cfg.syncHash) ? cfg.syncHash : 'live';
+
+      const payload = {
+        character_class: clsUpper,
+        syncHash: syncHash,
+        sets: baseSets,
+        triageConfig: { primaryArmorOnly, allowOtherProfBoE, tankPriority: document.getElementById('cfg-tank-priority')?.value || 'balanced' }
+      };
+
+      return '/simimport ' + _jsToLuaCompact({ class: clsUpper, syncHash, sets: baseSets, triageConfig: payload.triageConfig });
     }
 
     let _gearGridDirty = false;
@@ -24720,14 +24627,14 @@
     const SHARE_EXPORTS = {
       setup: ['Link to this whole setup', 'Character, gear, talents, rotation, buffs, enemies and settings', setupLink],
       addon: ['Gear for the addon', 'In the game: click the minimap button, Import, then paste', gearLink],
+      sets: ['Sets and weights for the addon', 'In the game: paste it into the chat', addonSetsCommand],
       wowhead: ['Wowhead gear planner', 'Gear, enchants and talents', plannerLink, true],
       sixty: ['SixtyUpgrades stat weights', 'Opens SixtyUpgrades with the weights of this spec and level', () => `https://sixtyupgrades.com/forever/ep/import?name=${encodeURIComponent(weightsName() + ' (WoW Sim)')}${weightsFor(1).map(([k, v]) => `&${k}=${v.toFixed(3)}`).join('')}`, true],
       pawn: ['Pawn stat weights', 'In the game: /pawn, Scale, Import, then paste', () => `( Pawn: v1: "${weightsName()} (WoW Sim)": Class=${WOW_CLASSES[activeCharacterClass].name},${weightsFor(0).map(([k, v]) => `${k}=${v.toFixed(3)}`).join(',')} )`]
     };
     function openShareModal() {
       document.getElementById('share-exports').innerHTML = Object.entries(SHARE_EXPORTS).map(([k, [name, about, , opens]]) => `<div class="share-row"><span><strong>${name}</strong><small>${about}</small></span>${opens ? `<button type="button" class="chip" onclick="shareExport('${k}', true)" aria-label="Open ${name}">Open</button>` : '<span></span>'}<button type="button" class="chip" onclick="shareExport('${k}')" aria-label="Copy ${name}">Copy</button></div>`).join('');
-      document.getElementById('share-back').style.display = localStorage.getItem(OWN_SETUP_KEY) ? '' : 'none';
-      document.getElementById('share-status').innerText = '';
+      document.getElementById('share-status').innerText = ''; document.getElementById('share-copy').hidden = true;
       document.getElementById('share-modal').classList.add('open');
     }
     const closeShareModal = () => document.getElementById('share-modal').classList.remove('open');
@@ -24735,10 +24642,10 @@
       const status = document.getElementById('share-status'), text = await SHARE_EXPORTS[kind][2]();
       if (open) { window.open(text, '_blank', 'noopener'); return; }
       try { await navigator.clipboard.writeText(text); status.innerText = `Copied (${text.length} characters).`; }
-      catch (e) { const box = document.getElementById('share-paste'); box.value = text; box.focus(); box.select(); status.innerText = 'Your browser does not allow copying from here. The text is selected in the box above: copy it from there.'; }
+      catch (e) { const box = document.getElementById('share-copy'); box.hidden = false; box.value = text; box.focus(); box.select(); status.innerText = 'Your browser does not allow copying from here. The text is selected in the box above: copy it from there.'; }
     }
     async function importShared() {
-      const text = document.getElementById('share-paste').value.trim(), status = document.getElementById('share-status');
+      const text = document.getElementById('share-paste').value.trim();
       try {
         const setup = (text.match(/#setup=([\w-]+)/) || [])[1], planner = text.match(/wowhead\.com\/(?:[a-z-]+\/)?gear-planner\/([a-z-]+)\/([a-z-]+)\/([\w-]+)/), gear = text.match(GEAR_LINK);
         if (setup) {
@@ -24761,13 +24668,13 @@
             if ((data.talents || []).length) notes.push('SixtyUpgrades does not say how many points each talent has, so the talents were chosen automatically');
           } else {
             document.getElementById('armory-json-input').value = text;
-            closeShareModal(); await applyArmoryJsonImport(); return;
+            await applyArmoryJsonImport(); return;
           }
         }
-        closeShareModal();
+        closeArmoryImportModal();
         await runOneStopSimulate();
         showToastNotice(['Imported', ...notes].join('. ') + '.');
-      } catch (e) { status.innerText = e.message; }
+      } catch (e) { importError(e.message); }
     }
     // Gear from another site: { cls, race, level, talents: '05-3', items: [{ slot, id, enchant, suffix }], spec (if known) }. Returns what did not fit
     function applyForeignSetup({ cls, race, level, talents, items, spec: wanted }) {
@@ -25091,12 +24998,12 @@
     // --- FIRST-VISIT TOUR ---
     const TOUR_KEY = 'wowsim_tour_seen_v1';
     const TOUR = [
-      ['#id-open, #ws-mob-spec-lbl', 'Start with your character', 'Click here to choose class, race, level and spec, or press Import to load your real character from the armory.'],
+      ['#id-open, #ws-mob-spec-lbl', 'Start with your character', 'Click here to choose class, race, level and spec, or import your real character from the armory.'],
       ['#goal-fight', 'Say what the gear is for', 'World, dungeon, raid or PvP. Gear scores, the best gear and the simulated fight all follow it.'],
-      ['.ws-quick-icon-btn.gold, #btn-gear-actions', 'Get the best gear for your goal', 'This picks gear, enchants, talents and rotation for the level you chose.'],
+      ['#btn-build-best', 'Get the best gear for your goal', 'This picks gear, enchants, talents and rotation for the level you chose.'],
       ['#btn-simulate, .ws-mob-icon-btn.primary', 'Simulate', 'Runs the fight a few hundred times. Changing gear or talents updates the result by itself.'],
       ['#btn-gear-subview-roadmap', 'Plan your upgrades', 'The roadmap lists which items to get next and at what level.'],
-      ['#btn-open-compare, #btn-gear-actions', 'Compare', 'Find out which item or stat really helps your character most.']
+      ['#btn-open-compare, #btn-more', 'Compare', 'Find out which item or stat really helps your character most.']
     ];
     let _tourStep = -1;
     function startTour() { _tourStep = -1; toggleBuildSubPanel('gear'); nextTourStep(); }
@@ -26416,6 +26323,8 @@
       const race = String(activeCharacterRace || '').replace('_', ' ').replace(/\b\w/g, c => c.toUpperCase());
       document.getElementById('id-name').textContent = importedCharacter?.name ? importedCharacter.name.split(' ')[0] + ' · ' : '';
       document.getElementById('id-race').textContent = race;
+      document.getElementById('mob-spec').textContent = document.getElementById('ws-sidebar-spec-title').textContent;
+      document.getElementById('mob-name').textContent = `${document.getElementById('id-name').textContent}Level ${getCurrentPlayerLevel()}`;
     }
     function openCharacterSettings() {
       wsToggleMobileSidebar(false);
@@ -26466,6 +26375,8 @@
 
     function wsSyncSidebarStats(st, primaryVal, primaryUnit) {
       wsLastPrimaryMetric = { value: primaryVal || 0, unit: primaryUnit || 'DPS' };
+      // The same number as in the left column: healing for a healer, threat for a tank
+      document.getElementById('ws-mob-dps-val').textContent = `${wsLastPrimaryMetric.value.toFixed(wsLastPrimaryMetric.value < 1000 ? 1 : 0)} ${wsLastPrimaryMetric.unit}`;
       renderTargetHint();
       const setTxt = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
       setTxt('ws-sb-hp', Math.round(st.maxHP || 0).toLocaleString());
@@ -26591,6 +26502,11 @@
         wsRenderSavedSettings();
       })));
       if (!list.length) host.innerHTML = '<span class="set-hint">Nothing saved yet.</span>';
+      // Your character keeps its settings by itself, and builds are for more than one: only what was saved here before
+      const card = host.closest('.ws-rail-card'), character = settingsCard === 'character';
+      if (character) card.hidden = !list.length;
+      card.querySelector('.ws-save-form').hidden = character;
+      document.querySelector('.ws-settings-layout').classList.toggle('no-rail', character && !list.length);
     }
     function savedPill(name, load, remove) {
       const pill = document.createElement('span'), use = document.createElement('button'), del = document.createElement('button');
@@ -26694,11 +26610,6 @@
 
       setT('ws-rkpi-dps', (dps.avg || 0).toFixed(2));
       setT('ws-rkpi-dps-sd', `±${(dps.stdev || 0).toFixed(1)}`);
-      const mobDps = document.getElementById('ws-mob-dps-val');
-      if (mobDps) mobDps.textContent = `${(dps.avg || 0).toFixed(1)} DPS`;
-      const mobSpec = document.getElementById('ws-mob-spec-lbl');
-      const sbTitle = document.getElementById('ws-sidebar-spec-title')?.textContent;
-      if (mobSpec && sbTitle) mobSpec.textContent = sbTitle;
       setT('ws-rkpi-tps', (m.tps !== undefined ? m.tps : (data.tank?.tps || dps.avg * 0.9)).toFixed(1));
       setT('ws-rkpi-tps-sd', `±${(m.tps_stdev || 0).toFixed(1)}`);
       setT('ws-rkpi-apm', (m.apm || 0).toFixed(2));
@@ -29552,21 +29463,14 @@
 
   <!-- COMPARE GEAR AND STAT SWEEPS -->
   <div class="modal-overlay" id="share-modal" onclick="if (event.target === this) closeShareModal()">
-    <div class="modal-box" style="max-width: 640px;" role="dialog" aria-label="Share, import and export">
+    <div class="modal-box" style="max-width: 640px;" role="dialog" aria-label="Share and export">
       <div class="modal-header">
-        <h3 style="color: var(--gold-bright);"><i class="fa-solid fa-share-nodes ico" aria-hidden="true"></i>Share, import and export</h3>
+        <h3 style="color: var(--gold-bright);"><i class="fa-solid fa-share-nodes ico" aria-hidden="true"></i>Share and export</h3>
         <button class="modal-close" onclick="closeShareModal()" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
       </div>
       <div style="padding: 14px 18px; overflow-y: auto;">
-        <h4 class="share-title">Export</h4>
         <div id="share-exports"></div>
-        <h4 class="share-title">Import</h4>
-        <label class="cmp-help" for="share-paste">A setup link of this site, a gear link of the addon, a Wowhead gear planner link, a SixtyUpgrades export (JSON) or the text of the addon's <strong>/simsync</strong></label>
-        <textarea id="share-paste" rows="4" spellcheck="false" placeholder="Paste it here"></textarea>
-        <div class="cmp-row">
-          <button type="button" class="btn-sim cmp-go" onclick="importShared()">Import</button>
-          <button type="button" class="chip" id="share-back" onclick="backToOwnSetup()">Back to my own setup</button>
-        </div>
+        <textarea id="share-copy" rows="3" readonly hidden aria-label="Text to copy"></textarea>
         <div id="share-status" class="cmp-help" role="status"></div>
       </div>
     </div>
@@ -30656,21 +30560,31 @@
       row.onclick = pick;
       return row;
     }
-    // The others, under Settings > Character, and whether there is anything to switch between
+    // The row in Settings > Character. What can be done with characters is all in the menu it opens
     function renderCharacterList() {
-      const list = characterList();
-      document.getElementById('char-switch').hidden = !list.length;
-      document.getElementById('char-import-hint').textContent = list.length ? 'Another character, or this one again' : 'Your character from the armory, the addon or a link';
-      const others = list.filter(c => !c.active), title = document.createElement('div');
-      title.className = 'char-others-title'; title.textContent = 'Switch to';
-      document.getElementById('char-others').replaceChildren(...(others.length ? [title] : []), ...others.map(c => {
-        const both = document.createElement('div'), drop = document.createElement('button');
-        both.className = 'char-other'; drop.type = 'button'; drop.className = 'char-btn danger'; drop.innerHTML = '<i class="fa-solid fa-trash" aria-hidden="true"></i>'; drop.setAttribute('aria-label', `Remove ${c.name}`); drop.title = 'Remove, with its gear, bags and builds';
-        drop.onclick = () => { if (drop.dataset.sure) return removeCharacter(c.id); drop.dataset.sure = '1'; drop.textContent = 'Remove?'; setTimeout(() => { if (drop.isConnected && drop.dataset.sure) renderCharacterList(); }, 4000); };
-        both.append(characterRow(c, () => switchCharacter(c.id))); if (c.setup) both.append(drop);
-        return both;
-      }));
+      document.getElementById('imp-char-name').textContent = importedCharacter?.name || (characters.length ? 'Your characters' : 'Import your character');
+      if (document.getElementById('char-menu')?.open) fillCharacterMenu();
     }
+    function characterMenuRow(id, icon, text, go) {
+      const row = document.createElement('button');
+      row.type = 'button'; row.id = id; row.className = 'con-row'; row.innerHTML = `<i class="fa-solid ${icon} con-lead" aria-hidden="true"></i><span>${text}</span>`;
+      row.onclick = () => { document.getElementById('char-menu').close(); wsToggleMobileSidebar(false); go(); };
+      return row;
+    }
+    function fillCharacterMenu() {
+      const box = document.getElementById('char-menu'), list = characterList(), top = document.createElement('div');
+      top.className = 'char-menu-top'; top.innerHTML = '<strong>Characters</strong><button type="button" class="ws-apl-icon-btn" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>';
+      box.replaceChildren(top, ...list.map(c => {
+        const both = document.createElement('div'), drop = document.createElement('button');
+        both.className = 'char-other'; drop.type = 'button'; drop.className = 'char-btn danger'; drop.innerHTML = '<i class="fa-solid fa-trash" aria-hidden="true"></i>'; drop.setAttribute('aria-label', `Remove ${c.name}`); drop.title = c.active ? 'Remove. What you wear and your builds stay' : 'Remove, with its gear, bags and builds';
+        drop.onclick = () => { if (drop.dataset.sure) return c.active ? clearImportedCharacter() : removeCharacter(c.id); drop.dataset.sure = '1'; drop.textContent = 'Remove?'; setTimeout(() => { if (drop.isConnected && drop.dataset.sure) renderCharacterList(); }, 4000); };
+        both.append(characterRow(c, () => { box.close(); if (!c.active) switchCharacter(c.id); }));
+        if (c.active || c.setup) both.append(drop);
+        return both;
+      }), characterMenuRow('char-menu-import', 'fa-file-import', list.length ? 'Import another character, or one again' : 'Import your character', () => openArmoryImportModal()),
+      characterMenuRow('char-menu-edit', 'fa-sliders', 'Change level, class, race or spec', openCharacterSettings));
+    }
+    // One menu, whatever opens it: the name at the top, or the row in Settings > Character
     function openCharacterMenu(button) {
       let box = document.getElementById('char-menu');
       if (!box) {
@@ -30678,13 +30592,26 @@
         box.addEventListener('click', (e) => { if (e.target === box || e.target.closest('[aria-label="Close"]')) box.close(); });
         document.body.appendChild(box);
       }
-      const top = document.createElement('div'), more = document.createElement('button');
-      top.className = 'char-menu-top'; top.innerHTML = '<strong>Characters</strong><button type="button" class="ws-apl-icon-btn" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>';
-      more.type = 'button'; more.id = 'char-menu-import'; more.className = 'con-row'; more.innerHTML = '<i class="fa-solid fa-file-import con-lead" aria-hidden="true"></i><span>Import another character</span>';
-      more.onclick = () => { box.close(); wsToggleMobileSidebar(false); openArmoryImportModal(); };
-      const rows = characterList().map(c => characterRow(c, () => { box.close(); if (!c.active) switchCharacter(c.id); }));
-      box.replaceChildren(top, ...rows, more);
-      box.showModal(); placePicker(box, button, rows[0] || more);
+      fillCharacterMenu();
+      box.showModal(); placePicker(box, button, box.querySelector('.con-row'));
+    }
+
+    // What the top bar of a computer offers, on a phone: the same buttons, so nothing can be missing from one of them
+    function openMoreMenu(button) {
+      let box = document.getElementById('more-menu');
+      if (!box) {
+        box = document.createElement('dialog'); box.id = 'more-menu'; box.className = 'ws-pick-dialog'; box.setAttribute('aria-label', 'More');
+        box.addEventListener('click', (e) => { if (e.target === box || e.target.closest('[aria-label="Close"]')) box.close(); });
+        document.body.appendChild(box);
+      }
+      box.innerHTML = '<div class="char-menu-top"><strong>More</strong><button type="button" class="ws-apl-icon-btn" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>';
+      for (const b of document.querySelectorAll('.ws-topnav-actions > *')) {
+        const row = document.createElement('button');
+        row.type = 'button'; row.className = 'con-row'; row.dataset.more = b.id; row.innerHTML = `<i class="${b.querySelector('i')?.className || 'fa-solid fa-circle-info'} con-lead" aria-hidden="true"></i><span>${b.textContent.trim()}<small>${escapeHtml(b.dataset.about || b.title)}</small></span>`;
+        row.onclick = () => { box.close(); b.click(); };
+        box.append(row);
+      }
+      box.showModal(); placePicker(box, button, box.querySelector('.con-row'));
     }
 
     function loadImportedCharacterFromStorage() {
@@ -30735,35 +30662,20 @@
       renderCharacterBuildsLocker();
       initSavedVarsDropzoneOnce();
       switchArmoryModalTab(defaultTab);
+      importError('');
+      document.getElementById('share-back').hidden = !localStorage.getItem(OWN_SETUP_KEY);
     }
 
+    function importError(text) { const e = document.getElementById('armory-import-error'); e.textContent = text; e.style.display = text ? 'block' : 'none'; }
     function closeArmoryImportModal() {
       const modal = document.getElementById('armory-import-modal');
       if (modal) modal.style.display = 'none';
     }
 
     function switchArmoryModalTab(tab) {
-      const tabs = ['character', 'import', 'inventory', 'builds', 'limits'];
-      tabs.forEach(t => {
-        const panel = document.getElementById('armory-tab-' + t);
-        const btn = document.getElementById('armory-tab-btn-' + t);
-        if (panel) panel.style.display = (t === tab) ? 'block' : 'none';
-        if (btn) {
-          if (t === tab) {
-            btn.style.background = 'rgba(59,130,246,0.22)';
-            btn.style.borderColor = '#3b82f6';
-            btn.style.color = '#fff';
-          } else {
-            btn.style.background = '#1e293b';
-            btn.style.borderColor = '#334155';
-            btn.style.color = '#94a3b8';
-          }
-        }
-      });
-      // Importing is on its own; the tabs are for the character you have
-      document.getElementById('armory-tabs').hidden = tab === 'import';
-      document.getElementById('armory-title').textContent = tab === 'import' ? 'Import Character' : 'Your Character';
-      document.getElementById('armory-sub').textContent = tab === 'import' ? 'Gear, talents and professions from the WoW Forever armory' : 'Builds, bags and bank, skills and ranks';
+      const names = { import: ['Import Character', 'Gear, talents and professions'], inventory: ['Bags and Bank', 'What you own, and the best set from it'], builds: ['Builds', 'Gear, talents and spec together'], limits: ['Skills and Ranks', 'What decides which items you can use'] };
+      for (const t in names) document.getElementById('armory-tab-' + t).style.display = t === tab ? 'block' : 'none';
+      [document.getElementById('armory-title').textContent, document.getElementById('armory-sub').textContent] = names[tab];
       if (tab === 'inventory') renderSyncedInventoryGrid();
       if (tab === 'builds') renderCharacterBuildsLocker();
       if (tab === 'limits') populateManualLimitsForm();
@@ -32149,15 +32061,12 @@
     function renderImportedCharacter(currentDps, main) {
       const c = importedCharacter, el = (id) => document.getElementById(id);
       renderIdentity(); renderCharacterList();
-      for (const id of ['char-card', 'char-gear-limits', 'modal-owned-only-label', 'armory-tab-btn-character', 'armory-tab-btn-inventory', 'gear-action-revert']) if (el(id)) el(id).hidden = !c;
+      el('char-row-builds').querySelector('b').textContent = (n => n ? `${n} saved` : '')(characterSavedBuilds.length);
+      for (const id of ['char-card', 'char-gear-limits', 'modal-owned-only-label', 'gear-action-revert']) if (el(id)) el(id).hidden = !c;
       const delta = el('imp-char-dps-delta');
-      if (!c) { if (delta) delta.hidden = true; el('char-saved-builds-select').hidden = true; return; }
+      if (!c) { if (delta) delta.hidden = true; return; }
 
-      el('imp-char-name').textContent = c.name;
-      const builds = el('char-saved-builds-select');
-      builds.hidden = !characterSavedBuilds.length;
       el('char-row-bags').querySelector('b').textContent = (n => `${n} ${n === 1 ? 'item' : 'items'}`)((c.bags || []).length + (c.bank || []).length);
-      builds.replaceChildren(new Option('Switch build\u2026', ''), ...characterSavedBuilds.map(b => new Option(`${b.name}${b.dps ? ` (${b.dps} DPS)` : ''}`, b.id, false, b.id === activeCharacterBuildId)));
 
       el('chk-owned-only').checked = el('modal-owned-only').checked = Boolean(characterConstraints.ownedOnly);
       el('chk-preview-prof').checked = !characterConstraints.strictProf;
@@ -32177,23 +32086,6 @@
         delta.textContent = Math.abs(diff) < 0.2 ? 'Same as your imported gear' : `${sign}${diff.toFixed(1)} ${base.unit} (${sign}${(diff / base.value * 100).toFixed(1)}%) vs your imported gear`;
       }
 
-      const bags = (c.bags || []).length, bank = (c.bank || []).length;
-      const rows = [
-        ['Name', c.name], ['Level', c.level],
-        ['Professions', (c.professions || []).map(p => `${p.name || p.id.charAt(0).toUpperCase() + p.id.slice(1)} ${p.skill}`).join(', ') || 'None'],
-        ['PvP rank', c.pvpRank || 'None'],
-        ['Bags and bank', bags || bank ? `${bags} in bags, ${bank} in the bank` : 'Not imported. The in-game addon can export them.'],
-        ['Imported gear', c.baselineMain ? `${c.baselineMain.value.toFixed(1)} ${c.baselineMain.unit}` : c.baselineDps ? `${c.baselineDps.toFixed(1)} DPS` : 'Not simulated yet']
-      ];
-      el('char-overview').replaceChildren(...rows.flatMap(([name, value]) => {
-        const dt = document.createElement('dt'), dd = document.createElement('dd');
-        dt.textContent = name; dd.textContent = value;
-        if (name === 'Name' && /^https:/.test(c.armoryUrl || '')) {
-          const a = document.createElement('a'); a.href = c.armoryUrl; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'Open in the Armory';
-          dd.append(' ', a);
-        }
-        return [dt, dd];
-      }));
     }
 
   </script>
@@ -32211,26 +32103,6 @@
           </div>
         </div>
         <button type="button" onclick="closeArmoryImportModal()" style="background: transparent; border: none; color: #94a3b8; font-size: 1.15rem; cursor: pointer; flex: 0 0 40px; height: 40px;" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-
-      <!-- Modal Tabs -->
-      <div id="armory-tabs" class="armory-tabs">
-        <button type="button" id="armory-tab-btn-character" onclick="switchArmoryModalTab('character')" style="cursor: pointer; padding: 6px 12px; border-radius: 5px; font-size: 0.76rem; font-weight: 700; border: 1px solid #334155; background: #1e293b; color: #94a3b8;" hidden><i class="fa-solid fa-user ico" aria-hidden="true"></i>Overview</button>
-        <button type="button" id="armory-tab-btn-builds" onclick="switchArmoryModalTab('builds')" style="cursor: pointer; padding: 6px 12px; border-radius: 5px; font-size: 0.76rem; font-weight: 700; border: 1px solid #334155; background: #1e293b; color: #94a3b8;"><i class="fa-solid fa-layer-group" style="margin-right:5px;"></i>Builds</button>
-        <button type="button" id="armory-tab-btn-limits" onclick="switchArmoryModalTab('limits')" style="cursor: pointer; padding: 6px 12px; border-radius: 5px; font-size: 0.76rem; font-weight: 700; border: 1px solid #334155; background: #1e293b; color: #94a3b8;"><i class="fa-solid fa-sliders" style="margin-right:5px;"></i>Skills &amp; Ranks</button>
-        <button type="button" id="armory-tab-btn-inventory" onclick="switchArmoryModalTab('inventory')" style="cursor: pointer; padding: 6px 12px; border-radius: 5px; font-size: 0.76rem; font-weight: 700; border: 1px solid #334155; background: #1e293b; color: #94a3b8;" hidden><i class="fa-solid fa-suitcase ico" aria-hidden="true"></i>Bags &amp; Bank</button>
-      </div>
-
-      <!-- OVERVIEW OF THE IMPORTED CHARACTER -->
-      <div id="armory-tab-character" style="display: none;">
-        <dl id="char-overview" class="char-overview"></dl>
-        <div class="char-actions">
-          <button type="button" class="char-btn" onclick="switchArmoryModalTab('import')"><i class="fa-solid fa-arrows-rotate ico" aria-hidden="true"></i>Import Again</button>
-          <button type="button" id="btn-quick-resync-file" class="char-btn" onclick="resyncFromLinkedSavedVarsFile()" style="display: none;"><i class="fa-solid fa-arrows-rotate ico" aria-hidden="true"></i>Import File Again</button>
-          <button type="button" id="btn-char-revert" class="char-btn" onclick="revertToArmoryGear(); closeArmoryImportModal()"><i class="fa-solid fa-rotate-left ico" aria-hidden="true"></i>Back to My Imported Gear</button>
-          <button type="button" id="btn-char-leave" class="char-btn danger" onclick="clearImportedCharacter(); closeArmoryImportModal()"><i class="fa-solid fa-right-from-bracket ico" aria-hidden="true"></i>Remove Character</button>
-        </div>
-        <p class="char-note">Removing the character keeps your current gear and saved builds. Its bags, bank, random-stat versions, skills and ranks are forgotten until you import it again.</p>
       </div>
 
       <!-- TAB 1: SIMPLE DIRECT WOW FOREVER ARMORY IMPORT -->
@@ -32263,7 +32135,11 @@
           <button type="button" id="ws-btn-direct-armory-fetch" onclick="wsFetchDirectArmoryCharacter()" style="cursor:pointer;padding:8px 18px;border-radius:6px;font-size:0.84rem;font-weight:800;background:linear-gradient(135deg,#2563eb,#1d4ed8);border:1px solid #60a5fa;color:#fff;display:inline-flex;align-items:center;gap:6px;"><i class="fa-solid fa-cloud-arrow-down"></i> Import</button>
         </div>
 
-        <div class="import-other"><span>From the in-game addon, a link or another site?</span><button type="button" id="import-other" class="char-btn" onclick="closeArmoryImportModal(); openShareModal()">Paste it here</button></div>
+        <div class="import-other">
+          <label for="share-paste">Or paste it: the text of the addon's <strong>/simsync</strong>, a link of this site or the addon, a Wowhead gear planner link, or a SixtyUpgrades export</label>
+          <textarea id="share-paste" rows="3" spellcheck="false" placeholder="Paste it here"></textarea>
+          <div class="char-actions"><button type="button" id="import-pasted" class="char-btn" onclick="importShared()">Import what I pasted</button>
+          <button type="button" class="char-btn" id="share-back" onclick="backToOwnSetup()">Back to my own setup</button></div></div>
 
         <!-- Hidden legacy Addon / File / Raw JSON inputs (kept hidden for internal import pipeline) -->
         <div style="display:none;">
